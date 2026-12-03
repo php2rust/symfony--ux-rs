@@ -1,0 +1,8 @@
+# Upstream packages, as installed by symfony/demo f42980c (composer.lock),
+# the same pins as symfony--symfony-rs parity/packages.tsv.
+# Checked out at upstream/<package> by scripts/fetch-upstream.sh.
+# package	version	reference	repository
+symfony/stimulus-bundle	v3.6.0	3a042de9aff0ce706990c8cccd70661222c06e9e	https://github.com/symfony/stimulus-bundle.git
+symfony/ux-icons	v3.6.0	7df597be46d9fb681bdf34dcd5d6102f952db8f4	https://github.com/symfony/ux-icons.git
+symfony/ux-live-component	v3.6.0	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50	https://github.com/symfony/ux-live-component.git
+symfony/ux-twig-component	v3.6.0	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4	https://github.com/symfony/ux-twig-component.git
