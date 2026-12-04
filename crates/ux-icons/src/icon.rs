@@ -1,0 +1,197 @@
+//! Port of `Symfony\UX\Icons\Icon` (internal): an SVG icon, its inner
+//! markup and the attributes of its `<svg>` element.
+//!
+//! Upstream: symfony/ux-icons src/Icon.php
+
+use std::fmt;
+
+use php_value::{Key, PhpArray, Value};
+use twig::runtime::escaper::html;
+
+use crate::exception::Error;
+
+/// `Icon`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Icon {
+    inner_svg: String,
+    /// `array<string, string|bool|int|float>`.
+    attributes: PhpArray,
+}
+
+/// `$` of a PCRE pattern without `D`: the end, or before a final `\n`.
+fn without_final_newline(s: &str) -> &str {
+    s.strip_suffix('\n').unwrap_or(s)
+}
+
+/// `[a-z0-9]+(-[a-z0-9]+)*`.
+fn is_slug(s: &str) -> bool {
+    !s.is_empty()
+        && s.split('-').all(|part| {
+            !part.is_empty()
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
+}
+
+/// `ctype_alnum($text)`: a non-empty string of ASCII letters and digits.
+fn ctype_alnum(text: &[u8]) -> bool {
+    !text.is_empty() && text.iter().all(u8::is_ascii_alphanumeric)
+}
+
+impl Icon {
+    /// `Icon::idToName($id)`: transforms a valid icon ID into an icon
+    /// name.
+    ///
+    /// # Errors
+    ///
+    /// `\InvalidArgumentException` if the ID is not valid.
+    pub fn id_to_name(id: &str) -> Result<String, Error> {
+        if !Self::is_valid_id(id) {
+            return Err(Error::InvalidArgument(format!(
+                "The id \"{id}\" is not a valid id."
+            )));
+        }
+
+        Ok(id.replace("--", ":"))
+    }
+
+    /// `Icon::nameToId($name)`: transforms a valid icon name into an ID.
+    ///
+    /// # Errors
+    ///
+    /// `\InvalidArgumentException` if the name is not valid.
+    pub fn name_to_id(name: &str) -> Result<String, Error> {
+        if !Self::is_valid_name(name) {
+            return Err(Error::InvalidArgument(format!(
+                "The name \"{name}\" is not a valid name."
+            )));
+        }
+
+        Ok(name.replace(':', "--"))
+    }
+
+    /// `Icon::isValidId($id)`: slugs of lowercase letters, numbers and
+    /// hyphens, separated by double hyphens
+    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(--[a-z0-9]+(-[a-z0-9]+)*)*$#`).
+    #[must_use]
+    pub fn is_valid_id(id: &str) -> bool {
+        without_final_newline(id).split("--").all(is_slug)
+    }
+
+    /// `Icon::isValidName($name)`: slugs of lowercase letters, numbers and
+    /// hyphens, separated by colons
+    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(:[a-z0-9]+(-[a-z0-9]+)*)*$#`).
+    #[must_use]
+    pub fn is_valid_name(name: &str) -> bool {
+        without_final_newline(name).split(':').all(is_slug)
+    }
+
+    /// `new Icon($innerSvg, $attributes)`.
+    pub fn new(inner_svg: impl Into<String>, attributes: PhpArray) -> Self {
+        Self {
+            inner_svg: inner_svg.into(),
+            attributes,
+        }
+    }
+
+    /// `toHtml()`.
+    #[must_use]
+    pub fn to_html(&self) -> String {
+        let mut html_attributes = Vec::new();
+        for (name, value) in self.attributes.iter() {
+            let name = name.bytes();
+            if matches!(value, Value::Bool(false)) {
+                continue;
+            }
+
+            // Special case for aria-* attributes
+            // https://www.w3.org/TR/wai-aria-1.1/#state_prop_def
+            let value = if matches!(value, Value::Bool(true)) && name.starts_with(b"aria-") {
+                Value::from("true")
+            } else {
+                value.clone()
+            };
+
+            html_attributes.push(b' ');
+            html_attributes.extend_from_slice(&name);
+            if matches!(value, Value::Bool(true)) {
+                continue;
+            }
+
+            let text = value.to_php_string().unwrap_or_default();
+            html_attributes.extend_from_slice(b"=\"");
+            html_attributes.extend_from_slice(&html(text.as_bytes()));
+            html_attributes.push(b'"');
+        }
+
+        format!(
+            "<svg{}>{}</svg>",
+            String::from_utf8_lossy(&html_attributes),
+            self.inner_svg
+        )
+    }
+
+    /// `getInnerSvg()`.
+    #[must_use]
+    pub fn inner_svg(&self) -> &str {
+        &self.inner_svg
+    }
+
+    /// `getAttributes()`.
+    #[must_use]
+    pub const fn attributes(&self) -> &PhpArray {
+        &self.attributes
+    }
+
+    /// `withAttributes($attributes)`: a new icon with these attributes
+    /// over the current ones.
+    ///
+    /// # Errors
+    ///
+    /// `\InvalidArgumentException` for a name that is not a string or not
+    /// valid, and for a value that is not a bool, string, int or float.
+    pub fn with_attributes(&self, attributes: &PhpArray) -> Result<Self, Error> {
+        for (name, value) in attributes.iter() {
+            let Key::Str(name) = name else {
+                return Err(Error::InvalidArgument(
+                    "Attribute names must be string, \"int\" given.".to_owned(),
+                ));
+            };
+            let name = name.as_bytes();
+
+            if !ctype_alnum(name) && !name.contains(&b'-') {
+                return Err(Error::InvalidArgument(format!(
+                    "Invalid attribute name \"{}\".",
+                    String::from_utf8_lossy(name)
+                )));
+            }
+
+            if !matches!(
+                value,
+                Value::String(_) | Value::Bool(_) | Value::Int(_) | Value::Float(_)
+            ) {
+                return Err(Error::InvalidArgument(format!(
+                    "Invalid value type for attribute \"{}\". Boolean, string, int or float allowed, \"{}\" provided. ",
+                    String::from_utf8_lossy(name),
+                    value.debug_type()
+                )));
+            }
+        }
+
+        // [...$this->attributes, ...$attributes]: the keys are strings
+        let mut merged = self.attributes.clone();
+        for (name, value) in attributes.iter() {
+            merged.insert(name.clone(), value.clone());
+        }
+
+        Ok(Self::new(self.inner_svg.clone(), merged))
+    }
+}
+
+impl fmt::Display for Icon {
+    /// `__toString()`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.to_html())
+    }
+}

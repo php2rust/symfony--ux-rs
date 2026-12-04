@@ -41,38 +41,38 @@ tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyThrowsOnInvalidSvg	p
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileReadsValidSvg	pending	
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesMaliciousIcon	pending	
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileThrowsOnInvalidSvg	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIcon	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconRendersTheSameIconOnlyOnceUntilReset	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconThrowsExceptionWhenAttributesAreInvalid	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconThrowsExceptionWhenIconNotFound	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAliases	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAttributeCascade	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAttributes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAutoAriaHidden	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithDefaultAttributes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithIconSetAttributes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithNoMatchingSuffix	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAndAliases	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAndRenderTimeOverwrite	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAttributeCascade	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixOnIconSetWithoutSuffixes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixOverwritesCascade	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixes	pending	
-tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithoutSuffixesRemainsBackwardsCompatible	pending	
-tests/Unit/IconTest.php	IconTest::testConstructor	pending	
-tests/Unit/IconTest.php	IconTest::testIdToName	pending	
-tests/Unit/IconTest.php	IconTest::testIdToNameThrowsException	pending	
-tests/Unit/IconTest.php	IconTest::testInvalidIdToName	pending	
-tests/Unit/IconTest.php	IconTest::testIsValidIdWithInvalidIds	pending	
-tests/Unit/IconTest.php	IconTest::testIsValidIdWithValidIds	pending	
-tests/Unit/IconTest.php	IconTest::testIsValidNameWithInvalidNames	pending	
-tests/Unit/IconTest.php	IconTest::testIsValidNameWithValidNames	pending	
-tests/Unit/IconTest.php	IconTest::testNameToId	pending	
-tests/Unit/IconTest.php	IconTest::testNameToIdThrowsException	pending	
-tests/Unit/IconTest.php	IconTest::testRenderAttributes	pending	
-tests/Unit/IconTest.php	IconTest::testSerialize	pending	
-tests/Unit/IconTest.php	IconTest::testWithAttributes	pending	
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIcon	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIcon
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconRendersTheSameIconOnlyOnceUntilReset	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconRendersTheSameIconOnlyOnceUntilReset
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconThrowsExceptionWhenAttributesAreInvalid	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconThrowsExceptionWhenAttributesAreInvalid
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconThrowsExceptionWhenIconNotFound	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconThrowsExceptionWhenIconNotFound
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAliases	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithAliases
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAttributeCascade	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithAttributeCascade
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAttributes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithAttributes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithAutoAriaHidden	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithAutoAriaHidden
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithDefaultAttributes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithDefaultAttributes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithIconSetAttributes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithIconSetAttributes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithNoMatchingSuffix	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithNoMatchingSuffix
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAndAliases	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixAndAliases
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAndRenderTimeOverwrite	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixAndRenderTimeOverwrite
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixAttributeCascade	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixAttributeCascade
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixOnIconSetWithoutSuffixes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixOnIconSetWithoutSuffixes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixOverwritesCascade	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixOverwritesCascade
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithSuffixes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithSuffixes
+tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconWithoutSuffixesRemainsBackwardsCompatible	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconWithoutSuffixesRemainsBackwardsCompatible
+tests/Unit/IconTest.php	IconTest::testConstructor	ported	crates/ux-icons/tests/icon_test.rs::testConstructor
+tests/Unit/IconTest.php	IconTest::testIdToName	ported	crates/ux-icons/tests/icon_test.rs::testIdToName
+tests/Unit/IconTest.php	IconTest::testIdToNameThrowsException	ported	crates/ux-icons/tests/icon_test.rs::testIdToNameThrowsException
+tests/Unit/IconTest.php	IconTest::testInvalidIdToName	ported	crates/ux-icons/tests/icon_test.rs::testInvalidIdToName
+tests/Unit/IconTest.php	IconTest::testIsValidIdWithInvalidIds	ported	crates/ux-icons/tests/icon_test.rs::testIsValidIdWithInvalidIds
+tests/Unit/IconTest.php	IconTest::testIsValidIdWithValidIds	ported	crates/ux-icons/tests/icon_test.rs::testIsValidIdWithValidIds
+tests/Unit/IconTest.php	IconTest::testIsValidNameWithInvalidNames	ported	crates/ux-icons/tests/icon_test.rs::testIsValidNameWithInvalidNames
+tests/Unit/IconTest.php	IconTest::testIsValidNameWithValidNames	ported	crates/ux-icons/tests/icon_test.rs::testIsValidNameWithValidNames
+tests/Unit/IconTest.php	IconTest::testNameToId	ported	crates/ux-icons/tests/icon_test.rs::testNameToId
+tests/Unit/IconTest.php	IconTest::testNameToIdThrowsException	ported	crates/ux-icons/tests/icon_test.rs::testNameToIdThrowsException
+tests/Unit/IconTest.php	IconTest::testRenderAttributes	ported	crates/ux-icons/tests/icon_test.rs::testRenderAttributes
+tests/Unit/IconTest.php	IconTest::testSerialize	n/a: tests PHP's serialize() and unserialize() of an Icon; the port has no PHP serializer (Icon is Clone)	
+tests/Unit/IconTest.php	IconTest::testWithAttributes	ported	crates/ux-icons/tests/icon_test.rs::testWithAttributes
 tests/Unit/IconifyTest.php	IconifyTest::testChunk	pending	
 tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconNameTooLong	pending	
 tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconPrefixTooLong	pending	
@@ -100,9 +100,9 @@ tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testRefresh
 tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testResetForgetsFetchedIcons	pending	
 tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testValidNameIsResolvedAndCached	pending	
 tests/Unit/Registry/IconifyOnDemandRegistryTest.php	IconifyOnDemandRegistryTest::testWithIconSetAlias	pending	
-tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryConstructor	pending	
-tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryReplaceIcon	pending	
-tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryThrowsExceptionOnUnknownIcon	pending	
+tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryConstructor	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryConstructor
+tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryReplaceIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryReplaceIcon
+tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryThrowsExceptionOnUnknownIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryThrowsExceptionOnUnknownIcon
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testIconSetPaths	pending	
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testInvalidSvgs	pending	
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testValidSvgs	pending	
