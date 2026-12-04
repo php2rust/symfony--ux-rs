@@ -1,1 +1,11 @@
 # rust file	package	upstream path	reference
+crates/stimulus-bundle/src/dto/stimulus_attributes.rs	symfony/stimulus-bundle	src/Dto/StimulusAttributes.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/src/helper/stimulus_helper.rs	symfony/stimulus-bundle	src/Helper/StimulusHelper.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/src/twig/callables.rs	symfony/stimulus-bundle	src/Twig/StimulusTwigExtension.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/src/twig/stimulus_twig_extension.rs	symfony/stimulus-bundle	src/Twig/StimulusTwigExtension.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/src/ux/ux_package_metadata.rs	symfony/stimulus-bundle	src/Ux/UxPackageMetadata.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/src/ux/ux_package_reader.rs	symfony/stimulus-bundle	src/Ux/UxPackageReader.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/tests/stimulus_attributes_test.rs	symfony/stimulus-bundle	tests/Dto/StimulusAttributesTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/tests/stimulus_helper_test.rs	symfony/stimulus-bundle	tests/Helper/StimulusHelperTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/tests/stimulus_twig_extension_test.rs	symfony/stimulus-bundle	tests/Twig/StimulusTwigExtensionTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/stimulus-bundle/tests/ux_package_reader_test.rs	symfony/stimulus-bundle	tests/Ux/UxPackageReaderTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e

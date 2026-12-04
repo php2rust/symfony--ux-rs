@@ -7,9 +7,9 @@ src/AssetMapper/MappedControllerAutoImport.php	MappedControllerAutoImport	9	pend
 src/AssetMapper/StimulusLoaderJavaScriptCompiler.php	StimulusLoaderJavaScriptCompiler	86	pending	
 src/DependencyInjection/Compiler/RemoveAssetMapperServicesCompiler.php	RemoveAssetMapperServicesCompiler	13	pending	
 src/DependencyInjection/StimulusExtension.php	StimulusExtension	72	pending	
-src/Dto/StimulusAttributes.php	StimulusAttributes	160	pending	
-src/Helper/StimulusHelper.php	StimulusHelper	16	pending	
+src/Dto/StimulusAttributes.php	StimulusAttributes	160	ported	crates/stimulus-bundle/src/dto/stimulus_attributes.rs
+src/Helper/StimulusHelper.php	StimulusHelper	16	ported	crates/stimulus-bundle/src/helper/stimulus_helper.rs
 src/StimulusBundle.php	StimulusBundle	15	pending	
-src/Twig/StimulusTwigExtension.php	StimulusTwigExtension	61	pending	
-src/Ux/UxPackageMetadata.php	UxPackageMetadata	10	pending	
-src/Ux/UxPackageReader.php	UxPackageReader	34	pending	
+src/Twig/StimulusTwigExtension.php	StimulusTwigExtension	61	ported	crates/stimulus-bundle/src/twig/callables.rs crates/stimulus-bundle/src/twig/stimulus_twig_extension.rs
+src/Ux/UxPackageMetadata.php	UxPackageMetadata	10	ported	crates/stimulus-bundle/src/ux/ux_package_metadata.rs
+src/Ux/UxPackageReader.php	UxPackageReader	34	ported	crates/stimulus-bundle/src/ux/ux_package_reader.rs
