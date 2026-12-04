@@ -13,6 +13,14 @@ resolver = "3"
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+# twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
+# build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
+# that uses the same compatibility-tools rev.
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b36bbb97b366205494762658dde05715d1caace8" }
+# Test crates.
+rstest = { version = "0.29.1", default-features = false }
+serde_json = "1.0.154"
 
 # Lints for every member (`[lints] workspace = true`), the same rule set as
 # symfony-rs and php2rust-compatibility-tools, plus the Google Rust style
