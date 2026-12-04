@@ -1,14 +1,42 @@
 #!/usr/bin/env bash
 # Record vectors from real PHP (the oracle) for the Rust tests.
 #
-#   scripts/record.sh TARGET
+#   scripts/record.sh stimulus-bundle  crates/stimulus-bundle/tests/data/stimulus_bundle.json
+#   scripts/record.sh all
 #
-# Each target runs oracle/recorders/<target>.php and writes its JSON under
-# the crate's tests/data/. There are no recorders yet: add one with the
-# first port that needs vectors.
+# Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
+# and writes its JSON under the crate's tests/data/. Without Docker, set
+# ORACLE=local to run the recorders with the PHP on the PATH (the file
+# records the PHP version it was made with).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+export MSYS_NO_PATHCONV=1
 [[ -d upstream ]] || { echo "Fetch upstream first (scripts/fetch-upstream.sh)" >&2; exit 1; }
-echo "no recorders yet" >&2
-exit 2
+
+if [[ "${ORACLE:-docker}" == local ]]; then
+    oracle() { ORACLE_WORK=$root php -d display_errors=stderr "$@"; }
+else
+    # The build log does not go into a recorder's JSON output.
+    docker compose -f oracle/compose.yaml build php >&2
+    oracle() { docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
+fi
+
+# record OUT RECORDER: run RECORDER, check that it wrote JSON, move it to OUT.
+record() {
+    local out=$1 tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle "oracle/recorders/$2" > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "entries")' "$tmp"
+    mv "$tmp" "$out"
+    echo "written to $out"
+}
+
+stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.json stimulus_bundle.php; }
+
+case "${1:-}" in
+    stimulus-bundle) stimulus_bundle ;;
+    all) stimulus_bundle ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|all" >&2; exit 2 ;;
+esac
