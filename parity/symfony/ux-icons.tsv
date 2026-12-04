@@ -106,5 +106,5 @@ tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testR
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testIconSetPaths	pending	
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testInvalidSvgs	pending	
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testValidSvgs	pending	
-tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconIgnoreNotFound	pending	
-tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconResolvesAttributeValues	pending	
+tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconIgnoreNotFound	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconIgnoreNotFound
+tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconResolvesAttributeValues	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconResolvesAttributeValues

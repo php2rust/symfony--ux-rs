@@ -13,3 +13,4 @@ pub mod icon_registry_interface;
 pub mod icon_renderer;
 pub mod icon_renderer_interface;
 pub mod registry;
+pub mod twig;

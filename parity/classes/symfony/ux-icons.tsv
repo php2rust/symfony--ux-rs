@@ -26,6 +26,6 @@ src/Registry/ChainIconRegistry.php	ChainIconRegistry	24	ported	crates/ux-icons/s
 src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	pending	
 src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	pending	
 src/Twig/UXIconComponent.php	UXIconComponent	5	pending	
-src/Twig/UXIconExtension.php	UXIconExtension	12	pending	
-src/Twig/UXIconRuntime.php	UXIconRuntime	36	pending	
+src/Twig/UXIconExtension.php	UXIconExtension	12	ported	crates/ux-icons/src/twig/callables.rs crates/ux-icons/src/twig/ux_icon_extension.rs
+src/Twig/UXIconRuntime.php	UXIconRuntime	36	ported	crates/ux-icons/src/twig/ux_icon_runtime.rs
 src/UXIconsBundle.php	UXIconsBundle	9	pending	

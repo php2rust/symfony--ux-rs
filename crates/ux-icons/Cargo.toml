@@ -14,7 +14,9 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+psr-log = { workspace = true }
 twig = { workspace = true }
+twig-html-extra = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
