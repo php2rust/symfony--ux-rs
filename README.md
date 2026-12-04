@@ -19,7 +19,7 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-An unofficial Rust port of the [Symfony UX](https://github.com/symfony/ux) packages that symfony/demo installs, not started yet: one crate per package. The upstream revisions are recorded in `parity/packages.tsv`; the current scope of each is in its crate README: [StimulusBundle](crates/stimulus-bundle/README.md), [TwigComponent](crates/ux-twig-component/README.md), [LiveComponent](crates/ux-live-component/README.md) and [Icons](crates/ux-icons/README.md).
+An unofficial Rust port of the [Symfony UX](https://github.com/symfony/ux) packages that symfony/demo installs, one crate per package. StimulusBundle's Twig side is ported; the other packages are not started yet. The upstream revisions are recorded in `parity/packages.tsv`; the current scope of each is in its crate README: [StimulusBundle](crates/stimulus-bundle/README.md), [TwigComponent](crates/ux-twig-component/README.md), [LiveComponent](crates/ux-live-component/README.md) and [Icons](crates/ux-icons/README.md).
 
 ## Checks
 
