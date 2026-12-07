@@ -11,8 +11,7 @@ the local SVG and chain registries, and the `ux_icon` Twig function for
 templates compiled by
 [php2rust-twig](https://github.com/php2rust/twigphp--Twig-rs).
 `IconFactory` parses with php2rust-dom's `Dom\XMLDocument` subset
-(php2rust/compatibility-tools PR #34, pinned to its commit until it
-merges). The Iconify registry, the cache registry and the commands wait
+(php2rust/compatibility-tools PR #34). The Iconify registry, the cache registry and the commands wait
 for ports of symfony/http-client, symfony/cache and symfony/console.
 
 ## Contract

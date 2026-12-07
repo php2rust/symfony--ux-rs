@@ -562,7 +562,7 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=146d1f9d07a2446c0ba58a3c0dfd4ee0dff776b7#146d1f9d07a2446c0ba58a3c0dfd4ee0dff776b7"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=64cbfb7dc7e8d7896515d3ffd45498e2b7602402#64cbfb7dc7e8d7896515d3ffd45498e2b7602402"
 
 [[package]]
 name = "php2rust-iconv"
