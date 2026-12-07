@@ -14,10 +14,20 @@ resolver = "3"
 [workspace.dependencies]
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+# php2rust-dom's `Dom\XMLDocument` subset (IconFactory), from a later commit
+# (the merge of php2rust/compatibility-tools PR #34). It has no
+# dependencies, so it does not duplicate the crates above; move all the
+# compatibility-tools crates to one rev when php2rust-twig does.
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "64cbfb7dc7e8d7896515d3ffd45498e2b7602402" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
 # that uses the same compatibility-tools rev.
 twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b36bbb97b366205494762658dde05715d1caace8" }
+# twig/html-extra (`htmlAttrValue()`), from the same commit of
+# php2rust/twigphp--Twig-rs, for ux-icons' Twig runtime.
+twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b36bbb97b366205494762658dde05715d1caace8" }
+# psr/log (`LoggerInterface`), for ux-icons' Twig runtime.
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "1049c05dd431c53dfb1fa7fc688f2f3e66260bbf" }
 # Test crates.
 rstest = { version = "0.29.1", default-features = false }
 serde_json = "1.0.154"

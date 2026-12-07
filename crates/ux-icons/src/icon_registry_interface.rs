@@ -1,0 +1,17 @@
+//! Port of `Symfony\UX\Icons\IconRegistryInterface`.
+//!
+//! Upstream: symfony/ux-icons src/IconRegistryInterface.php
+
+use crate::exception::Error;
+use crate::icon::Icon;
+
+/// `IconRegistryInterface`.
+pub trait IconRegistryInterface {
+    /// `get($name)`.
+    ///
+    /// # Errors
+    ///
+    /// `IconNotFoundException` when the registry has no such icon, and
+    /// what reading the icon throws.
+    fn get(&self, name: &str) -> Result<Icon, Error>;
+}

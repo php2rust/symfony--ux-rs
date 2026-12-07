@@ -1,0 +1,54 @@
+//! The tests, built as one binary: each `tests/*.rs` file is a module;
+//! the shared helpers are here.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code; a panic is a test failure, and test names are PHPUnit's"
+)]
+
+mod icon_factory_test;
+mod icon_renderer_test;
+mod icon_test;
+mod in_memory_icon_registry_test;
+mod local_svg_icon_registry_test;
+mod util;
+mod ux_icon_runtime_test;
+
+use std::path::PathBuf;
+
+use php_value::{Key, PhpArray, Value};
+
+/// A PHP array with string keys and string values.
+fn strings(pairs: &[(&str, &str)]) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (k, v) in pairs {
+        array.insert(*k, Value::from(*v));
+    }
+    array
+}
+
+/// A PHP array with string keys.
+fn array(pairs: Vec<(&str, Value)>) -> PhpArray {
+    let mut array = PhpArray::new();
+    for (k, v) in pairs {
+        array.insert(k, v);
+    }
+    array
+}
+
+/// A PHP array's entries, in order, for `assertSame()` on arrays.
+fn pairs(array: &PhpArray) -> Vec<(Key, Value)> {
+    array.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+}
+
+/// A file or directory under `tests/fixtures` (upstream's
+/// `tests/Fixtures`).
+fn fixture(path: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(path)
+}

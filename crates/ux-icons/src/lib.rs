@@ -1,8 +1,17 @@
-//! Port of symfony/ux-icons v3.6.0. Nothing is ported yet; see README.md for the
-//! contract.
+//! Port of symfony/ux-icons v3.6.0: icons, their rendering and the local
+//! registries. See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: none
 
 #![forbid(unsafe_code)]
+
+pub mod exception;
+pub mod icon;
+pub mod icon_factory;
+pub mod icon_registry_interface;
+pub mod icon_renderer;
+pub mod icon_renderer_interface;
+pub mod registry;
+pub mod twig;
