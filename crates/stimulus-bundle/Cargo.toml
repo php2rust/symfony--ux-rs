@@ -5,6 +5,26 @@ edition = "2024"
 license = "MIT"
 publish = false
 description = "Port of symfony/stimulus-bundle"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+twig = { workspace = true }
+
+[build-dependencies]
+php-value = { workspace = true }
+serde_json = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
 
 [lints]
 workspace = true
