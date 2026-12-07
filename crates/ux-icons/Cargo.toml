@@ -13,6 +13,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+php-dom = { workspace = true }
+php-pcre = { workspace = true }
 php-value = { workspace = true }
 psr-log = { workspace = true }
 twig = { workspace = true }

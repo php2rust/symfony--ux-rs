@@ -34,13 +34,13 @@ tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testIsOptional	pending
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpCachesFoundIcons	pending	
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpIgnoresFailures	pending	
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpKeepsCachedIcons	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsGivenAttributes	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsSafeContentVerbatim	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodySanitizes	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyThrowsOnInvalidSvg	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileReadsValidSvg	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesMaliciousIcon	pending	
-tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileThrowsOnInvalidSvg	pending	
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsGivenAttributes	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyKeepsGivenAttributes
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsSafeContentVerbatim	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyKeepsSafeContentVerbatim
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodySanitizes	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodySanitizes
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyThrowsOnInvalidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyThrowsOnInvalidSvg
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileReadsValidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileReadsValidSvg
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesMaliciousIcon	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileSanitizesMaliciousIcon
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileThrowsOnInvalidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileThrowsOnInvalidSvg
 tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIcon	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIcon
 tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes
 tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconRendersTheSameIconOnlyOnceUntilReset	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconRendersTheSameIconOnlyOnceUntilReset
@@ -103,8 +103,8 @@ tests/Unit/Registry/IconifyOnDemandRegistryTest.php	IconifyOnDemandRegistryTest:
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryConstructor	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryConstructor
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryReplaceIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryReplaceIcon
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryThrowsExceptionOnUnknownIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryThrowsExceptionOnUnknownIcon
-tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testIconSetPaths	pending	
-tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testInvalidSvgs	pending	
-tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testValidSvgs	pending	
+tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testIconSetPaths	ported	crates/ux-icons/tests/local_svg_icon_registry_test.rs::testIconSetPaths
+tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testInvalidSvgs	ported	crates/ux-icons/tests/local_svg_icon_registry_test.rs::testInvalidSvgs
+tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testValidSvgs	ported	crates/ux-icons/tests/local_svg_icon_registry_test.rs::testValidSvgs
 tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconIgnoreNotFound	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconIgnoreNotFound
 tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconResolvesAttributeValues	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconResolvesAttributeValues

@@ -14,6 +14,10 @@ resolver = "3"
 [workspace.dependencies]
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+# php2rust-dom's `Dom\XMLDocument` subset (IconFactory), from the commit of
+# php2rust/compatibility-tools PR #34 until it merges. It has no
+# dependencies, so it does not duplicate the crates above.
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "146d1f9d07a2446c0ba58a3c0dfd4ee0dff776b7" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
 # that uses the same compatibility-tools rev.

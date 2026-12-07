@@ -14,7 +14,7 @@ src/Finder/ChainIconFinder.php	ChainIconFinder	21	pending
 src/Finder/TemplateIconFinder.php	TemplateIconFinder	54	pending	
 src/Icon.php	Icon	85	ported	crates/ux-icons/src/icon.rs
 src/IconCacheWarmer.php	IconCacheWarmer	40	pending	
-src/IconFactory.php	IconFactory	145	pending	
+src/IconFactory.php	IconFactory	145	ported	crates/ux-icons/src/icon_factory.rs
 src/IconFinderInterface.php	IconFinderInterface	5	pending	
 src/IconRegistryInterface.php	IconRegistryInterface	6	ported	crates/ux-icons/src/icon_registry_interface.rs
 src/IconRenderer.php	IconRenderer	84	ported	crates/ux-icons/src/icon_renderer.rs
@@ -24,7 +24,7 @@ src/Registry/AutoLockIconRegistry.php	AutoLockIconRegistry	23	pending
 src/Registry/CacheIconRegistry.php	CacheIconRegistry	31	pending	
 src/Registry/ChainIconRegistry.php	ChainIconRegistry	24	ported	crates/ux-icons/src/registry/chain_icon_registry.rs
 src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	pending	
-src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	pending	
+src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	ported	crates/ux-icons/src/registry/local_svg_icon_registry.rs
 src/Twig/UXIconComponent.php	UXIconComponent	5	pending	
 src/Twig/UXIconExtension.php	UXIconExtension	12	ported	crates/ux-icons/src/twig/callables.rs crates/ux-icons/src/twig/ux_icon_extension.rs
 src/Twig/UXIconRuntime.php	UXIconRuntime	36	ported	crates/ux-icons/src/twig/ux_icon_runtime.rs

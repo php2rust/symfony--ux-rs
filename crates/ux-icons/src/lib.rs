@@ -9,6 +9,7 @@
 
 pub mod exception;
 pub mod icon;
+pub mod icon_factory;
 pub mod icon_registry_interface;
 pub mod icon_renderer;
 pub mod icon_renderer_interface;

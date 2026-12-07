@@ -10,13 +10,17 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod icon_factory_test;
 mod icon_renderer_test;
 mod icon_test;
 mod in_memory_icon_registry_test;
+mod local_svg_icon_registry_test;
 mod util;
 mod ux_icon_runtime_test;
 
-use php_value::{PhpArray, Value};
+use std::path::PathBuf;
+
+use php_value::{Key, PhpArray, Value};
 
 /// A PHP array with string keys and string values.
 fn strings(pairs: &[(&str, &str)]) -> PhpArray {
@@ -34,4 +38,17 @@ fn array(pairs: Vec<(&str, Value)>) -> PhpArray {
         array.insert(k, v);
     }
     array
+}
+
+/// A PHP array's entries, in order, for `assertSame()` on arrays.
+fn pairs(array: &PhpArray) -> Vec<(Key, Value)> {
+    array.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
+}
+
+/// A file or directory under `tests/fixtures` (upstream's
+/// `tests/Fixtures`).
+fn fixture(path: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(path)
 }
