@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use php_value::value::new_object;
-use php_value::{PhpArray, PhpObject, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use psr_container::{ContainerInterface, Throwable};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_property_access::PropertyAccess;
@@ -49,9 +49,12 @@ mod generated {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }
 
+/// The kernel's environment (`self::bootKernel(['environment' => ...])`).
+const TEST: &str = "test";
+
 /// The `twig_component.defaults` of the kernel, as the bundle's
 /// configuration normalizes them.
-fn component_defaults() -> PhpArray {
+fn component_defaults(environment: &str) -> PhpArray {
     let mut defaults = PhpArray::new();
     let mut fixtures = PhpArray::new();
     fixtures.insert("template_directory", Value::from("components/"));
@@ -59,14 +62,33 @@ fn component_defaults() -> PhpArray {
     defaults.insert(fixture_components::NS, Value::Array(fixtures));
     let mut acme = PhpArray::new();
     acme.insert("name_prefix", Value::from("AcmePrefix"));
-    acme.insert("template_directory", Value::from("acme_components"));
+    acme.insert(
+        "template_directory",
+        Value::from(if environment == "no_template_directory" {
+            // the configuration's default
+            "components"
+        } else {
+            "acme_components"
+        }),
+    );
     defaults.insert(fixture_components::ACME_NS, Value::Array(acme));
     defaults
 }
 
+/// A `ComponentB` service with an explicit `twig.component` tag, which
+/// autoconfiguration follows with the tag of `#[AsTwigComponent]`.
+fn component_b_service(id: &str, tag: PhpArray) -> TaggedComponent {
+    let mut service =
+        TaggedComponent::autoconfigured((*fixture_components::COMPONENT_B.class).clone());
+    id.clone_into(&mut service.id);
+    service.tags.insert(0, tag);
+    service
+}
+
 /// The `twig.component` services of the kernel: the autoconfigured
-/// fixture classes, then `component_b` and `component_d`.
-fn services() -> Vec<TaggedComponent> {
+/// fixture classes, then `component_b` and `component_d`, then those of
+/// the `missing_key` and `missing_key_with_collision` environments.
+fn services(environment: &str) -> Vec<TaggedComponent> {
     let mut services: Vec<TaggedComponent> = fixture_components::ALL
         .iter()
         .map(|spec| TaggedComponent::autoconfigured((*spec.class).clone()))
@@ -85,6 +107,18 @@ fn services() -> Vec<TaggedComponent> {
     d.tags.insert(0, tag);
     services.push(d);
 
+    if environment == "missing_key" {
+        services.push(component_b_service("missing_key", PhpArray::new()));
+    }
+
+    if environment == "missing_key_with_collision" {
+        let mut tag = PhpArray::new();
+        tag.insert("key", Value::from("ComponentB"));
+        services.push(component_b_service("component_b_1", tag));
+        // this will try to reuse the same ComponentB name
+        services.push(component_b_service("component_b_2", PhpArray::new()));
+    }
+
     services
 }
 
@@ -98,7 +132,9 @@ impl Container {
     fn spec(&self, id: &[u8]) -> Option<&'static fixture_components::Spec> {
         let (_, service) = self.references.iter().find(|(name, _)| name == id)?;
         match service.as_str() {
-            "component_b" | "component_d" => Some(&fixture_components::COMPONENT_B),
+            "component_b" | "component_d" | "missing_key" | "component_b_1" | "component_b_2" => {
+                Some(&fixture_components::COMPONENT_B)
+            }
             class => fixture_components::by_class(class),
         }
     }
@@ -150,9 +186,24 @@ impl Loader for FixtureLoader {
 
 /// The `ux.twig_component.component_factory` service.
 pub fn component_factory() -> ComponentFactory {
-    let registry = twig_component_pass::process(&services(), &component_defaults()).unwrap();
-    ComponentFactory::new(
-        Box::new(ComponentTemplateFinder::new(FixtureLoader, "components")),
+    component_factory_for(TEST).unwrap()
+}
+
+/// The `ux.twig_component.component_factory` service of a kernel
+/// environment, or the error of the container's compilation.
+fn component_factory_for(environment: &str) -> Result<ComponentFactory, Thrown> {
+    let registry =
+        twig_component_pass::process(&services(environment), &component_defaults(environment))?;
+    let anonymous_template_directory = if environment == "anonymous_directory" {
+        "anonymous"
+    } else {
+        "components"
+    };
+    Ok(ComponentFactory::new(
+        Box::new(ComponentTemplateFinder::new(
+            FixtureLoader,
+            anonymous_template_directory,
+        )),
         Box::new(Container {
             references: registry.references,
         }),
@@ -161,7 +212,7 @@ pub fn component_factory() -> ComponentFactory {
         registry.config,
         registry.class_map,
         EscaperRuntime::new(b"UTF-8"),
-    )
+    ))
 }
 
 /// A booted kernel, for the tests that use
@@ -174,10 +225,16 @@ pub struct Kernel {
 impl Kernel {
     /// `self::bootKernel()`.
     pub fn boot() -> Self {
-        Self {
-            factory: component_factory(),
+        Self::try_boot(TEST).unwrap()
+    }
+
+    /// `self::bootKernel(['environment' => $environment])`, or the error
+    /// of the container's compilation.
+    pub fn try_boot(environment: &str) -> Result<Self, Thrown> {
+        Ok(Self {
+            factory: component_factory_for(environment)?,
             twig: twig(),
-        }
+        })
     }
 }
 

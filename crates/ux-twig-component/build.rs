@@ -5,7 +5,8 @@
 //! `ComponentExtension` callables and tags and the `ComponentLexer`, as
 //! the bundle sets them up; a template that does not compile gives its
 //! error when it is loaded. The templates the tests give `createTemplate()`
-//! (`tests/fixtures/create_template.json`) are compiled with them.
+//! (`tests/fixtures/create_template.json`) are compiled with them, and
+//! so are the templates of the fixture `AcmeBundle`, as `@Acme/...`.
 //!
 //! Upstream: none
 
@@ -111,8 +112,15 @@ fn main() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/create_template.json");
     println!("cargo:rerun-if-changed={}", strings_file.display());
 
+    // AcmeBundle's templates, in the `@Acme` namespace (the bundle's
+    // `templates/` directory)
+    let acme =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bundle/AcmeBundle/templates");
+    println!("cargo:rerun-if-changed={}", acme.display());
+
     let mut sources = Vec::new();
     templates(&dir, "", &mut sources);
+    templates(&acme, "@Acme/", &mut sources);
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&strings_file).unwrap()).unwrap();
     let strings: Vec<(Option<Vec<u8>>, Vec<u8>)> = json["templates"]

@@ -21,6 +21,7 @@ mod computed_properties_proxy_test;
 mod dynamic_template_test;
 mod embedded_component_test;
 mod fixture_components;
+mod integration_component_factory_test;
 mod interacts_with_twig_components_test;
 mod kernel;
 mod provide_inject_test;

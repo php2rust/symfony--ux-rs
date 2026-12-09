@@ -86,7 +86,7 @@ impl PhpObject for Stringable {
     }
 }
 
-fn stringable(text: &'static str) -> Value {
+pub fn stringable(text: &'static str) -> Value {
     Value::new_object(Stringable(text))
 }
 
