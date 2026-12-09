@@ -7,7 +7,7 @@
 
 use php_value::object::StdClass;
 use php_value::value::new_object;
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use rstest::rstest;
 
 use crate::kernel::{render, render_template, render_with};
@@ -752,4 +752,149 @@ fn testRenderingHtmlSyntaxComponentWithNestedAttributes() {
         "<main class=\"foo\" @class=\"vex\">\n    <div class=\"bar\">\n        <span class=\"baz\">\n            <div class=\"foo\" @class=\"qux\"/>\n\n        </span>\n    </div>\n</main>",
         output.trim()
     );
+}
+
+/// `Symfony\UX\TwigComponent\Tests\Fixtures\User`: two private readonly
+/// properties and their getters.
+#[derive(Debug)]
+struct User {
+    name: &'static str,
+    email: &'static str,
+}
+
+impl User {
+    const CLASS: &'static str = "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\User";
+}
+
+impl PhpObject for User {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    /// `(array) $user`: the private properties' mangled names.
+    fn properties(&self) -> PhpArray {
+        let mut properties = PhpArray::new();
+        properties.insert(
+            format!("\0{}\0name", Self::CLASS).as_str(),
+            Value::from(self.name),
+        );
+        properties.insert(
+            format!("\0{}\0email", Self::CLASS).as_str(),
+            Value::from(self.email),
+        );
+        properties
+    }
+
+    fn property(&self, _name: &[u8]) -> Option<Value> {
+        None
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec![
+            "__construct".to_owned(),
+            "getName".to_owned(),
+            "getEmail".to_owned(),
+        ]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        match name.to_ascii_lowercase().as_str() {
+            "getname" => Some(Ok(Value::from(self.name))),
+            "getemail" => Some(Ok(Value::from(self.email))),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn testRenderAnonymousComponentWithNonScalarProps() {
+    let user = User {
+        name: "Fabien",
+        email: "test@test.com",
+    };
+
+    let mut context = PhpArray::new();
+    context.insert("user", Value::Object(new_object(user)));
+    let output = render_with("anonymous_component_none_scalar_prop.html.twig", context).unwrap();
+
+    assert!(output.contains("class=\"foo\""));
+    assert!(output.contains("Fabien"));
+    assert!(output.contains("test@test.com"));
+    assert!(output.contains("class variable defined? no"));
+}
+
+#[test]
+fn testRenderComponentTagWithNullsafeProps() {
+    let mut city = PhpArray::new();
+    city.insert("organisation", Value::Null);
+
+    let mut item = PhpArray::new();
+    item.insert("city", StdClass::object(city));
+    item.insert("title", Value::from("Title"));
+
+    let mut context = PhpArray::new();
+    context.insert("item", StdClass::object(item));
+    let output = render_with("anonymous_component_nullsafe_props.html.twig", context).unwrap();
+
+    assert_eq!(3, output.matches("- Title").count());
+}
+
+#[test]
+fn testComponentWithPropsFromTemplateAndClass() {
+    let output = render("component_with_props_from_template_and_class.html.twig").unwrap();
+
+    assert!(output.contains("data-color='success'"));
+    assert!(output.contains("data-size='lg'"));
+    assert!(output.contains("Congrats !"));
+}
+
+#[test]
+fn testDefaultsWithMergeableFilter() {
+    let output = render("mergeable_tokens.html.twig").unwrap();
+
+    // "data-foo" is not one of the special (class/data-controller/data-action) keys:
+    // without the MergeableInterface routing the caller value would simply override the
+    // default ("c"). Getting the merged "a b c" proves the protocol runs for any key,
+    // across the full component render.
+    assert!(output.contains("data-foo=\"a b c\""), "{output}");
+}
+
+#[test]
+fn testHigherOrderComponentWithAttributeDefaults() {
+    let output = render("higher_order_component.html.twig").unwrap();
+
+    // Test base Modal component
+    assert!(output.contains("<div class=\"modal\">"));
+    assert!(output.contains("Simple modal content"));
+
+    // Test Modal:Confirm adds confirmation buttons with default text and default class
+    assert!(output.contains("Are you sure you want to delete this item?"));
+    assert!(output.contains("<button type=\"button\" class=\"btn-secondary\">Cancel</button>"));
+    assert!(output.contains("<button type=\"submit\" class=\"btn-primary\">Confirm</button>"));
+    assert!(output.contains("<div class=\"modal modal-confirm\">"));
+
+    // Test Modal:Confirm with custom button text
+    assert!(output.contains("This action cannot be undone."));
+    assert!(
+        output.contains("<button type=\"button\" class=\"btn-secondary\">No, keep it</button>")
+    );
+    assert!(
+        output.contains("<button type=\"submit\" class=\"btn-primary\">Yes, delete it</button>")
+    );
+
+    // Test Modal:Confirm passes attributes through to base Modal
+    assert!(output.contains("data-controller=\"modal\""));
+    assert!(output.contains("id=\"delete-modal\""));
+    assert!(output.contains("Confirm deletion?"));
+}
+
+#[test]
+fn testPropsWithHtmlAttrMergeFilter() {
+    let output = render("html_attr_merge.html.twig").unwrap();
+
+    assert!(output.contains("class=\"primary\""), "{output}");
+    assert!(output.contains("data-action=\"click-&gt;dialog#open mouseenter-&gt;tooltip#show mouseleave-&gt;tooltip#hide focus-&gt;tooltip#show blur-&gt;tooltip#hide\""));
+    // When no HTML Attr Type has been defined, the very last takes precedence
+    assert!(output.contains("data-no-html-attr-type=\"trigger\""));
+    assert!(output.contains("data-html-attr-type-cst=\"dialog, trigger\""));
 }

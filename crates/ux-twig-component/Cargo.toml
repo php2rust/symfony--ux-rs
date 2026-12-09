@@ -27,6 +27,7 @@ twig-html-extra = { workspace = true }
 [build-dependencies]
 serde_json = { workspace = true }
 twig = { workspace = true }
+twig-html-extra = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }

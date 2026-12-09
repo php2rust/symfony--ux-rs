@@ -26,6 +26,7 @@ use std::{env, fs};
 
 use ::twig::extension::Extension;
 use ::twig::{Environment, EnvironmentOptions, compiler};
+use twig_html_extra::extension::HtmlExtension;
 
 #[path = "src/twig/callables.rs"]
 mod callables;
@@ -40,6 +41,8 @@ mod component_node;
 #[path = "src/twig/component_token_parser.rs"]
 #[expect(dead_code, reason = "the build script only compiles templates")]
 mod component_token_parser;
+#[path = "tests/mergeable_extension.rs"]
+mod mergeable_extension;
 #[path = "src/twig/props_node.rs"]
 #[expect(dead_code, reason = "the build script only compiles templates")]
 mod props_node;
@@ -88,9 +91,12 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
 )]
 fn environment() -> Environment {
-    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(
-        twig::component_extension::ComponentExtension::default(),
-    )];
+    // TwigExtraBundle's HtmlExtension, as the test kernel registers it
+    let extensions: Vec<Rc<dyn Extension>> = vec![
+        Rc::new(twig::component_extension::ComponentExtension::default()),
+        Rc::new(HtmlExtension::default()),
+        Rc::new(mergeable_extension::MergeableExtension),
+    ];
     let options = EnvironmentOptions {
         debug: true,
         strict_variables: true,
