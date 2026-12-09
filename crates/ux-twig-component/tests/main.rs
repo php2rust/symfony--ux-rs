@@ -11,5 +11,6 @@
 
 mod component_attributes_test;
 mod component_lexer_test;
+mod component_stack_test;
 mod component_template_finder_test;
 mod twig_pre_lexer_test;
