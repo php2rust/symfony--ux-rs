@@ -1,0 +1,121 @@
+//! The `Symfony\UX\LiveComponent\Attribute` namespace: PHP attributes as
+//! data. [`LiveComponentClass`] is a class with the attributes of its
+//! methods, which is what upstream reads with reflection.
+//!
+//! Upstream: none
+
+pub mod as_live_component;
+pub mod live_action;
+pub mod live_listener;
+pub mod live_prop;
+pub mod post_hydrate;
+pub mod pre_dehydrate;
+pub mod pre_re_render;
+
+use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
+
+use crate::attribute::live_listener::LiveListener;
+use crate::attribute::post_hydrate::PostHydrate;
+use crate::attribute::pre_dehydrate::PreDehydrate;
+use crate::attribute::pre_re_render::PreReRender;
+
+/// An attribute on a method.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MethodAttribute {
+    /// `#[LiveAction]`.
+    LiveAction,
+    /// `#[LiveListener(...)]` (a `LiveAction` too).
+    LiveListener(LiveListener),
+    /// `#[PostHydrate(...)]`.
+    PostHydrate(PostHydrate),
+    /// `#[PreDehydrate(...)]`.
+    PreDehydrate(PreDehydrate),
+    /// `#[PreReRender(...)]`.
+    PreReRender(PreReRender),
+}
+
+/// A class and the attributes of its methods, inherited ones included.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LiveComponentClass {
+    /// What `ReflectionClass` sees.
+    pub info: ClassInfo,
+    /// Each method's attributes, in declaration order.
+    pub method_attributes: Vec<(String, MethodAttribute)>,
+}
+
+impl LiveComponentClass {
+    /// A class with no method attribute.
+    #[must_use]
+    pub const fn new(info: ClassInfo) -> Self {
+        Self {
+            info,
+            method_attributes: Vec::new(),
+        }
+    }
+
+    /// The class as a child of `parent`: its methods and their attributes
+    /// are inherited, unless the class declares the method again.
+    #[must_use]
+    pub fn extends(mut self, parent: &Self) -> Self {
+        let declared: Vec<String> = self.info.methods.iter().map(|m| m.name.clone()).collect();
+        self.info = self.info.extends(&parent.info);
+        for (method, attribute) in &parent.method_attributes {
+            if !declared.iter().any(|d| d.eq_ignore_ascii_case(method)) {
+                self.method_attributes
+                    .push((method.clone(), attribute.clone()));
+            }
+        }
+        self
+    }
+
+    /// With `attribute` on `method`.
+    #[must_use]
+    pub fn with(mut self, method: &str, attribute: MethodAttribute) -> Self {
+        self.method_attributes.push((method.to_owned(), attribute));
+        self
+    }
+
+    /// `$method->getAttributes()`: the attributes of a method.
+    pub fn attributes_of<'a>(
+        &'a self,
+        method: &'a str,
+    ) -> impl Iterator<Item = &'a MethodAttribute> {
+        self.method_attributes
+            .iter()
+            .filter(move |(m, _)| m.eq_ignore_ascii_case(method))
+            .map(|(_, attribute)| attribute)
+    }
+
+    /// `AsTwigComponent::attributeMethodsFor($attribute, $component)`:
+    /// the public methods with an attribute that `matches`
+    /// (`\ReflectionAttribute::IS_INSTANCEOF`).
+    pub fn attribute_methods_for(
+        &self,
+        matches: impl Fn(&MethodAttribute) -> bool,
+    ) -> Vec<&MethodInfo> {
+        self.info
+            .methods
+            .iter()
+            .filter(|method| method.visibility == Visibility::Public)
+            .filter(|method| self.attributes_of(&method.name).any(&matches))
+            .collect()
+    }
+
+    /// `AsTwigComponent::attributeMethodsByPriorityFor($component,
+    /// $attributeClass)`: sorted by the first attribute's priority with
+    /// `usort()` (stable, ascending), then reversed.
+    pub fn attribute_methods_by_priority_for(
+        &self,
+        priority: impl Fn(&MethodAttribute) -> Option<i64>,
+    ) -> Vec<&MethodInfo> {
+        let priority_of = |method: &MethodInfo| {
+            self.attributes_of(&method.name)
+                .find_map(&priority)
+                .unwrap_or_default()
+        };
+        let mut methods = self.attribute_methods_for(|a| priority(a).is_some());
+        methods.sort_by_key(|method| priority_of(method));
+        methods.reverse();
+        methods
+    }
+}
