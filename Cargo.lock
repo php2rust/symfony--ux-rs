@@ -1025,6 +1025,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-dependency-injection"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
+dependencies = [
+ "php2rust-symfony-deprecation-contracts 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770)",
+ "php2rust-value",
+ "psr-container",
+ "symfony-config",
+ "symfony-dotenv",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770)",
+ "symfony-yaml",
+]
+
+[[package]]
+name = "symfony-dotenv"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
+dependencies = [
+ "php2rust-value",
+]
+
+[[package]]
 name = "symfony-event-dispatcher"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
@@ -1154,8 +1176,11 @@ dependencies = [
  "rstest",
  "serde_json",
  "symfony-cache",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770)",
  "symfony-property-access",
  "symfony-stimulus-bundle",
 ]
@@ -1166,6 +1191,15 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
 dependencies = [
  "php2rust-value",
+]
+
+[[package]]
+name = "symfony-yaml"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
+dependencies = [
+ "php2rust-value",
+ "regex",
 ]
 
 [[package]]

@@ -23,9 +23,27 @@ pub mod component_stack;
 pub mod component_template_finder;
 pub mod component_template_finder_interface;
 pub mod computed_properties_proxy;
+pub mod config;
 pub mod dependency_injection;
 pub mod event;
 pub mod event_listener;
 pub mod mounted_component;
 pub mod test;
 pub mod twig;
+
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+
+/// Adds this package's classes that the container asks about to `registry`,
+/// as PHP's autoloader knows them.
+///
+/// It is `ComponentAttributes`, whose class name `TwigComponentExtension`
+/// uses as a service id; `ResolveClassPass` checks that the class exists.
+/// A class the registry already has keeps its metadata.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    if registry.class(component_attributes::CLASS).is_none() {
+        registry.add_class(
+            ClassMetadata::class(component_attributes::CLASS)
+                .with_file("vendor://symfony/ux-twig-component/src/ComponentAttributes.php"),
+        );
+    }
+}
