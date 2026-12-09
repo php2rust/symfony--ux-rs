@@ -4,8 +4,14 @@ Private workspace crate: a port of `symfony/ux-twig-component` v3.6.0 (`2af0f266
 symfony/demo. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
-Nothing is ported yet. Each PHP file ported adds a row here; nothing
-outside this table is claimed.
+The `<twig:...>` syntax is ported: `TwigPreLexer` rewrites it into Twig
+tags, and `ComponentLexer` runs it before the Twig lexer of
+[php2rust-twig](https://github.com/php2rust/twigphp--Twig-rs) (its
+`LexerOverride` and `Environment::set_lexer()`, PR #99). The tags, nodes
+and runtime wait for the component classes, which need a port of
+symfony/property-access. Nothing outside this table is claimed.
 
 | Contract | Source | Evidence |
 |---|---|---|
+| `TwigPreLexer`: `preLexComponents()` (components with static, dynamic, spread and boolean attributes, `<twig:block>`, the default `content` block, `<twig:component is/:is>`, verbatim, comments, Twig expressions and tags copied as they are, `\r\n`, the `SyntaxError` texts and lines) | `src/Twig/TwigPreLexer.php` | TwigPreLexerTest (2 tests, 116 provider cases) |
+| `ComponentLexer`: `tokenize()` on the pre-lexed source, under the template's name and path | `src/Twig/ComponentLexer.php` | 10 templates (ComponentLexerTest's and edge cases) tokenized by PHP 8.4.27 with twig/twig v3.30.0 |

@@ -2,6 +2,7 @@
 # Record vectors from real PHP (the oracle) for the Rust tests.
 #
 #   scripts/record.sh stimulus-bundle  crates/stimulus-bundle/tests/data/stimulus_bundle.json
+#   scripts/record.sh twig-component-lexer  crates/ux-twig-component/tests/data/component_lexer.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -34,9 +35,11 @@ record() {
 }
 
 stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.json stimulus_bundle.php; }
+twig_component_lexer() { record crates/ux-twig-component/tests/data/component_lexer.json twig_component_lexer.php; }
 
 case "${1:-}" in
     stimulus-bundle) stimulus_bundle ;;
-    all) stimulus_bundle ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|all" >&2; exit 2 ;;
+    twig-component-lexer) twig_component_lexer ;;
+    all) stimulus_bundle; twig_component_lexer ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|all" >&2; exit 2 ;;
 esac
