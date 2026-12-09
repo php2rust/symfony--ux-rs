@@ -65,6 +65,8 @@ crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs	s
 crates/ux-live-component/src/live_responder.rs	symfony/ux-live-component	src/LiveResponder.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_response.rs	symfony/ux-live-component	src/LiveResponse.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/metadata/url_mapping.rs	symfony/ux-live-component	src/Metadata/UrlMapping.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/twig/template_cache_warmer.rs	symfony/ux-live-component	src/Twig/TemplateCacheWarmer.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/twig/template_map.rs	symfony/ux-live-component	src/Twig/TemplateMap.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/dehydrated_props.rs	symfony/ux-live-component	src/Util/DehydratedProps.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/json_util.rs	symfony/ux-live-component	src/Util/JsonUtil.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/live_attributes_collection.rs	symfony/ux-live-component	src/Util/LiveAttributesCollection.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -80,6 +82,7 @@ crates/ux-live-component/tests/live_prop_test.rs	symfony/ux-live-component	tests
 crates/ux-live-component/tests/live_responder_test.rs	symfony/ux-live-component	tests/Unit/LiveResponderTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_response_test.rs	symfony/ux-live-component	tests/Unit/LiveResponseTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/model_binding_parser_test.rs	symfony/ux-live-component	tests/Unit/Util/ModelBindingParserTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/template_cache_warmer_test.rs	symfony/ux-live-component	tests/Unit/Twig/TemplateCacheWarmerTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-twig-component/src/anonymous_component.rs	symfony/ux-twig-component	src/AnonymousComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/attribute/as_twig_component.rs	symfony/ux-twig-component	src/Attribute/AsTwigComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/attribute/expose_in_template.rs	symfony/ux-twig-component	src/Attribute/ExposeInTemplate.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
