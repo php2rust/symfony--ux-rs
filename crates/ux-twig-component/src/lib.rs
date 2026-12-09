@@ -8,4 +8,6 @@
 
 #![forbid(unsafe_code)]
 
+pub mod component_template_finder;
+pub mod component_template_finder_interface;
 pub mod twig;

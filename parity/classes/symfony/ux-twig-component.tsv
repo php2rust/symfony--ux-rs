@@ -17,8 +17,8 @@ src/ComponentProperties.php	ComponentProperties	94	pending
 src/ComponentRenderer.php	ComponentRenderer	106	pending	
 src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
 src/ComponentStack.php	ComponentStack	34	pending	
-src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	pending	
-src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	pending	
+src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
+src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
 src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	pending	
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	pending	
