@@ -1,5 +1,5 @@
 {
- "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php, Twig/ComponentParserTest.php): [name, template]; build.rs compiles them.",
+ "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php, Twig/ComponentParserTest.php) and the templates of InteractsWithTwigComponents::renderTwigComponent() in its tests (DynamicTemplateTest.php, Test/InteractsWithTwigComponentsTest.php): [name, template]; build.rs compiles them.",
  "templates": [
   [
    null,
@@ -260,6 +260,18 @@
   [
    null,
    "{% component prefix ~ i %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{{ component(name, data) }}"
+  ],
+  [
+   null,
+   "{% component \"WithSlots\" with data %}{% block slot1 %}{{ blocks.slot1|raw }}{% endblock %}{% block slot2 %}{{ blocks.slot2|raw }}{% endblock %}{% block content %}{{ blocks.content|raw }}{% endblock %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component \"Symfony\\\\UX\\\\TwigComponent\\\\Tests\\\\Fixtures\\\\Component\\\\WithSlots\" with data %}{% block slot1 %}{{ blocks.slot1|raw }}{% endblock %}{% block slot2 %}{{ blocks.slot2|raw }}{% endblock %}{% block content %}{{ blocks.content|raw }}{% endblock %}{% endcomponent %}"
   ]
  ]
 }

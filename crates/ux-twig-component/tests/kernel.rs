@@ -27,6 +27,7 @@ use symfony_ux_twig_component::component_template_finder::ComponentTemplateFinde
 use symfony_ux_twig_component::dependency_injection::compiler::twig_component_pass::{
     self, TaggedComponent,
 };
+use symfony_ux_twig_component::test::interacts_with_twig_components::InteractsWithTwigComponents;
 use symfony_ux_twig_component::twig::component_extension::ComponentExtension;
 use symfony_ux_twig_component::twig::component_runtime::{self, ComponentRuntime};
 use symfony_ux_twig_component::twig::twig_environment_configurator;
@@ -147,11 +148,10 @@ impl Loader for FixtureLoader {
     }
 }
 
-/// The `ux.twig_component.component_renderer` service and its
-/// dependencies.
-fn renderer() -> ComponentRenderer {
+/// The `ux.twig_component.component_factory` service.
+pub fn component_factory() -> ComponentFactory {
     let registry = twig_component_pass::process(&services(), &component_defaults()).unwrap();
-    let factory = ComponentFactory::new(
+    ComponentFactory::new(
         Box::new(ComponentTemplateFinder::new(FixtureLoader, "components")),
         Box::new(Container {
             references: registry.references,
@@ -161,7 +161,40 @@ fn renderer() -> ComponentRenderer {
         registry.config,
         registry.class_map,
         EscaperRuntime::new(b"UTF-8"),
-    );
+    )
+}
+
+/// A booted kernel, for the tests that use
+/// `InteractsWithTwigComponents`.
+pub struct Kernel {
+    factory: ComponentFactory,
+    twig: Environment,
+}
+
+impl Kernel {
+    /// `self::bootKernel()`.
+    pub fn boot() -> Self {
+        Self {
+            factory: component_factory(),
+            twig: twig(),
+        }
+    }
+}
+
+impl InteractsWithTwigComponents for Kernel {
+    fn component_factory(&self) -> &ComponentFactory {
+        &self.factory
+    }
+
+    fn twig(&self) -> &Environment {
+        &self.twig
+    }
+}
+
+/// The `ux.twig_component.component_renderer` service and its
+/// dependencies.
+fn renderer() -> ComponentRenderer {
+    let factory = component_factory();
     let properties = ComponentProperties::new(
         Box::new(PropertyAccess::create_property_accessor()),
         fixture_components::ALL
