@@ -30,9 +30,11 @@ crates/ux-icons/src/icon_finder_interface.rs	symfony/ux-icons	src/IconFinderInte
 crates/ux-icons/src/icon_registry_interface.rs	symfony/ux-icons	src/IconRegistryInterface.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/icon_renderer.rs	symfony/ux-icons	src/IconRenderer.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/icon_renderer_interface.rs	symfony/ux-icons	src/IconRendererInterface.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/iconify.rs	symfony/ux-icons	src/Iconify.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/registry/auto_lock_icon_registry.rs	symfony/ux-icons	src/Registry/AutoLockIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/registry/cache_icon_registry.rs	symfony/ux-icons	src/Registry/CacheIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/registry/chain_icon_registry.rs	symfony/ux-icons	src/Registry/ChainIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/registry/iconify_on_demand_registry.rs	symfony/ux-icons	src/Registry/IconifyOnDemandRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/registry/local_svg_icon_registry.rs	symfony/ux-icons	src/Registry/LocalSvgIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/twig/callables.rs	symfony/ux-icons	src/Twig/UXIconExtension.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/twig/ux_icon_extension.rs	symfony/ux-icons	src/Twig/UXIconExtension.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
@@ -44,6 +46,8 @@ crates/ux-icons/tests/icon_cache_warmer_test.rs	symfony/ux-icons	tests/Unit/Icon
 crates/ux-icons/tests/icon_factory_test.rs	symfony/ux-icons	tests/Unit/IconFactoryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/icon_renderer_test.rs	symfony/ux-icons	tests/Unit/IconRendererTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/icon_test.rs	symfony/ux-icons	tests/Unit/IconTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/tests/iconify_on_demand_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/IconifyOnDemandRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/tests/iconify_test.rs	symfony/ux-icons	tests/Unit/IconifyTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/in_memory_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/InMemoryIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/local_svg_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/LocalSvgIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/util.rs	symfony/ux-icons	tests/Util/InMemoryIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4

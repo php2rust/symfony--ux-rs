@@ -8,7 +8,7 @@ src/Command/SearchIconCommand.php	SearchIconCommand	185	pending
 src/Command/WarmCacheCommand.php	WarmCacheCommand	37	pending	
 src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	ported	crates/ux-icons/src/dependency_injection/ux_icons_extension.rs
 src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	
-src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	pending	
+src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	n/a: symfony-http-client is always a dependency, so the HTTP client is always installed	
 src/Exception/IconNotFoundException.php	IconNotFoundException	4	ported	crates/ux-icons/src/exception/icon_not_found_exception.rs
 src/Finder/ChainIconFinder.php	ChainIconFinder	21	ported	crates/ux-icons/src/finder/chain_icon_finder.rs
 src/Finder/TemplateIconFinder.php	TemplateIconFinder	54	pending	
@@ -19,11 +19,11 @@ src/IconFinderInterface.php	IconFinderInterface	5	ported	crates/ux-icons/src/ico
 src/IconRegistryInterface.php	IconRegistryInterface	6	ported	crates/ux-icons/src/icon_registry_interface.rs
 src/IconRenderer.php	IconRenderer	84	ported	crates/ux-icons/src/icon_renderer.rs
 src/IconRendererInterface.php	IconRendererInterface	6	ported	crates/ux-icons/src/icon_renderer_interface.rs
-src/Iconify.php	Iconify	167	pending	
+src/Iconify.php	Iconify	167	ported	crates/ux-icons/src/iconify.rs
 src/Registry/AutoLockIconRegistry.php	AutoLockIconRegistry	23	ported	crates/ux-icons/src/registry/auto_lock_icon_registry.rs
 src/Registry/CacheIconRegistry.php	CacheIconRegistry	31	ported	crates/ux-icons/src/registry/cache_icon_registry.rs
 src/Registry/ChainIconRegistry.php	ChainIconRegistry	24	ported	crates/ux-icons/src/registry/chain_icon_registry.rs
-src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	pending	
+src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	ported	crates/ux-icons/src/registry/iconify_on_demand_registry.rs
 src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	ported	crates/ux-icons/src/registry/local_svg_icon_registry.rs
 src/Twig/UXIconComponent.php	UXIconComponent	5	pending	
 src/Twig/UXIconExtension.php	UXIconExtension	12	ported	crates/ux-icons/src/twig/callables.rs crates/ux-icons/src/twig/ux_icon_extension.rs

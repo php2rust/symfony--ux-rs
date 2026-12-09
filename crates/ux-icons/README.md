@@ -13,9 +13,10 @@ templates compiled by
 [php2rust-twig](https://github.com/php2rust/twigphp--Twig-rs).
 `IconFactory` parses with php2rust-dom's `Dom\XMLDocument` subset
 (php2rust/compatibility-tools PR #34). The cache registry uses
-symfony-rs's symfony/cache port. The Iconify
-registry and the commands wait for ports of symfony/http-client and
-symfony/console.
+symfony-rs's symfony/cache port. Iconify and the Iconify on-demand
+registry use symfony-rs's symfony/http-client port (`ScopingHttpClient`
+over the given client or `HttpClient::create()`). The commands are not
+ported yet.
 
 ## Contract
 
@@ -35,6 +36,8 @@ symfony/console.
 | `IconCacheWarmer`: `warm()` (refresh, `IconNotFoundException` to `onFailure`), `isOptional()`, `warmUp()` that never fails. http-kernel's `CacheWarmerInterface` is not ported, so these are inherent methods | `src/IconCacheWarmer.php` | IconCacheWarmerTest (4) |
 | `AutoLockIconRegistry`: the inner icon, written to the local directory, a write failure logged as a warning; `LocalSvgIconRegistry::add()` with symfony/filesystem's `dumpFile()` | `src/Registry/AutoLockIconRegistry.php`, `src/Registry/LocalSvgIconRegistry.php` | AutoLockIconRegistryTest (3) |
 | `UXIconsExtension`: the `ux_icons` configuration tree (`icon_dir`, `default_icon_attributes`, `icon_sets` with the path/alias check, `aliases` as a string prototype, `iconify` with `on_demand`, `auto_lock` and `endpoint`, `ignore_not_found`) and `load()` (http-kernel's `ConfigurableExtension`): the service files, the `IconFinderInterface` autoconfiguration, the arguments of the registries, renderer, runtime, Iconify and lock command, the suffixes sorted longest first, and the on-demand and auto-lock registries | `src/DependencyInjection/UXIconsExtension.php`, `config/services.php`, `config/twig_component.php`, `config/asset_mapper.php` | UXIconsBundleTest (9) |
+| `Iconify`: `metadataFor()`, `fetchIcon()` (aliases, the icon, response and set width/height for the `viewBox` with the 16 default, the `IconNotFoundException` texts for a missing set, a non-200 status, a JSON error, a missing body and a body that is not valid SVG), `fetchIcons()` (names sorted, the name and length `\InvalidArgumentException`s, the `Accept` header and `icons` query, icons with an invalid body left out), `hasIconSet()`, `getIconSets()`, `searchIcons()`, `chunk()` (lazy, with its errors when the iteration reaches them), the sets kept in the cache as `iconify-sets` | `src/Iconify.php` | IconifyTest (18) |
+| `IconifyOnDemandRegistry`: `prefix:name` (else the `IconNotFoundException`), the prefix aliases. `HttpClientNotInstalledException` is n/a: the HTTP client is always a dependency | `src/Registry/IconifyOnDemandRegistry.php` | IconifyOnDemandRegistryTest (1) |
 
 Nothing outside this table is claimed. `IconTest::testSerialize` is n/a:
 it tests PHP's `serialize()` of an `Icon`, and the port has no PHP
