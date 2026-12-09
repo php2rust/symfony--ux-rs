@@ -196,6 +196,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "equivalent"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+
+[[package]]
 name = "errno"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -294,10 +300,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "getrandom"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "r-efi",
+]
+
+[[package]]
 name = "glob"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
+
+[[package]]
+name = "hashbrown"
+version = "0.17.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
+
+[[package]]
+name = "indexmap"
+version = "2.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+dependencies = [
+ "equivalent",
+ "hashbrown",
+]
 
 [[package]]
 name = "itoa"
@@ -673,6 +706,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "psr-cache"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/php-fig--cache-rs?rev=9dd7c4c831b40984b03791e65aa62898e7300f17#9dd7c4c831b40984b03791e65aa62898e7300f17"
+dependencies = [
+ "php2rust-date",
+ "php2rust-value",
+]
+
+[[package]]
 name = "psr-container"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/php-fig--container-rs?rev=5b8e1fd5b8bd0c41f114426abd4f31ec292cbf40#5b8e1fd5b8bd0c41f114426abd4f31ec292cbf40"
@@ -722,6 +764,12 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "r-efi"
+version = "7.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "regex"
@@ -911,6 +959,58 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-cache"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120#35a2836960b90f1c965727c4889a47e0fb984120"
+dependencies = [
+ "indexmap",
+ "php2rust-date",
+ "php2rust-value",
+ "psr-cache",
+ "psr-log",
+ "symfony-cache-contracts",
+ "symfony-clock",
+]
+
+[[package]]
+name = "symfony-cache-contracts"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120#35a2836960b90f1c965727c4889a47e0fb984120"
+dependencies = [
+ "getrandom",
+ "php2rust-value",
+ "psr-cache",
+ "psr-log",
+]
+
+[[package]]
+name = "symfony-clock"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120#35a2836960b90f1c965727c4889a47e0fb984120"
+dependencies = [
+ "php2rust-date",
+]
+
+[[package]]
+name = "symfony-filesystem"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120#35a2836960b90f1c965727c4889a47e0fb984120"
+dependencies = [
+ "getrandom",
+ "php2rust-value",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120)",
+]
+
+[[package]]
+name = "symfony-finder"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=35a2836960b90f1c965727c4889a47e0fb984120#35a2836960b90f1c965727c4889a47e0fb984120"
+dependencies = [
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "symfony-finder"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=8c31f1fb199a8707bb6a95bd12a2384c09b62f17#8c31f1fb199a8707bb6a95bd12a2384c09b62f17"
@@ -926,7 +1026,7 @@ source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=8c31f1fb199a87
 dependencies = [
  "magic-db",
  "pure-magic",
- "symfony-finder",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=8c31f1fb199a8707bb6a95bd12a2384c09b62f17)",
 ]
 
 [[package]]
@@ -949,8 +1049,12 @@ dependencies = [
  "php2rust-twig",
  "php2rust-twig-html-extra",
  "php2rust-value",
+ "psr-cache",
  "psr-log",
  "rstest",
+ "symfony-cache",
+ "symfony-cache-contracts",
+ "symfony-filesystem",
 ]
 
 [[package]]

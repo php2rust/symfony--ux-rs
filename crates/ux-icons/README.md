@@ -7,12 +7,15 @@ Unofficial, not affiliated with or endorsed by Symfony or PHP.
 The parts that do not fetch icons are ported: the `Icon` value, the
 `IconFactory` (SVG files and bodies, sanitized), the `IconRenderer`
 (aliases, set and suffix attributes, the `aria-hidden` rule, its cache),
-the local SVG and chain registries, and the `ux_icon` Twig function for
+the local SVG, chain, cache and auto-lock registries, the icon finders
+and the cache warmer, and the `ux_icon` Twig function for
 templates compiled by
 [php2rust-twig](https://github.com/php2rust/twigphp--Twig-rs).
 `IconFactory` parses with php2rust-dom's `Dom\XMLDocument` subset
-(php2rust/compatibility-tools PR #34). The Iconify registry, the cache registry and the commands wait
-for ports of symfony/http-client, symfony/cache and symfony/console.
+(php2rust/compatibility-tools PR #34). The cache registry uses
+symfony-rs's symfony/cache port. The Iconify
+registry and the commands wait for ports of symfony/http-client and
+symfony/console.
 
 ## Contract
 
@@ -26,9 +29,12 @@ for ports of symfony/http-client, symfony/cache and symfony/console.
 | `IconNotFoundException`, `IconRegistryInterface`, `IconRendererInterface` | `src/Exception/IconNotFoundException.php`, `src/IconRegistryInterface.php`, `src/IconRendererInterface.php` | InMemoryIconRegistryTest (3) |
 | `UXIconRuntime`: `renderIcon()`, ignore-not-found with a logger warning, attribute values | `src/Twig/UXIconRuntime.php` | UXIconRuntimeTest (2) |
 | `UXIconExtension`: the `ux_icon` function, `is_safe` `html` | `src/Twig/UXIconExtension.php` | compiled in `src/twig/callables.rs` |
+| `Icon` as a PHP object (`Stringable`; copied by a cache pool's deep clone) | `src/Icon.php` | CacheIconRegistryTest, IconCacheWarmerTest |
+| `IconFinderInterface`, `ChainIconFinder`: the names of several finders, each once; a finder that fails after some names (a PHP generator) gives an error item | `src/IconFinderInterface.php`, `src/Finder/ChainIconFinder.php` | ChainIconFinderTest (3) |
+| `CacheIconRegistry`: `get($name, $refresh)` (`get_with_refresh()`), the name check, the pool's `get()` with `beta: INF` on refresh, the in-memory icons and `reset()`, over any symfony-cache-contracts `CacheInterface` | `src/Registry/CacheIconRegistry.php` | CacheIconRegistryTest (5, 4 provider cases) |
+| `IconCacheWarmer`: `warm()` (refresh, `IconNotFoundException` to `onFailure`), `isOptional()`, `warmUp()` that never fails. http-kernel's `CacheWarmerInterface` is not ported, so these are inherent methods | `src/IconCacheWarmer.php` | IconCacheWarmerTest (4) |
+| `AutoLockIconRegistry`: the inner icon, written to the local directory, a write failure logged as a warning; `LocalSvgIconRegistry::add()` with symfony/filesystem's `dumpFile()` | `src/Registry/AutoLockIconRegistry.php`, `src/Registry/LocalSvgIconRegistry.php` | AutoLockIconRegistryTest (3) |
 
 Nothing outside this table is claimed. `IconTest::testSerialize` is n/a:
 it tests PHP's `serialize()` of an `Icon`, and the port has no PHP
 serializer (`Icon` is `Clone`).
-`LocalSvgIconRegistry::add()` (used by the import command) is not
-ported yet: it needs symfony/filesystem's `dumpFile()`.

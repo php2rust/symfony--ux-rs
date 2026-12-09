@@ -10,6 +10,10 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod auto_lock_icon_registry_test;
+mod cache_icon_registry_test;
+mod chain_icon_finder_test;
+mod icon_cache_warmer_test;
 mod icon_factory_test;
 mod icon_renderer_test;
 mod icon_test;

@@ -5,10 +5,15 @@
 
 use std::fmt;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
+use php_value::value::new_object;
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::runtime::escaper::html;
 
 use crate::exception::Error;
+
+/// The PHP class name.
+pub const CLASS: &str = "Symfony\\UX\\Icons\\Icon";
 
 /// `Icon`.
 #[derive(Debug, Clone, PartialEq)]
@@ -193,5 +198,77 @@ impl fmt::Display for Icon {
     /// `__toString()`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_html())
+    }
+}
+
+/// An icon is a PHP object too, so that a cache pool can store it (a
+/// `CacheIconRegistry` value) and copy it as `serialize()` does.
+impl PhpObject for Icon {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    /// No public properties.
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    /// `__toString()`.
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.to_html()))
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        "Stringable".eq_ignore_ascii_case(class.trim_start_matches('\\'))
+    }
+
+    /// The icon is immutable: a copy is the same icon.
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(self.clone()))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "toHtml",
+            "getInnerSvg",
+            "getAttributes",
+            "withAttributes",
+            "__toString",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "tohtml" | "__tostring" => Value::from(self.to_html()),
+            "getinnersvg" => Value::from(self.inner_svg.as_str()),
+            "getattributes" => Value::Array(self.attributes.clone()),
+            "withattributes" => {
+                let attributes = match arguments.first() {
+                    Some(Value::Array(attributes)) => attributes,
+                    other => {
+                        return Some(Err(Thrown::new(
+                            "TypeError",
+                            format!(
+                                "{CLASS}::withAttributes(): Argument #1 ($attributes) must be of type array, {} given",
+                                other.map_or_else(|| "null".to_owned(), Value::debug_type)
+                            ),
+                            0,
+                        )));
+                    }
+                };
+                match self.with_attributes(attributes) {
+                    Ok(icon) => Value::new_object(icon),
+                    Err(e) => return Some(Err(Thrown::new(e.class(), e.message(), 0))),
+                }
+            }
+            _ => return None,
+        }))
     }
 }

@@ -10,18 +10,18 @@ src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	pending
 src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	
 src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	pending	
 src/Exception/IconNotFoundException.php	IconNotFoundException	4	ported	crates/ux-icons/src/exception/icon_not_found_exception.rs
-src/Finder/ChainIconFinder.php	ChainIconFinder	21	pending	
+src/Finder/ChainIconFinder.php	ChainIconFinder	21	ported	crates/ux-icons/src/finder/chain_icon_finder.rs
 src/Finder/TemplateIconFinder.php	TemplateIconFinder	54	pending	
 src/Icon.php	Icon	85	ported	crates/ux-icons/src/icon.rs
-src/IconCacheWarmer.php	IconCacheWarmer	40	pending	
+src/IconCacheWarmer.php	IconCacheWarmer	40	ported	crates/ux-icons/src/icon_cache_warmer.rs
 src/IconFactory.php	IconFactory	145	ported	crates/ux-icons/src/icon_factory.rs
-src/IconFinderInterface.php	IconFinderInterface	5	pending	
+src/IconFinderInterface.php	IconFinderInterface	5	ported	crates/ux-icons/src/icon_finder_interface.rs
 src/IconRegistryInterface.php	IconRegistryInterface	6	ported	crates/ux-icons/src/icon_registry_interface.rs
 src/IconRenderer.php	IconRenderer	84	ported	crates/ux-icons/src/icon_renderer.rs
 src/IconRendererInterface.php	IconRendererInterface	6	ported	crates/ux-icons/src/icon_renderer_interface.rs
 src/Iconify.php	Iconify	167	pending	
-src/Registry/AutoLockIconRegistry.php	AutoLockIconRegistry	23	pending	
-src/Registry/CacheIconRegistry.php	CacheIconRegistry	31	pending	
+src/Registry/AutoLockIconRegistry.php	AutoLockIconRegistry	23	ported	crates/ux-icons/src/registry/auto_lock_icon_registry.rs
+src/Registry/CacheIconRegistry.php	CacheIconRegistry	31	ported	crates/ux-icons/src/registry/cache_icon_registry.rs
 src/Registry/ChainIconRegistry.php	ChainIconRegistry	24	ported	crates/ux-icons/src/registry/chain_icon_registry.rs
 src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	pending	
 src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	ported	crates/ux-icons/src/registry/local_svg_icon_registry.rs

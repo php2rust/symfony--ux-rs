@@ -6,6 +6,8 @@
 
 use std::path::Path;
 
+use symfony_filesystem::{Error as FilesystemError, Filesystem};
+
 use crate::exception::{Error, IconNotFoundException};
 use crate::icon::Icon;
 use crate::icon_factory::IconFactory;
@@ -49,6 +51,18 @@ impl LocalSvgIconRegistry {
             Err(Error::IconNotFound(_)) => Ok(false),
             Err(other) => Err(other),
         }
+    }
+
+    /// `add($name, $svg)`: writes `<iconDir>/<name>.svg`.
+    ///
+    /// # Errors
+    ///
+    /// symfony/filesystem's `IOException` when the file cannot be
+    /// written.
+    pub fn add(&self, name: &str, svg: &str) -> Result<(), FilesystemError> {
+        let filename = format!("{}/{name}.svg", self.dir);
+
+        Filesystem::new().dump_file(filename.as_bytes(), svg.as_bytes())
     }
 
     /// `$this->iconSetPaths[$prefix] ?? null`, when truthy.

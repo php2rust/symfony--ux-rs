@@ -27,13 +27,13 @@ tests/UXIconsBundleTest.php	UXIconsBundleTest::testInvalidAliasConfiguration	pen
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testInvalidIconAttributeConfiguration	pending	
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testValidAliasConfiguration	pending	
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testValidIconAttributeConfiguration	pending	
-tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testDuplicateIconsAreReturnedOnce	pending	
-tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testMergesIconsFromAllFinders	pending	
-tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testNoFinders	pending	
-tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testIsOptional	pending	
-tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpCachesFoundIcons	pending	
-tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpIgnoresFailures	pending	
-tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpKeepsCachedIcons	pending	
+tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testDuplicateIconsAreReturnedOnce	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testDuplicateIconsAreReturnedOnce
+tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testMergesIconsFromAllFinders	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testMergesIconsFromAllFinders
+tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testNoFinders	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testNoFinders
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testIsOptional	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testIsOptional
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpCachesFoundIcons	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpCachesFoundIcons
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpIgnoresFailures	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpIgnoresFailures
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpKeepsCachedIcons	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpKeepsCachedIcons
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsGivenAttributes	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyKeepsGivenAttributes
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsSafeContentVerbatim	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyKeepsSafeContentVerbatim
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodySanitizes	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodySanitizes
@@ -91,14 +91,14 @@ tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSkipsIconsWithInvalidBody	
 tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithInvalidIconNames	pending	
 tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithTooManyIcons	pending	
 tests/Unit/IconifyTest.php	IconifyTest::testGetMetadata	pending	
-tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testPropagatesIconNotFoundAndWritesNothing	pending	
-tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testReturnsIconFromInnerAndPersistsItToDisk	pending	
-tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testWriteFailureIsNonFatalAndLogged	pending	
-tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testIconIsFetchedFromTheCacheOnlyOnce	pending	
-tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testInvalidNameIsRejectedEvenIfInnerRegistryHasIt	pending	
-tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testRefreshBypassesAndUpdatesTheFetchedIcon	pending	
-tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testResetForgetsFetchedIcons	pending	
-tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testValidNameIsResolvedAndCached	pending	
+tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testPropagatesIconNotFoundAndWritesNothing	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testPropagatesIconNotFoundAndWritesNothing
+tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testReturnsIconFromInnerAndPersistsItToDisk	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testReturnsIconFromInnerAndPersistsItToDisk
+tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testWriteFailureIsNonFatalAndLogged	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testWriteFailureIsNonFatalAndLogged
+tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testIconIsFetchedFromTheCacheOnlyOnce	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testIconIsFetchedFromTheCacheOnlyOnce
+tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testInvalidNameIsRejectedEvenIfInnerRegistryHasIt	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testInvalidNameIsRejectedEvenIfInnerRegistryHasIt
+tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testRefreshBypassesAndUpdatesTheFetchedIcon	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testRefreshBypassesAndUpdatesTheFetchedIcon
+tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testResetForgetsFetchedIcons	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testResetForgetsFetchedIcons
+tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testValidNameIsResolvedAndCached	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testValidNameIsResolvedAndCached
 tests/Unit/Registry/IconifyOnDemandRegistryTest.php	IconifyOnDemandRegistryTest::testWithIconSetAlias	pending	
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryConstructor	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryConstructor
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryReplaceIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryReplaceIcon
