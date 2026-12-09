@@ -21,10 +21,10 @@ php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compati
 # that uses the same compatibility-tools rev: the commit symfony-rs pins
 # (the tree of the merge of its PR #100), with the API for third-party
 # tags, statement nodes and Lexer subclasses that ux-twig-component needs.
-twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "4b02f8e9f6a9d04fa5d8e7cfdef8d45c60102263" }
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "0a5f856e802cebc5bdd317bc2d3ba9ff423d6293" }
 # twig/html-extra (`htmlAttrValue()`), from the same commit of
 # php2rust/twigphp--Twig-rs, for ux-icons' Twig runtime.
-twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "4b02f8e9f6a9d04fa5d8e7cfdef8d45c60102263" }
+twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "0a5f856e802cebc5bdd317bc2d3ba9ff423d6293" }
 # psr/log (`LoggerInterface`), for ux-icons' Twig runtime.
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "8d20a7c2de39567cf2741e5fb522a95a44bc7182" }
 # symfony/cache (`ArrayAdapter`), symfony/cache-contracts (`CacheInterface`),

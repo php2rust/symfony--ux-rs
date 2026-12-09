@@ -78,7 +78,10 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     }
 }
 
-/// An environment with the extension and the component lexer.
+/// An environment with the extension and the component lexer, with the
+/// test kernel's options (`tests/kernel.rs`): `TwigBundle`'s
+/// `strict_variables` and `debug` are `%kernel.debug%`, true in
+/// `KernelTestCase`.
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
@@ -87,7 +90,12 @@ fn environment() -> Environment {
     let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(
         twig::component_extension::ComponentExtension::default(),
     )];
-    let mut env = Environment::with_options(extensions, EnvironmentOptions::default()).unwrap();
+    let options = EnvironmentOptions {
+        debug: true,
+        strict_variables: true,
+        ..EnvironmentOptions::default()
+    };
+    let mut env = Environment::with_options(extensions, options).unwrap();
     let lexer = twig::component_lexer::ComponentLexer::lexer(&env);
     env.set_lexer(lexer);
     env

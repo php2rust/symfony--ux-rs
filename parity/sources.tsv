@@ -73,11 +73,13 @@ crates/ux-twig-component/src/twig/twig_pre_lexer.rs	symfony/ux-twig-component	sr
 crates/ux-twig-component/tests/component_attributes_test.rs	symfony/ux-twig-component	tests/Unit/ComponentAttributesTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_extension_test.rs	symfony/ux-twig-component	tests/Integration/ComponentExtensionTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_factory_test.rs	symfony/ux-twig-component	tests/Unit/ComponentFactoryTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/component_lexer_test.rs	symfony/ux-twig-component	tests/Integration/ComponentLexerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_parser_test.rs	symfony/ux-twig-component	tests/Integration/Twig/ComponentParserTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_props_parser_test.rs	symfony/ux-twig-component	tests/Integration/Twig/ComponentPropsParserTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_stack_test.rs	symfony/ux-twig-component	tests/Unit/ComponentStackTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/component_template_finder_test.rs	symfony/ux-twig-component	tests/Unit/ComponentTemplateFinderTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/computed_properties_proxy_test.rs	symfony/ux-twig-component	tests/Unit/ComputedPropertiesProxyTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/embedded_component_test.rs	symfony/ux-twig-component	tests/Integration/EmbeddedComponentTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/kernel.rs	symfony/ux-twig-component	tests/Fixtures/Kernel.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/provide_inject_test.rs	symfony/ux-twig-component	tests/Integration/ProvideInjectTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_pre_lexer_test.rs	symfony/ux-twig-component	tests/Unit/TwigPreLexerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4

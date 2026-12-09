@@ -18,6 +18,7 @@ mod component_props_parser_test;
 mod component_stack_test;
 mod component_template_finder_test;
 mod computed_properties_proxy_test;
+mod embedded_component_test;
 mod fixture_components;
 mod kernel;
 mod provide_inject_test;

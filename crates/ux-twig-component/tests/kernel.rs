@@ -14,7 +14,8 @@ use std::collections::HashMap;
 )]
 use std::rc::Rc;
 
-use php_value::{PhpArray, Value};
+use php_value::value::new_object;
+use php_value::{PhpArray, PhpObject, Value};
 use psr_container::{ContainerInterface, Throwable};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_property_access::PropertyAccess;
@@ -179,6 +180,21 @@ fn renderer() -> ComponentRenderer {
     )
 }
 
+/// `Symfony\Bridge\Twig\AppVariable`, the `app` global: no test reads
+/// it, only its name is in the context.
+#[derive(Debug)]
+struct AppVariable;
+
+impl PhpObject for AppVariable {
+    fn class(&self) -> &'static str {
+        "Symfony\\Bridge\\Twig\\AppVariable"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
 /// `self::getContainer()->get(Environment::class)`: a new environment
 /// (a new kernel for each test, as `KernelTestCase` boots one).
 #[expect(
@@ -186,11 +202,18 @@ fn renderer() -> ComponentRenderer {
     reason = "twig's Environment takes its extensions, loader and runtimes as Rc, as PHP shares them"
 )]
 pub fn twig() -> Environment {
-    let env = Environment::with_options(
-        vec![Rc::new(ComponentExtension::default())],
-        EnvironmentOptions::default(),
-    )
-    .unwrap();
+    // `TwigBundle`'s `strict_variables` and `debug` are `%kernel.debug%`,
+    // true in `KernelTestCase` (build.rs compiles with the same options)
+    let options = EnvironmentOptions {
+        debug: true,
+        strict_variables: true,
+        ..EnvironmentOptions::default()
+    };
+    let env =
+        Environment::with_options(vec![Rc::new(ComponentExtension::default())], options).unwrap();
+    // FrameworkBundle's `app` global
+    env.add_global("app", Value::Object(new_object(AppVariable)))
+        .unwrap();
     env.set_loader(Rc::new(loader()));
     twig_environment_configurator::configure(&env);
     env.add_runtime_loader(Rc::new(FactoryRuntimeLoader::default().with(

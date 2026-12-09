@@ -4,12 +4,11 @@
 //! With them, `block(outerBlocks.name)` in a component template finds
 //! the block of the template that wrote the component tag.
 //!
-//! PHP finds the templates on the call stack with `debug_backtrace()`.
-//! Rust has no such call stack of `Template` objects, so the caller
-//! gives it: [`TemplateFrame`]s, innermost first, as PHP's backtrace
-//! lists the `Template` objects. A template's class in PHP is
-//! `__TwigTemplate_<hash>___<index>`, so a frame is the template name
-//! with the embedded template index (twig's `Template::index()`).
+//! PHP finds the templates on the call stack with `debug_backtrace()`;
+//! twig-rs gives them with `twig::template::backtrace()` ([`backtrace`]).
+//! A template's class in PHP is `__TwigTemplate_<hash>___<index>`, so a
+//! [`TemplateFrame`] is the template name with the embedded template
+//! index (twig's `Template::index()`).
 //!
 //! Upstream: symfony/ux-twig-component src/BlockStack.php
 
@@ -20,7 +19,7 @@ use std::sync::Mutex;
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use twig::Error;
-use twig::template::{Blocks, Template};
+use twig::template::{self, Blocks, Template};
 
 /// `OUTER_BLOCK_PREFIX`.
 const OUTER_BLOCK_PREFIX: &[u8] = b"outer__";
@@ -48,6 +47,18 @@ impl<'a> TemplateFrame<'a> {
             index: template.index().unwrap_or(0),
         }
     }
+}
+
+/// The `Template` objects of `debug_backtrace()`, innermost first.
+#[must_use]
+pub fn backtrace() -> Vec<TemplateFrame<'static>> {
+    template::backtrace()
+        .iter()
+        .map(|template| TemplateFrame {
+            name: template.name(),
+            index: template.index().unwrap_or(0),
+        })
+        .collect()
 }
 
 /// `mt_rand()`: a number from 0 to `mt_getrandmax()`.
@@ -89,8 +100,7 @@ impl BlockStack {
     /// `convert($blocks, $targetEmbeddedTemplateIndex, $caller)`: the
     /// blocks with each outer block renamed to `outer__<name>_<random>`,
     /// so that the blocks of nested components do not override each
-    /// other. `backtrace` is the call stack (see the module doc), used
-    /// when `caller` does not give the host index.
+    /// other.
     ///
     /// # Errors
     ///
@@ -100,18 +110,17 @@ impl BlockStack {
         blocks: &Blocks,
         target_embedded_template_index: i64,
         caller: Option<TemplateFrame<'_>>,
-        backtrace: &[TemplateFrame<'_>],
     ) -> Result<Blocks, Error> {
         self.convert_with(
             blocks,
             target_embedded_template_index,
             caller,
-            backtrace,
+            &backtrace(),
             mt_rand,
         )
     }
 
-    /// [`Self::convert`] with this `mt_rand()`.
+    /// [`Self::convert`] with this call stack and `mt_rand()`.
     fn convert_with(
         &self,
         blocks: &Blocks,
@@ -169,7 +178,12 @@ impl BlockStack {
     /// # Errors
     ///
     /// PHP's `TypeError` when no template is on the call stack.
-    pub fn call(&self, name: &[u8], backtrace: &[TemplateFrame<'_>]) -> Result<Vec<u8>, Error> {
+    pub fn call(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
+        self.call_with(name, &backtrace())
+    }
+
+    /// [`Self::call`] with this call stack.
+    fn call_with(&self, name: &[u8], backtrace: &[TemplateFrame<'_>]) -> Result<Vec<u8>, Error> {
         let calling_embedded_template_index =
             Self::find_calling_embedded_template_index(backtrace)?;
         let host_embedded_template_index =
@@ -252,10 +266,6 @@ impl BlockStack {
 }
 
 /// The object behind `outerBlocks`: `outerBlocks.<name>` is `__call()`.
-/// twig-rs keeps no call stack of templates, so the object has no
-/// backtrace to give [`BlockStack::call`]: the call is PHP's `TypeError`
-/// for a stack without a template. Templates that use
-/// `block(outerBlocks.<name>)` wait for a twig-rs template call stack.
 impl PhpObject for BlockStack {
     fn class(&self) -> &str {
         CLASS
@@ -265,10 +275,14 @@ impl PhpObject for BlockStack {
         PhpArray::new()
     }
 
+    fn methods(&self) -> Vec<String> {
+        vec!["convert".to_owned(), "__call".to_owned()]
+    }
+
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let _ = arguments;
         Some(
-            self.call(name.as_bytes(), &[])
+            self.call(name.as_bytes())
                 .map(|name| Value::String(name.into()))
                 .map_err(|e| {
                     Thrown::new(
@@ -327,14 +341,16 @@ mod tests {
     fn call_falls_back_without_a_converted_block() {
         let stack = BlockStack::new();
         assert_eq!(
-            stack.call(b"content", &[frame(b"component", 1)]).unwrap(),
+            stack
+                .call_with(b"content", &[frame(b"component", 1)])
+                .unwrap(),
             OUTER_BLOCK_FALLBACK_NAME
         );
     }
 
     #[rstest]
     fn call_without_a_template_is_a_type_error() {
-        let error = BlockStack::new().call(b"content", &[]).unwrap_err();
+        let error = BlockStack::new().call_with(b"content", &[]).unwrap_err();
         assert_eq!(error.class(), "TypeError");
     }
 }
