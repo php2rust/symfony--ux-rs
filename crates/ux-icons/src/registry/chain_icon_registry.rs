@@ -46,6 +46,6 @@ impl IconRegistryInterface for ChainIconRegistry {
             message.push_str(e.message());
         }
 
-        Err(IconNotFoundException::with_previous(message, last).into())
+        Err(IconNotFoundException::with_previous(message, last.map(Error::from)).into())
     }
 }

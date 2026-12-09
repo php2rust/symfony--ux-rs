@@ -4,14 +4,14 @@
 //! Upstream: symfony/ux-icons src/Registry/CacheIconRegistry.php
 
 use std::collections::HashMap;
-use std::sync::{self, Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard};
 
 use php_value::value::new_object;
 use php_value::{PhpArray, Value};
 use psr_cache::Throwable;
 use symfony_cache_contracts::CacheInterface;
 
-use crate::exception::{Error, IconNotFoundException};
+use crate::exception::{Error, IconNotFoundException, from_throwable, to_throwable};
 use crate::icon::Icon;
 use crate::icon_registry_interface::IconRegistryInterface;
 
@@ -21,24 +21,6 @@ pub struct CacheIconRegistry<R, C> {
     cache: C,
     /// `$icons`: the icons fetched by this instance.
     icons: Mutex<HashMap<String, Icon>>,
-}
-
-/// An error of the inner registry, through the cache's callback.
-#[expect(
-    clippy::disallowed_types,
-    reason = "psr-cache's Throwable is an Arc, as PHP shares a thrown exception"
-)]
-fn to_throwable(error: Error) -> Throwable {
-    sync::Arc::new(error)
-}
-
-/// The error the cache gives back: the inner registry's own error, or
-/// the cache's.
-fn from_throwable(throwable: &Throwable) -> Error {
-    throwable
-        .downcast_ref::<Error>()
-        .cloned()
-        .unwrap_or_else(|| Error::Runtime(throwable.to_string()))
 }
 
 impl<R: IconRegistryInterface, C: CacheInterface> CacheIconRegistry<R, C> {

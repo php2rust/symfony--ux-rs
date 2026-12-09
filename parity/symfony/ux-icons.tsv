@@ -73,24 +73,24 @@ tests/Unit/IconTest.php	IconTest::testNameToIdThrowsException	ported	crates/ux-i
 tests/Unit/IconTest.php	IconTest::testRenderAttributes	ported	crates/ux-icons/tests/icon_test.rs::testRenderAttributes
 tests/Unit/IconTest.php	IconTest::testSerialize	n/a: tests PHP's serialize() and unserialize() of an Icon; the port has no PHP serializer (Icon is Clone)	
 tests/Unit/IconTest.php	IconTest::testWithAttributes	ported	crates/ux-icons/tests/icon_test.rs::testWithAttributes
-tests/Unit/IconifyTest.php	IconifyTest::testChunk	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconNameTooLong	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconPrefixTooLong	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIcon	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconByAlias	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconSanitizesBody	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconSetsDefaultViewBoxTo16	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsNotFoundWhenBodyIsInvalid	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsWhenIconSetDoesNotExists	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsWhenStatusCodeNot200	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconUsesIconsetViewBoxHeight	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIcons	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsByAliases	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSanitizesBody	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSkipsIconsWithInvalidBody	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithInvalidIconNames	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithTooManyIcons	pending	
-tests/Unit/IconifyTest.php	IconifyTest::testGetMetadata	pending	
+tests/Unit/IconifyTest.php	IconifyTest::testChunk	ported	crates/ux-icons/tests/iconify_test.rs::testChunk
+tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconNameTooLong	ported	crates/ux-icons/tests/iconify_test.rs::testChunkThrowWithIconNameTooLong
+tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconPrefixTooLong	ported	crates/ux-icons/tests/iconify_test.rs::testChunkThrowWithIconPrefixTooLong
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIcon	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIcon
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconByAlias	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconByAlias
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconSanitizesBody	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconSanitizesBody
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconSetsDefaultViewBoxTo16	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconSetsDefaultViewBoxTo16
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsNotFoundWhenBodyIsInvalid	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconThrowsNotFoundWhenBodyIsInvalid
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsWhenIconSetDoesNotExists	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconThrowsWhenIconSetDoesNotExists
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconThrowsWhenStatusCodeNot200	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconThrowsWhenStatusCodeNot200
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconUsesIconsetViewBoxHeight	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconUsesIconsetViewBoxHeight
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIcons	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIcons
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsByAliases	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsByAliases
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSanitizesBody	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsSanitizesBody
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSkipsIconsWithInvalidBody	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsSkipsIconsWithInvalidBody
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithInvalidIconNames	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsThrowsWithInvalidIconNames
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithTooManyIcons	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsThrowsWithTooManyIcons
+tests/Unit/IconifyTest.php	IconifyTest::testGetMetadata	ported	crates/ux-icons/tests/iconify_test.rs::testGetMetadata
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testPropagatesIconNotFoundAndWritesNothing	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testPropagatesIconNotFoundAndWritesNothing
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testReturnsIconFromInnerAndPersistsItToDisk	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testReturnsIconFromInnerAndPersistsItToDisk
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testWriteFailureIsNonFatalAndLogged	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testWriteFailureIsNonFatalAndLogged
@@ -99,7 +99,7 @@ tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testInvalid
 tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testRefreshBypassesAndUpdatesTheFetchedIcon	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testRefreshBypassesAndUpdatesTheFetchedIcon
 tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testResetForgetsFetchedIcons	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testResetForgetsFetchedIcons
 tests/Unit/Registry/CacheIconRegistryTest.php	CacheIconRegistryTest::testValidNameIsResolvedAndCached	ported	crates/ux-icons/tests/cache_icon_registry_test.rs::testValidNameIsResolvedAndCached
-tests/Unit/Registry/IconifyOnDemandRegistryTest.php	IconifyOnDemandRegistryTest::testWithIconSetAlias	pending	
+tests/Unit/Registry/IconifyOnDemandRegistryTest.php	IconifyOnDemandRegistryTest::testWithIconSetAlias	ported	crates/ux-icons/tests/iconify_on_demand_registry_test.rs::testWithIconSetAlias
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryConstructor	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryConstructor
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryReplaceIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryReplaceIcon
 tests/Unit/Registry/InMemoryIconRegistryTest.php	InMemoryIconRegistryTest::testRegistryThrowsExceptionOnUnknownIcon	ported	crates/ux-icons/tests/in_memory_icon_registry_test.rs::testRegistryThrowsExceptionOnUnknownIcon

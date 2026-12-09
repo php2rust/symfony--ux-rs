@@ -4,6 +4,8 @@
 
 use std::{error, fmt};
 
+use crate::exception::Error;
+
 /// The PHP class name.
 pub const CLASS: &str = "Symfony\\UX\\Icons\\Exception\\IconNotFoundException";
 
@@ -12,7 +14,7 @@ pub const CLASS: &str = "Symfony\\UX\\Icons\\Exception\\IconNotFoundException";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IconNotFoundException {
     message: String,
-    previous: Option<Box<Self>>,
+    previous: Option<Box<Error>>,
 }
 
 impl IconNotFoundException {
@@ -25,7 +27,7 @@ impl IconNotFoundException {
     }
 
     /// `new IconNotFoundException($message, previous: $previous)`.
-    pub fn with_previous(message: impl Into<String>, previous: Option<Self>) -> Self {
+    pub fn with_previous(message: impl Into<String>, previous: Option<Error>) -> Self {
         Self {
             message: message.into(),
             previous: previous.map(Box::new),
@@ -40,7 +42,7 @@ impl IconNotFoundException {
 
     /// `getPrevious()`.
     #[must_use]
-    pub fn previous(&self) -> Option<&Self> {
+    pub fn previous(&self) -> Option<&Error> {
         self.previous.as_deref()
     }
 }
