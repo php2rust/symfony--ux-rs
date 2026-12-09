@@ -14,7 +14,9 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+psr-cache = { workspace = true }
 psr-container = { workspace = true }
+symfony-cache = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-event-dispatcher-contracts = { workspace = true }
 symfony-property-access = { workspace = true }

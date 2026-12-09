@@ -11,10 +11,12 @@
 #![forbid(unsafe_code)]
 
 pub mod anonymous_component;
+pub mod attribute;
 pub mod block_stack;
 pub mod component_attributes;
 pub mod component_factory;
 pub mod component_metadata;
+pub mod component_properties;
 pub mod component_stack;
 pub mod component_template_finder;
 pub mod component_template_finder_interface;

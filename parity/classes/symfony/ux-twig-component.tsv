@@ -3,7 +3,7 @@ config/cache.php	-	10	pending
 config/debug.php	-	22	pending	
 src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
 src/Attribute/AsTwigComponent.php	AsTwigComponent	42	pending	
-src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	pending	
+src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	ported	crates/ux-twig-component/src/attribute/expose_in_template.rs
 src/Attribute/FromMethod.php	FromMethod	8	pending	
 src/Attribute/PostMount.php	PostMount	8	pending	
 src/Attribute/PreMount.php	PreMount	8	pending	
@@ -13,7 +13,7 @@ src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending
 src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
 src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs
 src/ComponentMetadata.php	ComponentMetadata	55	ported	crates/ux-twig-component/src/component_metadata.rs
-src/ComponentProperties.php	ComponentProperties	94	pending	
+src/ComponentProperties.php	ComponentProperties	94	ported	crates/ux-twig-component/src/component_properties.rs
 src/ComponentRenderer.php	ComponentRenderer	106	pending	
 src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
 src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/component_stack.rs
