@@ -1847,8 +1847,10 @@ dependencies = [
 name = "symfony-ux-live-component"
 version = "0.1.0"
 dependencies = [
+ "php2rust-twig",
  "php2rust-value",
  "rstest",
+ "symfony-event-dispatcher",
  "symfony-ux-twig-component",
 ]
 
