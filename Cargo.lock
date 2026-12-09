@@ -960,6 +960,11 @@ version = "0.1.0"
 [[package]]
 name = "symfony-ux-twig-component"
 version = "0.1.0"
+dependencies = [
+ "php2rust-twig",
+ "rstest",
+ "serde_json",
+]
 
 [[package]]
 name = "syn"

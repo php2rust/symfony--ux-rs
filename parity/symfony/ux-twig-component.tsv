@@ -209,5 +209,5 @@ tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExten
 tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExtensionTest::testSafeClassPassIntegration	pending	
 tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerReset	pending	
 tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerStoreEvents	pending	
-tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLex	pending	
-tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLexThrowsExceptionOnInvalidSyntax	pending	
+tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLex	ported	crates/ux-twig-component/tests/twig_pre_lexer_test.rs::testPreLex
+tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLexThrowsExceptionOnInvalidSyntax	ported	crates/ux-twig-component/tests/twig_pre_lexer_test.rs::testPreLexThrowsExceptionOnInvalidSyntax
