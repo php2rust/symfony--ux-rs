@@ -17,6 +17,8 @@ pub mod component_attributes;
 pub mod component_factory;
 pub mod component_metadata;
 pub mod component_properties;
+pub mod component_renderer;
+pub mod component_renderer_interface;
 pub mod component_stack;
 pub mod component_template_finder;
 pub mod component_template_finder_interface;

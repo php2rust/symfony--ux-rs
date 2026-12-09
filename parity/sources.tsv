@@ -43,12 +43,17 @@ crates/ux-twig-component/src/component_attributes.rs	symfony/ux-twig-component	s
 crates/ux-twig-component/src/component_factory.rs	symfony/ux-twig-component	src/ComponentFactory.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/component_metadata.rs	symfony/ux-twig-component	src/ComponentMetadata.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/component_properties.rs	symfony/ux-twig-component	src/ComponentProperties.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_renderer.rs	symfony/ux-twig-component	src/ComponentRenderer.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_renderer_interface.rs	symfony/ux-twig-component	src/ComponentRendererInterface.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/component_stack.rs	symfony/ux-twig-component	src/ComponentStack.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/component_template_finder.rs	symfony/ux-twig-component	src/ComponentTemplateFinder.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/component_template_finder_interface.rs	symfony/ux-twig-component	src/ComponentTemplateFinderInterface.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/computed_properties_proxy.rs	symfony/ux-twig-component	src/ComputedPropertiesProxy.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/event/post_mount_event.rs	symfony/ux-twig-component	src/Event/PostMountEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/event/post_render_event.rs	symfony/ux-twig-component	src/Event/PostRenderEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/event/pre_create_for_render_event.rs	symfony/ux-twig-component	src/Event/PreCreateForRenderEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/event/pre_mount_event.rs	symfony/ux-twig-component	src/Event/PreMountEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/event/pre_render_event.rs	symfony/ux-twig-component	src/Event/PreRenderEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/mounted_component.rs	symfony/ux-twig-component	src/MountedComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/twig/component_lexer.rs	symfony/ux-twig-component	src/Twig/ComponentLexer.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/twig/twig_pre_lexer.rs	symfony/ux-twig-component	src/Twig/TwigPreLexer.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4

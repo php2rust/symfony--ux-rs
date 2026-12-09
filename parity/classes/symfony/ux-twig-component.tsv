@@ -14,8 +14,8 @@ src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-compon
 src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs
 src/ComponentMetadata.php	ComponentMetadata	55	ported	crates/ux-twig-component/src/component_metadata.rs
 src/ComponentProperties.php	ComponentProperties	94	ported	crates/ux-twig-component/src/component_properties.rs
-src/ComponentRenderer.php	ComponentRenderer	106	pending	
-src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
+src/ComponentRenderer.php	ComponentRenderer	106	ported	crates/ux-twig-component/src/component_renderer.rs
+src/ComponentRendererInterface.php	ComponentRendererInterface	6	ported	crates/ux-twig-component/src/component_renderer_interface.rs
 src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/component_stack.rs
 src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
@@ -24,10 +24,10 @@ src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	pending	
 src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	pending	
 src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
-src/Event/PostRenderEvent.php	PostRenderEvent	13	pending	
-src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	pending	
+src/Event/PostRenderEvent.php	PostRenderEvent	13	ported	crates/ux-twig-component/src/event/post_render_event.rs
+src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	ported	crates/ux-twig-component/src/event/pre_create_for_render_event.rs
 src/Event/PreMountEvent.php	PreMountEvent	28	ported	crates/ux-twig-component/src/event/pre_mount_event.rs
-src/Event/PreRenderEvent.php	PreRenderEvent	75	pending	
+src/Event/PreRenderEvent.php	PreRenderEvent	75	ported	crates/ux-twig-component/src/event/pre_render_event.rs
 src/EventListener/TwigComponentLoggerListener.php	TwigComponentLoggerListener	36	pending	
 src/Exception/RuntimeException.php	RuntimeException	4	pending	
 src/MountedComponent.php	MountedComponent	62	ported	crates/ux-twig-component/src/mounted_component.rs
