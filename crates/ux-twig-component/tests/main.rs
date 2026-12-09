@@ -13,6 +13,8 @@ mod component_attributes_test;
 mod component_extension_test;
 mod component_factory_test;
 mod component_lexer_test;
+mod component_parser_test;
+mod component_props_parser_test;
 mod component_stack_test;
 mod component_template_finder_test;
 mod computed_properties_proxy_test;

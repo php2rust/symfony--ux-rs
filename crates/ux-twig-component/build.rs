@@ -4,7 +4,8 @@
 //! whose `TEMPLATES` the kernel tests load. The environment has the
 //! `ComponentExtension` callables and tags and the `ComponentLexer`, as
 //! the bundle sets them up; a template that does not compile gives its
-//! error when it is loaded.
+//! error when it is loaded. The templates the tests give `createTemplate()`
+//! (`tests/fixtures/create_template.json`) are compiled with them.
 //!
 //! Upstream: none
 
@@ -98,9 +99,26 @@ fn main() {
     println!("cargo:rerun-if-changed=src/twig");
     println!("cargo:rerun-if-changed=build.rs");
 
+    let strings_file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/create_template.json");
+    println!("cargo:rerun-if-changed={}", strings_file.display());
+
     let mut sources = Vec::new();
     templates(&dir, "", &mut sources);
-    let module = compiler::compile_set_with(&environment(), &sources, &[], true)
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&strings_file).unwrap()).unwrap();
+    let strings: Vec<(Option<Vec<u8>>, Vec<u8>)> = json["templates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| {
+            (
+                t[0].as_str().map(|n| n.as_bytes().to_vec()),
+                t[1].as_str().unwrap().as_bytes().to_vec(),
+            )
+        })
+        .collect();
+    let module = compiler::compile_set_with(&environment(), &sources, &strings, true)
         .unwrap_or_else(|e| panic!("{e}"));
     let code = format!(
         "#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]

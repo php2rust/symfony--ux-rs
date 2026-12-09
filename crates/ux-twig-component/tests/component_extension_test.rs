@@ -5,10 +5,12 @@
 //!
 //! Upstream: symfony/ux-twig-component tests/Integration/ComponentExtensionTest.php
 
+use php_value::object::StdClass;
+use php_value::value::new_object;
 use php_value::{PhpArray, Value};
 use rstest::rstest;
 
-use crate::kernel::{render, render_with};
+use crate::kernel::{render, render_template, render_with};
 
 /// `[$key => $value, ...]` of strings.
 fn strings(pairs: &[(&str, &str)]) -> PhpArray {
@@ -478,4 +480,276 @@ fn testAttributesDoNotLeakToTemplateContext() {
     assert!(output.contains("class-var-defined=no"));
     assert!(output.contains("style-var-defined=no"));
     assert!(output.contains("data_foo-var-defined=no"));
+}
+
+/// `[$key => [$values...]]`.
+fn list(key: &str, values: &[&str]) -> PhpArray {
+    let mut context = PhpArray::new();
+    context.insert(
+        key,
+        Value::Array(PhpArray::list(values.iter().map(|v| Value::from(*v)))),
+    );
+    context
+}
+
+#[test]
+fn testCanRenderEmbeddedComponentWithDynamicNameBuiltInLoop() {
+    let output = render_template(
+        r#"{% set prefix = "DynamicNameComponent" %}{% for i in 1..2 %}{% component (prefix ~ i) %}{% endcomponent %}{% endfor %}"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+    assert!(output.contains("DynamicNameComponent2 rendered"));
+}
+
+#[test]
+fn testThrowsWhenDynamicComponentNameDoesNotExist() {
+    let e = render_template(
+        r#"{% set prefix = "DynamicNameComponent" %}{% component (prefix ~ 3) %}{% endcomponent %}"#,
+        PhpArray::new(),
+    )
+    .unwrap_err();
+
+    assert_eq!(e.class(), "Twig\\Error\\RuntimeError");
+    assert!(
+        String::from_utf8_lossy(e.message())
+            .contains(r#"Unknown component "DynamicNameComponent3"."#)
+    );
+}
+
+#[rstest]
+#[case::array_index(
+    "{% for i in 0..1 %}{% component (componentsArray[i]) %}{% endcomponent %}{% endfor %}",
+    list("componentsArray", &["DynamicNameComponent1", "DynamicNameComponent2"]),
+    &["DynamicNameComponent1", "DynamicNameComponent2"]
+)]
+#[case::component_name_variable(
+    "{% component (componentNameVariable) %}{% endcomponent %}",
+    strings(&[("componentNameVariable", "DynamicNameComponent1")]),
+    &["DynamicNameComponent1"]
+)]
+#[case::string_variable(
+    "{% component (stringVariable) %}{% endcomponent %}",
+    strings(&[("stringVariable", "DynamicNameComponent2")]),
+    &["DynamicNameComponent2"]
+)]
+fn testCanRenderEmbeddedComponentFromExpression(
+    #[case] template: &str,
+    #[case] context: PhpArray,
+    #[case] expected_components: &[&str],
+) {
+    let output = render_template(template, context).unwrap();
+
+    for expected_component in expected_components {
+        assert!(output.contains(&format!("{expected_component} rendered")));
+    }
+}
+
+#[test]
+fn testThrowsWhenStringVariableExpressionIsNotWrappedInParentheses() {
+    let e = render_template(
+        "{% component stringVariable %}{% endcomponent %}",
+        strings(&[("stringVariable", "DynamicNameComponent2")]),
+    )
+    .unwrap_err();
+
+    assert_eq!(e.class(), "Twig\\Error\\RuntimeError");
+    assert!(String::from_utf8_lossy(e.message()).contains(r#"Unknown component "stringVariable""#));
+}
+
+#[test]
+fn testBareComponentNameStaysStaticWhenSameNamedVariableExists() {
+    let output = render_template(
+        "{% component DynamicNameComponent1 %}{% endcomponent %}",
+        strings(&[("DynamicNameComponent1", "DynamicNameComponent2")]),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+    assert!(!output.contains("DynamicNameComponent2 rendered"));
+}
+
+#[test]
+fn testThrowsWhenExpressionDoesNotEvaluateToAComponentName() {
+    let mut context = PhpArray::new();
+    context.insert("obj", Value::Object(new_object(StdClass::default())));
+    let e = render_template("{% component (obj) %}{% endcomponent %}", context).unwrap_err();
+
+    assert_eq!(e.class(), "Twig\\Error\\SyntaxError");
+    let message = String::from_utf8_lossy(e.message()).into_owned();
+    assert!(message.contains("must evaluate to a component name (string/scalar/Stringable)"));
+    assert!(message.contains("stdClass"));
+}
+
+#[test]
+fn testCanRenderSelfClosingDynamicComponentWithStaticIs() {
+    let output = render_template(
+        r#"<twig:component is="DynamicNameComponent1" />"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+}
+
+#[test]
+fn testCanRenderSelfClosingDynamicComponentWithDynamicIs() {
+    let output = render_template(
+        r#"<twig:component :is="componentName" />"#,
+        strings(&[("componentName", "DynamicNameComponent1")]),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+}
+
+#[test]
+fn testCanRenderPairedDynamicComponentWithStaticIs() {
+    let output = render_template(
+        r#"<twig:component is="DynamicNameComponent1">content</twig:component>"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+}
+
+#[test]
+fn testCanRenderPairedDynamicComponentWithDynamicIs() {
+    let output = render_template(
+        r#"<twig:component :is="componentName">content</twig:component>"#,
+        strings(&[("componentName", "DynamicNameComponent1")]),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+}
+
+#[test]
+fn testCanRenderDynamicComponentWithDynamicIsInLoop() {
+    let output = render_template(
+        r#"{% set prefix = "DynamicNameComponent" %}{% for i in 1..2 %}<twig:component :is="prefix ~ i" />{% endfor %}"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+    assert!(output.contains("DynamicNameComponent2 rendered"));
+}
+
+#[test]
+fn testCanRenderDynamicComponentWithDynamicIsFromArray() {
+    let output = render_template(
+        r#"{% for i in 0..1 %}<twig:component :is="names[i]" />{% endfor %}"#,
+        list("names", &["DynamicNameComponent1", "DynamicNameComponent2"]),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+    assert!(output.contains("DynamicNameComponent2 rendered"));
+}
+
+#[test]
+fn testCanRenderDynamicComponentWithPropsViaStaticIs() {
+    let output = render_template(
+        r#"<twig:component is="component_a" propA="A" propB="B" />"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert!(output.contains("propA: A"));
+    assert!(output.contains("propB: B"));
+}
+
+#[test]
+fn testCanRenderDynamicComponentWithPropsViaDynamicIs() {
+    let output = render_template(
+        r#"<twig:component :is="name" propA="A" propB="B" />"#,
+        strings(&[("name", "component_a")]),
+    )
+    .unwrap();
+
+    assert!(output.contains("propA: A"));
+    assert!(output.contains("propB: B"));
+}
+
+#[test]
+fn testThrowsWhenDynamicComponentHtmlSyntaxNameDoesNotExist() {
+    let e = render_template(
+        r#"<twig:component :is="name" />"#,
+        strings(&[("name", "NonExistent")]),
+    )
+    .unwrap_err();
+
+    assert_eq!(e.class(), "Twig\\Error\\RuntimeError");
+    assert!(String::from_utf8_lossy(e.message()).contains(r#"Unknown component "NonExistent""#));
+}
+
+#[test]
+fn testCanRenderDynamicComponentInsideRegularComponent() {
+    let output = render_template(
+        r#"<twig:BasicComponent><twig:component :is="name" /></twig:BasicComponent>"#,
+        strings(&[("name", "DynamicNameComponent1")]),
+    )
+    .unwrap();
+
+    assert!(output.contains("DynamicNameComponent1 rendered"));
+}
+
+#[rstest]
+// General
+#[case::nested("x:men", false)]
+#[case::nested_with_value(r#"x:men="u""#, false)]
+#[case::dash("x-men", true)]
+#[case::dash_with_value(r#"x-men="u""#, true)]
+// AlpineJS
+#[case::alpine_x_click(r#"x-click="count++""#, true)]
+#[case::alpine_x_on_click(r#"x-on:click="count++""#, true)]
+#[case::alpine_at_click(r#"@click="open""#, true)]
+// Not AlpineJS
+#[case::z_click(r#"z-click="count++""#, true)]
+#[case::z_on_click(r#"z-on:click="count++""#, false)]
+// Stencil
+#[case::stencil_on_click(r#"onClick="count++""#, true)]
+#[case::stencil_at_on_click(r#"@onClick="count++""#, true)]
+// VueJs
+#[case::vue_model(r#"v-model="message""#, true)]
+#[case::vue_bind_id(r#"v-bind:id="dynamicId""#, true)]
+#[case::vue_bind_id_no_value("v-bind:id", true)]
+#[case::vue_submit_prevent(r#"@submit.prevent="onSubmit""#, true)]
+// Not VueJs
+#[case::z_model(r#"z-model="message""#, true)]
+#[case::z_bind_id(r#"z-bind:id="dynamicId""#, false)]
+#[case::z_bind_id_no_value("z-bind:id", false)]
+fn testRenderPrefixedAttributes(#[case] attributes: &str, #[case] expect_contains: bool) {
+    let output = render_template(
+        &format!("<twig:PrefixedAttributes {attributes}/>"),
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert_eq!(output.trim().contains(attributes), expect_contains);
+}
+
+#[test]
+fn testRenderingHtmlSyntaxComponentWithNestedAttributes() {
+    let output = render_template("<twig:NestedAttributes />", PhpArray::new()).unwrap();
+
+    assert_eq!(
+        "<main>\n    <div>\n        <span>\n            <div/>\n\n        </span>\n    </div>\n</main>",
+        output.trim()
+    );
+
+    let output = render_template(
+        r#"<twig:NestedAttributes class="foo" title:class="bar" title:span:class="baz" inner:class="foo" inner:@class="qux" @class="vex" />"#,
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    assert_eq!(
+        "<main class=\"foo\" @class=\"vex\">\n    <div class=\"bar\">\n        <span class=\"baz\">\n            <div class=\"foo\" @class=\"qux\"/>\n\n        </span>\n    </div>\n</main>",
+        output.trim()
+    );
 }

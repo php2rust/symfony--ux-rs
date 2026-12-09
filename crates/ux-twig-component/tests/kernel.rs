@@ -214,3 +214,20 @@ pub fn render_with(name: &str, context: PhpArray) -> Result<String, twig::Error>
         .render(name.as_bytes(), context)
         .map(|out| String::from_utf8_lossy(&out).into_owned())
 }
+
+/// `$twig->createTemplate($template, $name)` (compiled by `build.rs`
+/// from `tests/fixtures/create_template.json`).
+pub fn create_template(template: &str, name: Option<&str>) -> Result<(), twig::Error> {
+    twig()
+        .create_template(template.as_bytes(), name.map(str::as_bytes))
+        .map(drop)
+}
+
+/// `$twig->createTemplate($template)->render($context)`, as text.
+pub fn render_template(template: &str, context: PhpArray) -> Result<String, twig::Error> {
+    let env = twig();
+    let wrapper = env.create_template(template.as_bytes(), None)?;
+    wrapper
+        .render(&env, context)
+        .map(|out| String::from_utf8_lossy(&out).into_owned())
+}
