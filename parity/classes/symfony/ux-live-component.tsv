@@ -36,7 +36,7 @@ src/LiveCollectionTrait.php	LiveCollectionTrait	39	pending
 src/LiveComponentBundle.php	LiveComponentBundle	21	pending	
 src/LiveComponentHydrator.php	LiveComponentHydrator	559	pending	
 src/LiveResponder.php	LiveResponder	53	pending	
-src/LiveResponse.php	LiveResponse	56	pending	
+src/LiveResponse.php	LiveResponse	56	ported	crates/ux-live-component/src/live_response.rs
 src/Metadata/LiveComponentMetadata.php	LiveComponentMetadata	53	pending	
 src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	pending	
 src/Metadata/LivePropMetadata.php	LivePropMetadata	87	pending	
