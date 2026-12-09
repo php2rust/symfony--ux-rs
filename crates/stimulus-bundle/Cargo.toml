@@ -15,6 +15,12 @@ path = "tests/main.rs"
 [dependencies]
 php-pcre = { workspace = true }
 php-value = { workspace = true }
+# AssetMapper (src/asset_mapper): the asset mapper, its compilers and
+# importmap.php, Finder for the controller directories and
+# Path::makeRelative().
+symfony-asset-mapper = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
 twig = { workspace = true }
 
 [build-dependencies]

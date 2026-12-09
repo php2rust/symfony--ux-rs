@@ -30,15 +30,18 @@ psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "8d20a7c2
 # symfony/cache (`ArrayAdapter`), symfony/cache-contracts (`CacheInterface`),
 # psr/cache and symfony/filesystem (`dumpFile()`), for ux-icons'
 # CacheIconRegistry and LocalSvgIconRegistry::add(), and
-# symfony/property-access for ux-twig-component, from
-# php2rust/symfony--symfony-rs at the merge of its PR #193, which uses the
+# symfony/property-access for ux-twig-component, and symfony/asset-mapper
+# and symfony/finder for stimulus-bundle's AssetMapper classes, from
+# php2rust/symfony--symfony-rs at the merge of its PR #200, which uses the
 # same compatibility-tools and twig revs.
-symfony-cache = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
-symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
-symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
-symfony-property-access = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
-symfony-event-dispatcher = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
-symfony-event-dispatcher-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "9636a052cac5f7b17f7925373128402e4e0a9776" }
+symfony-cache = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-property-access = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-event-dispatcher = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-event-dispatcher-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-asset-mapper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
+symfony-finder = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "6c72557df412fbc094f57d785a98a7a8a4d6c770" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "33d18f18287f62b95ba3f68964a76901bf653119" }
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "bc525786c1a33f46ae2e21062c138d6a688e9fef" }
 # Test crates.
