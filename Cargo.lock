@@ -962,8 +962,11 @@ name = "symfony-ux-twig-component"
 version = "0.1.0"
 dependencies = [
  "php2rust-twig",
+ "php2rust-twig-html-extra",
+ "php2rust-value",
  "rstest",
  "serde_json",
+ "symfony-stimulus-bundle",
 ]
 
 [[package]]

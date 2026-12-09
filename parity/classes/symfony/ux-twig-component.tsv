@@ -10,7 +10,7 @@ src/Attribute/PreMount.php	PreMount	8	pending
 src/BlockStack.php	BlockStack	89	pending	
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending	
-src/ComponentAttributes.php	ComponentAttributes	134	pending	
+src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
 src/ComponentFactory.php	ComponentFactory	187	pending	
 src/ComponentMetadata.php	ComponentMetadata	55	pending	
 src/ComponentProperties.php	ComponentProperties	94	pending	

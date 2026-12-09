@@ -13,7 +13,10 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+php-value = { workspace = true }
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 twig = { workspace = true }
+twig-html-extra = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
