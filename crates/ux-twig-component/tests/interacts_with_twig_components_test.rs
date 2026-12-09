@@ -1,9 +1,6 @@
 //! tests/Integration/Test/InteractsWithTwigComponentsTest.php: names,
 //! data providers and assertions are PHPUnit's, on the test kernel.
 //!
-//! `testCanRenderComponent` counts `ul li` with `RenderedComponent::crawler()`,
-//! which needs symfony/dom-crawler: it stays pending.
-//!
 //! Upstream: symfony/ux-twig-component tests/Integration/Test/InteractsWithTwigComponentsTest.php
 
 use php_value::value::new_object;
@@ -53,6 +50,23 @@ fn testCanMountComponent(#[case] name: &str) {
     assert_eq!(
         component.call_method("getPropB", &[]).unwrap().unwrap(),
         Value::from("prop b value")
+    );
+}
+
+#[rstest]
+#[case::component_a("component_a")]
+#[case::component_a_class(COMPONENT_A)]
+fn testCanRenderComponent(#[case] name: &str) {
+    let rendered = Kernel::boot()
+        .render_twig_component(name, props(), None, PhpArray::new())
+        .unwrap();
+
+    assert!(rendered.to_string().contains("propA: prop a value"));
+    assert!(rendered.to_string().contains("propB: prop b value"));
+    assert!(rendered.to_string().contains("service: service a value"));
+    assert_eq!(
+        2,
+        rendered.crawler().unwrap().filter("ul li").unwrap().count()
     );
 }
 
