@@ -7,9 +7,11 @@ Unofficial, not affiliated with or endorsed by Symfony or PHP.
 The Twig side is ported: the `stimulus_controller`, `stimulus_action`
 and `stimulus_target` functions and filters, for templates compiled by
 [php2rust-twig](https://github.com/php2rust/twigphp--Twig-rs). The
-AssetMapper loader, the bundle and its dependency-injection extension
-wait for ports of symfony/asset-mapper, symfony/dependency-injection and
-symfony/http-kernel bundles.
+AssetMapper side is ported for
+[symfony-asset-mapper](https://github.com/php2rust/symfony--symfony-rs):
+the controllers map and the compiler of the bundle's `controllers.js`.
+The bundle and its dependency-injection extension wait for ports of the
+symfony/dependency-injection and symfony/http-kernel bundle parts.
 
 ```rust
 use php_value::{PhpArray, Value};
@@ -43,11 +45,15 @@ that renders the template, as the bundle's service wiring does.
 | `StimulusHelper`: `createStimulusAttributes()`, with the given environment's escaper or a new environment's | `src/Helper/StimulusHelper.php` | StimulusHelperTest `testCreateStimulusAttributes` |
 | `StimulusTwigExtension`: the three functions and three filters, `is_safe` `html_attr`, PHP's coercive argument types and `TypeError` texts; compile-time argument errors | `src/Twig/StimulusTwigExtension.php` | StimulusTwigExtensionTest (7 tests, 17 provider cases); oracle `templates` (26: autoescape `html`, `js`, `html_attr`, off; `raw`, `e`; errors) |
 | `UxPackageReader`, `UxPackageMetadata`: the `symfony` key of a UX package's `assets/package.json` or `Resources/assets/package.json` under `<projectDir>/vendor` | `src/Ux/UxPackageReader.php`, `src/Ux/UxPackageMetadata.php` | UxPackageReaderTest (2) |
+| `ControllersMapGenerator`: the enabled controllers of `controllers.json` (fetch mode, `name` overrides, autoimports) and the `*[-_]controller.[jt]s` files of the controller paths (sorted by name, `.ts` skipped beside a `.js`, lazy by a `stimulusFetch: 'lazy'` comment), with upstream's messages | `src/AssetMapper/ControllersMapGenerator.php`, `src/AssetMapper/MappedControllerAsset.php` | ControllersMapGeneratorTest (3) |
+| `AutoImportLocator`: an autoimport as a mapped asset, a file of the UX package, or a root `importmap.php` entry, with upstream's messages | `src/AssetMapper/AutoImportLocator.php`, `src/AssetMapper/MappedControllerAutoImport.php` | AutoImportLocatorTest (3) |
+| `StimulusLoaderJavaScriptCompiler`: supports the bundle's `assets/dist/controllers.js`; writes the eager imports, the lazy `import()`s (with autoimports through `Promise.all()`), `isApplicationDebug`, and the controllers as dependencies | `src/AssetMapper/StimulusLoaderJavaScriptCompiler.php` | StimulusLoaderJavaScriptCompilerTest (2) |
 
-Nothing outside this table is claimed. Pending: `src/AssetMapper/*`,
+Nothing outside this table is claimed. Pending:
 `src/DependencyInjection/*`, `src/StimulusBundle.php`,
-`config/services.php`, and StimulusHelperTest `testIsAutowirable` (it
-boots a kernel).
+`config/services.php`, StimulusHelperTest `testIsAutowirable` and
+StimulusControllerLoaderFunctionalTest (they boot a kernel), and
+StimulusExtensionTest.
 
 ## Known differences from PHP
 
@@ -58,6 +64,8 @@ boots a kernel).
 | Where `UxPackageReader` looks for a package | Composer's `InstalledVersions::getInstallPath()`, then `<projectDir>/vendor/<package>` | `<projectDir>/vendor/<package>` | a Rust application has no Composer install data |
 | `TypeError` texts | name the PHP file and line of the call (`, called in <file> on line <n>`) | without them | compiled templates have no PHP call site; the recorder removes them |
 | `normalizeKeyName()` cache | a static array of normalized names | none | the result is the same; it is an optimization |
+| `ControllersMapGenerator`, `AutoImportLocator` as arguments | classes, mocked in the tests | the traits `ControllersMapInterface` and `LocateAutoImport` | Rust test doubles implement a trait |
+| The bundle's built JavaScript | `assets/dist/` of the package | a copy of upstream's `assets/dist/controllers.js` and `loader.js` in this crate | the compiler recognizes the file by its path |
 
 The vectors in `tests/data/stimulus_bundle.json` were recorded with PHP
 8.3.6 (`ORACLE=local scripts/record.sh stimulus-bundle`): the cloud
