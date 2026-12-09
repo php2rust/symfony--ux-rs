@@ -7,7 +7,7 @@ src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	pending
 src/Attribute/FromMethod.php	FromMethod	8	pending	
 src/Attribute/PostMount.php	PostMount	8	pending	
 src/Attribute/PreMount.php	PreMount	8	pending	
-src/BlockStack.php	BlockStack	89	pending	
+src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack.rs
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending	
 src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
@@ -16,7 +16,7 @@ src/ComponentMetadata.php	ComponentMetadata	55	pending
 src/ComponentProperties.php	ComponentProperties	94	pending	
 src/ComponentRenderer.php	ComponentRenderer	106	pending	
 src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
-src/ComponentStack.php	ComponentStack	34	pending	
+src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/component_stack.rs
 src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
 src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	pending	
@@ -30,7 +30,7 @@ src/Event/PreMountEvent.php	PreMountEvent	28	pending
 src/Event/PreRenderEvent.php	PreRenderEvent	75	pending	
 src/EventListener/TwigComponentLoggerListener.php	TwigComponentLoggerListener	36	pending	
 src/Exception/RuntimeException.php	RuntimeException	4	pending	
-src/MountedComponent.php	MountedComponent	62	pending	
+src/MountedComponent.php	MountedComponent	62	ported	crates/ux-twig-component/src/mounted_component.rs
 src/Test/InteractsWithTwigComponents.php	InteractsWithTwigComponents	42	pending	
 src/Test/RenderedComponent.php	RenderedComponent	23	pending	
 src/Twig/ComponentExtension.php	ComponentExtension	21	pending	
