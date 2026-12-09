@@ -12,22 +12,21 @@ resolver = "3"
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
-# php2rust-dom's `Dom\XMLDocument` subset (IconFactory), from a later commit
-# (the merge of php2rust/compatibility-tools PR #34). It has no
-# dependencies, so it does not duplicate the crates above; move all the
-# compatibility-tools crates to one rev when php2rust-twig does.
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "64cbfb7dc7e8d7896515d3ffd45498e2b7602402" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
+# php2rust-dom's `Dom\XMLDocument` subset (IconFactory).
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "fa1e3bd181f85e1565be2d8310bae5ca0fda4d01" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
-# that uses the same compatibility-tools rev.
-twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b36bbb97b366205494762658dde05715d1caace8" }
+# that uses the same compatibility-tools rev: the merge of its PR #99,
+# the API for third-party tags, statement nodes and Lexer subclasses
+# that ux-twig-component needs.
+twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "9853acb17c38793267347ab5a2681439ceade1d9" }
 # twig/html-extra (`htmlAttrValue()`), from the same commit of
 # php2rust/twigphp--Twig-rs, for ux-icons' Twig runtime.
-twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b36bbb97b366205494762658dde05715d1caace8" }
+twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "9853acb17c38793267347ab5a2681439ceade1d9" }
 # psr/log (`LoggerInterface`), for ux-icons' Twig runtime.
-psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "1049c05dd431c53dfb1fa7fc688f2f3e66260bbf" }
+psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "a27b4fe0004c1906016fb6c0af2f7d5ac53efdc5" }
 # Test crates.
 rstest = { version = "0.29.1", default-features = false }
 serde_json = "1.0.154"

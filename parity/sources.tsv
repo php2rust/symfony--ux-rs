@@ -27,3 +27,15 @@ crates/ux-icons/tests/in_memory_icon_registry_test.rs	symfony/ux-icons	tests/Uni
 crates/ux-icons/tests/local_svg_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/LocalSvgIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/util.rs	symfony/ux-icons	tests/Util/InMemoryIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/ux_icon_runtime_test.rs	symfony/ux-icons	tests/Unit/Twig/UXIconRuntimeTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-twig-component/src/block_stack.rs	symfony/ux-twig-component	src/BlockStack.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_attributes.rs	symfony/ux-twig-component	src/ComponentAttributes.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_stack.rs	symfony/ux-twig-component	src/ComponentStack.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_template_finder.rs	symfony/ux-twig-component	src/ComponentTemplateFinder.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/component_template_finder_interface.rs	symfony/ux-twig-component	src/ComponentTemplateFinderInterface.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/mounted_component.rs	symfony/ux-twig-component	src/MountedComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/twig/component_lexer.rs	symfony/ux-twig-component	src/Twig/ComponentLexer.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/twig/twig_pre_lexer.rs	symfony/ux-twig-component	src/Twig/TwigPreLexer.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/component_attributes_test.rs	symfony/ux-twig-component	tests/Unit/ComponentAttributesTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/component_stack_test.rs	symfony/ux-twig-component	tests/Unit/ComponentStackTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/component_template_finder_test.rs	symfony/ux-twig-component	tests/Unit/ComponentTemplateFinderTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/twig_pre_lexer_test.rs	symfony/ux-twig-component	tests/Unit/TwigPreLexerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4

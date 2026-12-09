@@ -1,0 +1,16 @@
+//! The tests, built as one binary: one link instead of one per file.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    non_snake_case,
+    reason = "test code; test names are PHPUnit's"
+)]
+
+mod component_attributes_test;
+mod component_lexer_test;
+mod component_stack_test;
+mod component_template_finder_test;
+mod twig_pre_lexer_test;

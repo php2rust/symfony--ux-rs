@@ -1,0 +1,42 @@
+{
+    "tags/open_tag.html.twig": {
+        "code": "<twig:component_a propA propB=\"hello\">\n</twig:component_a>\n",
+        "tokens": "BLOCK_START_TYPE()\nNAME_TYPE(component)\nSTRING_TYPE(component_a)\nNAME_TYPE(with)\nPUNCTUATION_TYPE({)\nNAME_TYPE(propA)\nPUNCTUATION_TYPE(:)\nNAME_TYPE(true)\nPUNCTUATION_TYPE(,)\nNAME_TYPE(propB)\nPUNCTUATION_TYPE(:)\nSTRING_TYPE(hello)\nPUNCTUATION_TYPE(})\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(endcomponent)\nBLOCK_END_TYPE()\nEOF_TYPE()"
+    },
+    "tags/self_close_tag.html.twig": {
+        "code": "<twig:component_a propA propB='hello'/>\n",
+        "tokens": "VAR_START_TYPE()\nNAME_TYPE(component)\nOPERATOR_TYPE(()\nSTRING_TYPE(component_a)\nPUNCTUATION_TYPE(,)\nPUNCTUATION_TYPE({)\nNAME_TYPE(propA)\nPUNCTUATION_TYPE(:)\nNAME_TYPE(true)\nPUNCTUATION_TYPE(,)\nNAME_TYPE(propB)\nPUNCTUATION_TYPE(:)\nSTRING_TYPE(hello)\nPUNCTUATION_TYPE(})\nPUNCTUATION_TYPE())\nVAR_END_TYPE()\nTEXT_TYPE(\n)\nEOF_TYPE()"
+    },
+    "tags/embedded_component.html.twig": {
+        "code": "<twig:table caption='data table' :headers='[\"key\", \"value\"]' :data='[[1, 2], [3, 4]]'>\n        <twig:block name=\"th\">custom th ({{ parent() }})</twig:block>\n        <twig:block name=\"td\">custom td ({{ parent() }})</twig:block>\n        <twig:block name=\"footer\">\n                My footer\n        </twig:block>\n</twig:table>\n",
+        "tokens": "BLOCK_START_TYPE()\nNAME_TYPE(component)\nSTRING_TYPE(table)\nNAME_TYPE(with)\nPUNCTUATION_TYPE({)\nNAME_TYPE(caption)\nPUNCTUATION_TYPE(:)\nSTRING_TYPE(data table)\nPUNCTUATION_TYPE(,)\nNAME_TYPE(headers)\nPUNCTUATION_TYPE(:)\nOPERATOR_TYPE([)\nSTRING_TYPE(key)\nPUNCTUATION_TYPE(,)\nSTRING_TYPE(value)\nPUNCTUATION_TYPE(])\nPUNCTUATION_TYPE(,)\nNAME_TYPE(data)\nPUNCTUATION_TYPE(:)\nOPERATOR_TYPE([)\nOPERATOR_TYPE([)\nNUMBER_TYPE(1)\nPUNCTUATION_TYPE(,)\nNUMBER_TYPE(2)\nPUNCTUATION_TYPE(])\nPUNCTUATION_TYPE(,)\nOPERATOR_TYPE([)\nNUMBER_TYPE(3)\nPUNCTUATION_TYPE(,)\nNUMBER_TYPE(4)\nPUNCTUATION_TYPE(])\nPUNCTUATION_TYPE(])\nPUNCTUATION_TYPE(})\nBLOCK_END_TYPE()\nTEXT_TYPE(        )\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(th)\nBLOCK_END_TYPE()\nTEXT_TYPE(custom th ()\nVAR_START_TYPE()\nNAME_TYPE(parent)\nOPERATOR_TYPE(()\nPUNCTUATION_TYPE())\nVAR_END_TYPE()\nTEXT_TYPE())\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nTEXT_TYPE(        )\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(td)\nBLOCK_END_TYPE()\nTEXT_TYPE(custom td ()\nVAR_START_TYPE()\nNAME_TYPE(parent)\nOPERATOR_TYPE(()\nPUNCTUATION_TYPE())\nVAR_END_TYPE()\nTEXT_TYPE())\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nTEXT_TYPE(        )\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(footer)\nBLOCK_END_TYPE()\nTEXT_TYPE(                My footer\n        )\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(endcomponent)\nBLOCK_END_TYPE()\nEOF_TYPE()"
+    },
+    "no_component": {
+        "code": "a {{ b }} <twig c",
+        "tokens": "TEXT_TYPE(a )\nVAR_START_TYPE()\nNAME_TYPE(b)\nVAR_END_TYPE()\nTEXT_TYPE( <twig c)\nEOF_TYPE()"
+    },
+    "line_after_rewrite": {
+        "code": "<twig:Alert\n  type=\"x\"\n/>\n{{ 1 + }}",
+        "tokens": "VAR_START_TYPE()\nNAME_TYPE(component)\nOPERATOR_TYPE(()\nSTRING_TYPE(Alert)\nPUNCTUATION_TYPE(,)\nPUNCTUATION_TYPE({)\nNAME_TYPE(type)\nPUNCTUATION_TYPE(:)\nSTRING_TYPE(x)\nPUNCTUATION_TYPE(})\nPUNCTUATION_TYPE())\nVAR_END_TYPE()\nTEXT_TYPE(\n)\nVAR_START_TYPE()\nNUMBER_TYPE(1)\nOPERATOR_TYPE(+)\nVAR_END_TYPE()\nEOF_TYPE()"
+    },
+    "crlf": {
+        "code": "<twig:Alert>\r\n{{ x }}\r\n</twig:Alert>",
+        "tokens": "BLOCK_START_TYPE()\nNAME_TYPE(component)\nSTRING_TYPE(Alert)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(content)\nBLOCK_END_TYPE()\nVAR_START_TYPE()\nNAME_TYPE(x)\nVAR_END_TYPE()\nTEXT_TYPE(\n)\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(endcomponent)\nBLOCK_END_TYPE()\nEOF_TYPE()"
+    },
+    "unclosed": {
+        "code": "\n<twig:Alert>",
+        "error": "Twig\\Error\\SyntaxError: Expected closing tag \"</twig:Alert>\" not found at line 2."
+    },
+    "mismatched": {
+        "code": "<twig:Alert>\n</twig:Other>",
+        "error": "Twig\\Error\\SyntaxError: Expected closing tag '</twig:Alert>' but found '</twig:Other>' at line 2."
+    },
+    "block": {
+        "code": "<twig:Card><twig:block name=\"footer\">F</twig:block>body</twig:Card>",
+        "tokens": "BLOCK_START_TYPE()\nNAME_TYPE(component)\nSTRING_TYPE(Card)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(footer)\nBLOCK_END_TYPE()\nTEXT_TYPE(F)\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(block)\nNAME_TYPE(content)\nBLOCK_END_TYPE()\nTEXT_TYPE(body)\nBLOCK_START_TYPE()\nNAME_TYPE(endblock)\nBLOCK_END_TYPE()\nBLOCK_START_TYPE()\nNAME_TYPE(endcomponent)\nBLOCK_END_TYPE()\nEOF_TYPE()"
+    },
+    "verbatim": {
+        "code": "{% verbatim %}<twig:Alert />{% endverbatim %}<twig:Alert />",
+        "tokens": "TEXT_TYPE(<twig:Alert />)\nVAR_START_TYPE()\nNAME_TYPE(component)\nOPERATOR_TYPE(()\nSTRING_TYPE(Alert)\nPUNCTUATION_TYPE())\nVAR_END_TYPE()\nEOF_TYPE()"
+    }
+}
