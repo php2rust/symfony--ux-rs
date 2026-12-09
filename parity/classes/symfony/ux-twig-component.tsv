@@ -2,11 +2,11 @@
 config/cache.php	-	10	pending	
 config/debug.php	-	22	pending	
 src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
-src/Attribute/AsTwigComponent.php	AsTwigComponent	42	pending	
+src/Attribute/AsTwigComponent.php	AsTwigComponent	42	ported	crates/ux-twig-component/src/attribute/as_twig_component.rs
 src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	ported	crates/ux-twig-component/src/attribute/expose_in_template.rs
-src/Attribute/FromMethod.php	FromMethod	8	pending	
-src/Attribute/PostMount.php	PostMount	8	pending	
-src/Attribute/PreMount.php	PreMount	8	pending	
+src/Attribute/FromMethod.php	FromMethod	8	ported	crates/ux-twig-component/src/attribute/from_method.rs
+src/Attribute/PostMount.php	PostMount	8	ported	crates/ux-twig-component/src/attribute/post_mount.rs
+src/Attribute/PreMount.php	PreMount	8	ported	crates/ux-twig-component/src/attribute/pre_mount.rs
 src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack.rs
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending	
@@ -21,7 +21,7 @@ src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
 src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
-src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	pending	
+src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	ported	crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs
 src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	pending	
 src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
 src/Event/PostRenderEvent.php	PostRenderEvent	13	ported	crates/ux-twig-component/src/event/post_render_event.rs

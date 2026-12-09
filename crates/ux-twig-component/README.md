@@ -10,8 +10,9 @@ tags, and `ComponentLexer` runs it before the Twig lexer of
 `LexerOverride` and `Environment::set_lexer()`). The `component` and
 `props` tags compile to Rust through twig-rs's extension API
 (`Extension::compile_statement`); `build.rs` compiles upstream's fixture
-templates with them for the kernel tests (`tests/kernel.rs`, anonymous
-components only: the fixture component classes are not ported yet).
+templates with them for the kernel tests (`tests/kernel.rs`); the
+fixture component classes are Rust objects (`tests/fixture_components.rs`)
+with their reflection model and attributes as data.
 Nothing outside this table is claimed.
 
 | Contract | Source | Evidence |
@@ -32,5 +33,7 @@ Nothing outside this table is claimed.
 | `ComponentRuntime`: `render()` (the renderer locator first, by lower-case name: `ComponentNameRenderer`s), `preRender()`, `startEmbedComponent()`, `finishEmbedComponent()`, `provide()` (the `LogicException` outside a component), `inject()` (the nearest parent that provides the key, else the default); the `component`, `provide` and `inject` functions with PHP's `TypeError`s; the steps `ComponentNode` compiles (`embed_component`) and the `PropsNode` helpers | `src/Twig/ComponentRuntime.php` | ProvideInjectTest (14), ComponentExtensionTest |
 | `ComponentExtension`: the `component` (HTML-safe), `provide` and `inject` functions and the `component` and `props` tags | `src/Twig/ComponentExtension.php` | ComponentExtensionTest, ProvideInjectTest |
 | `ComponentTokenParser` (name as constant, bare name or parenthesized expression, `with`, `only`, the injected `extends __parent__` and fallback block, the embedded index from `crc32()` of file and line, the `SyntaxError` texts) and `ComponentNode` (the name checks, `toArray()` of the props, pre-create, start, `__parent__`, `outerBlocks`, the embedded template, finish) | `src/Twig/ComponentTokenParser.php`, `src/Twig/ComponentNode.php` | ComponentExtensionTest, ProvideInjectTest |
-| `PropsTokenParser` (names, defaults, `## ...` documentation) and `PropsNode` (props removed from the attributes, the class conflict and missing prop `RuntimeError`s, defaults, the outer context override, attributes removed from the context) | `src/Twig/PropsTokenParser.php`, `src/Twig/PropsNode.php` | ComponentExtensionTest (20 of 60), ProvideInjectTest |
+| `PropsTokenParser` (names, defaults, `## ...` documentation) and `PropsNode` (props removed from the attributes, the class conflict and missing prop `RuntimeError`s, defaults, the outer context override, attributes removed from the context) | `src/Twig/PropsTokenParser.php`, `src/Twig/PropsNode.php` | ComponentExtensionTest (36 of 60), ProvideInjectTest |
 | `TwigEnvironmentConfigurator`: `ComponentAttributes` safe for `html`. The decorated configurator of symfony/twig-bundle is not ported | `src/Twig/TwigEnvironmentConfigurator.php` | through the kernel tests |
+| `AsTwigComponent` (`serviceConfig()`, and the `array_filter()`ed tag `TwigComponentExtension` adds), `FromMethod`, `PreMount`, `PostMount`: attributes as data on `attribute::ComponentClass` | `src/Attribute/AsTwigComponent.php`, `src/Attribute/FromMethod.php`, `src/Attribute/PreMount.php`, `src/Attribute/PostMount.php` | through the kernel tests |
+| `TwigComponentPass`: the registry it builds (names from the defaults' namespaces and prefixes, the `LogicException` texts, `service_id`, `class`, templates from the template directory, the mount hooks by priority), the factory's `$config` and `$classMap` and the locator's references. The `ContainerBuilder` steps are not ported | `src/DependencyInjection/Compiler/TwigComponentPass.php` | the kernel tests (the fixture kernel's services) |
