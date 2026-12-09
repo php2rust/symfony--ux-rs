@@ -177,9 +177,9 @@ tests/Unit/ComponentAttributesTest.php	ComponentAttributesTest::testRenderReturn
 tests/Unit/ComponentAttributesTest.php	ComponentAttributesTest::testRenderSingleAttribute	ported	crates/ux-twig-component/tests/component_attributes_test.rs::testRenderSingleAttribute
 tests/Unit/ComponentAttributesTest.php	ComponentAttributesTest::testRenderingSingleAttributeExcludesFromString	ported	crates/ux-twig-component/tests/component_attributes_test.rs::testRenderingSingleAttributeExcludesFromString
 tests/Unit/ComponentAttributesTest.php	ComponentAttributesTest::testThrowsTypeErrorWithoutEscaperRuntime	n/a: tests a missing constructor argument; Rust checks the arguments of ComponentAttributes::new() at compile time	
-tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForConfig	pending	
-tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForResolveAlias	pending	
-tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForReuseAnonymousConfig	pending	
+tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForConfig	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForConfig
+tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForResolveAlias	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForResolveAlias
+tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForReuseAnonymousConfig	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForReuseAnonymousConfig
 tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenTheEnvironmentOnlySupportsYield	pending	
 tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenYieldIsEnabledOnTwig3	pending	
 tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testKeepsTheLegacyDisplayPathWhenYieldIsDisabledOnTwig3	pending	

@@ -1,7 +1,7 @@
 # symfony/ux-twig-component at 2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4: upstream file	classes	code lines	status	rust files
 config/cache.php	-	10	pending	
 config/debug.php	-	22	pending	
-src/AnonymousComponent.php	AnonymousComponent	15	pending	
+src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
 src/Attribute/AsTwigComponent.php	AsTwigComponent	42	pending	
 src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	pending	
 src/Attribute/FromMethod.php	FromMethod	8	pending	
@@ -11,8 +11,8 @@ src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending	
 src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
-src/ComponentFactory.php	ComponentFactory	187	pending	
-src/ComponentMetadata.php	ComponentMetadata	55	pending	
+src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs
+src/ComponentMetadata.php	ComponentMetadata	55	ported	crates/ux-twig-component/src/component_metadata.rs
 src/ComponentProperties.php	ComponentProperties	94	pending	
 src/ComponentRenderer.php	ComponentRenderer	106	pending	
 src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
@@ -23,10 +23,10 @@ src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	pending
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	pending	
 src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	pending	
-src/Event/PostMountEvent.php	PostMountEvent	41	pending	
+src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
 src/Event/PostRenderEvent.php	PostRenderEvent	13	pending	
 src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	pending	
-src/Event/PreMountEvent.php	PreMountEvent	28	pending	
+src/Event/PreMountEvent.php	PreMountEvent	28	ported	crates/ux-twig-component/src/event/pre_mount_event.rs
 src/Event/PreRenderEvent.php	PreRenderEvent	75	pending	
 src/EventListener/TwigComponentLoggerListener.php	TwigComponentLoggerListener	36	pending	
 src/Exception/RuntimeException.php	RuntimeException	4	pending	

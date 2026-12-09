@@ -10,6 +10,7 @@
 )]
 
 mod component_attributes_test;
+mod component_factory_test;
 mod component_lexer_test;
 mod component_stack_test;
 mod component_template_finder_test;
