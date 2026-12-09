@@ -48,8 +48,8 @@ src/Test/Util/AssertEmittedEvent.php	AssertEmittedEvent	27	pending
 src/Twig/DeterministicTwigIdCalculator.php	DeterministicTwigIdCalculator	67	pending	
 src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	pending	
 src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	pending	
-src/Twig/TemplateCacheWarmer.php	TemplateCacheWarmer	28	pending	
-src/Twig/TemplateMap.php	TemplateMap	22	pending	
+src/Twig/TemplateCacheWarmer.php	TemplateCacheWarmer	28	ported	crates/ux-live-component/src/twig/template_cache_warmer.rs
+src/Twig/TemplateMap.php	TemplateMap	22	ported	crates/ux-live-component/src/twig/template_map.rs
 src/Util/ChildComponentPartialRenderer.php	ChildComponentPartialRenderer	85	pending	
 src/Util/DehydratedProps.php	DehydratedProps	78	ported	crates/ux-live-component/src/util/dehydrated_props.rs
 src/Util/FingerprintCalculator.php	FingerprintCalculator	20	pending	
