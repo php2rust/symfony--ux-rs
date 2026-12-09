@@ -23,6 +23,7 @@ pub mod component_stack;
 pub mod component_template_finder;
 pub mod component_template_finder_interface;
 pub mod computed_properties_proxy;
+pub mod dependency_injection;
 pub mod event;
 pub mod mounted_component;
 pub mod twig;

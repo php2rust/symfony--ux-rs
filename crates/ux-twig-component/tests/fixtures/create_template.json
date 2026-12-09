@@ -1,0 +1,265 @@
+{
+ "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php, Twig/ComponentParserTest.php): [name, template]; build.rs compiles them.",
+ "templates": [
+  [
+   null,
+   "{% set prefix = \"DynamicNameComponent\" %}{% for i in 1..2 %}{% component (prefix ~ i) %}{% endcomponent %}{% endfor %}"
+  ],
+  [
+   null,
+   "{% set prefix = \"DynamicNameComponent\" %}{% component (prefix ~ 3) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% for i in 0..1 %}{% component (componentsArray[i]) %}{% endcomponent %}{% endfor %}"
+  ],
+  [
+   null,
+   "{% component (componentNameVariable) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component (stringVariable) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component stringVariable %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component DynamicNameComponent1 %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component (obj) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:component is=\"DynamicNameComponent1\" />"
+  ],
+  [
+   null,
+   "<twig:component :is=\"componentName\" />"
+  ],
+  [
+   null,
+   "<twig:component is=\"DynamicNameComponent1\">content</twig:component>"
+  ],
+  [
+   null,
+   "<twig:component :is=\"componentName\">content</twig:component>"
+  ],
+  [
+   null,
+   "{% set prefix = \"DynamicNameComponent\" %}{% for i in 1..2 %}<twig:component :is=\"prefix ~ i\" />{% endfor %}"
+  ],
+  [
+   null,
+   "{% for i in 0..1 %}<twig:component :is=\"names[i]\" />{% endfor %}"
+  ],
+  [
+   null,
+   "<twig:component is=\"component_a\" propA=\"A\" propB=\"B\" />"
+  ],
+  [
+   null,
+   "<twig:component :is=\"name\" propA=\"A\" propB=\"B\" />"
+  ],
+  [
+   null,
+   "<twig:component :is=\"name\" />"
+  ],
+  [
+   null,
+   "<twig:BasicComponent><twig:component :is=\"name\" /></twig:BasicComponent>"
+  ],
+  [
+   null,
+   "<twig:NestedAttributes />"
+  ],
+  [
+   null,
+   "<twig:NestedAttributes class=\"foo\" title:class=\"bar\" title:span:class=\"baz\" inner:class=\"foo\" inner:@class=\"qux\" @class=\"vex\" />"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x:men/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x:men=\"u\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x-men/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x-men=\"u\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x-click=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes x-on:click=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes @click=\"open\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes z-click=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes z-on:click=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes onClick=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes @onClick=\"count++\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes v-model=\"message\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes v-bind:id=\"dynamicId\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes v-bind:id/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes @submit.prevent=\"onSubmit\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes z-model=\"message\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes z-bind:id=\"dynamicId\"/>"
+  ],
+  [
+   null,
+   "<twig:PrefixedAttributes z-bind:id/>"
+  ],
+  [
+   null,
+   "{% component \"FooBar:Baz\" %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{{ component(\"FooBar:Baz\") }}"
+  ],
+  [
+   null,
+   "<twig:FooBar:Baz />"
+  ],
+  [
+   null,
+   "<twig:FooBar:Baz></twig:FooBar:Baz>"
+  ],
+  [
+   null,
+   "{{ component(\"BasicComponent\") }}"
+  ],
+  [
+   null,
+   "{% component 'Nope' %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:Nope></twig:Nope>"
+  ],
+  [
+   null,
+   "<twig:Nope />"
+  ],
+  [
+   null,
+   "{% component 'NopeNope' %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:NopeNope></twig:NopeNope>"
+  ],
+  [
+   null,
+   "<twig:NopeNope />"
+  ],
+  [
+   null,
+   "{% component 'Nope:Nope' %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:Nope:Nope></twig:Nope:Nope>"
+  ],
+  [
+   null,
+   "<twig:Nope:Nope />"
+  ],
+  [
+   null,
+   "{% component 'Nope6' %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:Nope6></twig:Nope6>"
+  ],
+  [
+   null,
+   "<twig:Nope6 />"
+  ],
+  [
+   null,
+   "{% component Nope %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component NopeNope %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component Nope6 %}{% endcomponent %}"
+  ],
+  [
+   "foo.html.twig",
+   "{% component [] %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component (componentsArray[i]) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component (someObject.component) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component (prefix ~ i) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component componentsArray[i] %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component someObject.component %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component prefix ~ i %}{% endcomponent %}"
+  ]
+ ]
+}
