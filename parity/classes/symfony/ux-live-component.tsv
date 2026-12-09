@@ -36,7 +36,7 @@ src/LiveCollectionTrait.php	LiveCollectionTrait	39	pending
 src/LiveComponentBundle.php	LiveComponentBundle	21	pending	
 src/LiveComponentHydrator.php	LiveComponentHydrator	559	pending	
 src/LiveResponder.php	LiveResponder	53	pending	
-src/LiveResponse.php	LiveResponse	56	pending	
+src/LiveResponse.php	LiveResponse	56	ported	crates/ux-live-component/src/live_response.rs
 src/Metadata/LiveComponentMetadata.php	LiveComponentMetadata	53	pending	
 src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	pending	
 src/Metadata/LivePropMetadata.php	LivePropMetadata	87	pending	
@@ -51,14 +51,14 @@ src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	pending
 src/Twig/TemplateCacheWarmer.php	TemplateCacheWarmer	28	pending	
 src/Twig/TemplateMap.php	TemplateMap	22	pending	
 src/Util/ChildComponentPartialRenderer.php	ChildComponentPartialRenderer	85	pending	
-src/Util/DehydratedProps.php	DehydratedProps	78	pending	
+src/Util/DehydratedProps.php	DehydratedProps	78	ported	crates/ux-live-component/src/util/dehydrated_props.rs
 src/Util/FingerprintCalculator.php	FingerprintCalculator	20	pending	
-src/Util/JsonUtil.php	JsonUtil	11	pending	
-src/Util/LiveAttributesCollection.php	LiveAttributesCollection	72	pending	
+src/Util/JsonUtil.php	JsonUtil	11	ported	crates/ux-live-component/src/util/json_util.rs
+src/Util/LiveAttributesCollection.php	LiveAttributesCollection	72	ported	crates/ux-live-component/src/util/live_attributes_collection.rs
 src/Util/LiveComponentStack.php	LiveComponentStack	37	pending	
 src/Util/LiveControllerAttributesCreator.php	LiveControllerAttributesCreator	104	pending	
 src/Util/LiveFormUtility.php	LiveFormUtility	36	pending	
-src/Util/ModelBindingParser.php	ModelBindingParser	25	pending	
+src/Util/ModelBindingParser.php	ModelBindingParser	25	ported	crates/ux-live-component/src/util/model_binding_parser.rs
 src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	pending	
 src/Util/TwigAttributeHelperFactory.php	TwigAttributeHelperFactory	11	pending	
 src/Util/TypeHelper.php	TypeHelper	24	pending	

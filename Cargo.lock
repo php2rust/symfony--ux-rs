@@ -1177,6 +1177,10 @@ dependencies = [
 [[package]]
 name = "symfony-ux-live-component"
 version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+]
 
 [[package]]
 name = "symfony-ux-twig-component"
