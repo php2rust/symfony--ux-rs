@@ -91,8 +91,11 @@ crates/ux-twig-component/tests/component_template_finder_test.rs	symfony/ux-twig
 crates/ux-twig-component/tests/computed_properties_proxy_test.rs	symfony/ux-twig-component	tests/Unit/ComputedPropertiesProxyTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/dynamic_template_test.rs	symfony/ux-twig-component	tests/Integration/DynamicTemplateTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/embedded_component_test.rs	symfony/ux-twig-component	tests/Integration/EmbeddedComponentTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/expose_in_template_trait_inheritance_test.rs	symfony/ux-twig-component	tests/Integration/ExposeInTemplateTraitInheritanceTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/integration_component_factory_test.rs	symfony/ux-twig-component	tests/Integration/ComponentFactoryTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/interacts_with_twig_components_test.rs	symfony/ux-twig-component	tests/Integration/Test/InteractsWithTwigComponentsTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/kernel.rs	symfony/ux-twig-component	tests/Fixtures/Kernel.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/mergeable_extension.rs	symfony/ux-twig-component	tests/Fixtures/MergeableExtension.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/mergeable_tokens.rs	symfony/ux-twig-component	tests/Fixtures/MergeableExtension.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/provide_inject_test.rs	symfony/ux-twig-component	tests/Integration/ProvideInjectTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_pre_lexer_test.rs	symfony/ux-twig-component	tests/Unit/TwigPreLexerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
