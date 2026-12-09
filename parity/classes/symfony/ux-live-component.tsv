@@ -1,13 +1,13 @@
 # symfony/ux-live-component at 088a2b95d6e7c95fd91f5b198d72f5d972fd7b50: upstream file	classes	code lines	status	rust files
 config/routes.php	-	8	pending	
-src/Attribute/AsLiveComponent.php	AsLiveComponent	90	pending	
-src/Attribute/LiveAction.php	LiveAction	5	pending	
+src/Attribute/AsLiveComponent.php	AsLiveComponent	90	ported	crates/ux-live-component/src/attribute/as_live_component.rs
+src/Attribute/LiveAction.php	LiveAction	5	ported	crates/ux-live-component/src/attribute/live_action.rs
 src/Attribute/LiveArg.php	LiveArg	22	pending	
-src/Attribute/LiveListener.php	LiveListener	12	pending	
-src/Attribute/LiveProp.php	LiveProp	151	pending	
-src/Attribute/PostHydrate.php	PostHydrate	8	pending	
-src/Attribute/PreDehydrate.php	PreDehydrate	8	pending	
-src/Attribute/PreReRender.php	PreReRender	8	pending	
+src/Attribute/LiveListener.php	LiveListener	12	ported	crates/ux-live-component/src/attribute/live_listener.rs
+src/Attribute/LiveProp.php	LiveProp	151	ported	crates/ux-live-component/src/attribute/live_prop.rs
+src/Attribute/PostHydrate.php	PostHydrate	8	ported	crates/ux-live-component/src/attribute/post_hydrate.rs
+src/Attribute/PreDehydrate.php	PreDehydrate	8	ported	crates/ux-live-component/src/attribute/pre_dehydrate.rs
+src/Attribute/PreReRender.php	PreReRender	8	ported	crates/ux-live-component/src/attribute/pre_re_render.rs
 src/Command/LiveComponentDebugCommand.php	LiveComponentDebugCommand	199	pending	
 src/Component/ComponentValidationErrors.php	ComponentValidationErrors	41	pending	
 src/ComponentToolsTrait.php	ComponentToolsTrait	27	pending	
@@ -40,7 +40,7 @@ src/LiveResponse.php	LiveResponse	56	ported	crates/ux-live-component/src/live_re
 src/Metadata/LiveComponentMetadata.php	LiveComponentMetadata	53	pending	
 src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	pending	
 src/Metadata/LivePropMetadata.php	LivePropMetadata	87	pending	
-src/Metadata/UrlMapping.php	UrlMapping	9	pending	
+src/Metadata/UrlMapping.php	UrlMapping	9	ported	crates/ux-live-component/src/metadata/url_mapping.rs
 src/Test/InteractsWithLiveComponents.php	InteractsWithLiveComponents	55	pending	
 src/Test/TestLiveComponent.php	TestLiveComponent	211	pending	
 src/Test/Util/AssertDispatchedEvent.php	AssertDispatchedEvent	31	pending	

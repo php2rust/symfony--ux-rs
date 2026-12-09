@@ -167,22 +167,22 @@ tests/Integration/Twig/LiveComponentRuntimeTest.php	LiveComponentRuntimeTest::te
 tests/Integration/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testFingerprintEqual	pending	
 tests/Integration/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testFingerprintNotEqual	pending	
 tests/Integration/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testFingerprintOnlyUsesPropsThatAcceptUpdates	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanCheckIfMethodIsAllowed	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetLiveListeners	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetLiveListenersFromClassString	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetPostHydrateMethodsFromClassString	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetRepeatedLiveListeners	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetRepeatedLiveListenersFromClassString	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPostHydrateMethodsAreOrderedByPriority	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPreDehydrateMethodsAreOrderedByPriority	pending	
-tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPreMountHooksAreOrderedByPriority	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameAsMethod	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameAsString	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameWhenNotSet	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testDehydrateWithMethod	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testHydrateWithMethod	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testIsIdentityWritableAndWritablePaths	pending	
-tests/Unit/Attribute/LivePropTest.php	LivePropTest::testUpdateFromParent	pending	
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanCheckIfMethodIsAllowed	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanCheckIfMethodIsAllowed
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetLiveListeners	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanGetLiveListeners
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetLiveListenersFromClassString	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanGetLiveListenersFromClassString
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetPostHydrateMethodsFromClassString	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanGetPostHydrateMethodsFromClassString
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetRepeatedLiveListeners	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanGetRepeatedLiveListeners
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testCanGetRepeatedLiveListenersFromClassString	ported	crates/ux-live-component/tests/as_live_component_test.rs::testCanGetRepeatedLiveListenersFromClassString
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPostHydrateMethodsAreOrderedByPriority	ported	crates/ux-live-component/tests/as_live_component_test.rs::testPostHydrateMethodsAreOrderedByPriority
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPreDehydrateMethodsAreOrderedByPriority	ported	crates/ux-live-component/tests/as_live_component_test.rs::testPreDehydrateMethodsAreOrderedByPriority
+tests/Unit/Attribute/AsLiveComponentTest.php	AsLiveComponentTest::testPreMountHooksAreOrderedByPriority	ported	crates/ux-live-component/tests/as_live_component_test.rs::testPreMountHooksAreOrderedByPriority
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameAsMethod	ported	crates/ux-live-component/tests/live_prop_test.rs::testCanCallCalculateFieldNameAsMethod
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameAsString	ported	crates/ux-live-component/tests/live_prop_test.rs::testCanCallCalculateFieldNameAsString
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testCanCallCalculateFieldNameWhenNotSet	ported	crates/ux-live-component/tests/live_prop_test.rs::testCanCallCalculateFieldNameWhenNotSet
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testDehydrateWithMethod	ported	crates/ux-live-component/tests/live_prop_test.rs::testDehydrateWithMethod
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testHydrateWithMethod	ported	crates/ux-live-component/tests/live_prop_test.rs::testHydrateWithMethod
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testIsIdentityWritableAndWritablePaths	ported	crates/ux-live-component/tests/live_prop_test.rs::testIsIdentityWritableAndWritablePaths
+tests/Unit/Attribute/LivePropTest.php	LivePropTest::testUpdateFromParent	ported	crates/ux-live-component/tests/live_prop_test.rs::testUpdateFromParent
 tests/Unit/DependencyInjection/LiveComponentConfigurationTest.php	LiveComponentConfigurationTest::testCustomSecret	pending	
 tests/Unit/DependencyInjection/LiveComponentConfigurationTest.php	LiveComponentConfigurationTest::testDefaultSecret	pending	
 tests/Unit/DependencyInjection/LiveComponentConfigurationTest.php	LiveComponentConfigurationTest::testEmptySecretThrows	pending	
