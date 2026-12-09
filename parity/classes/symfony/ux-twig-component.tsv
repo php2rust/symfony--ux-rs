@@ -33,13 +33,13 @@ src/Exception/RuntimeException.php	RuntimeException	4	pending
 src/MountedComponent.php	MountedComponent	62	ported	crates/ux-twig-component/src/mounted_component.rs
 src/Test/InteractsWithTwigComponents.php	InteractsWithTwigComponents	42	pending	
 src/Test/RenderedComponent.php	RenderedComponent	23	pending	
-src/Twig/ComponentExtension.php	ComponentExtension	21	pending	
+src/Twig/ComponentExtension.php	ComponentExtension	21	ported	crates/ux-twig-component/src/twig/callables.rs crates/ux-twig-component/src/twig/component_extension.rs
 src/Twig/ComponentLexer.php	ComponentLexer	19	ported	crates/ux-twig-component/src/twig/component_lexer.rs
-src/Twig/ComponentNode.php	ComponentNode	165	pending	
-src/Twig/ComponentRuntime.php	ComponentRuntime	55	pending	
-src/Twig/ComponentTokenParser.php	ComponentTokenParser	97	pending	
-src/Twig/PropsNode.php	PropsNode	88	pending	
-src/Twig/PropsTokenParser.php	PropsTokenParser	39	pending	
-src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	pending	
+src/Twig/ComponentNode.php	ComponentNode	165	ported	crates/ux-twig-component/src/twig/component_node.rs
+src/Twig/ComponentRuntime.php	ComponentRuntime	55	ported	crates/ux-twig-component/src/twig/component_runtime.rs
+src/Twig/ComponentTokenParser.php	ComponentTokenParser	97	ported	crates/ux-twig-component/src/twig/component_token_parser.rs
+src/Twig/PropsNode.php	PropsNode	88	ported	crates/ux-twig-component/src/twig/props_node.rs
+src/Twig/PropsTokenParser.php	PropsTokenParser	39	ported	crates/ux-twig-component/src/twig/props_token_parser.rs
+src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	ported	crates/ux-twig-component/src/twig/twig_environment_configurator.rs
 src/Twig/TwigPreLexer.php	TwigPreLexer	514	ported	crates/ux-twig-component/src/twig/twig_pre_lexer.rs
 src/TwigComponentBundle.php	TwigComponentBundle	15	pending	

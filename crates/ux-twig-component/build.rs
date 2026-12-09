@@ -1,0 +1,114 @@
+//! Compiles the fixture templates (`tests/fixtures/templates`, the
+//! templates of upstream's test kernel) with `twig::compiler`, as a Twig
+//! cache would hold them, into `templates.rs`: the module `fixtures`,
+//! whose `TEMPLATES` the kernel tests load. The environment has the
+//! `ComponentExtension` callables and tags and the `ComponentLexer`, as
+//! the bundle sets them up; a template that does not compile gives its
+//! error when it is loaded.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "build script: a panic is a build failure"
+)]
+
+use std::path::Path;
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+use std::rc::Rc;
+use std::{env, fs};
+
+use ::twig::extension::Extension;
+use ::twig::{Environment, EnvironmentOptions, compiler};
+
+#[path = "src/twig/callables.rs"]
+mod callables;
+#[path = "src/twig/component_extension.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_extension;
+#[path = "src/twig/component_lexer.rs"]
+mod component_lexer;
+#[path = "src/twig/component_node.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_node;
+#[path = "src/twig/component_token_parser.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_token_parser;
+#[path = "src/twig/props_node.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod props_node;
+#[path = "src/twig/props_token_parser.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod props_token_parser;
+#[path = "src/twig/twig_pre_lexer.rs"]
+mod twig_pre_lexer;
+
+/// The modules as the crate names them (`crate::twig::...`).
+mod twig {
+    #[expect(
+        clippy::redundant_pub_crate,
+        reason = "the modules are private to the build script, so `pub` cannot re-export them"
+    )]
+    pub(crate) use super::{
+        callables, component_extension, component_lexer, component_node, component_token_parser,
+        props_node, props_token_parser, twig_pre_lexer,
+    };
+}
+
+/// The files under `dir`, as `(name, code)` with `/` between the parts.
+fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
+    let mut entries: Vec<_> = fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        let file = path.file_name().unwrap().to_string_lossy().into_owned();
+        let name = format!("{prefix}{file}");
+        if path.is_dir() {
+            templates(&path, &format!("{name}/"), out);
+        } else if path.extension().is_some_and(|e| e == "twig") {
+            out.push((name.into_bytes(), fs::read(&path).unwrap()));
+        }
+    }
+}
+
+/// An environment with the extension and the component lexer.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
+)]
+fn environment() -> Environment {
+    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(
+        twig::component_extension::ComponentExtension::default(),
+    )];
+    let mut env = Environment::with_options(extensions, EnvironmentOptions::default()).unwrap();
+    let lexer = twig::component_lexer::ComponentLexer::lexer(&env);
+    env.set_lexer(lexer);
+    env
+}
+
+fn main() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/templates");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    println!("cargo:rerun-if-changed=src/twig");
+    println!("cargo:rerun-if-changed=build.rs");
+
+    let mut sources = Vec::new();
+    templates(&dir, "", &mut sources);
+    let module = compiler::compile_set_with(&environment(), &sources, &[], true)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let code = format!(
+        "#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
+pub mod fixtures {{
+{module}
+}}
+"
+    );
+    let out = Path::new(&env::var("OUT_DIR").unwrap()).join("templates.rs");
+    fs::write(out, code).unwrap();
+}

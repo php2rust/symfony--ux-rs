@@ -16,7 +16,9 @@
 use std::collections::hash_map::RandomState;
 use std::collections::{BTreeMap, HashMap};
 use std::hash::{BuildHasher, Hasher};
+use std::sync::Mutex;
 
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use twig::Error;
 use twig::template::{Blocks, Template};
 
@@ -62,11 +64,19 @@ fn mt_rand() -> i64 {
 /// host index, to the new name.
 type NewNames = BTreeMap<i64, BTreeMap<i64, Vec<u8>>>;
 
-/// `BlockStack`.
+/// The class.
+pub const CLASS: &str = "Symfony\\UX\\TwigComponent\\BlockStack";
+
+/// `BlockStack`: a PHP object (the `outerBlocks` template variable).
 #[derive(Debug, Default)]
 pub struct BlockStack {
     /// `$stack`: the new names of each block.
-    stack: HashMap<Vec<u8>, NewNames>,
+    stack: Mutex<HashMap<Vec<u8>, NewNames>>,
+}
+
+/// The error of a poisoned lock.
+fn poisoned() -> Error {
+    Error::exception("LogicException", "The block stack lock is poisoned.")
 }
 
 impl BlockStack {
@@ -81,13 +91,17 @@ impl BlockStack {
     /// so that the blocks of nested components do not override each
     /// other. `backtrace` is the call stack (see the module doc), used
     /// when `caller` does not give the host index.
+    ///
+    /// # Errors
+    ///
+    /// A poisoned lock.
     pub fn convert(
-        &mut self,
+        &self,
         blocks: &Blocks,
         target_embedded_template_index: i64,
         caller: Option<TemplateFrame<'_>>,
         backtrace: &[TemplateFrame<'_>],
-    ) -> Blocks {
+    ) -> Result<Blocks, Error> {
         self.convert_with(
             blocks,
             target_embedded_template_index,
@@ -99,13 +113,14 @@ impl BlockStack {
 
     /// [`Self::convert`] with this `mt_rand()`.
     fn convert_with(
-        &mut self,
+        &self,
         blocks: &Blocks,
         target_embedded_template_index: i64,
         caller: Option<TemplateFrame<'_>>,
         backtrace: &[TemplateFrame<'_>],
         mut random: impl FnMut() -> i64,
-    ) -> Blocks {
+    ) -> Result<Blocks, Error> {
+        let mut stack = self.stack.lock().map_err(|_| poisoned())?;
         let mut new_blocks = Blocks::new();
         let mut host_embedded_template_index = None;
         for (block_name, block) in blocks.iter() {
@@ -135,15 +150,16 @@ impl BlockStack {
             // The host index combined with the index of the embedded template where the block can be used (target)
             // allows us to remember the link between the original name and the new randomized name.
             // That way we can map a call like `block(outerBlocks.block_name)` to the randomized name.
-            self.stack
+            stack
                 .entry(block_name.to_vec())
                 .or_default()
                 .entry(target_embedded_template_index)
                 .or_default()
                 .insert(host, new_name);
         }
+        drop(stack);
 
-        new_blocks
+        Ok(new_blocks)
     }
 
     /// `__call($name, $arguments)` (`outerBlocks.<name>`): the new name of
@@ -161,6 +177,8 @@ impl BlockStack {
 
         Ok(self
             .stack
+            .lock()
+            .map_err(|_| poisoned())?
             .get(name)
             .and_then(|targets| targets.get(&calling_embedded_template_index))
             .and_then(|hosts| hosts.get(&host_embedded_template_index))
@@ -230,6 +248,36 @@ impl BlockStack {
 
         // If the component is not an embedded one, just return 0, so the fallback content (aka nothing) is used.
         0
+    }
+}
+
+/// The object behind `outerBlocks`: `outerBlocks.<name>` is `__call()`.
+/// twig-rs keeps no call stack of templates, so the object has no
+/// backtrace to give [`BlockStack::call`]: the call is PHP's `TypeError`
+/// for a stack without a template. Templates that use
+/// `block(outerBlocks.<name>)` wait for a twig-rs template call stack.
+impl PhpObject for BlockStack {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let _ = arguments;
+        Some(
+            self.call(name.as_bytes(), &[])
+                .map(|name| Value::String(name.into()))
+                .map_err(|e| {
+                    Thrown::new(
+                        e.class(),
+                        String::from_utf8_lossy(e.message()).into_owned(),
+                        0,
+                    )
+                }),
+        )
     }
 }
 
