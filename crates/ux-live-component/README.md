@@ -10,3 +10,6 @@ claimed.
 | Contract | Source | Evidence |
 |---|---|---|
 | `LiveResponse`: `remove()`, `downloadUrl()` (the empty URL check), `downloadFile()` (string, `\SplFileInfo`, resource or closure content as a `Content`, the deduced filename and size, the `InvalidArgumentException` texts, the default content type), `isDownloadUrl()`, `isRemove()`. `\SplFileInfo`, `\SplFileObject` and `\SplTempFileObject` are a path (`SplFileInfo`) | `src/LiveResponse.php` | LiveResponseTest (19) |
+| `ModelBindingParser`: the `data-model` format (`parent` or `parent:child`, empty and `0` parts skipped, the `InvalidArgumentException` for more colons) | `src/Util/ModelBindingParser.php` | ModelBindingParserTest (2) |
+| `DehydratedProps`: props and nested paths by full path, `createFromPropsArray()`, `createFromUpdatedArray()`, the nested path lookups, `calculateUnexpectedNestedPathsForProperty()` | `src/Util/DehydratedProps.php` | DehydratedPropsTest (7) |
+| `JsonUtil::encodeObject()` (`{}` for an empty array) and `LiveAttributesCollection` (the `data-live-*` attributes, arrays as JSON in `toArray()`, the `getProps()` `LogicException`) | `src/Util/JsonUtil.php`, `src/Util/LiveAttributesCollection.php` | LiveAttributesCollectionTest (1) |

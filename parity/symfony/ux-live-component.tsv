@@ -244,16 +244,16 @@ tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpC
 tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCreatesCorrectCacheContent	pending	
 tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCreatesReproductibleTemplateMap	pending	
 tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCreatesTemplateMapIndependentOfTemplateOrder	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testCalculateUnexpectedWritablePaths	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testCreateFromUpdatedArray	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testDataIsBuiltCorrectly	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasNestedPathValue	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasPropValue	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetNestedPathsForProperty	pending	
-tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testRemovePropValue	pending	
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testCalculateUnexpectedWritablePaths	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testCalculateUnexpectedWritablePaths
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testCreateFromUpdatedArray	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testCreateFromUpdatedArray
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testDataIsBuiltCorrectly	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testDataIsBuiltCorrectly
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasNestedPathValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testGetAndHasNestedPathValue
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasPropValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testGetAndHasPropValue
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetNestedPathsForProperty	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testGetNestedPathsForProperty
+tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testRemovePropValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testRemovePropValue
 tests/Unit/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testConstructWithEmptySecret	pending	
-tests/Unit/Util/LiveAttributesCollectionTest.php	LiveAttributesCollectionTest::testToArray	pending	
+tests/Unit/Util/LiveAttributesCollectionTest.php	LiveAttributesCollectionTest::testToArray	ported	crates/ux-live-component/tests/live_attributes_collection_test.rs::testToArray
 tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testDoesFormContainAnyErrors	pending	
 tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testRemovePathsNotInData	pending	
-tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseAllValidStrings	pending	
-tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseThrowsExceptionWithMultipleColons	pending	
+tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseAllValidStrings	ported	crates/ux-live-component/tests/model_binding_parser_test.rs::testParseAllValidStrings
+tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseThrowsExceptionWithMultipleColons	ported	crates/ux-live-component/tests/model_binding_parser_test.rs::testParseThrowsExceptionWithMultipleColons

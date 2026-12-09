@@ -9,4 +9,7 @@
     reason = "test code; test names are PHPUnit's"
 )]
 
+mod dehydrated_props_test;
+mod live_attributes_collection_test;
 mod live_response_test;
+mod model_binding_parser_test;
