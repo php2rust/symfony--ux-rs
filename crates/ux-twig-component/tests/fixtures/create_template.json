@@ -1,5 +1,5 @@
 {
- "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php, Twig/ComponentParserTest.php) and the templates of InteractsWithTwigComponents::renderTwigComponent() in its tests (DynamicTemplateTest.php, Test/InteractsWithTwigComponentsTest.php): [name, template]; build.rs compiles them.",
+ "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php's testEventsAreDispatchedForAnonymousComponentsWhenListenersExist, Twig/ComponentParserTest.php) and the templates of InteractsWithTwigComponents::renderTwigComponent() in its tests (DynamicTemplateTest.php, Test/InteractsWithTwigComponentsTest.php): [name, template]; build.rs compiles them.",
  "templates": [
   [
    null,
@@ -152,22 +152,6 @@
   [
    null,
    "<twig:PrefixedAttributes z-bind:id/>"
-  ],
-  [
-   null,
-   "{% component \"FooBar:Baz\" %}{% endcomponent %}"
-  ],
-  [
-   null,
-   "{{ component(\"FooBar:Baz\") }}"
-  ],
-  [
-   null,
-   "<twig:FooBar:Baz />"
-  ],
-  [
-   null,
-   "<twig:FooBar:Baz></twig:FooBar:Baz>"
   ],
   [
    null,

@@ -13,8 +13,8 @@ tests/Integration/Command/TwigComponentDebugCommandTest.php	TwigComponentDebugCo
 tests/Integration/Command/TwigComponentDebugCommandTest.php	TwigComponentDebugCommandTest::testWithOnePartialMatchComponent	pending	
 tests/Integration/Command/TwigComponentDebugCommandTest.php	TwigComponentDebugCommandTest::testWithUnionTypeProps	pending	
 tests/Integration/Command/TwigComponentDebugCommandTest.php	TwigComponentDebugCommandTest::testWithoutPublicProps	pending	
-tests/Integration/ComponentEventTest.php	ComponentEventTest::testEventsAreDispatchedForAnonymousComponentsWhenListenersExist	pending	
-tests/Integration/ComponentEventTest.php	ComponentEventTest::testTemplateIsUpdatedByEventListener	pending	
+tests/Integration/ComponentEventTest.php	ComponentEventTest::testEventsAreDispatchedForAnonymousComponentsWhenListenersExist	ported	crates/ux-twig-component/tests/component_event_test.rs::testEventsAreDispatchedForAnonymousComponentsWhenListenersExist
+tests/Integration/ComponentEventTest.php	ComponentEventTest::testTemplateIsUpdatedByEventListener	ported	crates/ux-twig-component/tests/component_event_test.rs::testTemplateIsUpdatedByEventListener
 tests/Integration/ComponentExtensionTest.php	ComponentExtensionTest::testAttributesDoNotLeakToTemplateContext	ported	crates/ux-twig-component/tests/component_extension_test.rs::testAttributesDoNotLeakToTemplateContext
 tests/Integration/ComponentExtensionTest.php	ComponentExtensionTest::testBareComponentNameStaysStaticWhenSameNamedVariableExists	ported	crates/ux-twig-component/tests/component_extension_test.rs::testBareComponentNameStaysStaticWhenSameNamedVariableExists
 tests/Integration/ComponentExtensionTest.php	ComponentExtensionTest::testCanCustomizeTemplateWithAttribute	ported	crates/ux-twig-component/tests/component_extension_test.rs::testCanCustomizeTemplateWithAttribute
@@ -180,9 +180,9 @@ tests/Unit/ComponentAttributesTest.php	ComponentAttributesTest::testThrowsTypeEr
 tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForConfig	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForConfig
 tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForResolveAlias	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForResolveAlias
 tests/Unit/ComponentFactoryTest.php	ComponentFactoryTest::testMetadataForReuseAnonymousConfig	ported	crates/ux-twig-component/tests/component_factory_test.rs::testMetadataForReuseAnonymousConfig
-tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenTheEnvironmentOnlySupportsYield	pending	
-tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenYieldIsEnabledOnTwig3	pending	
-tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testKeepsTheLegacyDisplayPathWhenYieldIsDisabledOnTwig3	pending	
+tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenTheEnvironmentOnlySupportsYield	n/a: tests the PHP source ComponentNode compiles to under Twig's use_yield option; twig-rs compiles templates to Rust and has no use_yield option	
+tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testCompilesToYieldWhenYieldIsEnabledOnTwig3	n/a: tests the PHP source ComponentNode compiles to under Twig's use_yield option; twig-rs compiles templates to Rust and has no use_yield option	
+tests/Unit/ComponentNodeTest.php	ComponentNodeTest::testKeepsTheLegacyDisplayPathWhenYieldIsDisabledOnTwig3	n/a: tests the PHP source ComponentNode compiles to under Twig's use_yield option; twig-rs compiles templates to Rust and has no use_yield option	
 tests/Unit/ComponentStackTest.php	ComponentStackTest::testPushAndPopAndFetchingComponents	ported	crates/ux-twig-component/tests/component_stack_test.rs::testPushAndPopAndFetchingComponents
 tests/Unit/ComponentTemplateFinderTest.php	ComponentTemplateFinderTest::testFindTemplate	ported	crates/ux-twig-component/tests/component_template_finder_test.rs::testFindTemplate
 tests/Unit/ComponentTemplateFinderTest.php	ComponentTemplateFinderTest::testFindTemplateFromExternalBundle	ported	crates/ux-twig-component/tests/component_template_finder_test.rs::testFindTemplateFromExternalBundle
@@ -207,7 +207,7 @@ tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExten
 tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExtensionTest::testDataCollectorWithDebugModeCanBeDisabled	pending	
 tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExtensionTest::testFallbackToEnvironmentConfiguratorWithoutSafeClassPass	pending	
 tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	TwigComponentExtensionTest::testSafeClassPassIntegration	pending	
-tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerReset	pending	
-tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerStoreEvents	pending	
+tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerReset	ported	crates/ux-twig-component/tests/twig_component_logger_listener_test.rs::testLoggerReset
+tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	TwigComponentLoggerListenerTest::testLoggerStoreEvents	ported	crates/ux-twig-component/tests/twig_component_logger_listener_test.rs::testLoggerStoreEvents
 tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLex	ported	crates/ux-twig-component/tests/twig_pre_lexer_test.rs::testPreLex
 tests/Unit/TwigPreLexerTest.php	TwigPreLexerTest::testPreLexThrowsExceptionOnInvalidSyntax	ported	crates/ux-twig-component/tests/twig_pre_lexer_test.rs::testPreLexThrowsExceptionOnInvalidSyntax

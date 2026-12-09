@@ -7,6 +7,8 @@
 //! error when it is loaded. The templates the tests give `createTemplate()`
 //! (`tests/fixtures/create_template.json`) are compiled with them, and
 //! so are the templates of the fixture `AcmeBundle`, as `@Acme/...`.
+//! `tests/fixtures/component_event.json` (the `ArrayLoader` of
+//! `ComponentEventTest`) compiles to the module `component_event`.
 //!
 //! Upstream: none
 
@@ -142,10 +144,43 @@ fn main() {
         .collect();
     let module = compiler::compile_set_with(&environment(), &sources, &strings, true)
         .unwrap_or_else(|e| panic!("{e}"));
+
+    // The ArrayLoader of ComponentEventTest, with the strings it gives
+    // createTemplate()
+    let event_file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/component_event.json");
+    println!("cargo:rerun-if-changed={}", event_file.display());
+    let event: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&event_file).unwrap()).unwrap();
+    let event_sources: Vec<(Vec<u8>, Vec<u8>)> = event["templates"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(name, code)| {
+            (
+                name.as_bytes().to_vec(),
+                code.as_str().unwrap().as_bytes().to_vec(),
+            )
+        })
+        .collect();
+    let event_strings: Vec<(Option<Vec<u8>>, Vec<u8>)> = event["strings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|code| (None, code.as_str().unwrap().as_bytes().to_vec()))
+        .collect();
+    let event_module =
+        compiler::compile_set_with(&environment(), &event_sources, &event_strings, true)
+            .unwrap_or_else(|e| panic!("{e}"));
+
     let code = format!(
         "#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
 pub mod fixtures {{
 {module}
+}}
+#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
+pub mod component_event {{
+{event_module}
 }}
 "
     );

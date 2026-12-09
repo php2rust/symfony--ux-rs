@@ -1,0 +1,13 @@
+{
+ "_comment": "ComponentEventTest::testTemplateIsUpdatedByEventListener: the templates of the ArrayLoader the test sets, and the strings it gives createTemplate() (provideFooBarSyntaxes); build.rs compiles them as the module component_event.",
+ "templates": {
+  "components/FooBar/Baz.foo_bar.html.twig": "updated",
+  "components/FooBar/Baz.html.twig": "original"
+ },
+ "strings": [
+  "{% component \"FooBar:Baz\" %}{% endcomponent %}",
+  "{{ component(\"FooBar:Baz\") }}",
+  "<twig:FooBar:Baz />",
+  "<twig:FooBar:Baz></twig:FooBar:Baz>"
+ ]
+}
