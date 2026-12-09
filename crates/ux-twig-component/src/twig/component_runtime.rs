@@ -356,7 +356,7 @@ pub fn embed_component(
             ),
         ));
     };
-    let embedded_blocks = stack.convert(blocks, embed.index, Some(TemplateFrame::of(this)), &[])?;
+    let embedded_blocks = stack.convert(blocks, embed.index, Some(TemplateFrame::of(this)))?;
 
     /*
      * Block 4) Render the component template

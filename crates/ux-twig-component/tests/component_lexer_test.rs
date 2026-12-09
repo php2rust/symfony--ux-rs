@@ -2,15 +2,18 @@
 //! `tests/data/component_lexer.json` (recorded by
 //! `oracle/recorders/twig_component_lexer.php`) tokenized by an
 //! environment whose lexer is a `ComponentLexer`, as the token stream's
-//! string or the error. tests/Integration/ComponentLexerTest.php renders
-//! these templates through components, which wait for the runtime.
+//! string or the error. Then tests/Integration/ComponentLexerTest.php
+//! (names and assertions are PHPUnit's): the templates rendered by the
+//! test kernel (`kernel.rs`).
 //!
-//! Upstream: none
+//! Upstream: symfony/ux-twig-component tests/Integration/ComponentLexerTest.php
 
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_ux_twig_component::twig::component_lexer::ComponentLexer;
 use twig::{Environment, Source};
+
+use crate::kernel;
 
 #[fixture]
 fn recorded() -> Json {
@@ -49,4 +52,28 @@ fn tokenizes_as_in_php(recorded: Json, environment: Environment, #[case] name: &
         .or_else(|| record["error"].as_str())
         .expect("tokens or an error");
     assert_eq!(expected, actual);
+}
+
+#[test]
+fn testComponentSyntaxOpenTags() {
+    let output = kernel::render("tags/open_tag.html.twig").unwrap();
+
+    assert!(output.contains("propA: 1"));
+    assert!(output.contains("propB: hello"));
+}
+
+#[test]
+fn testComponentSyntaxSelfCloseTags() {
+    let output = kernel::render("tags/self_close_tag.html.twig").unwrap();
+    assert!(output.contains("propA: 1"));
+    assert!(output.contains("propB: hello"));
+}
+
+#[test]
+fn testComponentSyntaxCanRenderEmbeddedComponent() {
+    let output = kernel::render("tags/embedded_component.html.twig").unwrap();
+
+    assert!(output.contains("<caption>data table</caption>"));
+    assert!(output.contains("custom th (key)"));
+    assert!(output.contains("custom td (1)"));
 }
