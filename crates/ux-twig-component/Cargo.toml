@@ -18,6 +18,7 @@ psr-cache = { workspace = true }
 psr-container = { workspace = true }
 symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
+symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-finder = { workspace = true }

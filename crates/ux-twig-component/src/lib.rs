@@ -13,6 +13,7 @@
 pub mod anonymous_component;
 pub mod attribute;
 pub mod block_stack;
+pub mod command;
 pub mod component_attributes;
 pub mod component_factory;
 pub mod component_metadata;

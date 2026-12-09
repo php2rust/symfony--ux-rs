@@ -614,6 +614,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rust-symfony-console"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770#6c72557df412fbc094f57d785a98a7a8a4d6c770"
+dependencies = [
+ "fancy-regex",
+ "php2rust-symfony-deprecation-contracts 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=6c72557df412fbc094f57d785a98a7a8a4d6c770)",
+ "php2rust-value",
+ "symfony-string",
+]
+
+[[package]]
 name = "php2rust-symfony-deprecation-contracts"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=2e4e64354da5da4e718b46ebe1236db037448f27#2e4e64354da5da4e718b46ebe1236db037448f27"
@@ -1168,6 +1179,7 @@ version = "0.1.0"
 name = "symfony-ux-twig-component"
 version = "0.1.0"
 dependencies = [
+ "php2rust-symfony-console",
  "php2rust-twig",
  "php2rust-twig-html-extra",
  "php2rust-value",

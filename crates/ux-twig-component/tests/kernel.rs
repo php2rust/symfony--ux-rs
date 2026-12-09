@@ -22,8 +22,12 @@ use std::sync::Arc;
 use php_value::value::new_object;
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_container::{ContainerInterface, Throwable};
+use symfony_console::command::command::Command;
 use symfony_event_dispatcher::{Closure, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_property_access::PropertyAccess;
+use symfony_ux_twig_component::command::twig_component_debug_command::{
+    Services, TwigComponentDebugCommand,
+};
 use symfony_ux_twig_component::component_factory::ComponentFactory;
 use symfony_ux_twig_component::component_properties::ComponentProperties;
 use symfony_ux_twig_component::component_renderer::ComponentRenderer;
@@ -37,7 +41,7 @@ use symfony_ux_twig_component::test::interacts_with_twig_components::InteractsWi
 use symfony_ux_twig_component::twig::component_extension::ComponentExtension;
 use symfony_ux_twig_component::twig::component_runtime::{self, ComponentRuntime};
 use symfony_ux_twig_component::twig::twig_environment_configurator;
-use twig::loader::{CompiledArrayLoader, Loader, TemplateLoader};
+use twig::loader::{CompiledArrayLoader, FilesystemLoader, Loader, TemplateLoader};
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
 use twig::{Environment, EnvironmentOptions, Source};
@@ -128,6 +132,52 @@ fn services(environment: &str) -> Vec<TaggedComponent> {
     }
 
     services
+}
+
+/// `%twig.default_path%`: the fixture templates.
+const TEMPLATES_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/templates");
+
+/// The templates of the fixture `AcmeBundle`.
+const ACME_TEMPLATES_DIR: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/fixtures/bundle/AcmeBundle/templates"
+);
+
+/// The `twig.loader.native_filesystem` service: the default path, and
+/// each bundle's `templates` directory as its namespace and its `!`
+/// parent convention namespace, as `TwigBundle` configures it.
+fn filesystem_loader() -> FilesystemLoader {
+    let loader = FilesystemLoader::new([TEMPLATES_DIR], None).unwrap();
+    loader.add_path(ACME_TEMPLATES_DIR, "Acme").unwrap();
+    loader.add_path(ACME_TEMPLATES_DIR, "!Acme").unwrap();
+    loader
+}
+
+/// `$application->find('debug:twig-component')`: the
+/// `ux.twig_component.command.debug` service, with the component class
+/// map `TwigComponentPass` gives it.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the command's services are a shared closure (Arc); twig shares its loader (Rc)"
+)]
+pub fn debug_command() -> Command {
+    let registry =
+        twig_component_pass::process(&services(TEST), &component_defaults(TEST)).unwrap();
+    TwigComponentDebugCommand::command(
+        TEMPLATES_DIR,
+        Arc::new(|| {
+            let kernel = Kernel::boot();
+            Services {
+                component_factory: kernel.factory,
+                twig: kernel.twig,
+                filesystem_loader: Some(Rc::new(filesystem_loader())),
+                classes: services(TEST).into_iter().map(|s| s.class).collect(),
+            }
+        }),
+        &registry.class_map,
+        Some("components"),
+    )
+    .unwrap()
 }
 
 /// The component locator: a new object for each `get()` (component
