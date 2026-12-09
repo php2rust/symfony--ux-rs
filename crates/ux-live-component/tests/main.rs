@@ -21,3 +21,5 @@ mod live_prop_test;
 mod live_responder_test;
 mod live_response_test;
 mod model_binding_parser_test;
+mod template_cache_warmer_test;
+mod template_map;

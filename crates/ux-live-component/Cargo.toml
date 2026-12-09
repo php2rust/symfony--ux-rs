@@ -14,11 +14,17 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+psr-cache = { workspace = true }
+# TemplateCacheWarmer and TemplateMap: the map in a PhpArrayAdapter file.
+symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 twig = { workspace = true }
+# hash('xxh128'), TemplateCacheWarmer's obscured names (as symfony-rs's
+# cache and config crates hash).
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
 rstest = { workspace = true }

@@ -1,6 +1,6 @@
 //! Port of symfony/ux-live-component v3.6.0: so far `LiveResponse`, the
-//! utilities, the attributes, `LiveResponder`, the defer subscriber and
-//! the DI extension.
+//! utilities, the attributes, `LiveResponder`, the defer subscriber,
+//! the DI extension, and the template map with its cache warmer.
 //! See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -15,6 +15,7 @@ pub mod event_listener;
 pub mod live_responder;
 pub mod live_response;
 pub mod metadata;
+pub mod twig;
 pub mod util;
 
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
