@@ -1,12 +1,12 @@
 # symfony/ux-icons at 7df597be46d9fb681bdf34dcd5d6102f952db8f4: upstream file	classes	code lines	status	rust files
-config/asset_mapper.php	-	15	pending	
-config/services.php	-	131	pending	
-config/twig_component.php	-	8	pending	
+config/asset_mapper.php	-	15	ported	crates/ux-icons/src/config/asset_mapper.rs
+config/services.php	-	131	ported	crates/ux-icons/src/config/services.rs
+config/twig_component.php	-	8	ported	crates/ux-icons/src/config/twig_component.rs
 src/Command/ImportIconCommand.php	ImportIconCommand	87	pending	
 src/Command/LockIconsCommand.php	LockIconsCommand	85	pending	
 src/Command/SearchIconCommand.php	SearchIconCommand	185	pending	
 src/Command/WarmCacheCommand.php	WarmCacheCommand	37	pending	
-src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	pending	
+src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	ported	crates/ux-icons/src/dependency_injection/ux_icons_extension.rs
 src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	
 src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	pending	
 src/Exception/IconNotFoundException.php	IconNotFoundException	4	ported	crates/ux-icons/src/exception/icon_not_found_exception.rs

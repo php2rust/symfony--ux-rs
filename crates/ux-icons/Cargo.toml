@@ -19,12 +19,17 @@ php-value = { workspace = true }
 psr-cache = { workspace = true }
 psr-log = { workspace = true }
 symfony-cache-contracts = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
 twig = { workspace = true }
 twig-html-extra = { workspace = true }
 
 [dev-dependencies]
 symfony-cache = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 rstest = { workspace = true }
 
 [lints]
