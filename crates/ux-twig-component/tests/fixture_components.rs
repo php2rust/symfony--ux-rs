@@ -472,6 +472,19 @@ pub static NO_PUBLIC_PROPS: Spec = Spec {
     init: no_init,
 };
 
+/// `UnionTypeProps`.
+pub static UNION_TYPE_PROPS: Spec = Spec {
+    class: LazyLock::new(|| {
+        with_property(
+            "UnionTypeProps",
+            AsTwigComponent::named("union_type_props").expose_public_props(true),
+            public("prop1").typed("string|bool"),
+        )
+    }),
+    bodies: &[],
+    init: no_init,
+};
+
 /// `FlashMessage`.
 pub static FLASH_MESSAGE: Spec = Spec {
     class: LazyLock::new(|| {
@@ -748,6 +761,7 @@ pub static ALL: &[&Spec] = &[
     &STRING_TEMPLATE_COMPONENT,
     &COMPONENT_IN_SUB_DIRECTORY,
     &TABLE,
+    &UNION_TYPE_PROPS,
     &WITH_ATTRIBUTES,
     &WITH_EXPOSED_TRAIT_CHILD,
     &WITH_EXPOSED_TRAIT_PARENT,

@@ -29,6 +29,7 @@ mod kernel;
 mod mergeable_extension;
 mod mergeable_tokens;
 mod provide_inject_test;
+mod twig_component_debug_command_test;
 mod twig_component_extension_test;
 mod twig_component_logger_listener_test;
 mod twig_pre_lexer_test;

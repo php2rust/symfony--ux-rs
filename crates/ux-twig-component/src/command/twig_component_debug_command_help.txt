@@ -1,0 +1,9 @@
+The <info>%command.name%</info> display all the Twig components in your application.
+
+To list all components:
+
+    <info>php %command.full_name%</info>
+
+To get specific information about a component, specify its name (or a part of it):
+
+    <info>php %command.full_name% Alert</info>
