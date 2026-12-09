@@ -268,14 +268,17 @@ pub static ACME_OTHER_COMPONENT: Spec = Spec {
     init: no_init,
 };
 
-/// `Service\ServiceA`.
+/// `Service\ServiceA`: a shared service, one object for all components.
 fn service_a() -> Object {
-    let mut properties = PhpArray::new();
-    properties.insert("value", string("service a value"));
-    new_object(GenericObject::new(
-        "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\Service\\ServiceA",
-        properties,
-    ))
+    static SERVICE_A: LazyLock<Object> = LazyLock::new(|| {
+        let mut properties = PhpArray::new();
+        properties.insert("value", string("service a value"));
+        new_object(GenericObject::new(
+            "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\Service\\ServiceA",
+            properties,
+        ))
+    });
+    SERVICE_A.clone()
 }
 
 /// `ComponentA`.
