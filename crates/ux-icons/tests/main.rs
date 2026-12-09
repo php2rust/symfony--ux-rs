@@ -21,6 +21,7 @@ mod in_memory_icon_registry_test;
 mod local_svg_icon_registry_test;
 mod util;
 mod ux_icon_runtime_test;
+mod ux_icons_bundle_test;
 
 use std::path::PathBuf;
 
