@@ -8,7 +8,7 @@ use symfony_event_dispatcher_contracts::{Event, EventObject};
 use crate::mounted_component::MountedComponentHandle;
 
 /// `PostRenderEvent`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PostRenderEvent {
     event: Event,
     mounted: MountedComponentHandle,

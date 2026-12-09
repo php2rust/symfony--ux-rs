@@ -13,11 +13,16 @@ use std::collections::HashMap;
     reason = "twig's Environment takes its extensions, loader and runtimes as Rc, as PHP shares them"
 )]
 use std::rc::Rc;
+#[expect(
+    clippy::disallowed_types,
+    reason = "the services that use the dispatcher share it, as the container does"
+)]
+use std::sync::Arc;
 
 use php_value::value::new_object;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_container::{ContainerInterface, Throwable};
-use symfony_event_dispatcher::EventDispatcher;
+use symfony_event_dispatcher::{Closure, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_property_access::PropertyAccess;
 use symfony_ux_twig_component::component_factory::ComponentFactory;
 use symfony_ux_twig_component::component_properties::ComponentProperties;
@@ -27,6 +32,7 @@ use symfony_ux_twig_component::component_template_finder::ComponentTemplateFinde
 use symfony_ux_twig_component::dependency_injection::compiler::twig_component_pass::{
     self, TaggedComponent,
 };
+use symfony_ux_twig_component::event::pre_render_event::PreRenderEvent;
 use symfony_ux_twig_component::test::interacts_with_twig_components::InteractsWithTwigComponents;
 use symfony_ux_twig_component::twig::component_extension::ComponentExtension;
 use symfony_ux_twig_component::twig::component_runtime::{self, ComponentRuntime};
@@ -47,7 +53,7 @@ use crate::mergeable_extension::MergeableExtension;
     clippy::absolute_paths,
     reason = "build.rs output (compiled Twig templates)"
 )]
-mod generated {
+pub mod generated {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 }
 
@@ -186,14 +192,58 @@ impl Loader for FixtureLoader {
     }
 }
 
-/// The `ux.twig_component.component_factory` service.
-pub fn component_factory() -> ComponentFactory {
-    component_factory_for(TEST).unwrap()
+/// `FooBarComponentTemplateListener::onPreRender()`
+/// (`tests/Fixtures/EventListener/FooBarComponentTemplateListener.php`,
+/// an `#[AsEventListener]` of the kernel): the template of a `FooBar:`
+/// component gets the `.foo_bar.html.twig` suffix.
+fn foo_bar_component_template_listener(event: &mut PreRenderEvent) {
+    let Ok(name) = event.metadata().name() else {
+        return;
+    };
+    if !name.as_bytes().starts_with(b"FooBar:") {
+        return;
+    }
+
+    let Some(base) = event.template().as_bytes().strip_suffix(b".html.twig") else {
+        return;
+    };
+
+    let template = [base, b".foo_bar.html.twig"].concat();
+    event.set_template(PhpString::from(template), None);
+}
+
+/// The `event_dispatcher` service, with the kernel's listeners.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the services that use the dispatcher share it, as the container does"
+)]
+pub fn event_dispatcher() -> Arc<EventDispatcher> {
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            PreRenderEvent::CLASS,
+            Listener::Closure(Closure::new(|event, _, _| {
+                if let Some(event) = event.downcast_mut::<PreRenderEvent>() {
+                    foo_bar_component_template_listener(event);
+                }
+                Ok(())
+            })),
+            0,
+        )
+        .unwrap();
+    Arc::new(dispatcher)
 }
 
 /// The `ux.twig_component.component_factory` service of a kernel
 /// environment, or the error of the container's compilation.
-fn component_factory_for(environment: &str) -> Result<ComponentFactory, Thrown> {
+#[expect(
+    clippy::disallowed_types,
+    reason = "the services that use the dispatcher share it, as the container does"
+)]
+fn component_factory_for(
+    environment: &str,
+    dispatcher: &Arc<EventDispatcher>,
+) -> Result<ComponentFactory, Thrown> {
     let registry =
         twig_component_pass::process(&services(environment), &component_defaults(environment))?;
     let anonymous_template_directory = if environment == "anonymous_directory" {
@@ -210,7 +260,7 @@ fn component_factory_for(environment: &str) -> Result<ComponentFactory, Thrown> 
             references: registry.references,
         }),
         Box::new(PropertyAccess::create_property_accessor()),
-        Box::new(EventDispatcher::new()),
+        Box::new(Arc::clone(dispatcher)),
         registry.config,
         registry.class_map,
         EscaperRuntime::new(b"UTF-8"),
@@ -219,9 +269,14 @@ fn component_factory_for(environment: &str) -> Result<ComponentFactory, Thrown> 
 
 /// A booted kernel, for the tests that use
 /// `InteractsWithTwigComponents`.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the services that use the dispatcher share it, as the container does"
+)]
 pub struct Kernel {
     factory: ComponentFactory,
     twig: Environment,
+    dispatcher: Arc<EventDispatcher>,
 }
 
 impl Kernel {
@@ -233,10 +288,21 @@ impl Kernel {
     /// `self::bootKernel(['environment' => $environment])`, or the error
     /// of the container's compilation.
     pub fn try_boot(environment: &str) -> Result<Self, Thrown> {
+        let dispatcher = event_dispatcher();
         Ok(Self {
-            factory: component_factory_for(environment)?,
-            twig: twig(),
+            factory: component_factory_for(environment, &dispatcher)?,
+            twig: twig_with(&dispatcher),
+            dispatcher,
         })
+    }
+
+    /// `self::getContainer()->get('event_dispatcher')`.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the services that use the dispatcher share it, as the container does"
+    )]
+    pub const fn event_dispatcher(&self) -> &Arc<EventDispatcher> {
+        &self.dispatcher
     }
 }
 
@@ -252,8 +318,12 @@ impl InteractsWithTwigComponents for Kernel {
 
 /// The `ux.twig_component.component_renderer` service and its
 /// dependencies.
-fn renderer() -> ComponentRenderer {
-    let factory = component_factory();
+#[expect(
+    clippy::disallowed_types,
+    reason = "the services that use the dispatcher share it, as the container does"
+)]
+fn renderer(dispatcher: &Arc<EventDispatcher>) -> ComponentRenderer {
+    let factory = component_factory_for(TEST, dispatcher).unwrap();
     let properties = ComponentProperties::new(
         Box::new(PropertyAccess::create_property_accessor()),
         fixture_components::ALL
@@ -265,7 +335,7 @@ fn renderer() -> ComponentRenderer {
     )
     .unwrap();
     ComponentRenderer::new(
-        Box::new(EventDispatcher::new()),
+        Box::new(Arc::clone(dispatcher)),
         factory,
         properties,
         ComponentStack::new(),
@@ -289,11 +359,16 @@ impl PhpObject for AppVariable {
 
 /// `self::getContainer()->get(Environment::class)`: a new environment
 /// (a new kernel for each test, as `KernelTestCase` boots one).
+pub fn twig() -> Environment {
+    twig_with(&event_dispatcher())
+}
+
+/// [`twig`] with this event dispatcher.
 #[expect(
     clippy::disallowed_types,
-    reason = "twig's Environment takes its extensions, loader and runtimes as Rc, as PHP shares them"
+    reason = "twig's Environment takes its extensions, loader and runtimes as Rc, as PHP shares them; the services share the dispatcher"
 )]
-pub fn twig() -> Environment {
+fn twig_with(dispatcher: &Arc<EventDispatcher>) -> Environment {
     // `TwigBundle`'s `strict_variables` and `debug` are `%kernel.debug%`,
     // true in `KernelTestCase` (build.rs compiles with the same options)
     let options = EnvironmentOptions {
@@ -317,10 +392,12 @@ pub fn twig() -> Environment {
         .unwrap();
     env.set_loader(Rc::new(loader()));
     twig_environment_configurator::configure(&env);
+    let dispatcher = Arc::clone(dispatcher);
     env.add_runtime_loader(Rc::new(FactoryRuntimeLoader::default().with(
         component_runtime::CLASS,
-        || {
-            let runtime: Runtime = Rc::new(ComponentRuntime::new(renderer(), HashMap::new()));
+        move || {
+            let runtime: Runtime =
+                Rc::new(ComponentRuntime::new(renderer(&dispatcher), HashMap::new()));
             Ok(runtime)
         },
     )));

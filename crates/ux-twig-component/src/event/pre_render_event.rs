@@ -16,7 +16,7 @@ use crate::mounted_component::MountedComponentHandle;
 pub const EMBEDDED: &str = "__embedded";
 
 /// `PreRenderEvent`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PreRenderEvent {
     event: Event,
     mounted: MountedComponentHandle,

@@ -10,6 +10,7 @@
 )]
 
 mod component_attributes_test;
+mod component_event_test;
 mod component_extension_test;
 mod component_factory_test;
 mod component_lexer_test;
@@ -28,4 +29,5 @@ mod kernel;
 mod mergeable_extension;
 mod mergeable_tokens;
 mod provide_inject_test;
+mod twig_component_logger_listener_test;
 mod twig_pre_lexer_test;
