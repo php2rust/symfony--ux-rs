@@ -20,7 +20,7 @@ src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/com
 src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
 src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
-src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
+src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	ported	crates/ux-twig-component/src/data_collector/twig_component_data_collector.rs
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	ported	crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs
 src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	ported	crates/ux-twig-component/src/dependency_injection/twig_component_extension.rs
 src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs

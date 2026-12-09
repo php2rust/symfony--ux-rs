@@ -11,10 +11,6 @@
 //!   `instanceof` on a loader), and
 //! - the component classes, which are what `new \ReflectionClass()` sees.
 //!
-//! symfony-rs's console has no `QuestionHelper` yet, so `$io->choice()`
-//! (several components match a part of a name, in interactive mode) is a
-//! `LogicException`.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/ux-twig-component src/Command/TwigComponentDebugCommand.php
@@ -117,6 +113,7 @@ impl TwigComponentDebugCommand {
     fn find_component_name(
         &self,
         services: &Services,
+        io: &mut SymfonyStyle<'_>,
         name: &str,
         interactive: bool,
     ) -> Result<Option<String>> {
@@ -141,11 +138,23 @@ impl TwigComponentDebugCommand {
             }
         }
         if interactive && !components.is_empty() {
-            // $io->choice('Select one of the following component to
-            // display its information', array_values($components), 0)
-            return Err(ConsoleError::Logic(
-                "SymfonyStyle::choice() needs the QuestionHelper, which symfony-rs's console does not port yet.".to_owned(),
-            ));
+            let choices: PhpArray = components
+                .into_iter()
+                .enumerate()
+                .map(|(i, name)| {
+                    (
+                        Key::Int(i64::try_from(i).unwrap_or(i64::MAX)),
+                        Value::from(name),
+                    )
+                })
+                .collect();
+            let chosen = io.choice(
+                "Select one of the following component to display its information",
+                choices,
+                Value::Int(0),
+                false,
+            )?;
+            return Ok(chosen.to_php_string().map(|name| lossy(name.as_bytes())));
         }
 
         Ok(None)
@@ -471,7 +480,9 @@ impl CommandHandler for TwigComponentDebugCommand {
 
         if let Value::String(name) = name {
             let name = lossy(name.as_bytes());
-            let Some(component) = self.find_component_name(&services, &name, interactive)? else {
+            let Some(component) =
+                self.find_component_name(&services, &mut io, &name, interactive)?
+            else {
                 io.error(&[&format!("Unknown component \"{name}\".")])?;
 
                 return Ok(FAILURE);

@@ -1,9 +1,5 @@
 //! Port of tests/Integration/Command/TwigComponentDebugCommandTest.php.
 //!
-//! `testWithOnePartialMatchComponent` and
-//! `testWithMultiplePartialMatchComponent` are not ported: they answer
-//! `$io->choice()`, and symfony-rs's console has no `QuestionHelper` yet.
-//!
 //! Upstream: symfony/ux-twig-component tests/Integration/Command/TwigComponentDebugCommandTest.php
 
 use php_value::{PhpArray, php_array};
@@ -180,4 +176,37 @@ fn testWithUnionTypeProps(mut command_tester: CommandTester) {
     table_display_check(&display);
     assert!(display.contains("string|bool"));
     assert!(display.contains("prop1"));
+}
+
+#[rstest]
+fn testWithMultiplePartialMatchComponent(mut command_tester: CommandTester) {
+    command_tester.set_inputs(["DivComponent5"]);
+    let (result, display) = execute(&mut command_tester, php_array!["name" => "DivCompon"]);
+
+    assert_eq!(0, result);
+    // Choices
+    assert!(display.contains("Select one of the following component to display its information"));
+    assert!(display.contains("] DivComponent4"));
+    assert!(display.contains("] DivComponent5"));
+    assert!(display.contains("] DivComponent6"));
+    // Component table
+    assert!(!display.contains("Component\\DivComponent4"));
+    assert!(display.contains("Component\\DivComponent5"));
+    assert!(!display.contains("Component\\DivComponent6"));
+}
+
+#[rstest]
+fn testWithOnePartialMatchComponent(mut command_tester: CommandTester) {
+    command_tester.set_inputs(Vec::<String>::new());
+    let (result, display) = execute(
+        &mut command_tester,
+        php_array!["name" => "DivComponentNoPas"],
+    );
+
+    assert_eq!(0, result);
+    // Choices
+    assert!(!display.contains("] DivComponent\\n"));
+    assert!(display.contains("] DivComponentNoPass"));
+    // Component table
+    assert!(display.contains("Component\\DivComponentNoPass"));
 }

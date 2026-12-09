@@ -100,6 +100,7 @@ crates/ux-twig-component/src/component_template_finder_interface.rs	symfony/ux-t
 crates/ux-twig-component/src/computed_properties_proxy.rs	symfony/ux-twig-component	src/ComputedPropertiesProxy.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/config/cache.rs	symfony/ux-twig-component	config/cache.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/config/debug.rs	symfony/ux-twig-component	config/debug.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/src/data_collector/twig_component_data_collector.rs	symfony/ux-twig-component	src/DataCollector/TwigComponentDataCollector.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs	symfony/ux-twig-component	src/DependencyInjection/Compiler/TwigComponentPass.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/dependency_injection/twig_component_extension.rs	symfony/ux-twig-component	src/DependencyInjection/TwigComponentExtension.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/event/post_mount_event.rs	symfony/ux-twig-component	src/Event/PostMountEvent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
@@ -140,6 +141,7 @@ crates/ux-twig-component/tests/kernel.rs	symfony/ux-twig-component	tests/Fixture
 crates/ux-twig-component/tests/mergeable_extension.rs	symfony/ux-twig-component	tests/Fixtures/MergeableExtension.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/mergeable_tokens.rs	symfony/ux-twig-component	tests/Fixtures/MergeableExtension.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/provide_inject_test.rs	symfony/ux-twig-component	tests/Integration/ProvideInjectTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-twig-component/tests/twig_component_data_collector_test.rs	symfony/ux-twig-component	tests/Unit/DataCollector/TwigComponentDataCollectorTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_component_debug_command_test.rs	symfony/ux-twig-component	tests/Integration/Command/TwigComponentDebugCommandTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_component_extension_test.rs	symfony/ux-twig-component	tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_component_logger_listener_test.rs	symfony/ux-twig-component	tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4

@@ -1,15 +1,12 @@
 //! Port of `Symfony\UX\TwigComponent\Test\RenderedComponent`: the HTML
-//! of a rendered component.
-//!
-//! symfony/dom-crawler is not ported, so `crawler()` gives the
-//! `LogicException` PHP gives when that package is not installed.
+//! of a rendered component, and a `Crawler` over it.
 //!
 //! Upstream: symfony/ux-twig-component src/Test/RenderedComponent.php
 
 use std::fmt;
 
 use php_value::{PhpArray, PhpObject, PhpString};
-use twig::Error;
+use symfony_dom_crawler::{Crawler, CrawlerInput, Error as CrawlerError};
 
 /// The class.
 pub const CLASS: &str = "Symfony\\UX\\TwigComponent\\Test\\RenderedComponent";
@@ -27,22 +24,13 @@ impl RenderedComponent {
         Self { html }
     }
 
-    /// `crawler()`.
+    /// `crawler()`: `new Crawler($this->html)`.
     ///
     /// # Errors
     ///
-    /// The `LogicException` of a missing symfony/dom-crawler, always.
-    #[expect(
-        clippy::unused_self,
-        reason = "PHP's instance method; the crawler needs symfony/dom-crawler"
-    )]
-    pub fn crawler(&self) -> Result<(), Error> {
-        Err(Error::exception(
-            "LogicException",
-            format!(
-                "\"symfony/dom-crawler\" is required to use \"{CLASS}::crawler()\" (install with \"composer require symfony/dom-crawler\")."
-            ),
-        ))
+    /// The crawler's, for HTML it cannot add.
+    pub fn crawler(&self) -> Result<Crawler, CrawlerError> {
+        Crawler::new(Some(CrawlerInput::from(self.html.as_str())), None, None)
     }
 
     /// `toString()`.

@@ -22,6 +22,14 @@ symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-finder = { workspace = true }
+# RenderedComponent::crawler().
+symfony-dom-crawler = { workspace = true }
+# TwigComponentDataCollector: AbstractDataCollector, the collector
+# interfaces, and VarCloner's Data and ClassStub.
+symfony-framework-bundle = { workspace = true }
+symfony-http-foundation = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-var-dumper = { workspace = true }
 symfony-event-dispatcher-contracts = { workspace = true }
 symfony-property-access = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
