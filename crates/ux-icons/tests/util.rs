@@ -1,5 +1,5 @@
-//! tests/Util/InMemoryIconRegistry.php: a registry of the icons it is
-//! given.
+//! tests/Util/InMemoryIconRegistry.php and InMemoryIconFinder.php: a
+//! registry of the icons it is given, a finder of the names it is given.
 //!
 //! Upstream: symfony/ux-icons tests/Util/InMemoryIconRegistry.php
 
@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use symfony_ux_icons::exception::{Error, IconNotFoundException};
 use symfony_ux_icons::icon::Icon;
+use symfony_ux_icons::icon_finder_interface::{IconFinderInterface, IconNames};
 use symfony_ux_icons::icon_registry_interface::IconRegistryInterface;
 
 /// `InMemoryIconRegistry`.
@@ -50,5 +51,25 @@ impl IconRegistryInterface for CountingRegistry {
     fn get(&self, name: &str) -> Result<Icon, Error> {
         self.gets.set(self.gets.get() + 1);
         self.inner.get(name)
+    }
+}
+
+/// tests/Util/InMemoryIconFinder.php: a finder of the names it is given.
+#[derive(Debug, Default)]
+pub struct InMemoryIconFinder {
+    icons: Vec<String>,
+}
+
+impl InMemoryIconFinder {
+    pub fn new(icons: &[&str]) -> Self {
+        Self {
+            icons: icons.iter().map(|&i| i.to_owned()).collect(),
+        }
+    }
+}
+
+impl IconFinderInterface for InMemoryIconFinder {
+    fn icons(&self) -> IconNames<'_> {
+        Box::new(self.icons.iter().cloned().map(Ok))
     }
 }
