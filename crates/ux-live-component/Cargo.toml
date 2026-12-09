@@ -14,12 +14,16 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 twig = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 
 [lints]
 workspace = true

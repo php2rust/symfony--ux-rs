@@ -1,5 +1,6 @@
 //! Port of symfony/ux-live-component v3.6.0: so far `LiveResponse`, the
-//! utilities, the attributes, `LiveResponder` and the defer subscriber.
+//! utilities, the attributes, `LiveResponder`, the defer subscriber and
+//! the DI extension.
 //! See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -9,8 +10,28 @@
 #![forbid(unsafe_code)]
 
 pub mod attribute;
+pub mod dependency_injection;
 pub mod event_listener;
 pub mod live_responder;
 pub mod live_response;
 pub mod metadata;
 pub mod util;
+
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+
+use crate::dependency_injection::live_component_extension::COMPONENT_VALIDATOR;
+
+/// Adds this package's classes that the container asks about to `registry`,
+/// as PHP's autoloader knows them.
+///
+/// It is `ComponentValidator`, whose class name `LiveComponentExtension`
+/// uses as a service id; `ResolveClassPass` checks that the class exists.
+/// A class the registry already has keeps its metadata.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    if registry.class(COMPONENT_VALIDATOR).is_none() {
+        registry.add_class(
+            ClassMetadata::class(COMPONENT_VALIDATOR)
+                .with_file("vendor://symfony/ux-live-component/src/ComponentValidator.php"),
+        );
+    }
+}

@@ -1850,6 +1850,8 @@ dependencies = [
  "php2rust-twig",
  "php2rust-value",
  "rstest",
+ "symfony-config",
+ "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-ux-twig-component",
 ]

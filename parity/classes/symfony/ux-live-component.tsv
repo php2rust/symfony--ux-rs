@@ -19,7 +19,7 @@ src/DefaultActionTrait.php	DefaultActionTrait	7	pending
 src/DependencyInjection/Compiler/ComponentDefaultActionPass.php	ComponentDefaultActionPass	21	pending	
 src/DependencyInjection/Compiler/LiveComponentPass.php	LiveComponentPass	19	pending	
 src/DependencyInjection/Compiler/OptionalDependencyPass.php	OptionalDependencyPass	23	pending	
-src/DependencyInjection/LiveComponentExtension.php	LiveComponentExtension	282	pending	
+src/DependencyInjection/LiveComponentExtension.php	LiveComponentExtension	282	ported	crates/ux-live-component/src/dependency_injection/live_component_extension.rs
 src/EventListener/AddLiveAttributesSubscriber.php	AddLiveAttributesSubscriber	67	pending	
 src/EventListener/DataModelPropsSubscriber.php	DataModelPropsSubscriber	44	pending	
 src/EventListener/DeferLiveComponentSubscriber.php	DeferLiveComponentSubscriber	68	ported	crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs
