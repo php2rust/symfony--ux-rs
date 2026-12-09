@@ -1,6 +1,6 @@
 # symfony/ux-twig-component at 2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4: upstream file	classes	code lines	status	rust files
-config/cache.php	-	10	pending	
-config/debug.php	-	22	pending	
+config/cache.php	-	10	ported	crates/ux-twig-component/src/config/cache.rs
+config/debug.php	-	22	ported	crates/ux-twig-component/src/config/debug.rs
 src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
 src/Attribute/AsTwigComponent.php	AsTwigComponent	42	ported	crates/ux-twig-component/src/attribute/as_twig_component.rs
 src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	ported	crates/ux-twig-component/src/attribute/expose_in_template.rs
@@ -22,7 +22,7 @@ src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	port
 src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	ported	crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs
-src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	pending	
+src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	ported	crates/ux-twig-component/src/dependency_injection/twig_component_extension.rs
 src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
 src/Event/PostRenderEvent.php	PostRenderEvent	13	ported	crates/ux-twig-component/src/event/post_render_event.rs
 src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	ported	crates/ux-twig-component/src/event/pre_create_for_render_event.rs

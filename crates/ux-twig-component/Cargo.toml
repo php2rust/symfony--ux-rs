@@ -17,7 +17,10 @@ php-value = { workspace = true }
 psr-cache = { workspace = true }
 psr-container = { workspace = true }
 symfony-cache = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
+symfony-finder = { workspace = true }
 symfony-event-dispatcher-contracts = { workspace = true }
 symfony-property-access = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
