@@ -10,9 +10,13 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod asset_mapper_doubles;
+mod auto_import_locator_test;
+mod controllers_map_generator_test;
 mod recorded_test;
 mod stimulus_attributes_test;
 mod stimulus_helper_test;
+mod stimulus_loader_java_script_compiler_test;
 mod stimulus_twig_extension_test;
 mod ux_package_reader_test;
 
