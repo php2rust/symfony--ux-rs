@@ -14,9 +14,18 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+psr-cache = { workspace = true }
+psr-container = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-event-dispatcher-contracts = { workspace = true }
+symfony-property-access = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 twig = { workspace = true }
 twig-html-extra = { workspace = true }
+
+[build-dependencies]
+twig = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }

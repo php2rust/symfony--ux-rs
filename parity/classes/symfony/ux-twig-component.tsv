@@ -1,9 +1,9 @@
 # symfony/ux-twig-component at 2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4: upstream file	classes	code lines	status	rust files
 config/cache.php	-	10	pending	
 config/debug.php	-	22	pending	
-src/AnonymousComponent.php	AnonymousComponent	15	pending	
+src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
 src/Attribute/AsTwigComponent.php	AsTwigComponent	42	pending	
-src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	pending	
+src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	ported	crates/ux-twig-component/src/attribute/expose_in_template.rs
 src/Attribute/FromMethod.php	FromMethod	8	pending	
 src/Attribute/PostMount.php	PostMount	8	pending	
 src/Attribute/PreMount.php	PreMount	8	pending	
@@ -11,35 +11,35 @@ src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	pending	
 src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
-src/ComponentFactory.php	ComponentFactory	187	pending	
-src/ComponentMetadata.php	ComponentMetadata	55	pending	
-src/ComponentProperties.php	ComponentProperties	94	pending	
-src/ComponentRenderer.php	ComponentRenderer	106	pending	
-src/ComponentRendererInterface.php	ComponentRendererInterface	6	pending	
+src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs
+src/ComponentMetadata.php	ComponentMetadata	55	ported	crates/ux-twig-component/src/component_metadata.rs
+src/ComponentProperties.php	ComponentProperties	94	ported	crates/ux-twig-component/src/component_properties.rs
+src/ComponentRenderer.php	ComponentRenderer	106	ported	crates/ux-twig-component/src/component_renderer.rs
+src/ComponentRendererInterface.php	ComponentRendererInterface	6	ported	crates/ux-twig-component/src/component_renderer_interface.rs
 src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/component_stack.rs
 src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
-src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	pending	
+src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	pending	
 src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	pending	
 src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	pending	
-src/Event/PostMountEvent.php	PostMountEvent	41	pending	
-src/Event/PostRenderEvent.php	PostRenderEvent	13	pending	
-src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	pending	
-src/Event/PreMountEvent.php	PreMountEvent	28	pending	
-src/Event/PreRenderEvent.php	PreRenderEvent	75	pending	
+src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
+src/Event/PostRenderEvent.php	PostRenderEvent	13	ported	crates/ux-twig-component/src/event/post_render_event.rs
+src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	ported	crates/ux-twig-component/src/event/pre_create_for_render_event.rs
+src/Event/PreMountEvent.php	PreMountEvent	28	ported	crates/ux-twig-component/src/event/pre_mount_event.rs
+src/Event/PreRenderEvent.php	PreRenderEvent	75	ported	crates/ux-twig-component/src/event/pre_render_event.rs
 src/EventListener/TwigComponentLoggerListener.php	TwigComponentLoggerListener	36	pending	
 src/Exception/RuntimeException.php	RuntimeException	4	pending	
 src/MountedComponent.php	MountedComponent	62	ported	crates/ux-twig-component/src/mounted_component.rs
 src/Test/InteractsWithTwigComponents.php	InteractsWithTwigComponents	42	pending	
 src/Test/RenderedComponent.php	RenderedComponent	23	pending	
-src/Twig/ComponentExtension.php	ComponentExtension	21	pending	
+src/Twig/ComponentExtension.php	ComponentExtension	21	ported	crates/ux-twig-component/src/twig/callables.rs crates/ux-twig-component/src/twig/component_extension.rs
 src/Twig/ComponentLexer.php	ComponentLexer	19	ported	crates/ux-twig-component/src/twig/component_lexer.rs
-src/Twig/ComponentNode.php	ComponentNode	165	pending	
-src/Twig/ComponentRuntime.php	ComponentRuntime	55	pending	
-src/Twig/ComponentTokenParser.php	ComponentTokenParser	97	pending	
-src/Twig/PropsNode.php	PropsNode	88	pending	
-src/Twig/PropsTokenParser.php	PropsTokenParser	39	pending	
-src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	pending	
+src/Twig/ComponentNode.php	ComponentNode	165	ported	crates/ux-twig-component/src/twig/component_node.rs
+src/Twig/ComponentRuntime.php	ComponentRuntime	55	ported	crates/ux-twig-component/src/twig/component_runtime.rs
+src/Twig/ComponentTokenParser.php	ComponentTokenParser	97	ported	crates/ux-twig-component/src/twig/component_token_parser.rs
+src/Twig/PropsNode.php	PropsNode	88	ported	crates/ux-twig-component/src/twig/props_node.rs
+src/Twig/PropsTokenParser.php	PropsTokenParser	39	ported	crates/ux-twig-component/src/twig/props_token_parser.rs
+src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	ported	crates/ux-twig-component/src/twig/twig_environment_configurator.rs
 src/Twig/TwigPreLexer.php	TwigPreLexer	514	ported	crates/ux-twig-component/src/twig/twig_pre_lexer.rs
 src/TwigComponentBundle.php	TwigComponentBundle	15	pending	

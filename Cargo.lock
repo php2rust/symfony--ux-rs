@@ -992,6 +992,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-event-dispatcher"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
+dependencies = [
+ "symfony-event-dispatcher-contracts",
+]
+
+[[package]]
+name = "symfony-event-dispatcher-contracts"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
+
+[[package]]
 name = "symfony-filesystem"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
@@ -1030,6 +1043,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-property-access"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
+dependencies = [
+ "php2rust-value",
+ "psr-cache",
+ "symfony-cache",
+ "symfony-property-info",
+]
+
+[[package]]
+name = "symfony-property-info"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
+dependencies = [
+ "php2rust-value",
+ "symfony-string",
+]
+
+[[package]]
 name = "symfony-stimulus-bundle"
 version = "0.1.0"
 dependencies = [
@@ -1038,6 +1071,18 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+]
+
+[[package]]
+name = "symfony-string"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=9636a052cac5f7b17f7925373128402e4e0a9776#9636a052cac5f7b17f7925373128402e4e0a9776"
+dependencies = [
+ "getrandom",
+ "php2rust-regex",
+ "php2rust-value",
+ "unicode-normalization",
+ "unicode-segmentation",
 ]
 
 [[package]]
@@ -1068,8 +1113,14 @@ dependencies = [
  "php2rust-twig",
  "php2rust-twig-html-extra",
  "php2rust-value",
+ "psr-cache",
+ "psr-container",
  "rstest",
  "serde_json",
+ "symfony-cache",
+ "symfony-event-dispatcher",
+ "symfony-event-dispatcher-contracts",
+ "symfony-property-access",
  "symfony-stimulus-bundle",
 ]
 
@@ -1127,6 +1178,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinyvec"
+version = "1.13.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
 name = "tracing"
 version = "0.1.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1174,6 +1231,21 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
+
+[[package]]
+name = "unicode-segmentation"
+version = "1.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
 name = "uuid"
