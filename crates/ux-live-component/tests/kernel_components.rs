@@ -557,6 +557,7 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
         ],
         "WithActions" => with_actions_bodies(),
         "RemoveComponent" => remove_bodies(),
+        "Component3" => vec![("getProp2Name", Arc::new(|_, _| Ok(Value::from("myProp2"))))],
         "DeferredComponent" => vec![(
             "getLongAwaitedData",
             Arc::new(|_, _| Ok(Value::from("Long awaited data"))),

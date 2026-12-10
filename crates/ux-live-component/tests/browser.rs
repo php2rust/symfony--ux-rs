@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use std::sync::MutexGuard;
 
 use php_value::json::{decode_assoc, encode};
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, Value};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dom_crawler::Crawler;
@@ -20,6 +20,7 @@ use symfony_framework_bundle::test::web_test_case::SharedClient;
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
 };
+use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
 
@@ -135,10 +136,50 @@ impl Browser {
             attributes.insert("id", Value::from(DUMMY_LIVE_ID));
             data.insert("attributes", Value::Array(attributes));
         }
+        self.mount_component_without_live_id(name, data)
+    }
+
+    /// `$this->mountComponent($name, $data, false)`.
+    pub fn mount_component_without_live_id(
+        &self,
+        name: &str,
+        data: PhpArray,
+    ) -> MountedComponentHandle {
         component_factory_of(&self.service(COMPONENT_FACTORY))
             .expect("component factory")
             .create(name.as_bytes(), data)
             .unwrap_or_else(|e| panic!("mount {name}: {e:?}"))
+    }
+
+    /// `$this->getComponent($name)`.
+    pub fn get_component(&self, name: &str) -> Object {
+        component_factory_of(&self.service(COMPONENT_FACTORY))
+            .expect("component factory")
+            .get(name.as_bytes())
+            .unwrap_or_else(|e| panic!("get {name}: {e:?}"))
+    }
+
+    /// `$this->hydrateComponent($component, $name, $props)`.
+    pub fn hydrate_component(
+        &self,
+        component: &Object,
+        name: &str,
+        props: PhpArray,
+    ) -> ComponentAttributes {
+        let metadata = metadata_factory_of(&self.service(METADATA_FACTORY))
+            .expect("metadata factory")
+            .get_metadata(name.as_bytes())
+            .expect("metadata");
+        hydrator_of(&self.service(HYDRATOR))
+            .expect("hydrator")
+            .hydrate(
+                component,
+                props,
+                &PhpArray::new(),
+                &metadata,
+                PhpArray::new(),
+            )
+            .unwrap_or_else(|e| panic!("hydrate {name}: {e:?}"))
     }
 
     /// `$this->dehydrateComponent($mounted)->getProps()`.
