@@ -47,6 +47,7 @@ crates/ux-icons/src/twig/ux_icon_runtime.rs	symfony/ux-icons	src/Twig/UXIconRunt
 crates/ux-icons/src/ux_icons_bundle.rs	symfony/ux-icons	src/UXIconsBundle.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/auto_lock_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/AutoLockIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/cache_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/CacheIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/tests/cache_warmup_test.rs	symfony/ux-icons	tests/Integration/CacheWarmupTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/chain_icon_finder_test.rs	symfony/ux-icons	tests/Unit/Finder/ChainIconFinderTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/icon_cache_warmer_test.rs	symfony/ux-icons	tests/Unit/IconCacheWarmerTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/icon_factory_test.rs	symfony/ux-icons	tests/Unit/IconFactoryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
@@ -58,6 +59,7 @@ crates/ux-icons/tests/in_memory_icon_registry_test.rs	symfony/ux-icons	tests/Uni
 crates/ux-icons/tests/integration_icon_renderer_test.rs	symfony/ux-icons	tests/Integration/IconRendererTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/kernel_recorded.rs	symfony/ux-icons	tests/Fixtures/TestKernel.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/local_svg_icon_registry_test.rs	symfony/ux-icons	tests/Unit/Registry/LocalSvgIconRegistryTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/tests/render_icons_in_twig_test.rs	symfony/ux-icons	tests/Integration/RenderIconsInTwigTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/test_kernel.rs	symfony/ux-icons	tests/Fixtures/TestKernel.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/util.rs	symfony/ux-icons	tests/Util/InMemoryIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/tests/ux_icon_runtime_test.rs	symfony/ux-icons	tests/Unit/Twig/UXIconRuntimeTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4

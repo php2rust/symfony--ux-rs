@@ -16,6 +16,7 @@ use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use std::{env, fs, iter, process};
 
+use php_value::value::new_object;
 use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_cache::dependency_injection as cache_dependency_injection;
@@ -24,10 +25,14 @@ use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::argument::rewindable_generator::Generator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses, BundleInterface};
+use symfony_dependency_injection::kernel::{
+    AbstractKernel, BundleClasses, BundleInterface, file_locator,
+};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_dependency_injection::parameter_bag::container_bag_object;
 use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
 use symfony_dependency_injection::{
     env_var_classes, logger_object, recorded_classes, service_locator,
@@ -40,7 +45,8 @@ use symfony_framework_bundle::test::{
     KernelTestCase, KernelTestCaseHooks, TestKernel as BootedKernel,
 };
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, secrets, test,
+    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services, routing,
+    secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::Kernel;
@@ -48,11 +54,14 @@ use symfony_http_kernel::{
     cache_clearer, cache_warmer as kernel_cache_warmer, debug_handlers_listener, log,
 };
 use symfony_mime::dependency_injection::register_classes as mime_classes;
+use symfony_property_access::dependency_injection as property_access_dependency_injection;
 use symfony_property_info::dependency_injection::register_classes as property_info_classes;
 use symfony_twig_bundle::TwigBundle;
 use symfony_ux_icons::dependency_injection as ux_icons_dependency_injection;
 use symfony_ux_icons::ux_icons_bundle::UXIconsBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
+
+use crate::util::{IN_MEMORY_ICON_FINDER, InMemoryIconFinder};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -71,16 +80,29 @@ pub static ROOT: LazyLock<String> = LazyLock::new(|| {
 /// same one: the cache pools' namespaces hash it (`cache.prefix.seed`).
 pub const PHP_PROJECT_DIR: &str = "/tmp/ux-icons";
 
-/// Makes `tests/Fixtures/templates` in [`PHP_PROJECT_DIR`], from this
-/// crate's `tests/fixtures/templates`: `TwigBundle` adds its loader path
-/// only if the directory exists.
+/// Makes `tests/Fixtures` in [`PHP_PROJECT_DIR`] from this crate's
+/// `tests/fixtures`: the templates (`TwigBundle` adds its loader path only
+/// if the directory exists), the icons and the images of the kernel's
+/// icon sets.
 pub fn project_dir() {
-    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/templates");
-    let to = Path::new(PHP_PROJECT_DIR).join("tests/Fixtures/templates");
-    fs::create_dir_all(&to).expect("templates");
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let to = Path::new(PHP_PROJECT_DIR).join("tests/Fixtures");
+    for dir in ["templates", "icons", "images"] {
+        copy_dir(&from.join(dir), &to.join(dir));
+    }
+}
+
+/// Copies the directory `from` to `to`, recursively.
+fn copy_dir(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("fixture directory");
     for entry in fs::read_dir(from).expect("fixtures") {
         let entry = entry.expect("fixture");
-        fs::copy(entry.path(), to.join(entry.file_name())).expect("copy");
+        let path = entry.path();
+        if path.is_dir() {
+            copy_dir(&path, &to.join(entry.file_name()));
+        } else {
+            fs::copy(&path, to.join(entry.file_name())).expect("copy");
+        }
     }
 }
 
@@ -111,7 +133,16 @@ pub fn classes() -> ClassRegistry {
     cache_dependency_injection::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter(&mut registry);
+    in_memory_icon_finder(&mut registry);
     ux_icons_dependency_injection::register_classes(&mut registry);
+    // The services of the `twig` service and of the components it renders.
+    routing::register_classes(&mut registry);
+    http_services::register_classes(&mut registry);
+    command::register_classes(&mut registry);
+    file_locator::register_classes(&mut registry);
+    config_run_time::register_classes(&mut registry);
+    container_bag_object::register_classes(&mut registry);
+    property_access_dependency_injection::register_classes(&mut registry);
     registry
 }
 
@@ -159,6 +190,26 @@ fn services_resetter(registry: &mut ClassRegistry) {
                 _ => Vec::new(),
             };
             Ok(ServicesResetter::new(generator, methods, None).into_value())
+        });
+    registry.add_class(metadata);
+}
+
+/// `new InMemoryIconFinder($icons)`, the finder the kernel adds.
+fn in_memory_icon_finder(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(IN_MEMORY_ICON_FINDER)
+        .map_or_else(
+            || ClassMetadata::class(IN_MEMORY_ICON_FINDER),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let icons = match arguments.get(&Key::Int(0)) {
+                Some(Value::Array(icons)) => icons.values().map(text).collect(),
+                _ => Vec::new(),
+            };
+            Ok(Value::Object(new_object(InMemoryIconFinder::from_names(
+                icons,
+            ))))
         });
     registry.add_class(metadata);
 }

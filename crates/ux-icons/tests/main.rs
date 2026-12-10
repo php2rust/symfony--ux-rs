@@ -12,6 +12,7 @@
 
 mod auto_lock_icon_registry_test;
 mod cache_icon_registry_test;
+mod cache_warmup_test;
 mod chain_icon_finder_test;
 mod commands_recorded;
 mod icon_cache_warmer_test;
@@ -24,6 +25,7 @@ mod in_memory_icon_registry_test;
 mod integration_icon_renderer_test;
 mod kernel_recorded;
 mod local_svg_icon_registry_test;
+mod render_icons_in_twig_test;
 mod template_icon_finder_test;
 mod test_kernel;
 mod util;

@@ -11,12 +11,12 @@
 //!
 //! Upstream: none
 
-use std::fmt;
 #[expect(
     clippy::disallowed_types,
     reason = "an IconCacheWarmer service shares its CacheIconRegistry, as PHP shares objects"
 )]
 use std::sync::Arc;
+use std::{fmt, iter};
 
 use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
@@ -40,7 +40,7 @@ use crate::icon_registry_interface::IconRegistryInterface;
 use crate::icon_renderer::{IconRenderer, IconRendererOptions};
 use crate::icon_renderer_interface::IconRendererInterface;
 use crate::registry::cache_icon_registry::CacheIconRegistry;
-use crate::registry::chain_icon_registry::ChainIconRegistry;
+use crate::registry::chain_icon_registry::{ChainIconRegistry, RegistryIter};
 use crate::registry::local_svg_icon_registry::LocalSvgIconRegistry;
 
 /// `Symfony\UX\Icons\IconFactory`.
@@ -72,7 +72,7 @@ const WARMABLE_INTERFACE: &str = "Symfony\\Component\\HttpKernel\\CacheWarmer\\W
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 
 /// A constructor argument, by position or by name.
-fn argument(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
+pub(super) fn argument(arguments: &PhpArray, position: i64, name: &str) -> Option<Value> {
     arguments
         .get(&Key::Int(position))
         .or_else(|| arguments.get(&Key::from(name)))
@@ -88,7 +88,7 @@ fn array_argument(arguments: &PhpArray, position: i64, name: &str) -> PhpArray {
 }
 
 /// `(string) $value`.
-fn text(value: &Value) -> String {
+pub(super) fn text(value: &Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
@@ -107,7 +107,7 @@ fn type_error(class: &str, position: i64, name: &str, expected: &str, given: &Va
 }
 
 /// An object constructor argument.
-fn object_argument(
+pub(super) fn object_argument(
     arguments: &PhpArray,
     class: &str,
     position: i64,
@@ -127,7 +127,7 @@ fn object_argument(
 }
 
 /// The package's error as a thrown PHP exception.
-fn thrown(error: &Error) -> Thrown {
+pub(super) fn thrown(error: &Error) -> Thrown {
     Thrown::new(error.class().to_owned(), error.message().to_owned(), 0)
 }
 
@@ -443,12 +443,39 @@ fn objects(iterable: &Value) -> Result<Vec<Object>, Error> {
         .collect())
 }
 
-/// The registries of an `iterable` argument.
-fn registries(iterable: &Value) -> Result<Vec<Box<dyn IconRegistryInterface>>, Error> {
-    Ok(objects(iterable)?
-        .into_iter()
-        .map(|object| Box::new(ServiceRegistry(object)) as Box<dyn IconRegistryInterface>)
-        .collect())
+/// The registries of an `iterable` argument, each created when the pass
+/// reaches it.
+fn registries(iterable: &Value) -> RegistryIter {
+    let to_registry = |value: Value| match value {
+        Value::Object(object) => Some(Ok(
+            Box::new(ServiceRegistry(object)) as Box<dyn IconRegistryInterface>
+        )),
+        _ => None,
+    };
+    match iterable {
+        Value::Array(array) => {
+            #[expect(
+                clippy::needless_collect,
+                reason = "the iterator owns the values: the array is borrowed"
+            )]
+            let values: Vec<Value> = array.values().cloned().collect();
+            Box::new(values.into_iter().filter_map(to_registry))
+        }
+        Value::Object(object) => match object.downcast_ref::<RewindableGenerator>() {
+            Some(generator) => Box::new(generator.get_iterator().filter_map(
+                move |entry| match entry {
+                    Ok((_, value)) => to_registry(value),
+                    Err(e) => Some(Err(Error::Thrown {
+                        class: e.class(),
+                        message: e.message(),
+                        runtime: false,
+                    })),
+                },
+            )),
+            None => Box::new(iter::empty()),
+        },
+        _ => Box::new(iter::empty()),
+    }
 }
 
 /// `new ChainIconRegistry($registries)`: the iterable is read on each
@@ -843,4 +870,5 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(constructor);
         registry.add_class(metadata);
     }
+    super::twig_services::register_classes(registry);
 }

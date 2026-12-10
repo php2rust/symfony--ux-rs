@@ -1,0 +1,494 @@
+//! The constructors of the bundle's run-time services.
+//!
+//! A booted container calls them: `ux.twig_component.component_template_finder`,
+//! `component_factory`, `component_properties`, `component_stack`,
+//! `component_renderer`, `twig.component_runtime`,
+//! `twig.component_extension` and `twig.lexer`.
+//!
+//! Twig and the services that render with it are bound to the thread of
+//! their environment, while container services are shared. So the
+//! renderer, the factory, the properties, the stack and the template
+//! finder are [`DeferredService`]s: each keeps its constructor arguments,
+//! and `ComponentRuntime` (a twig-bridge `RuntimeObject`) builds them on
+//! the thread of each environment that renders a component. The
+//! extension and the lexer are twig-bridge `ExtensionObject` and
+//! `LexerObject` services. Classes of components are declared with
+//! [`register_component_class`], as PHP's reflection finds them.
+//!
+//! Upstream: none
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig shares its extensions and runtimes (Rc); services are shared (Arc)"
+)]
+
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
+use std::sync::{Arc, LazyLock, Mutex};
+
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use psr_cache::CacheItemPoolInterface;
+use psr_container::{ContainerInterface, Throwable};
+use symfony_cache::php_files_adapter::{PhpFilesAdapter, PhpFilesAdapterObject};
+use symfony_cache::{AdapterInterface, CacheItem};
+use symfony_dependency_injection::Result as DiResult;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
+use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_twig_bridge::service::{ExtensionObject, LexerObject, RuntimeObject};
+use twig::Source;
+use twig::error::Error;
+use twig::extension::Extension;
+use twig::loader::Loader;
+use twig::runtime::escaper::EscaperRuntime;
+use twig::runtime_loader::Runtime;
+
+use crate::attribute::ComponentClass;
+use crate::component_factory::ComponentFactory;
+use crate::component_properties::ComponentProperties;
+use crate::component_renderer::ComponentRenderer;
+use crate::component_stack::ComponentStack;
+use crate::component_template_finder::ComponentTemplateFinder;
+use crate::twig::component_extension::ComponentExtension;
+use crate::twig::component_lexer::ComponentLexer;
+use crate::twig::component_runtime::{self, ComponentNameRenderer, ComponentRuntime};
+
+/// `Symfony\UX\TwigComponent\ComponentTemplateFinder`.
+pub const COMPONENT_TEMPLATE_FINDER: &str = "Symfony\\UX\\TwigComponent\\ComponentTemplateFinder";
+/// `Symfony\UX\TwigComponent\ComponentFactory`.
+pub const COMPONENT_FACTORY: &str = "Symfony\\UX\\TwigComponent\\ComponentFactory";
+/// `Symfony\UX\TwigComponent\ComponentProperties`.
+pub const COMPONENT_PROPERTIES: &str = "Symfony\\UX\\TwigComponent\\ComponentProperties";
+/// `Symfony\UX\TwigComponent\ComponentStack`.
+pub const COMPONENT_STACK: &str = "Symfony\\UX\\TwigComponent\\ComponentStack";
+/// `Symfony\UX\TwigComponent\ComponentRenderer`.
+pub const COMPONENT_RENDERER: &str = "Symfony\\UX\\TwigComponent\\ComponentRenderer";
+/// `Symfony\UX\TwigComponent\Twig\ComponentExtension`.
+pub const COMPONENT_EXTENSION: &str = "Symfony\\UX\\TwigComponent\\Twig\\ComponentExtension";
+/// `Symfony\UX\TwigComponent\Twig\ComponentLexer`.
+pub const COMPONENT_LEXER: &str = "Symfony\\UX\\TwigComponent\\Twig\\ComponentLexer";
+
+/// The component classes, by name.
+static COMPONENT_CLASSES: LazyLock<Mutex<BTreeMap<String, ComponentClass>>> =
+    LazyLock::new(Mutex::default);
+
+/// Declares a component class, as PHP's reflection finds it, for the
+/// `component_properties` service of a container.
+pub fn register_component_class(class: ComponentClass) {
+    // a poisoned registry stays as a failed registration left it
+    if let Ok(mut classes) = COMPONENT_CLASSES.lock() {
+        classes.insert(class.info.name.clone(), class);
+    }
+}
+
+fn component_classes() -> Vec<ComponentClass> {
+    COMPONENT_CLASSES
+        .lock()
+        .map_or_default(|classes| classes.values().cloned().collect())
+}
+
+/// A service that each thread builds from its constructor arguments.
+#[derive(Debug)]
+pub struct DeferredService {
+    class: &'static str,
+    arguments: PhpArray,
+}
+
+impl DeferredService {
+    fn value(class: &'static str, arguments: &PhpArray) -> Value {
+        Value::Object(Arc::new(Self {
+            class,
+            arguments: arguments.clone(),
+        }))
+    }
+
+    /// The constructor arguments of the `class` service `value` holds.
+    fn arguments(value: &Value, class: &str) -> Result<PhpArray, Error> {
+        value
+            .as_object()
+            .and_then(|object| object.downcast_ref::<Self>())
+            .filter(|service| service.class == class)
+            .map(|service| service.arguments.clone())
+            .ok_or_else(|| {
+                Error::exception(
+                    "TypeError",
+                    format!(
+                        "A {class} service was expected, {} given.",
+                        value.debug_type()
+                    ),
+                )
+            })
+    }
+}
+
+impl PhpObject for DeferredService {
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        if self.class == COMPONENT_PROPERTIES {
+            vec!["warmup".to_owned()]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if self.class != COMPONENT_PROPERTIES || !name.eq_ignore_ascii_case("warmup") {
+            return None;
+        }
+        Some(
+            component_properties(&self.arguments)
+                .and_then(|properties| properties.warmup())
+                .map(|()| Value::Null)
+                .map_err(|e| thrown(&e)),
+        )
+    }
+}
+
+/// A Twig error as a PHP exception.
+fn thrown(error: &Error) -> Thrown {
+    Thrown::new(error.class(), PhpString::from(error.message()), 0)
+}
+
+/// A constructor argument, by position.
+fn argument(arguments: &PhpArray, position: i64) -> Value {
+    arguments
+        .get(&Key::Int(position))
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn array_argument(arguments: &PhpArray, position: i64) -> PhpArray {
+    match argument(arguments, position) {
+        Value::Array(array) => array,
+        _ => PhpArray::new(),
+    }
+}
+
+/// `$object->$method(...$arguments)` on a service.
+fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Error> {
+    let Value::Object(object) = object else {
+        return Err(Error::exception(
+            "Error",
+            format!(
+                "Call to a member function {method}() on {}",
+                object.debug_type()
+            ),
+        ));
+    };
+    object
+        .call_method(method, arguments)
+        .unwrap_or_else(|| {
+            Err(Thrown::new(
+                "Error",
+                PhpString::from(format!(
+                    "Call to undefined method {}::{method}()",
+                    object.class()
+                )),
+                0,
+            ))
+        })
+        .map_err(|thrown| Error::exception(thrown.class.clone(), thrown.message.as_bytes()))
+}
+
+/// The container's Twig loader service (`twig.loader.native_filesystem`)
+/// as the template finder asks it: `exists()`.
+struct ServiceLoader(Value);
+
+impl Loader for ServiceLoader {
+    fn class(&self) -> &str {
+        self.0.as_object().map_or("", |object| object.class())
+    }
+
+    fn get_source_context(&self, name: &[u8]) -> Result<Source, Error> {
+        Err(Error::loader(
+            format!(
+                "The template finder reads no source (\"{}\").",
+                String::from_utf8_lossy(name)
+            ),
+            -1,
+            None,
+        ))
+    }
+
+    fn get_cache_key(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
+        Ok(name.to_vec())
+    }
+
+    fn is_fresh(&self, _name: &[u8], _time: i64) -> Result<bool, Error> {
+        Ok(true)
+    }
+
+    fn exists(&self, name: &[u8]) -> bool {
+        call(&self.0, "exists", &[Value::String(PhpString::from(name))])
+            .is_ok_and(|exists| exists.is_truthy())
+    }
+}
+
+/// A service locator of the container, as PSR-11 asks it.
+struct ServiceContainer(Value);
+
+impl ContainerInterface for ServiceContainer {
+    fn get(&self, id: &[u8]) -> Result<Value, Throwable> {
+        call(&self.0, "get", &[Value::String(PhpString::from(id))])
+            .map_err(|e| Arc::new(e) as Throwable)
+    }
+
+    fn has(&self, id: &[u8]) -> bool {
+        call(&self.0, "has", &[Value::String(PhpString::from(id))]).is_ok_and(|has| has.is_truthy())
+    }
+}
+
+/// The container's `PhpFilesAdapter` pool (`cache.ux.twig_component`)
+/// as the component properties' cache.
+struct ServicePool(Arc<PhpFilesAdapter>);
+
+impl CacheItemPoolInterface for ServicePool {
+    type Item = CacheItem;
+
+    fn get_item(&self, key: &[u8]) -> Result<CacheItem, psr_cache::Throwable> {
+        self.0.get_item(key)
+    }
+
+    fn get_items(&self, keys: &[&[u8]]) -> Result<Vec<CacheItem>, psr_cache::Throwable> {
+        self.0.get_items(keys)
+    }
+
+    fn has_item(&self, key: &[u8]) -> Result<bool, psr_cache::Throwable> {
+        self.0.has_item(key)
+    }
+
+    fn clear(&self) -> bool {
+        self.0.clear()
+    }
+
+    fn delete_item(&self, key: &[u8]) -> Result<bool, psr_cache::Throwable> {
+        self.0.delete_item(key)
+    }
+
+    fn delete_items(&self, keys: &[&[u8]]) -> Result<bool, psr_cache::Throwable> {
+        self.0.delete_items(keys)
+    }
+
+    fn save(&self, item: &CacheItem) -> bool {
+        self.0.save(item)
+    }
+
+    fn save_deferred(&self, item: &CacheItem) -> bool {
+        self.0.save_deferred(item)
+    }
+
+    fn commit(&self) -> bool {
+        self.0.commit()
+    }
+}
+
+impl AdapterInterface for ServicePool {
+    fn clear_prefix(&self, prefix: &[u8]) -> bool {
+        self.0.clear_prefix(prefix)
+    }
+}
+
+/// A component renderer of the `ComponentRuntime` locator (`->render($props)`).
+struct ServiceNameRenderer(Value);
+
+impl ComponentNameRenderer for ServiceNameRenderer {
+    fn render(&self, props: &PhpArray) -> Result<Vec<u8>, Error> {
+        let output = call(&self.0, "render", &[Value::Array(props.clone())])?;
+        Ok(output
+            .to_php_string()
+            .unwrap_or_default()
+            .as_bytes()
+            .to_vec())
+    }
+}
+
+/// `new ComponentTemplateFinder($loader, $anonymousDirectory)`.
+fn component_template_finder(arguments: &PhpArray) -> ComponentTemplateFinder<ServiceLoader> {
+    let directory = argument(arguments, 1)
+        .to_php_string()
+        .unwrap_or_default()
+        .as_bytes()
+        .to_vec();
+    ComponentTemplateFinder::new(ServiceLoader(argument(arguments, 0)), directory)
+}
+
+/// The `PropertyAccessor` service of an argument.
+fn property_accessor(
+    value: &Value,
+) -> Result<Arc<symfony_property_access::PropertyAccessor>, Error> {
+    PropertyAccessorObject::of(value).ok_or_else(|| {
+        Error::exception(
+            "TypeError",
+            format!(
+                "A PropertyAccessor service was expected, {} given.",
+                value.debug_type()
+            ),
+        )
+    })
+}
+
+/// `new ComponentProperties($propertyAccessor, $classMetadata, $cache)`.
+fn component_properties(arguments: &PhpArray) -> Result<ComponentProperties, Error> {
+    let cache = argument(arguments, 2);
+    let cache: Option<Box<dyn AdapterInterface>> = match &cache {
+        Value::Null => None,
+        Value::Object(object) => match object.downcast_ref::<PhpFilesAdapterObject>() {
+            Some(pool) => Some(Box::new(ServicePool(Arc::clone(&pool.0)))),
+            None => {
+                return Err(Error::exception(
+                    "LogicException",
+                    format!(
+                        "The Rust ComponentProperties takes a PhpFilesAdapter pool, {} given.",
+                        object.class()
+                    ),
+                ));
+            }
+        },
+        other => {
+            return Err(Error::exception(
+                "TypeError",
+                format!("A cache pool was expected, {} given.", other.debug_type()),
+            ));
+        }
+    };
+    ComponentProperties::new(
+        Box::new(property_accessor(&argument(arguments, 0))?),
+        component_classes(),
+        &array_argument(arguments, 1),
+        cache,
+    )
+}
+
+/// `new ComponentFactory($componentTemplateFinder, $components,
+/// $propertyAccessor, $eventDispatcher, $config, $classMap, $twig)`: the
+/// factory escapes with the environment's charset.
+fn component_factory(arguments: &PhpArray) -> Result<ComponentFactory, Error> {
+    let finder = DeferredService::arguments(&argument(arguments, 0), COMPONENT_TEMPLATE_FINDER)?;
+    let dispatcher = event_dispatcher(&argument(arguments, 3))?;
+    let charset = call(&argument(arguments, 6), "getCharset", &[])?
+        .to_php_string()
+        .unwrap_or_default();
+    Ok(ComponentFactory::new(
+        Box::new(component_template_finder(&finder)),
+        Box::new(ServiceContainer(argument(arguments, 1))),
+        Box::new(property_accessor(&argument(arguments, 2))?),
+        Box::new(dispatcher),
+        array_argument(arguments, 4),
+        array_argument(arguments, 5),
+        EscaperRuntime::new(charset.as_bytes()),
+    ))
+}
+
+/// The `event_dispatcher` service of an argument.
+fn event_dispatcher(
+    value: &Value,
+) -> Result<Arc<dyn symfony_event_dispatcher::EventDispatcherInterface>, Error> {
+    full_dispatcher_of(value).ok_or_else(|| {
+        Error::exception(
+            "TypeError",
+            format!(
+                "An EventDispatcher service was expected, {} given.",
+                value.debug_type()
+            ),
+        )
+    })
+}
+
+/// `new ComponentRenderer($twig, $dispatcher, $factory,
+/// $componentProperties, $componentStack)`.
+fn component_renderer(arguments: &PhpArray) -> Result<ComponentRenderer, Error> {
+    let factory = DeferredService::arguments(&argument(arguments, 2), COMPONENT_FACTORY)?;
+    let properties = DeferredService::arguments(&argument(arguments, 3), COMPONENT_PROPERTIES)?;
+    DeferredService::arguments(&argument(arguments, 4), COMPONENT_STACK)?;
+    Ok(ComponentRenderer::new(
+        Box::new(event_dispatcher(&argument(arguments, 1))?),
+        component_factory(&factory)?,
+        component_properties(&properties)?,
+        ComponentStack::new(),
+    ))
+}
+
+/// The renderers of the `ComponentRuntime` locator, by lower-case name.
+fn name_renderers(
+    locator: &Value,
+) -> Result<HashMap<Vec<u8>, Box<dyn ComponentNameRenderer>>, Error> {
+    let Some(locator) = locator
+        .as_object()
+        .and_then(|object| object.downcast_ref::<ServiceLocator>())
+    else {
+        return Ok(HashMap::new());
+    };
+    let mut renderers: HashMap<Vec<u8>, Box<dyn ComponentNameRenderer>> = HashMap::new();
+    for (name, _) in locator.get_provided_services() {
+        let service = locator
+            .get(&name)
+            .map_err(|e| Error::exception(e.class(), e.message()))?;
+        renderers.insert(
+            name.to_ascii_lowercase().into_bytes(),
+            Box::new(ServiceNameRenderer(service)),
+        );
+    }
+    Ok(renderers)
+}
+
+fn di_error(class: &str, message: String) -> DiError {
+    DiError::new(ErrorKind::Other(class.to_owned()), message)
+}
+
+fn add(
+    registry: &mut ClassRegistry,
+    class: &str,
+    constructor: impl Fn(&PhpArray) -> DiResult<Value> + Send + Sync + 'static,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(constructor);
+    registry.add_class(metadata);
+}
+
+/// Declares to `registry` the constructors of the bundle's run-time
+/// services.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    for class in [
+        COMPONENT_TEMPLATE_FINDER,
+        COMPONENT_FACTORY,
+        COMPONENT_PROPERTIES,
+        COMPONENT_STACK,
+        COMPONENT_RENDERER,
+    ] {
+        add(registry, class, move |arguments| {
+            Ok(DeferredService::value(class, arguments))
+        });
+    }
+    add(registry, component_runtime::CLASS, |arguments| {
+        let renderer = DeferredService::arguments(&argument(arguments, 0), COMPONENT_RENDERER)
+            .map_err(|e| di_error(e.class(), String::from_utf8_lossy(e.message()).into_owned()))?;
+        let locator = argument(arguments, 1);
+        Ok(RuntimeObject::value(component_runtime::CLASS, move || {
+            let runtime: Runtime = Rc::new(ComponentRuntime::new(
+                component_renderer(&renderer)?,
+                name_renderers(&locator)?,
+            ));
+            Ok(runtime)
+        }))
+    });
+    add(registry, COMPONENT_EXTENSION, |_| {
+        Ok(ExtensionObject::value(COMPONENT_EXTENSION, || {
+            let extension: Rc<dyn Extension> = Rc::new(ComponentExtension::default());
+            Ok(extension)
+        }))
+    });
+    add(registry, COMPONENT_LEXER, |_| {
+        Ok(LexerObject::value(COMPONENT_LEXER, ComponentLexer::lexer))
+    });
+}

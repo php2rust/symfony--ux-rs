@@ -1,5 +1,5 @@
 # symfony/ux-icons at 7df597be46d9fb681bdf34dcd5d6102f952db8f4: upstream test	method	status	rust test
-tests/Integration/CacheWarmupTest.php	CacheWarmupTest::testCacheWarmupWarmsLocalIconsOnly	pending	
+tests/Integration/CacheWarmupTest.php	CacheWarmupTest::testCacheWarmupWarmsLocalIconsOnly	ported	crates/ux-icons/tests/cache_warmup_test.rs::testCacheWarmupWarmsLocalIconsOnly
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testCanImportIcon	pending	
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportInvalidIconName	pending	
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportNonExistentIcon	pending	
@@ -15,7 +15,7 @@ tests/Integration/IconRendererTest.php	IconRendererTest::testIconRenderService	p
 tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererAlias	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconRendererAlias
 tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererIsPrivate	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconRendererIsPrivate
 tests/Integration/IconRendererTest.php	IconRendererTest::testIconsAreFetchedAgainAfterServicesReset	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconsAreFetchedAgainAfterServicesReset
-tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testIconInDirectoryWithUnderscoreIsNotFound	pending	
+tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testIconInDirectoryWithUnderscoreIsNotFound	ported	crates/ux-icons/tests/render_icons_in_twig_test.rs::testIconInDirectoryWithUnderscoreIsNotFound
 tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testRenderAliasIcons	pending	
 tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testRenderIcons	pending	
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testAutoLockDefaultsToFalse	ported	crates/ux-icons/tests/ux_icons_bundle_test.rs::testAutoLockDefaultsToFalse

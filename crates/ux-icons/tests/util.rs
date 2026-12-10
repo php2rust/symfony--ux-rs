@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php_value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_ux_icons::exception::{Error, IconNotFoundException};
 use symfony_ux_icons::icon::Icon;
 use symfony_ux_icons::icon_finder_interface::{IconFinderInterface, IconNames};
@@ -67,6 +68,48 @@ impl InMemoryIconFinder {
         Self {
             icons: icons.iter().map(|&i| i.to_owned()).collect(),
         }
+    }
+}
+
+/// `Symfony\UX\Icons\Tests\Util\InMemoryIconFinder`.
+pub const IN_MEMORY_ICON_FINDER: &str = "Symfony\\UX\\Icons\\Tests\\Util\\InMemoryIconFinder";
+
+impl InMemoryIconFinder {
+    /// `new InMemoryIconFinder($icons)`, for a container's service.
+    pub const fn from_names(icons: Vec<String>) -> Self {
+        Self { icons }
+    }
+}
+
+impl PhpObject for InMemoryIconFinder {
+    fn class(&self) -> &str {
+        IN_MEMORY_ICON_FINDER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            IN_MEMORY_ICON_FINDER,
+            "Symfony\\UX\\Icons\\IconFinderInterface",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["icons".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("icons").then(|| {
+            Ok(Value::Array(PhpArray::list(
+                self.icons.iter().map(|icon| Value::from(icon.as_str())),
+            )))
+        })
     }
 }
 
