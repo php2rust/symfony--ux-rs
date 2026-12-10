@@ -9,6 +9,7 @@
 
 pub mod as_live_component;
 pub mod live_action;
+pub mod live_arg;
 pub mod live_listener;
 pub mod live_prop;
 pub mod post_hydrate;
@@ -17,6 +18,7 @@ pub mod pre_re_render;
 
 use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
 
+use crate::attribute::live_arg::LiveArg;
 use crate::attribute::live_listener::LiveListener;
 use crate::attribute::live_prop::LiveProp;
 use crate::attribute::post_hydrate::PostHydrate;
@@ -49,6 +51,8 @@ pub struct LiveComponentClass {
     /// `#[LiveProp]` of the properties the class declares, in declaration
     /// order (a parent's are its own class's).
     pub live_props: Vec<(String, LiveProp)>,
+    /// `#[LiveArg]` on a method's parameter: method, parameter, attribute.
+    pub live_args: Vec<(String, String, LiveArg)>,
 }
 
 impl LiveComponentClass {
@@ -59,6 +63,7 @@ impl LiveComponentClass {
             info,
             method_attributes: Vec::new(),
             live_props: Vec::new(),
+            live_args: Vec::new(),
         }
     }
 
@@ -74,7 +79,33 @@ impl LiveComponentClass {
                     .push((method.clone(), attribute.clone()));
             }
         }
+        for (method, parameter, live_arg) in &parent.live_args {
+            if !declared.iter().any(|d| d.eq_ignore_ascii_case(method)) {
+                self.live_args
+                    .push((method.clone(), parameter.clone(), live_arg.clone()));
+            }
+        }
         self
+    }
+
+    /// `#[LiveArg(...)]` on the parameter `parameter` of `method`.
+    #[must_use]
+    pub fn live_arg(mut self, method: &str, parameter: &str, live_arg: LiveArg) -> Self {
+        self.live_args
+            .push((method.to_owned(), parameter.to_owned(), live_arg));
+        self
+    }
+
+    /// The `#[LiveArg]`s of a method's parameter.
+    pub fn live_args_of<'a>(
+        &'a self,
+        method: &'a str,
+        parameter: &'a str,
+    ) -> impl Iterator<Item = &'a LiveArg> {
+        self.live_args
+            .iter()
+            .filter(move |(m, p, _)| m.eq_ignore_ascii_case(method) && p == parameter)
+            .map(|(_, _, live_arg)| live_arg)
     }
 
     /// `#[LiveProp(...)]` on the property `name`.

@@ -7,6 +7,7 @@
 #   scripts/record.sh template-icon-finder  crates/ux-icons/tests/data/template_icon_finder.json
 #   scripts/record.sh ux-icons-commands  crates/ux-icons/tests/data/commands.json
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
+#   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -58,6 +59,7 @@ twig_component_lexer() { record crates/ux-twig-component/tests/data/component_le
 ux_icons_kernel() { kernel_install; record crates/ux-icons/tests/data/kernel.json ux_icons_kernel.php; }
 ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands.json ux_icons_commands.php; }
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
+live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -67,6 +69,7 @@ case "${1:-}" in
     template-icon-finder) template_icon_finder ;;
     ux-icons-commands) ux_icons_commands ;;
     live-component-hydrator) live_component_hydrator ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|all" >&2; exit 2 ;;
+    live-component-subscriber) live_component_subscriber ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|all" >&2; exit 2 ;;
 esac

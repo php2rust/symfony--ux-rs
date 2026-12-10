@@ -22,6 +22,8 @@ symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true }
+symfony-http-foundation = { workspace = true }
+symfony-http-kernel = { workspace = true }
 symfony-property-access = { workspace = true }
 # LiveComponentMetadataFactory (PropertyTypeExtractor).
 symfony-property-info = { workspace = true }

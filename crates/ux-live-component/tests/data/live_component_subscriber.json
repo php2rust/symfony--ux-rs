@@ -1,0 +1,116 @@
+{
+    "request_not_live": {
+        "attributes": []
+    },
+    "request_no_xhr": {
+        "attributes": []
+    },
+    "request_has_controller": {
+        "attributes": {
+            "_controller": "set.before"
+        }
+    },
+    "request_default_action": {
+        "attributes": {
+            "_controller": "app.live_one::__invoke",
+            "_component_name": "live_one",
+            "_component_default_action": true
+        }
+    },
+    "request_custom_default_action": {
+        "attributes": {
+            "_controller": "app.live_two::render",
+            "_component_name": "live_two",
+            "_component_default_action": true
+        }
+    },
+    "request_unknown_component": {
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "Component \"nope\" not found.",
+            "status": 404,
+            "headers": [],
+            "previous": "InvalidArgumentException"
+        }
+    },
+    "request_not_a_live_component": {
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "\"App\\TwigOnly\" (twig_only) is not a Live Component.",
+            "status": 404,
+            "headers": [],
+            "previous": null
+        }
+    },
+    "request_action_get": {
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\MethodNotAllowedHttpException",
+            "message": "",
+            "status": 405,
+            "headers": {
+                "Allow": "POST"
+            },
+            "previous": null
+        }
+    },
+    "request_action_post": {
+        "attributes": {
+            "_controller": "app.live_one::save",
+            "_component_name": "live_one"
+        }
+    },
+    "response_redirect": {
+        "response": {
+            "status": 204,
+            "content": "",
+            "location": "/target",
+            "x_live_redirect": "1",
+            "x_custom": "kept"
+        }
+    },
+    "response_redirect_sub_request": {
+        "response": {
+            "status": 302,
+            "content": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='/target'\" />\n\n        <title>Redirecting to /target</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"/target\">/target</a>.\n    </body>\n</html>",
+            "location": "/target",
+            "x_live_redirect": null,
+            "x_custom": "kept"
+        }
+    },
+    "response_redirect_test_mode_no_accept": {
+        "response": {
+            "status": 302,
+            "content": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='/target'\" />\n\n        <title>Redirecting to /target</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"/target\">/target</a>.\n    </body>\n</html>",
+            "location": "/target",
+            "x_live_redirect": null,
+            "x_custom": "kept"
+        }
+    },
+    "response_redirect_test_mode_accept": {
+        "response": {
+            "status": 204,
+            "content": "",
+            "location": "/target",
+            "x_live_redirect": "1",
+            "x_custom": "kept"
+        }
+    },
+    "response_not_redirect": {
+        "response": {
+            "status": 200,
+            "content": "ok",
+            "location": null,
+            "x_live_redirect": null,
+            "x_custom": null
+        }
+    },
+    "response_not_live": {
+        "response": {
+            "status": 302,
+            "content": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='/target'\" />\n\n        <title>Redirecting to /target</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"/target\">/target</a>.\n    </body>\n</html>",
+            "location": "/target",
+            "x_live_redirect": null,
+            "x_custom": "kept"
+        }
+    }
+}
