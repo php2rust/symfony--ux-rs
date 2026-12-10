@@ -234,11 +234,11 @@ tests/Unit/LiveResponseTest.php	LiveResponseTest::testDownloadUrl	ported	crates/
 tests/Unit/LiveResponseTest.php	LiveResponseTest::testDownloadUrlRejectsAnEmptyUrl	ported	crates/ux-live-component/tests/live_response_test.rs::testDownloadUrlRejectsAnEmptyUrl
 tests/Unit/LiveResponseTest.php	LiveResponseTest::testDownloadsAreNotRemovals	ported	crates/ux-live-component/tests/live_response_test.rs::testDownloadsAreNotRemovals
 tests/Unit/LiveResponseTest.php	LiveResponseTest::testRemove	ported	crates/ux-live-component/tests/live_response_test.rs::testRemove
-tests/Unit/Metadata/LiveComponentMetadataTest.php	LiveComponentMetadataTest::testGetAllUrlMappings	pending	
-tests/Unit/Metadata/LiveComponentMetadataTest.php	LiveComponentMetadataTest::testGetOnlyPropsThatAcceptUpdatesFromParent	pending	
-tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifier	pending	
-tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifierThrowsAnErrorIfModifierMethodDoesNotReturnLiveProp	pending	
-tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifierThrowsErrorIfNoMethodExistsInComponent	pending	
+tests/Unit/Metadata/LiveComponentMetadataTest.php	LiveComponentMetadataTest::testGetAllUrlMappings	ported	crates/ux-live-component/tests/live_component_metadata_test.rs::testGetAllUrlMappings
+tests/Unit/Metadata/LiveComponentMetadataTest.php	LiveComponentMetadataTest::testGetOnlyPropsThatAcceptUpdatesFromParent	ported	crates/ux-live-component/tests/live_component_metadata_test.rs::testGetOnlyPropsThatAcceptUpdatesFromParent
+tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifier	ported	crates/ux-live-component/tests/live_prop_metadata_test.rs::testWithModifier
+tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifierThrowsAnErrorIfModifierMethodDoesNotReturnLiveProp	ported	crates/ux-live-component/tests/live_prop_metadata_test.rs::testWithModifierThrowsAnErrorIfModifierMethodDoesNotReturnLiveProp
+tests/Unit/Metadata/LivePropMetadataTest.php	LivePropMetadataTest::testWithModifierThrowsErrorIfNoMethodExistsInComponent	ported	crates/ux-live-component/tests/live_prop_metadata_test.rs::testWithModifierThrowsErrorIfNoMethodExistsInComponent
 tests/Unit/Twig/LiveComponentRuntimeTest.php	LiveComponentRuntimeTest::testGetLiveAction	pending	
 tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCreatesCacheFile	ported	crates/ux-live-component/tests/template_cache_warmer_test.rs::testWarmUpCreatesCacheFile
 tests/Unit/Twig/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCreatesCorrectCacheContent	ported	crates/ux-live-component/tests/template_cache_warmer_test.rs::testWarmUpCreatesCorrectCacheContent
@@ -251,7 +251,7 @@ tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasNested
 tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetAndHasPropValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testGetAndHasPropValue
 tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetNestedPathsForProperty	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testGetNestedPathsForProperty
 tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testRemovePropValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testRemovePropValue
-tests/Unit/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testConstructWithEmptySecret	pending	
+tests/Unit/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testConstructWithEmptySecret	ported	crates/ux-live-component/tests/fingerprint_calculator_test.rs::testConstructWithEmptySecret
 tests/Unit/Util/LiveAttributesCollectionTest.php	LiveAttributesCollectionTest::testToArray	ported	crates/ux-live-component/tests/live_attributes_collection_test.rs::testToArray
 tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testDoesFormContainAnyErrors	pending	
 tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testRemovePathsNotInData	pending	

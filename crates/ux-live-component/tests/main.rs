@@ -12,11 +12,14 @@
 mod as_live_component_test;
 mod defer_live_component_subscriber_test;
 mod dehydrated_props_test;
+mod fingerprint_calculator_test;
 mod fixture_components;
 mod live_attributes_collection_test;
 mod live_component_configuration_test;
 mod live_component_extension_asset_mapper_test;
 mod live_component_extension_test;
+mod live_component_metadata_test;
+mod live_prop_metadata_test;
 mod live_prop_test;
 mod live_responder_test;
 mod live_response_test;

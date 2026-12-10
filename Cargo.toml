@@ -57,6 +57,7 @@ symfony-twig-bridge = { git = "https://github.com/php2rust/symfony--symfony-rs",
 symfony-console-dependency-injection = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
 symfony-dotenv = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
 symfony-property-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
+symfony-type-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
 symfony-mime = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
 symfony-var-exporter = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "de55f66a1ad1cf14c460e0735e8c7f1a22aabc31" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2500d62562f51db2ab017a89f4e5fd404abbce73" }
