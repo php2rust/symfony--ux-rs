@@ -2,8 +2,8 @@
 //! the twig-component `ComponentStack`, with the current live component.
 //!
 //! Upstream extends `ComponentStack` and decorates the stack it is
-//! given; here the stack is borrowed from its owner (the
-//! `ComponentRenderer`).
+//! given; here it holds that stack (a clone of a `ComponentStack` is the
+//! same stack).
 //! "Has `#[AsLiveComponent]`" is
 //! [`LiveComponentClass::as_live_component`] of the class declared with
 //! [`register_live_component_class`](crate::metadata::live_component_metadata_factory::register_live_component_class).
@@ -24,8 +24,8 @@ use crate::metadata::live_component_metadata_factory::live_component_class;
 
 /// `final class LiveComponentStack extends ComponentStack`.
 #[derive(Debug)]
-pub struct LiveComponentStack<'a> {
-    component_stack: &'a ComponentStack,
+pub struct LiveComponentStack {
+    component_stack: ComponentStack,
     /// `$cacheLiveComponents`: by class name.
     cache_live_components: Mutex<HashMap<String, bool>>,
 }
@@ -35,10 +35,10 @@ fn is_live_component(classname: &str) -> bool {
     live_component_class(classname).is_some_and(|class: LiveComponentClass| class.as_live_component)
 }
 
-impl<'a> LiveComponentStack<'a> {
+impl LiveComponentStack {
     /// `new LiveComponentStack($componentStack)`.
     #[must_use]
-    pub fn new(component_stack: &'a ComponentStack) -> Self {
+    pub fn new(component_stack: ComponentStack) -> Self {
         Self {
             component_stack,
             cache_live_components: Mutex::default(),

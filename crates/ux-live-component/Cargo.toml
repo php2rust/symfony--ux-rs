@@ -25,12 +25,18 @@ symfony-form = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-property-access = { workspace = true }
+# LiveComponentRuntime::getComponentUrl() (UrlGeneratorInterface).
+symfony-routing = { workspace = true }
+# LiveComponentRuntime::liveAction() (StimulusHelper).
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # LiveComponentMetadataFactory (PropertyTypeExtractor).
 symfony-property-info = { workspace = true }
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 twig = { workspace = true }
+# DeterministicTwigIdCalculator: crc32().
+crc32fast = "1.5.6"
 # FingerprintCalculator: base64_encode(hash_hmac('sha256', ...)).
 base64 = "0.23.1"
 hmac = "0.13.0"
@@ -38,6 +44,9 @@ sha2 = { version = "0.11.2", default-features = false }
 # hash('xxh128'), TemplateCacheWarmer's obscured names (as symfony-rs's
 # cache and config crates hash).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+
+[build-dependencies]
+twig = { workspace = true }
 
 [dev-dependencies]
 symfony-property-info = { workspace = true }
@@ -48,6 +57,8 @@ php-pcre = { workspace = true }
 rstest = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
+# ComponentFactory's component container in LiveComponentRuntimeTest.
+psr-container = { workspace = true }
 
 [lints]
 workspace = true

@@ -62,7 +62,7 @@ fn current_live_component(#[case] names: &[&str], #[case] expected: Option<&str>
         };
         stack.push(mounted(name, component)).unwrap();
     }
-    let live_stack = LiveComponentStack::new(&stack);
+    let live_stack = LiveComponentStack::new(stack);
 
     assert_eq!(
         live_stack
@@ -84,7 +84,7 @@ fn delegates_to_the_component_stack() {
     stack
         .push(mounted("child", plain("StackPlainComponent")))
         .unwrap();
-    let live_stack = LiveComponentStack::new(&stack);
+    let live_stack = LiveComponentStack::new(stack);
 
     assert_eq!(
         (

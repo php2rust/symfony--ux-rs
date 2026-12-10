@@ -20,14 +20,14 @@ src/DependencyInjection/Compiler/ComponentDefaultActionPass.php	ComponentDefault
 src/DependencyInjection/Compiler/LiveComponentPass.php	LiveComponentPass	19	pending	
 src/DependencyInjection/Compiler/OptionalDependencyPass.php	OptionalDependencyPass	23	pending	
 src/DependencyInjection/LiveComponentExtension.php	LiveComponentExtension	282	ported	crates/ux-live-component/src/dependency_injection/live_component_extension.rs
-src/EventListener/AddLiveAttributesSubscriber.php	AddLiveAttributesSubscriber	67	pending	
-src/EventListener/DataModelPropsSubscriber.php	DataModelPropsSubscriber	44	pending	
+src/EventListener/AddLiveAttributesSubscriber.php	AddLiveAttributesSubscriber	67	ported	crates/ux-live-component/src/event_listener/add_live_attributes_subscriber.rs
+src/EventListener/DataModelPropsSubscriber.php	DataModelPropsSubscriber	44	ported	crates/ux-live-component/src/event_listener/data_model_props_subscriber.rs
 src/EventListener/DeferLiveComponentSubscriber.php	DeferLiveComponentSubscriber	68	ported	crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs
-src/EventListener/InterceptChildComponentRenderSubscriber.php	InterceptChildComponentRenderSubscriber	69	pending	
+src/EventListener/InterceptChildComponentRenderSubscriber.php	InterceptChildComponentRenderSubscriber	69	ported	crates/ux-live-component/src/event_listener/intercept_child_component_render_subscriber.rs
 src/EventListener/LiveComponentSubscriber.php	LiveComponentSubscriber	349	ported	crates/ux-live-component/src/event_listener/live_component_subscriber.rs
 src/EventListener/LiveUrlSubscriber.php	LiveUrlSubscriber	114	pending	
-src/EventListener/RequestInitializeSubscriber.php	RequestInitializeSubscriber	46	pending	
-src/EventListener/ResetDeterministicIdSubscriber.php	ResetDeterministicIdSubscriber	23	pending	
+src/EventListener/RequestInitializeSubscriber.php	RequestInitializeSubscriber	46	ported	crates/ux-live-component/src/event_listener/request_initialize_subscriber.rs
+src/EventListener/ResetDeterministicIdSubscriber.php	ResetDeterministicIdSubscriber	23	ported	crates/ux-live-component/src/event_listener/reset_deterministic_id_subscriber.rs
 src/Exception/HydrationException.php	HydrationException	5	ported	crates/ux-live-component/src/exception.rs
 src/Form/Type/LiveCollectionType.php	LiveCollectionType	90	pending	
 src/Hydration/DoctrineEntityHydrationExtension.php	DoctrineEntityHydrationExtension	67	pending	
@@ -45,18 +45,18 @@ src/Test/InteractsWithLiveComponents.php	InteractsWithLiveComponents	55	pending
 src/Test/TestLiveComponent.php	TestLiveComponent	211	pending	
 src/Test/Util/AssertDispatchedEvent.php	AssertDispatchedEvent	31	pending	
 src/Test/Util/AssertEmittedEvent.php	AssertEmittedEvent	27	pending	
-src/Twig/DeterministicTwigIdCalculator.php	DeterministicTwigIdCalculator	67	pending	
-src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	pending	
-src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	pending	
+src/Twig/DeterministicTwigIdCalculator.php	DeterministicTwigIdCalculator	67	ported	crates/ux-live-component/src/twig/deterministic_twig_id_calculator.rs
+src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	ported	crates/ux-live-component/src/twig/live_component_extension.rs
+src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	ported	crates/ux-live-component/src/twig/live_component_runtime.rs
 src/Twig/TemplateCacheWarmer.php	TemplateCacheWarmer	28	ported	crates/ux-live-component/src/twig/template_cache_warmer.rs
 src/Twig/TemplateMap.php	TemplateMap	22	ported	crates/ux-live-component/src/twig/template_map.rs
-src/Util/ChildComponentPartialRenderer.php	ChildComponentPartialRenderer	85	pending	
+src/Util/ChildComponentPartialRenderer.php	ChildComponentPartialRenderer	85	ported	crates/ux-live-component/src/util/child_component_partial_renderer.rs
 src/Util/DehydratedProps.php	DehydratedProps	78	ported	crates/ux-live-component/src/util/dehydrated_props.rs
 src/Util/FingerprintCalculator.php	FingerprintCalculator	20	ported	crates/ux-live-component/src/util/fingerprint_calculator.rs
 src/Util/JsonUtil.php	JsonUtil	11	ported	crates/ux-live-component/src/util/json_util.rs
 src/Util/LiveAttributesCollection.php	LiveAttributesCollection	72	ported	crates/ux-live-component/src/util/live_attributes_collection.rs
 src/Util/LiveComponentStack.php	LiveComponentStack	37	ported	crates/ux-live-component/src/util/live_component_stack.rs
-src/Util/LiveControllerAttributesCreator.php	LiveControllerAttributesCreator	104	pending	
+src/Util/LiveControllerAttributesCreator.php	LiveControllerAttributesCreator	104	ported	crates/ux-live-component/src/util/live_controller_attributes_creator.rs
 src/Util/LiveFormUtility.php	LiveFormUtility	36	ported	crates/ux-live-component/src/util/live_form_utility.rs
 src/Util/ModelBindingParser.php	ModelBindingParser	25	ported	crates/ux-live-component/src/util/model_binding_parser.rs
 src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	ported	crates/ux-live-component/src/util/request_props_extractor.rs
