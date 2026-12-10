@@ -4,4 +4,5 @@
 //! Upstream: none
 
 pub mod compiler;
+pub mod service_objects;
 pub mod stimulus_extension;

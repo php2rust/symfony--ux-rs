@@ -1,9 +1,13 @@
 //! Compiles the fixture templates (`tests/fixtures/templates`, templates
 //! of upstream's test kernel) with `twig::compiler`, as a Twig cache
 //! would hold them, into `templates.rs`: the module `fixtures`, whose
-//! `TEMPLATES` the tests load. The environment has the extensions of the
-//! test kernel: twig-component's `ComponentExtension` (and its
-//! `ComponentLexer`), `LiveComponentExtension` and the fixture
+//! `TEMPLATES` the tests load. The package's templates
+//! (`@LiveComponent/...`) and the strings the tests give to
+//! `createTemplate()` (`tests/fixtures/create_template.json`) are in the
+//! set too. The environment has the extensions and options of the test
+//! kernel: twig-component's `ComponentExtension` (and its
+//! `ComponentLexer`), `LiveComponentExtension`, stimulus-bundle's
+//! `StimulusTwigExtension` and the fixture
 //! `TestingDeterministicIdTwigExtension`.
 //!
 //! Upstream: none
@@ -23,7 +27,7 @@ use std::rc::Rc;
 use std::{env, fs};
 
 use ::twig::extension::Extension;
-use ::twig::{Environment, EnvironmentOptions, compiler};
+use ::twig::{Autoescape, Environment, EnvironmentOptions, TwigCallable, compiler};
 
 #[path = "../ux-twig-component/src/twig/callables.rs"]
 mod callables;
@@ -46,6 +50,8 @@ mod props_node;
 #[path = "../ux-twig-component/src/twig/props_token_parser.rs"]
 #[expect(dead_code, reason = "the build script only compiles templates")]
 mod props_token_parser;
+#[path = "../stimulus-bundle/src/twig/callables.rs"]
+mod stimulus_callables;
 #[path = "tests/testing_deterministic_id_twig_extension.rs"]
 mod testing_deterministic_id_twig_extension;
 #[path = "../ux-twig-component/src/twig/twig_pre_lexer.rs"]
@@ -81,9 +87,27 @@ fn templates(dir: &Path, prefix: &str, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
     }
 }
 
+/// stimulus-bundle's `StimulusTwigExtension`, as templates see it: its
+/// callables.
+struct StimulusTwigExtension;
+
+impl Extension for StimulusTwigExtension {
+    fn name(&self) -> &'static str {
+        "Symfony\\UX\\StimulusBundle\\Twig\\StimulusTwigExtension"
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        stimulus_callables::filters()
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        stimulus_callables::functions()
+    }
+}
+
 /// An environment with the test kernel's extensions and options
 /// (`strict_variables` and `debug` are `%kernel.debug%`, true in
-/// `KernelTestCase`).
+/// `KernelTestCase`; `TwigBundle`'s `autoescape` is `name`).
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
@@ -92,11 +116,13 @@ fn environment() -> Environment {
     let extensions: Vec<Rc<dyn Extension>> = vec![
         Rc::new(twig::component_extension::ComponentExtension::default()),
         Rc::new(live_component_extension::LiveComponentExtension),
+        Rc::new(StimulusTwigExtension),
         Rc::new(testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension),
     ];
     let options = EnvironmentOptions {
         debug: true,
         strict_variables: true,
+        autoescape: Autoescape::Name,
         ..EnvironmentOptions::default()
     };
     let mut env = Environment::with_options(extensions, options).unwrap();
@@ -106,8 +132,14 @@ fn environment() -> Environment {
 }
 
 fn main() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/templates");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dir = root.join("tests/fixtures/templates");
+    let package = root.join("templates");
+    let strings_file = root.join("tests/fixtures/create_template.json");
     println!("cargo:rerun-if-changed={}", dir.display());
+    println!("cargo:rerun-if-changed={}", package.display());
+    println!("cargo:rerun-if-changed={}", strings_file.display());
+    println!("cargo:rerun-if-changed=../stimulus-bundle/src/twig/callables.rs");
     println!("cargo:rerun-if-changed=src/twig/live_component_extension.rs");
     println!("cargo:rerun-if-changed=../ux-twig-component/src/twig");
     println!("cargo:rerun-if-changed=tests/testing_deterministic_id_twig_extension.rs");
@@ -115,7 +147,21 @@ fn main() {
 
     let mut sources = Vec::new();
     templates(&dir, "", &mut sources);
-    let module = compiler::compile_set_with(&environment(), &sources, &[], true)
+    templates(&package, "@LiveComponent/", &mut sources);
+    let json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&strings_file).unwrap()).unwrap();
+    let strings: Vec<(Option<Vec<u8>>, Vec<u8>)> = json["templates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| {
+            (
+                t[0].as_str().map(|n| n.as_bytes().to_vec()),
+                t[1].as_str().unwrap().as_bytes().to_vec(),
+            )
+        })
+        .collect();
+    let module = compiler::compile_set_with(&environment(), &sources, &strings, true)
         .unwrap_or_else(|e| panic!("{e}"));
 
     let code = format!(

@@ -10,15 +10,17 @@
 //! Upstream: none
 #![expect(
     clippy::disallowed_types,
-    reason = "the services are shared with the other services of their thread (Rc), as PHP shares objects"
+    reason = "the services are shared with the other services of their thread (Rc), or by every thread (Arc), as PHP shares objects"
 )]
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use twig::Error;
 
 use crate::live_component_hydrator::LiveComponentHydrator;
 use crate::metadata::live_component_metadata_factory::LiveComponentMetadataFactory;
+use crate::twig::deterministic_twig_id_calculator::DeterministicTwigIdCalculator;
 use crate::util::child_component_partial_renderer::ChildComponentPartialRenderer;
 use crate::util::live_controller_attributes_creator::LiveControllerAttributesCreator;
 use crate::util::request_props_extractor::RequestPropsExtractor;
@@ -74,6 +76,17 @@ pub trait LiveServiceLocator: Send + Sync {
     fn child_component_partial_renderer(&self) -> Result<Rc<ChildComponentPartialRenderer>, Error> {
         Err(not_found(
             "Symfony\\UX\\LiveComponent\\Util\\ChildComponentPartialRenderer",
+        ))
+    }
+
+    /// `DeterministicTwigIdCalculator`, a service shared by every thread.
+    ///
+    /// # Errors
+    ///
+    /// When the locator does not have it.
+    fn deterministic_id_calculator(&self) -> Result<Arc<DeterministicTwigIdCalculator>, Error> {
+        Err(not_found(
+            "Symfony\\UX\\LiveComponent\\Twig\\DeterministicTwigIdCalculator",
         ))
     }
 

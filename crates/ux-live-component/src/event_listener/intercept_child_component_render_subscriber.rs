@@ -31,7 +31,6 @@ use symfony_ux_twig_component::event::pre_create_for_render_event::PreCreateForR
 use twig::Error;
 
 use crate::service_locator::LiveServiceLocator;
-use crate::twig::deterministic_twig_id_calculator::DeterministicTwigIdCalculator;
 use crate::util::live_component_stack::LiveComponentStack;
 use crate::util::live_controller_attributes_creator::KEY_PROP_NAME;
 
@@ -45,7 +44,6 @@ pub const CHILDREN_FINGERPRINTS_METADATA_KEY: &str = "children_fingerprints";
 /// `class InterceptChildComponentRenderSubscriber`.
 pub struct InterceptChildComponentRenderSubscriber {
     component_stack: LiveComponentStack,
-    id_calculator: Arc<DeterministicTwigIdCalculator>,
     container: Arc<dyn LiveServiceLocator>,
 }
 
@@ -74,16 +72,15 @@ fn entry(fingerprint: &Value, key: &str) -> Result<String, Error> {
 
 impl InterceptChildComponentRenderSubscriber {
     /// `new InterceptChildComponentRenderSubscriber($componentStack,
-    /// $container)`.
+    /// $container)`: the id calculator and the partial renderer come
+    /// from `container`.
     #[must_use]
     pub fn new(
         component_stack: LiveComponentStack,
-        id_calculator: Arc<DeterministicTwigIdCalculator>,
         container: Arc<dyn LiveServiceLocator>,
     ) -> Self {
         Self {
             component_stack,
-            id_calculator,
             container,
         }
     }
@@ -114,7 +111,8 @@ impl InterceptChildComponentRenderSubscriber {
                     None | Some(Value::Null) => None,
                     Some(key) => Some(text(key)?),
                 };
-                self.id_calculator
+                self.container
+                    .deterministic_id_calculator()?
                     .calculate_deterministic_id(false, key.as_deref())
                     .map_err(Error::from)?
             }
@@ -136,7 +134,8 @@ impl InterceptChildComponentRenderSubscriber {
         // in a loop of children being rendered on the same line
         // we need to do this because this component will *not* ever hit
         // AddLiveAttributesSubscriber where the counter is normally incremented
-        self.id_calculator
+        self.container
+            .deterministic_id_calculator()?
             .calculate_deterministic_id(true, None)
             .map_err(Error::from)?;
 

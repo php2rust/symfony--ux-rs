@@ -5,6 +5,8 @@
 //! (`scripts/record.sh live-component-kernel`, whose
 //! `lib/live_component_kernel.php` is the reduced kernel), with the Rust
 //! constructors of the classes the kernel's services use.
+//! [`kernel_test_case()`] is a `KernelTestCase` (`KERNEL_CLASS` is
+//! upstream's `Kernel`).
 //!
 //! Upstream: symfony/ux-live-component tests/Fixtures/Kernel.php
 
@@ -14,31 +16,62 @@
 )]
 
 use std::path::Path;
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
-use std::{env, fs, process};
+use std::rc::Rc;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once};
+use std::{env, fs, iter, process};
 
-use php_value::php_array;
+use php_value::{Key, Value, php_array};
 use serde_json::Value as Json;
+use symfony_cache::dependency_injection as cache_dependency_injection;
 use symfony_config::composer;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::argument::RewindableGenerator;
+use symfony_dependency_injection::argument::rewindable_generator::Generator;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
+use symfony_dependency_injection::kernel::{
+    AbstractKernel, BundleClasses, BundleInterface, file_locator,
+};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
-use symfony_dependency_injection::{env_var_classes, recorded_classes, service_locator};
+use symfony_dependency_injection::parameter_bag::container_bag_object;
+use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
+use symfony_dependency_injection::{
+    env_var_classes, logger_object, recorded_classes, service_locator,
+};
+use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
 use symfony_finder::fs::realpath;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernelSubclass};
+use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::resources::config::php_files as framework_php_files;
+use symfony_framework_bundle::test::{
+    KernelTestCase, KernelTestCaseHooks, TestKernel as BootedKernel,
+};
+use symfony_framework_bundle::{
+    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services, routing,
+    secrets, test,
+};
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
+use symfony_http_kernel::kernel::Kernel;
+use symfony_http_kernel::{
+    cache_clearer, cache_warmer as kernel_cache_warmer, debug_handlers_listener, log,
+};
 use symfony_mime::dependency_injection::register_classes as mime_classes;
+use symfony_property_access::dependency_injection as property_access_dependency_injection;
 use symfony_property_info::dependency_injection::register_classes as property_info_classes;
+use symfony_stimulus_bundle::dependency_injection::service_objects as stimulus_service_objects;
 use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
+use symfony_twig_bridge::service::{ExtensionObject, register_templates};
 use symfony_twig_bundle::TwigBundle;
+use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
+use twig::extension::Extension;
+
+use crate::generated::fixtures;
+use crate::kernel_components;
+use crate::testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension;
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -132,7 +165,8 @@ fn copy_dir(from: &Path, to: &Path) {
 
 /// The classes PHP declared, the package's files where PHP had them
 /// ([`PHP_PROJECT_DIR`]), with the Rust constructors of the compiler
-/// passes the bundles create by class.
+/// passes the bundles create by class, of the classes the kernel's boot
+/// creates and of the services the tests use.
 pub fn classes() -> ClassRegistry {
     let classes: Json = serde_json::from_str(
         &DATA["classes"]
@@ -151,7 +185,145 @@ pub fn classes() -> ClassRegistry {
     symfony_ux_live_component::register_classes(&mut registry);
     mime_classes(&mut registry);
     property_info_classes(&mut registry);
+    // The classes the kernel's boot creates.
+    kernel_cache_warmer::register_classes(&mut registry);
+    cache_clearer::register_classes(&mut registry);
+    debug_handlers_listener::register_classes(&mut registry);
+    log::register_classes(&mut registry);
+    framework_cache_warmer::register_classes(&mut registry);
+    test::register_classes(&mut registry);
+    secrets::register_classes(&mut registry);
+    cache_dependency_injection::register_classes(&mut registry);
+    logger_object::register_classes(&mut registry);
+    services_resetter(&mut registry);
+    // The services of the `twig` service and of the components it renders.
+    routing::register_classes(&mut registry);
+    http_services::register_classes(&mut registry);
+    command::register_classes(&mut registry);
+    file_locator::register_classes(&mut registry);
+    config_run_time::register_classes(&mut registry);
+    container_bag_object::register_classes(&mut registry);
+    property_access_dependency_injection::register_classes(&mut registry);
+    stimulus_service_objects::register_classes(&mut registry);
+    live_service_objects::register_classes(&mut registry);
+    live_service_objects::register_property_info_classes(&mut registry);
+    testing_deterministic_id_twig_extension(&mut registry);
+    import_map_extension(&mut registry);
+    kernel_components::register(&mut registry);
     registry
+}
+
+/// `new ServicesResetter($resettableServices, $resetMethods)`, which
+/// symfony-rs does not register yet: the services are the container's
+/// `RewindableGenerator`, read again on each `reset()`.
+fn services_resetter(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(SERVICES_RESETTER_CLASS)
+        .map_or_else(
+            || ClassMetadata::class(SERVICES_RESETTER_CLASS),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let services = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
+            let counted = services.clone();
+            let generator = RewindableGenerator::with_count_callback(
+                move || -> Generator {
+                    match &services {
+                        Value::Object(o) => o.downcast_ref::<RewindableGenerator>().map_or_else(
+                            || Box::new(iter::empty()) as Generator,
+                            RewindableGenerator::get_iterator,
+                        ),
+                        _ => Box::new(iter::empty()),
+                    }
+                },
+                move || match &counted {
+                    Value::Object(o) => o
+                        .downcast_ref::<RewindableGenerator>()
+                        .map_or(Ok(0), RewindableGenerator::count),
+                    _ => Ok(0),
+                },
+            );
+            let methods = match arguments.get(&Key::Int(1)) {
+                Some(Value::Array(methods)) => methods
+                    .iter()
+                    .map(|(id, methods)| {
+                        let list = match methods {
+                            Value::Array(list) => list.values().map(text).collect(),
+                            other => vec![text(other)],
+                        };
+                        (text(&id.to_value()), list)
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            Ok(ServicesResetter::new(generator, methods, None).into_value())
+        });
+    registry.add_class(metadata);
+}
+
+/// `TestingDeterministicIdTwigExtension::class`.
+const TESTING_EXTENSION: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\TestingDeterministicIdTwigExtension";
+
+/// `new TestingDeterministicIdTwigExtension($idCalculator)`: its
+/// function reads the calculator of the test.
+fn testing_deterministic_id_twig_extension(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(TESTING_EXTENSION)
+        .map_or_else(|| ClassMetadata::class(TESTING_EXTENSION), |c| (*c).clone())
+        .with_constructor(|_| {
+            Ok(ExtensionObject::value(TESTING_EXTENSION, || {
+                let extension: Rc<dyn Extension> = Rc::new(TestingDeterministicIdTwigExtension);
+                Ok(extension)
+            }))
+        });
+    registry.add_class(metadata);
+}
+
+/// `Symfony\Bridge\Twig\Extension\ImportMapExtension`.
+const IMPORT_MAP_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\ImportMapExtension";
+
+/// twig-bridge's `ImportMapExtension`, which symfony-rs has not ported:
+/// an extension without callables, as no fixture template calls
+/// `importmap()`.
+struct ImportMapExtension;
+
+impl Extension for ImportMapExtension {
+    fn name(&self) -> &'static str {
+        IMPORT_MAP_EXTENSION
+    }
+}
+
+/// `new ImportMapExtension()` (asset-mapper is installed).
+fn import_map_extension(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(IMPORT_MAP_EXTENSION)
+        .map_or_else(
+            || ClassMetadata::class(IMPORT_MAP_EXTENSION),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|_| {
+            Ok(ExtensionObject::value(IMPORT_MAP_EXTENSION, || {
+                let extension: Rc<dyn Extension> = Rc::new(ImportMapExtension);
+                Ok(extension)
+            }))
+        });
+    registry.add_class(metadata);
+}
+
+/// `(string) $value`.
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+/// The compiled templates (`build.rs`), for the kernel's Twig loader.
+pub fn register_kernel_templates() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        register_templates("ux-live-component kernel", || fixtures::TEMPLATES);
+    });
 }
 
 /// `vendor/composer/installed.php` of the recorded install: the
@@ -287,6 +459,51 @@ impl MicroKernelSubclass for TestKernel {
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         Some(self.classes.clone())
     }
+}
+
+/// `new Kernel($environment, $debug)`, after [`install()`] and
+/// [`project_dir()`].
+pub fn kernel(environment: &str, debug: bool) -> Result<BootedKernel> {
+    install();
+    project_dir();
+    register_kernel_templates();
+    let kernel: BootedKernel = AbstractKernel::with_globals(
+        environment,
+        debug,
+        Kernel::wrap(MicroKernel::new(TestKernel {
+            classes: Arc::new(classes()),
+        })),
+        Arc::new(Mutex::new(Globals::new())),
+    )?;
+    Ok(kernel)
+}
+
+/// A test class that extends `KernelTestCase`, with `KERNEL_CLASS` set
+/// to `Kernel` (upstream's phpunit.xml.dist).
+pub struct Hooks(pub &'static str);
+
+impl KernelTestCaseHooks for Hooks {
+    fn class(&self) -> &str {
+        self.0
+    }
+
+    fn get_kernel_class(&self, _test: &KernelTestCase<Self>) -> Result<String> {
+        Ok(KERNEL_CLASS.to_owned())
+    }
+
+    fn new_kernel(
+        &self,
+        class: &str,
+        environment: &str,
+        debug: bool,
+    ) -> Option<Result<BootedKernel>> {
+        (class == KERNEL_CLASS).then(|| kernel(environment, debug))
+    }
+}
+
+/// The `KernelTestCase` of the test class `class`.
+pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
+    KernelTestCase::with_globals(Hooks(class), Arc::new(Mutex::new(Globals::new())))
 }
 
 /// One booted kernel at a time: the kernels share [`PHP_PROJECT_DIR`]
