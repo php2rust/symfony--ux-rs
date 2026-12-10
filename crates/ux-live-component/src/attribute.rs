@@ -53,6 +53,9 @@ pub struct LiveComponentClass {
     pub live_props: Vec<(String, LiveProp)>,
     /// `#[LiveArg]` on a method's parameter: method, parameter, attribute.
     pub live_args: Vec<(String, String, LiveArg)>,
+    /// Whether the class itself carries `#[AsLiveComponent]` (a class
+    /// attribute is not inherited).
+    pub as_live_component: bool,
 }
 
 impl LiveComponentClass {
@@ -64,7 +67,15 @@ impl LiveComponentClass {
             method_attributes: Vec::new(),
             live_props: Vec::new(),
             live_args: Vec::new(),
+            as_live_component: false,
         }
+    }
+
+    /// The class with `#[AsLiveComponent]`.
+    #[must_use]
+    pub const fn with_as_live_component(mut self) -> Self {
+        self.as_live_component = true;
+        self
     }
 
     /// The class as a child of `parent`: its methods and their attributes
