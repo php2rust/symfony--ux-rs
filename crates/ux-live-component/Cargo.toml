@@ -62,6 +62,8 @@ symfony-type-info = { workspace = true }
 twig = { workspace = true }
 # expectExceptionMessageMatches()
 php-pcre = { workspace = true }
+# `new \DateTime(...)` in LiveComponentExtensionTest::testGetComponentUrl.
+php-date = { workspace = true }
 rstest = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true, features = ["vectors"] }

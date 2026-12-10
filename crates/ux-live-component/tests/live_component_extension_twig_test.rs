@@ -5,7 +5,9 @@
 //!
 //! Upstream: symfony/ux-live-component tests/Integration/Twig/LiveComponentExtensionTest.php
 
-use php_value::{PhpString, Thrown, Value};
+use php_date::DateTimeImmutable;
+use php_date::object::DateTime;
+use php_value::{PhpArray, PhpString, Thrown, Value};
 use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 
@@ -70,4 +72,37 @@ fn testRenderLiveAction(#[case] source: &str, #[case] expected: &str) {
     .unwrap();
 
     assert_eq!(expected, rendered.trim());
+}
+
+#[test]
+fn testGetComponentUrl() {
+    // Upstream's `new \DateTime('2022-10-06-0')`: midnight at offset
+    // -0. php2rust-date does not parse the `-0` zone yet; this is the
+    // same instant and offset.
+    let date = DateTimeImmutable::new("2022-10-06T00:00:00+00:00", None).expect("date");
+    let mut context = PhpArray::new();
+    context.insert("date", DateTime::object(date));
+
+    let rendered = with_twig(|twig| {
+        call(
+            twig,
+            "render",
+            &[
+                Value::from("component_url.html.twig"),
+                Value::Array(context),
+            ],
+        )
+        .map(|output| text(&output))
+    })
+    .unwrap();
+
+    assert!(
+        rendered.contains("/_components/component1?props=%7B%22prop1%22:null,%22prop2%22:%222022-10-06T00:00:00%2B00:00%22,%22prop3%22:null,"),
+        "{rendered}"
+    );
+    assert!(rendered.contains("/alt/alternate_route?"), "{rendered}");
+    assert!(
+        rendered.contains("http://localhost/_components/with_absolute_url?"),
+        "{rendered}"
+    );
 }

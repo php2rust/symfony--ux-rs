@@ -118,6 +118,7 @@ crates/ux-live-component/src/util/model_binding_parser.rs	symfony/ux-live-compon
 crates/ux-live-component/src/util/request_props_extractor.rs	symfony/ux-live-component	src/Util/RequestPropsExtractor.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/twig_attribute_helper_factory.rs	symfony/ux-live-component	src/Util/TwigAttributeHelperFactory.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/as_live_component_test.rs	symfony/ux-live-component	tests/Unit/Attribute/AsLiveComponentTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/data_model_props_subscriber_test.rs	symfony/ux-live-component	tests/Integration/EventListener/DataModelPropsSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/defer_live_component_subscriber_test.rs	symfony/ux-live-component	tests/Unit/EventListener/DeferLiveComponentSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/dehydrated_props_test.rs	symfony/ux-live-component	tests/Unit/Util/DehydratedPropsTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/deterministic_twig_id_calculator_test.rs	symfony/ux-live-component	tests/Integration/Twig/DeterministicTwigIdCalculatorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
