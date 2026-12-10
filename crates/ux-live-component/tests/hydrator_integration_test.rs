@@ -505,7 +505,7 @@ fn hydrate_recorded_nested_props(services: Services) {
 /// now by its constructor. (`testPassingArrayToWritablePropForHydrationIsNotAllowed`
 /// stays pending: its prop has no format, and php-date's
 /// `createFromFormat()` does not read the `P` of `DATE_RFC3339`.)
-fn created_at_class(name: &str, format: &str) -> FixtureClass {
+fn created_at_class(name: &str, format: Option<&str>) -> FixtureClass {
     class_with(
         name,
         vec![(
@@ -514,7 +514,7 @@ fn created_at_class(name: &str, format: &str) -> FixtureClass {
             DateTime::object(DateTimeImmutable::now()),
             live_prop(LivePropArgs {
                 writable: Writable::Bool(true),
-                format: Some(format.to_owned()),
+                format: format.map(str::to_owned),
                 ..LivePropArgs::default()
             }),
         )],
@@ -523,7 +523,7 @@ fn created_at_class(name: &str, format: &str) -> FixtureClass {
 
 #[rstest]
 fn testHydrationWithInvalidDate(services: Services) {
-    let class = created_at_class("class@anonymous/HydrationWithInvalidDate", "Y. m. d.");
+    let class = created_at_class("class@anonymous/HydrationWithInvalidDate", Some("Y. m. d."));
     // mountWith()
     let component = class.create();
     let zone = DateTimeZone::new("America/New_York").unwrap();
@@ -558,6 +558,42 @@ fn testHydrationWithInvalidDate(services: Services) {
     );
     assert_eq!(
         "The model path \"createdAt\" was sent invalid date data \"0\" or in an invalid format. Make sure it's a valid date and it matches the expected format \"Y. m. d.\".",
+        error.message.to_string_lossy()
+    );
+}
+
+#[rstest]
+fn testPassingArrayToWritablePropForHydrationIsNotAllowed(services: Services) {
+    let class = created_at_class(
+        "class@anonymous/PassingArrayToWritablePropForHydrationIsNotAllowed",
+        None,
+    );
+    let component = class.create();
+    let metadata = services.live_metadata("__testing", &class);
+
+    let dehydrated_props = services.dehydrate(&component, PhpArray::new(), &metadata);
+
+    let updated_props = php_array! { "createdAt" => php_array! { "year" => 2023, "month" => 2 } };
+    let error = hydrate_component(
+        &services,
+        &component,
+        &metadata,
+        dehydrated_props,
+        &updated_props,
+    )
+    .map(|_| ())
+    .expect_err("BadRequestHttpException");
+    assert_eq!(
+        "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+        error.class
+    );
+    // expectExceptionMessageMatches()
+    assert!(
+        error
+            .message
+            .to_string_lossy()
+            .contains("The model path \"createdAt\" was sent an invalid data type \"array\""),
+        "{}",
         error.message.to_string_lossy()
     );
 }

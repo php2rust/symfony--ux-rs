@@ -1,8 +1,5 @@
 //! tests/Functional/EventListener/DeferLiveComponentSubscriberTest.php:
 //! deferred and lazy components rendered by the test kernel's templates.
-//! `testLazyComponentRenderingDependsOnLazyValue` stays pending: its
-//! template reads `app.request.query`, and symfony-rs's `AppVariable` does
-//! not give templates the request.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/DeferLiveComponentSubscriberTest.php
 
@@ -13,6 +10,7 @@
 
 use php_value::json::{decode_assoc, encode};
 use php_value::{Value, php_array};
+use rstest::rstest;
 use symfony_dom_crawler::Crawler;
 
 use crate::browser::{Browser, urlencode};
@@ -152,6 +150,23 @@ fn testLazyComponentIsNotRendered() {
         Some("live:appear->live#$render".to_owned()),
         attr(&div, "data-action")
     );
+}
+
+/// `provideLoadingValues()`: `'?loading='.false` is `?loading=`.
+#[rstest]
+#[case::lazy("lazy", false)]
+#[case::false_value("", true)]
+#[case::empty("", true)]
+fn testLazyComponentRenderingDependsOnLazyValue(#[case] lazy: &str, #[case] is_rendered: bool) {
+    let browser = Browser::new(CLASS);
+    browser
+        .visit(&format!(
+            "/render-template/render_lazy_component_with_value?loading={lazy}"
+        ))
+        .assert_successful();
+
+    browser.assert_element_count("#count", usize::from(is_rendered));
+    browser.assert_element_count("[loading=\"lazy\"]", usize::from(!is_rendered));
 }
 
 #[test]
