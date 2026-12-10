@@ -3,20 +3,31 @@
 //!
 //! The renderer pushes and pops while the templates of the components
 //! read the stack, so the list is behind a [`Mutex`] and the methods
-//! take `&self`.
+//! take `&self`. The stack is one service in PHP, which the renderer and
+//! other services (ux-live-component's subscribers) share: a clone of a
+//! `ComponentStack` is the same stack.
 //!
 //! Upstream: symfony/ux-twig-component src/ComponentStack.php
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "the stack is one service that the renderer and the live subscribers share, as PHP shares it"
+)]
+use std::sync::Arc;
 use std::sync::{Mutex, MutexGuard};
 
 use twig::Error;
 
 use crate::mounted_component::MountedComponentHandle;
 
-/// `ComponentStack`.
-#[derive(Debug, Default)]
+/// `ComponentStack`; a clone is the same stack.
+#[derive(Debug, Default, Clone)]
 pub struct ComponentStack {
-    components: Mutex<Vec<MountedComponentHandle>>,
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the stack is one service that the renderer and the live subscribers share, as PHP shares it"
+    )]
+    components: Arc<Mutex<Vec<MountedComponentHandle>>>,
 }
 
 /// The error for a lock that a panic left poisoned.

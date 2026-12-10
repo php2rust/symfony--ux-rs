@@ -12,6 +12,7 @@
 mod as_live_component_test;
 mod defer_live_component_subscriber_test;
 mod dehydrated_props_test;
+mod deterministic_twig_id_calculator_test;
 mod fingerprint_calculator_test;
 mod fixture_components;
 mod hydrator_integration_test;
@@ -37,4 +38,10 @@ mod model_binding_parser_test;
 mod request_props_extractor_test;
 mod template_cache_warmer_test;
 mod template_map;
+mod testing_deterministic_id_twig_extension;
 mod url_bound_props;
+
+/// The fixture templates, compiled by the build script.
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}

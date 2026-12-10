@@ -4,6 +4,7 @@
 //!
 //! Upstream: none
 
+pub mod deterministic_twig_id_calculator;
 pub mod live_component_extension;
 pub mod live_component_runtime;
 pub mod template_cache_warmer;
