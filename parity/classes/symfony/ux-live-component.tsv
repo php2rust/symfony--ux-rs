@@ -38,7 +38,7 @@ src/LiveComponentHydrator.php	LiveComponentHydrator	559	pending
 src/LiveResponder.php	LiveResponder	53	ported	crates/ux-live-component/src/live_responder.rs
 src/LiveResponse.php	LiveResponse	56	ported	crates/ux-live-component/src/live_response.rs
 src/Metadata/LiveComponentMetadata.php	LiveComponentMetadata	53	ported	crates/ux-live-component/src/metadata/live_component_metadata.rs
-src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	pending	
+src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	ported	crates/ux-live-component/src/metadata/live_component_metadata_factory.rs
 src/Metadata/LivePropMetadata.php	LivePropMetadata	87	ported	crates/ux-live-component/src/metadata/live_prop_metadata.rs
 src/Metadata/UrlMapping.php	UrlMapping	9	ported	crates/ux-live-component/src/metadata/url_mapping.rs
 src/Test/InteractsWithLiveComponents.php	InteractsWithLiveComponents	55	pending	
