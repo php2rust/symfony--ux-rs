@@ -31,6 +31,7 @@ use symfony_ux_twig_component::attribute::ComponentClass;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
 use symfony_ux_twig_component::dependency_injection::service_objects::register_component_class;
 
+use crate::download_components;
 use crate::live_fixtures::{Body, FixtureClass};
 use crate::test_kernel::DATA;
 use crate::url_bound_props::{self, UrlBoundProps};
@@ -336,7 +337,7 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
         ],
         "AlternateRoute" | "WithAbsoluteUrl" => vec![("increase", add("count", None))],
         "Component6" => vec![("inject", inject())],
-        _ => Vec::new(),
+        _ => download_components::bodies(short_name),
     }
 }
 
