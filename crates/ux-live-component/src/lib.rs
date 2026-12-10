@@ -12,6 +12,7 @@
 pub mod attribute;
 pub mod dependency_injection;
 pub mod event_listener;
+pub mod live_collection_trait;
 pub mod live_responder;
 pub mod live_response;
 pub mod metadata;

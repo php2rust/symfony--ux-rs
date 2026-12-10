@@ -32,7 +32,7 @@ src/Exception/HydrationException.php	HydrationException	5	pending
 src/Form/Type/LiveCollectionType.php	LiveCollectionType	90	pending	
 src/Hydration/DoctrineEntityHydrationExtension.php	DoctrineEntityHydrationExtension	67	pending	
 src/Hydration/HydrationExtensionInterface.php	HydrationExtensionInterface	7	pending	
-src/LiveCollectionTrait.php	LiveCollectionTrait	39	pending	
+src/LiveCollectionTrait.php	LiveCollectionTrait	39	ported	crates/ux-live-component/src/live_collection_trait.rs
 src/LiveComponentBundle.php	LiveComponentBundle	21	pending	
 src/LiveComponentHydrator.php	LiveComponentHydrator	559	pending	
 src/LiveResponder.php	LiveResponder	53	ported	crates/ux-live-component/src/live_responder.rs
@@ -57,7 +57,7 @@ src/Util/JsonUtil.php	JsonUtil	11	ported	crates/ux-live-component/src/util/json_
 src/Util/LiveAttributesCollection.php	LiveAttributesCollection	72	ported	crates/ux-live-component/src/util/live_attributes_collection.rs
 src/Util/LiveComponentStack.php	LiveComponentStack	37	pending	
 src/Util/LiveControllerAttributesCreator.php	LiveControllerAttributesCreator	104	pending	
-src/Util/LiveFormUtility.php	LiveFormUtility	36	pending	
+src/Util/LiveFormUtility.php	LiveFormUtility	36	ported	crates/ux-live-component/src/util/live_form_utility.rs
 src/Util/ModelBindingParser.php	ModelBindingParser	25	ported	crates/ux-live-component/src/util/model_binding_parser.rs
 src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	pending	
 src/Util/TwigAttributeHelperFactory.php	TwigAttributeHelperFactory	11	pending	
