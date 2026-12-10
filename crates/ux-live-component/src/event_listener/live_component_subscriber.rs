@@ -904,7 +904,7 @@ impl LiveComponentSubscriber {
             component_name,
             component.clone(),
             Arc::new(component_attributes),
-            None,
+            Some(PhpArray::new()),
             PhpArray::new(),
         ));
 

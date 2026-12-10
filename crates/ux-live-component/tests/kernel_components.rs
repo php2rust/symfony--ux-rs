@@ -6,8 +6,15 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "method bodies are shared by the objects of a class (Arc)"
+)]
+
+use std::sync::Arc;
+
 use php_value::ops::to_int;
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
 use php_value::vectors::decode;
 use php_value::{Key, Object, PhpArray, Value};
 use serde_json::Value as Json;
@@ -24,7 +31,7 @@ use symfony_ux_twig_component::attribute::ComponentClass;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
 use symfony_ux_twig_component::dependency_injection::service_objects::register_component_class;
 
-use crate::live_fixtures::FixtureClass;
+use crate::live_fixtures::{Body, FixtureClass};
 use crate::test_kernel::DATA;
 use crate::url_bound_props::{self, UrlBoundProps};
 
@@ -162,6 +169,18 @@ fn class_info(json: &Json) -> ClassInfo {
             info_method = info_method.returns(ty);
         }
         info_method.visibility = visibility(method);
+        for parameter in method["parameters"].as_array().into_iter().flatten() {
+            let mut info_parameter =
+                ParameterInfo::new(parameter["name"].as_str().expect("parameter name"));
+            if let Some(ty) = parameter["type"].as_str() {
+                info_parameter = info_parameter.typed(ty);
+            }
+            if parameter["optional"].as_bool() == Some(true) && !parameter["default"].is_null() {
+                info_parameter = info_parameter
+                    .optional(decode(&parameter["default"]).expect("parameter default"));
+            }
+            info_method = info_method.parameter(info_parameter);
+        }
         info = info.method(info_method);
     }
     for property in json["properties"].as_array().into_iter().flatten() {
@@ -255,7 +274,7 @@ fn component(name: &str) -> (LiveComponentClass, ComponentClass) {
 }
 
 /// The recorded class `name`.
-fn recorded(name: &str) -> &'static Json {
+pub fn recorded(name: &str) -> &'static Json {
     DATA["classes"]
         .as_array()
         .expect("classes")
@@ -264,9 +283,6 @@ fn recorded(name: &str) -> &'static Json {
         .unwrap_or_else(|| panic!("{name} was not recorded"))
 }
 
-/// Declares each fixture component to `registry` (its service's
-/// constructor), to twig-component and live-component (its class's
-/// attributes) and to type-info's class table.
 /// The fixture components whose methods do more than return a constant:
 /// their hand-written objects.
 fn with_behaviour(name: &str) -> Option<fn() -> Object> {
@@ -276,24 +292,98 @@ fn with_behaviour(name: &str) -> Option<fn() -> Object> {
     }
 }
 
-pub fn register(registry: &mut ClassRegistry) {
-    let names: Vec<&str> = DATA["classes"]
+/// `$this->{property} += $amount` (`$amount` is argument `amount_at`, or
+/// 1 when there is none).
+fn add(property: &'static str, amount_at: Option<usize>) -> Body {
+    Arc::new(move |store, arguments| {
+        let amount = amount_at.and_then(|at| arguments.get(at)).map_or(1, to_int);
+        let count = store.get(property).as_ref().map_or(0, to_int);
+        store.set(property, Value::Int(count + amount));
+        Ok(Value::Null)
+    })
+}
+
+/// `$this->{property} = true`.
+fn set_true(property: &'static str) -> Body {
+    Arc::new(move |store, _| {
+        store.set(property, Value::Bool(true));
+        Ok(Value::Null)
+    })
+}
+
+/// `$this->called = true; $this->arg1 = $arg1; ...` (`Component6::inject()`).
+fn inject() -> Body {
+    Arc::new(|store, arguments| {
+        store.set("called", Value::Bool(true));
+        for (at, property) in ["arg1", "arg2", "arg3"].into_iter().enumerate() {
+            store.set(property, arguments.get(at).cloned().unwrap_or_default());
+        }
+        Ok(Value::Null)
+    })
+}
+
+/// The bodies of the fixture components' methods that change the
+/// component (the others return a constant).
+fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
+    match short_name {
+        "Component2" => vec![
+            ("increase", add("count", None)),
+            ("increaseEvent1", add("count", Some(0))),
+            ("increaseEvent2", add("count", Some(0))),
+            ("preDehydrateMethod", set_true("preDehydrateCalled")),
+            ("postHydrateMethod", set_true("postHydrateCalled")),
+            ("preReRenderMethod", set_true("preReRenderCalled")),
+        ],
+        "AlternateRoute" | "WithAbsoluteUrl" => vec![("increase", add("count", None))],
+        "Component6" => vec![("inject", inject())],
+        _ => Vec::new(),
+    }
+}
+
+/// The fixture components (`Tests\Fixtures\Component\*` classes).
+pub fn component_names() -> Vec<&'static str> {
+    DATA["classes"]
         .as_array()
         .expect("classes")
         .iter()
+        .filter(|class| class["kind"].as_str() == Some("class"))
         .filter_map(|class| class["name"].as_str())
         .filter(|name| {
             name.strip_prefix(NAMESPACE)
                 .is_some_and(|short| !short.contains('\\'))
         })
-        .collect();
-    for name in names {
-        if recorded(name)["kind"].as_str() != Some("class") {
-            continue;
+        .collect()
+}
+
+/// The recorded methods of the class `name` and its parents, the class's
+/// own first.
+pub fn methods(name: &str) -> Vec<&'static Json> {
+    let mut methods: Vec<&'static Json> = Vec::new();
+    let mut class = Some(recorded(name));
+    while let Some(json) = class {
+        for method in json["methods"].as_array().into_iter().flatten() {
+            if !methods.iter().any(|m| m["name"] == method["name"]) {
+                methods.push(method);
+            }
         }
+        class = json["parent"].as_str().map(recorded);
+    }
+    methods
+}
+
+/// Declares each fixture component to `registry` (its service's
+/// constructor), to twig-component and live-component (its class's
+/// attributes) and to type-info's class table.
+pub fn register(registry: &mut ClassRegistry) {
+    for name in component_names() {
         let (live, twig) = component(name);
         register_component_class(twig);
-        let fixture = FixtureClass::declare(live);
+        let short_name = name.strip_prefix(NAMESPACE).unwrap_or(name);
+        let fixture = bodies(short_name)
+            .into_iter()
+            .fold(FixtureClass::declare(live), |fixture, (method, body)| {
+                fixture.with_body(method, body)
+            });
         let behaviour = with_behaviour(name);
         let metadata = registry
             .class(name)

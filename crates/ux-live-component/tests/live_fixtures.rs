@@ -4,7 +4,13 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "method bodies are shared by the objects of a class (Arc)"
+)]
+
 use std::fmt;
+use std::sync::Arc;
 
 use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
 use php_value::value::new_object;
@@ -14,11 +20,16 @@ use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::metadata::live_component_metadata_factory::register_live_component_class;
 
+/// A method of a fixture class with a body: what it does to the
+/// object's properties, and what it returns.
+pub type Body = Arc<dyn Fn(&PropertyStore, &[Value]) -> Result<Value, Thrown> + Send + Sync>;
+
 /// An object of a fixture class.
 pub struct Instance {
     info: ClassInfo,
     store: PropertyStore,
     returns: Vec<(String, Value)>,
+    bodies: Vec<(String, Body)>,
 }
 
 impl fmt::Debug for Instance {
@@ -42,8 +53,15 @@ impl PhpObject for Instance {
         self.info.methods.iter().map(|m| m.name.clone()).collect()
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        // the fixtures' methods return a constant
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if let Some((_, body)) = self
+            .bodies
+            .iter()
+            .find(|(method, _)| method.eq_ignore_ascii_case(name))
+        {
+            return Some(body(&self.store, arguments));
+        }
+        // the other methods return a constant
         self.methods()
             .iter()
             .any(|method| method.eq_ignore_ascii_case(name))
@@ -70,6 +88,7 @@ pub struct FixtureClass {
     /// The class.
     pub info: ClassInfo,
     returns: Vec<(String, Value)>,
+    bodies: Vec<(String, Body)>,
 }
 
 impl FixtureClass {
@@ -82,7 +101,15 @@ impl FixtureClass {
         Self {
             info,
             returns: Vec::new(),
+            bodies: Vec::new(),
         }
+    }
+
+    /// With `method` running `body`.
+    #[must_use]
+    pub fn with_body(mut self, method: &str, body: Body) -> Self {
+        self.bodies.push((method.to_owned(), body));
+        self
     }
 
     /// `new Class()`.
@@ -99,6 +126,7 @@ impl FixtureClass {
             store: PropertyStore::new(&self.info),
             info: self.info.clone(),
             returns: self.returns.clone(),
+            bodies: self.bodies.clone(),
         })
     }
 
