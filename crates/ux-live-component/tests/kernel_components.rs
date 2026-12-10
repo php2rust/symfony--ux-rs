@@ -14,9 +14,11 @@
 use std::sync::Arc;
 
 use php_value::ops::to_int;
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
+use php_value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
+};
 use php_value::vectors::decode;
-use php_value::{Key, Object, PhpArray, Value};
+use php_value::{Handle, Key, Object, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
@@ -26,6 +28,9 @@ use symfony_ux_live_component::attribute::post_hydrate::PostHydrate;
 use symfony_ux_live_component::attribute::pre_dehydrate::PreDehydrate;
 use symfony_ux_live_component::attribute::pre_re_render::PreReRender;
 use symfony_ux_live_component::attribute::{LiveComponentClass, MethodAttribute};
+use symfony_ux_live_component::component_tools_trait::ComponentToolsTrait;
+use symfony_ux_live_component::dependency_injection::service_objects::live_responder_of;
+use symfony_ux_live_component::live_responder::LiveResponder;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 use symfony_ux_twig_component::attribute::ComponentClass;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
@@ -323,6 +328,125 @@ fn inject() -> Body {
     })
 }
 
+/// `ComponentToolsTrait` on a fixture object: its `$liveResponder`
+/// property.
+pub struct Tools<'a>(pub &'a PropertyStore);
+
+impl ComponentToolsTrait for Tools<'_> {
+    fn live_responder(&self) -> Handle<LiveResponder> {
+        live_responder_of(&self.0.get("liveResponder").unwrap_or_default())
+            .expect("setLiveResponder() was called")
+    }
+}
+
+/// `setLiveResponder($liveResponder)` (`#[Required]`): the container
+/// calls it on the components that use `ComponentToolsTrait`.
+fn set_live_responder() -> Body {
+    Arc::new(|store, arguments| {
+        store.set(
+            "liveResponder",
+            arguments.first().cloned().unwrap_or_default(),
+        );
+        Ok(Value::Null)
+    })
+}
+
+/// `$this->total = $this->number1 + $this->number2 + $this->number3`.
+fn calculate_total() -> Body {
+    Arc::new(|store, _| {
+        let total: i64 = ["number1", "number2", "number3"]
+            .into_iter()
+            .map(|name| store.get(name).as_ref().map_or(0, to_int))
+            .sum();
+        store.set("total", Value::Int(total));
+        Ok(Value::Null)
+    })
+}
+
+/// `ComponentWithEmit`'s actions: an event (or a browser event) through
+/// `ComponentToolsTrait`, then the responder's events in a property.
+fn emit_bodies() -> Vec<(&'static str, Body)> {
+    fn params() -> Value {
+        let mut params = PhpArray::new();
+        params.insert("%count%", Value::Int(3));
+        params.insert("%name%", Value::from("foo"));
+        Value::Array(params)
+    }
+    vec![
+        (
+            "actionThatEmits",
+            Arc::new(|store, _| {
+                let tools = Tools(store);
+                tools.emit("event1", php_array!["foo" => "bar", "bar" => "foo"], None);
+                store.set(
+                    "events",
+                    Value::Array(
+                        tools
+                            .live_responder()
+                            .with(LiveResponder::get_events_to_emit),
+                    ),
+                );
+                Ok(Value::Null)
+            }),
+        ),
+        (
+            "actionThatEmitsWithNonScalarData",
+            Arc::new(|store, _| {
+                let tools = Tools(store);
+                let mut data = php_array!["foo" => "bar"];
+                data.insert("params", params());
+                tools.emit("event1", data, None);
+                store.set(
+                    "events",
+                    Value::Array(
+                        tools
+                            .live_responder()
+                            .with(LiveResponder::get_events_to_emit),
+                    ),
+                );
+                Ok(Value::Null)
+            }),
+        ),
+        (
+            "actionThatDispatchesABrowserEvent",
+            Arc::new(|store, _| {
+                let tools = Tools(store);
+                tools.dispatch_browser_event(
+                    "browser-event",
+                    php_array!["fooKey" => "barVal", "barKey" => "fooVal"],
+                );
+                store.set(
+                    "dispatchEvents",
+                    Value::Array(
+                        tools
+                            .live_responder()
+                            .with(LiveResponder::get_browser_events_to_dispatch),
+                    ),
+                );
+                Ok(Value::Null)
+            }),
+        ),
+        (
+            "actionThatDispatchesABrowserEventWithNonScalarData",
+            Arc::new(|store, _| {
+                let tools = Tools(store);
+                let mut payload = php_array!["fooKey" => "barVal"];
+                payload.insert("paramsKey", params());
+                tools.dispatch_browser_event("browser-event", payload);
+                store.set(
+                    "dispatchEvents",
+                    Value::Array(
+                        tools
+                            .live_responder()
+                            .with(LiveResponder::get_browser_events_to_dispatch),
+                    ),
+                );
+                Ok(Value::Null)
+            }),
+        ),
+    ]
+}
+
 /// The bodies of the fixture components' methods that change the
 /// component (the others return a constant).
 fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
@@ -337,6 +461,12 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
         ],
         "AlternateRoute" | "WithAbsoluteUrl" => vec![("increase", add("count", None))],
         "Component6" => vec![("inject", inject())],
+        "TrackRenders" => vec![("preReRender", add("reRenders", None))],
+        "WithOnUpdated" => vec![
+            ("postMount", calculate_total()),
+            ("onNumber1Updated", calculate_total()),
+        ],
+        "ComponentWithEmit" => emit_bodies(),
         _ => download_components::bodies(short_name),
     }
 }
@@ -380,7 +510,14 @@ pub fn register(registry: &mut ClassRegistry) {
         let (live, twig) = component(name);
         register_component_class(twig);
         let short_name = name.strip_prefix(NAMESPACE).unwrap_or(name);
-        let fixture = bodies(short_name)
+        let mut bodies = bodies(short_name);
+        if methods(name)
+            .iter()
+            .any(|method| method["name"].as_str() == Some("setLiveResponder"))
+        {
+            bodies.push(("setLiveResponder", set_live_responder()));
+        }
+        let fixture = bodies
             .into_iter()
             .fold(FixtureClass::declare(live), |fixture, (method, body)| {
                 fixture.with_body(method, body)

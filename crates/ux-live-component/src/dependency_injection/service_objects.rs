@@ -328,6 +328,16 @@ pub fn metadata_factory_of(value: &Value) -> Result<Rc<LiveComponentMetadataFact
     LiveService::built(value, METADATA_FACTORY, metadata_factory)
 }
 
+/// The `ux.live_component.live_responder` service: the responder that
+/// every thread shares.
+///
+/// # Errors
+///
+/// When `value` is not that service.
+pub fn live_responder_of(value: &Value) -> Result<Handle<LiveResponder>, Error> {
+    Shared::of(value, LIVE_RESPONDER)
+}
+
 /// The `ux.live_component.component_hydrator` service of the calling
 /// thread.
 ///

@@ -13,6 +13,7 @@
 use std::sync::Arc;
 
 use php_value::constants::Registry;
+use php_value::ops::{to_float, to_int};
 use php_value::vectors::decode;
 use php_value::{Handle, PhpString, Thrown, Value};
 use serde_json::Value as Json;
@@ -167,6 +168,27 @@ fn parameter(json: &Json) -> Parameter {
     parameter
 }
 
+/// An argument as PHP passes it to a parameter of a scalar type
+/// (`int`, `float`, `string`, `bool`), outside strict mode.
+fn coerce(argument: &Value, ty: Option<&str>) -> Value {
+    let ty = ty.map(|ty| ty.trim_start_matches('?'));
+    match (ty, argument) {
+        (Some("int"), Value::String(_) | Value::Float(_) | Value::Bool(_)) => {
+            Value::Int(to_int(argument))
+        }
+        (Some("float"), Value::String(_) | Value::Int(_) | Value::Bool(_)) => {
+            Value::Float(to_float(argument))
+        }
+        (Some("string"), Value::Int(_) | Value::Float(_)) => argument
+            .to_php_string()
+            .map_or_else(|| argument.clone(), Value::String),
+        (Some("bool"), Value::String(_) | Value::Int(_) | Value::Float(_)) => {
+            Value::Bool(argument.is_truthy())
+        }
+        _ => argument.clone(),
+    }
+}
+
 /// The fixture component `class` with its public methods (its parents'
 /// too), each running on the component object.
 fn component_class(class: &'static str) -> Class {
@@ -183,6 +205,12 @@ fn component_class(class: &'static str) -> Class {
                 .into_iter()
                 .flatten()
                 .map(parameter);
+            let types: Vec<Option<String>> = method["parameters"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|parameter| parameter["type"].as_str().map(str::to_owned))
+                .collect();
             let unbound = Controller::new(move |_| {
                 Err(throwable(Thrown::new(
                     "Error",
@@ -194,7 +222,14 @@ fn component_class(class: &'static str) -> Class {
             .with_parameters(parameters);
             declared.with_method(Method::new(name, unbound).with_this(
                 move |component, arguments| {
-                    let result = call(component, name, arguments)?;
+                    let arguments: Vec<Value> = arguments
+                        .iter()
+                        .enumerate()
+                        .map(|(at, argument)| {
+                            coerce(argument, types.get(at).and_then(Option::as_deref))
+                        })
+                        .collect();
+                    let result = call(component, name, &arguments)?;
                     // a response the method returns is the controller's
                     Ok(result
                         .as_object()

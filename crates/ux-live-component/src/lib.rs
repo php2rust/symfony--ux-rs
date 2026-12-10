@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod attribute;
+pub mod component_tools_trait;
 pub mod config;
 pub mod dependency_injection;
 pub mod event_listener;
@@ -22,6 +23,7 @@ pub mod live_responder;
 pub mod live_response;
 pub mod metadata;
 pub mod service_locator;
+pub mod test;
 pub mod twig;
 pub mod util;
 

@@ -10,7 +10,7 @@ src/Attribute/PreDehydrate.php	PreDehydrate	8	ported	crates/ux-live-component/sr
 src/Attribute/PreReRender.php	PreReRender	8	ported	crates/ux-live-component/src/attribute/pre_re_render.rs
 src/Command/LiveComponentDebugCommand.php	LiveComponentDebugCommand	199	pending	
 src/Component/ComponentValidationErrors.php	ComponentValidationErrors	41	pending	
-src/ComponentToolsTrait.php	ComponentToolsTrait	27	pending	
+src/ComponentToolsTrait.php	ComponentToolsTrait	27	ported	crates/ux-live-component/src/component_tools_trait.rs
 src/ComponentValidator.php	ComponentValidator	47	pending	
 src/ComponentValidatorInterface.php	ComponentValidatorInterface	7	pending	
 src/ComponentWithFormTrait.php	ComponentWithFormTrait	183	pending	
@@ -41,10 +41,10 @@ src/Metadata/LiveComponentMetadata.php	LiveComponentMetadata	53	ported	crates/ux
 src/Metadata/LiveComponentMetadataFactory.php	LiveComponentMetadataFactory	77	ported	crates/ux-live-component/src/metadata/live_component_metadata_factory.rs
 src/Metadata/LivePropMetadata.php	LivePropMetadata	87	ported	crates/ux-live-component/src/metadata/live_prop_metadata.rs
 src/Metadata/UrlMapping.php	UrlMapping	9	ported	crates/ux-live-component/src/metadata/url_mapping.rs
-src/Test/InteractsWithLiveComponents.php	InteractsWithLiveComponents	55	pending	
-src/Test/TestLiveComponent.php	TestLiveComponent	211	pending	
-src/Test/Util/AssertDispatchedEvent.php	AssertDispatchedEvent	31	pending	
-src/Test/Util/AssertEmittedEvent.php	AssertEmittedEvent	27	pending	
+src/Test/InteractsWithLiveComponents.php	InteractsWithLiveComponents	55	ported	crates/ux-live-component/src/test/interacts_with_live_components.rs
+src/Test/TestLiveComponent.php	TestLiveComponent	211	ported	crates/ux-live-component/src/test/test_live_component.rs
+src/Test/Util/AssertDispatchedEvent.php	AssertDispatchedEvent	31	ported	crates/ux-live-component/src/test/util/assert_dispatched_event.rs
+src/Test/Util/AssertEmittedEvent.php	AssertEmittedEvent	27	ported	crates/ux-live-component/src/test/util/assert_emitted_event.rs
 src/Twig/DeterministicTwigIdCalculator.php	DeterministicTwigIdCalculator	67	ported	crates/ux-live-component/src/twig/deterministic_twig_id_calculator.rs
 src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	ported	crates/ux-live-component/src/twig/live_component_extension.rs
 src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	ported	crates/ux-live-component/src/twig/live_component_runtime.rs
