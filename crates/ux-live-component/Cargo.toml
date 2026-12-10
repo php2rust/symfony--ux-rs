@@ -23,6 +23,8 @@ symfony-event-dispatcher = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true }
 symfony-property-access = { workspace = true }
+# LiveComponentMetadataFactory (PropertyTypeExtractor).
+symfony-property-info = { workspace = true }
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
@@ -36,6 +38,9 @@ sha2 = { version = "0.11.2", default-features = false }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [dev-dependencies]
+symfony-property-info = { workspace = true }
+symfony-type-info = { workspace = true }
+twig = { workspace = true }
 # expectExceptionMessageMatches()
 php-pcre = { workspace = true }
 rstest = { workspace = true }

@@ -19,6 +19,7 @@ mod live_collection_trait_test;
 mod live_component_configuration_test;
 mod live_component_extension_asset_mapper_test;
 mod live_component_extension_test;
+mod live_component_metadata_factory_test;
 mod live_component_metadata_test;
 mod live_form_utility_test;
 mod live_prop_metadata_test;

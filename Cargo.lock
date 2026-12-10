@@ -2952,6 +2952,7 @@ dependencies = [
  "symfony-event-dispatcher",
  "symfony-form",
  "symfony-property-access",
+ "symfony-property-info",
  "symfony-type-info",
  "symfony-ux-twig-component",
  "twox-hash",
