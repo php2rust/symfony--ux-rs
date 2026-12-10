@@ -21,6 +21,7 @@ psr-log = { workspace = true }
 symfony-cache = { workspace = true }
 symfony-cache-contracts = { workspace = true }
 symfony-config = { workspace = true }
+symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }

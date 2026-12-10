@@ -5,13 +5,13 @@ config/twig_component.php	-	8	ported	crates/ux-icons/src/config/twig_component.r
 src/Command/ImportIconCommand.php	ImportIconCommand	87	pending	
 src/Command/LockIconsCommand.php	LockIconsCommand	85	pending	
 src/Command/SearchIconCommand.php	SearchIconCommand	185	pending	
-src/Command/WarmCacheCommand.php	WarmCacheCommand	37	pending	
+src/Command/WarmCacheCommand.php	WarmCacheCommand	37	ported	crates/ux-icons/src/command/warm_cache_command.rs
 src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	ported	crates/ux-icons/src/dependency_injection/ux_icons_extension.rs
 src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	
 src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	n/a: symfony-http-client is always a dependency, so the HTTP client is always installed	
 src/Exception/IconNotFoundException.php	IconNotFoundException	4	ported	crates/ux-icons/src/exception/icon_not_found_exception.rs
 src/Finder/ChainIconFinder.php	ChainIconFinder	21	ported	crates/ux-icons/src/finder/chain_icon_finder.rs
-src/Finder/TemplateIconFinder.php	TemplateIconFinder	54	pending	
+src/Finder/TemplateIconFinder.php	TemplateIconFinder	54	ported	crates/ux-icons/src/finder/template_icon_finder.rs
 src/Icon.php	Icon	85	ported	crates/ux-icons/src/icon.rs
 src/IconCacheWarmer.php	IconCacheWarmer	40	ported	crates/ux-icons/src/icon_cache_warmer.rs
 src/IconFactory.php	IconFactory	145	ported	crates/ux-icons/src/icon_factory.rs

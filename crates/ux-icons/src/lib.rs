@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod command;
 pub mod config;
 pub mod dependency_injection;
 pub mod exception;

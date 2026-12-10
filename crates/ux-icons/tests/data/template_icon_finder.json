@@ -1,0 +1,20 @@
+{
+    "kernel": [
+        "flag:eu-4x3",
+        "iconamoon:3d-duotone",
+        "iconamoon:invalid",
+        "something:invalid",
+        "sub:check",
+        "user"
+    ],
+    "chain": [
+        "flag:eu-4x3",
+        "iconamoon:3d-duotone",
+        "iconamoon:invalid",
+        "something:invalid",
+        "sub:check"
+    ],
+    "no_paths": [
+        "user"
+    ]
+}
