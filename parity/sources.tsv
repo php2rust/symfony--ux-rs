@@ -66,6 +66,7 @@ crates/ux-icons/tests/ux_icon_runtime_test.rs	symfony/ux-icons	tests/Unit/Twig/U
 crates/ux-icons/tests/ux_icons_bundle_test.rs	symfony/ux-icons	tests/UXIconsBundleTest.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-live-component/src/attribute/as_live_component.rs	symfony/ux-live-component	src/Attribute/AsLiveComponent.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/attribute/live_action.rs	symfony/ux-live-component	src/Attribute/LiveAction.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/attribute/live_arg.rs	symfony/ux-live-component	src/Attribute/LiveArg.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/attribute/live_listener.rs	symfony/ux-live-component	src/Attribute/LiveListener.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/attribute/live_prop.rs	symfony/ux-live-component	src/Attribute/LiveProp.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/attribute/post_hydrate.rs	symfony/ux-live-component	src/Attribute/PostHydrate.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -73,6 +74,7 @@ crates/ux-live-component/src/attribute/pre_dehydrate.rs	symfony/ux-live-componen
 crates/ux-live-component/src/attribute/pre_re_render.rs	symfony/ux-live-component	src/Attribute/PreReRender.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/dependency_injection/live_component_extension.rs	symfony/ux-live-component	src/DependencyInjection/LiveComponentExtension.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs	symfony/ux-live-component	src/EventListener/DeferLiveComponentSubscriber.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/event_listener/live_component_subscriber.rs	symfony/ux-live-component	src/EventListener/LiveComponentSubscriber.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/exception.rs	symfony/ux-live-component	src/Exception/HydrationException.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/hydration.rs	symfony/ux-live-component	src/Hydration/HydrationExtensionInterface.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_collection_trait.rs	symfony/ux-live-component	src/LiveCollectionTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -105,6 +107,7 @@ crates/ux-live-component/tests/live_component_extension_test.rs	symfony/ux-live-
 crates/ux-live-component/tests/live_component_hydrator_test.rs	symfony/ux-live-component	tests/Unit/LiveComponentHydratorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_metadata_factory_test.rs	symfony/ux-live-component	tests/Functional/Metadata/LiveComponentMetadataFactoryTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_metadata_test.rs	symfony/ux-live-component	tests/Unit/Metadata/LiveComponentMetadataTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/live_component_subscriber_test.rs	symfony/ux-live-component	tests/Unit/EventListener/LiveComponentSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_form_utility_test.rs	symfony/ux-live-component	tests/Unit/Util/LiveFormUtilityTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_prop_inheritance_test.rs	symfony/ux-live-component	tests/Integration/LivePropInheritanceTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_prop_metadata_test.rs	symfony/ux-live-component	tests/Unit/Metadata/LivePropMetadataTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50

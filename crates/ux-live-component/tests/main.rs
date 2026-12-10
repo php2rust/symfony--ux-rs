@@ -23,6 +23,7 @@ mod live_component_extension_test;
 mod live_component_hydrator_test;
 mod live_component_metadata_factory_test;
 mod live_component_metadata_test;
+mod live_component_subscriber_test;
 mod live_fixtures;
 mod live_form_utility_test;
 mod live_prop_inheritance_test;

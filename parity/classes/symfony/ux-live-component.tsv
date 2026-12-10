@@ -2,7 +2,7 @@
 config/routes.php	-	8	pending	
 src/Attribute/AsLiveComponent.php	AsLiveComponent	90	ported	crates/ux-live-component/src/attribute/as_live_component.rs
 src/Attribute/LiveAction.php	LiveAction	5	ported	crates/ux-live-component/src/attribute/live_action.rs
-src/Attribute/LiveArg.php	LiveArg	22	pending	
+src/Attribute/LiveArg.php	LiveArg	22	ported	crates/ux-live-component/src/attribute/live_arg.rs
 src/Attribute/LiveListener.php	LiveListener	12	ported	crates/ux-live-component/src/attribute/live_listener.rs
 src/Attribute/LiveProp.php	LiveProp	151	ported	crates/ux-live-component/src/attribute/live_prop.rs
 src/Attribute/PostHydrate.php	PostHydrate	8	ported	crates/ux-live-component/src/attribute/post_hydrate.rs
@@ -24,7 +24,7 @@ src/EventListener/AddLiveAttributesSubscriber.php	AddLiveAttributesSubscriber	67
 src/EventListener/DataModelPropsSubscriber.php	DataModelPropsSubscriber	44	pending	
 src/EventListener/DeferLiveComponentSubscriber.php	DeferLiveComponentSubscriber	68	ported	crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs
 src/EventListener/InterceptChildComponentRenderSubscriber.php	InterceptChildComponentRenderSubscriber	69	pending	
-src/EventListener/LiveComponentSubscriber.php	LiveComponentSubscriber	349	pending	
+src/EventListener/LiveComponentSubscriber.php	LiveComponentSubscriber	349	ported	crates/ux-live-component/src/event_listener/live_component_subscriber.rs
 src/EventListener/LiveUrlSubscriber.php	LiveUrlSubscriber	114	pending	
 src/EventListener/RequestInitializeSubscriber.php	RequestInitializeSubscriber	46	pending	
 src/EventListener/ResetDeterministicIdSubscriber.php	ResetDeterministicIdSubscriber	23	pending	

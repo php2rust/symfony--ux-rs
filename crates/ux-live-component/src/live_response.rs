@@ -15,7 +15,7 @@ use php_value::object::Closure;
 use php_value::path::{basename, to_path};
 use php_value::stream::Resource;
 use php_value::string::trim;
-use php_value::{PhpString, Thrown, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// `LiveResponse::class`.
 pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\LiveResponse";
@@ -244,6 +244,40 @@ impl LiveResponse {
     #[must_use]
     pub const fn is_remove(&self) -> bool {
         self.remove
+    }
+}
+
+/// `LiveResponse` as the PHP object a `LiveAction` returns (the
+/// controller result `onKernelView()` reads).
+impl PhpObject for LiveResponse {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    /// `(array) $liveResponse`: the public properties (a `$content` that
+    /// is not a string as `null`) and the private `$remove`.
+    fn properties(&self) -> PhpArray {
+        let optional =
+            |value: Option<&String>| value.map_or(Value::Null, |v| Value::from(v.as_str()));
+        let mut array = PhpArray::new();
+        array.insert(
+            "content",
+            match &self.content {
+                Some(Content::String(s)) => Value::String(s.clone()),
+                Some(Content::Resource(r)) => Value::Resource(r.clone()),
+                Some(Content::Other(value)) => value.clone(),
+                _ => Value::Null,
+            },
+        );
+        array.insert("filename", optional(self.filename.as_ref()));
+        array.insert("contentType", optional(self.content_type.as_ref()));
+        array.insert("size", self.size.map_or(Value::Null, Value::Int));
+        array.insert("url", optional(self.url.as_ref()));
+        array.insert(
+            format!("\0{CLASS}\0remove").as_str(),
+            Value::Bool(self.remove),
+        );
+        array
     }
 }
 
