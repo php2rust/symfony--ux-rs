@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/ux-live-component src/Attribute/LiveProp.php
 
-use php_value::value::debug_class_name;
+use php_value::value::{debug_class_name, new_object};
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::metadata::url_mapping::UrlMapping;
@@ -304,6 +304,90 @@ impl LiveProp {
             ));
         }
         Ok(self)
+    }
+}
+
+/// `LiveProp::class`.
+pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveProp";
+
+/// A `?string` argument: `None` for `null` or a missing argument.
+fn optional_string(arguments: &[Value]) -> Option<String> {
+    arguments
+        .first()
+        .filter(|value| !value.is_null())
+        .and_then(Value::to_php_string)
+        .map(|s| s.to_string_lossy().into_owned())
+}
+
+/// A nullable string as a PHP value.
+fn nullable(value: Option<&str>) -> Value {
+    value.map_or(Value::Null, Value::from)
+}
+
+/// The attribute as a PHP object (the `LiveProp` a `modifier` method
+/// gets and returns): its getters, and the `with*()` methods that take a
+/// string.
+impl PhpObject for LiveProp {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        [
+            "isIdentityWritable",
+            "writablePaths",
+            "hydrateMethod",
+            "dehydrateMethod",
+            "useSerializerForHydration",
+            "serializationContext",
+            "format",
+            "acceptUpdatesFromParent",
+            "onUpdated",
+            "modifier",
+            "withFieldName",
+            "withFormat",
+            "withHydrateWith",
+            "withDehydrateWith",
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let object = |prop: Self| Value::Object(new_object(prop));
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "isidentitywritable" => Value::Bool(self.is_identity_writable()),
+            "writablepaths" => Value::Array(PhpArray::list(
+                self.writable_paths().into_iter().map(Value::from),
+            )),
+            "hydratemethod" => nullable(self.hydrate_method()),
+            "dehydratemethod" => nullable(self.dehydrate_method()),
+            "useserializerforhydration" => Value::Bool(self.use_serializer_for_hydration()),
+            "serializationcontext" => Value::Array(self.serialization_context().clone()),
+            "format" => nullable(self.format()),
+            "acceptupdatesfromparent" => Value::Bool(self.accept_updates_from_parent()),
+            "onupdated" => self.on_updated().clone(),
+            "modifier" => nullable(self.modifier()),
+            "withfieldname" => object(self.with_field_name(optional_string(arguments).as_deref())),
+            "withformat" => object(self.with_format(optional_string(arguments).as_deref())),
+            "withhydratewith" => {
+                match self.with_hydrate_with(optional_string(arguments).as_deref()) {
+                    Ok(prop) => object(prop),
+                    Err(e) => return Some(Err(e)),
+                }
+            }
+            "withdehydratewith" => {
+                match self.with_dehydrate_with(optional_string(arguments).as_deref()) {
+                    Ok(prop) => object(prop),
+                    Err(e) => return Some(Err(e)),
+                }
+            }
+            _ => return None,
+        }))
     }
 }
 
