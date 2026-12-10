@@ -2,9 +2,7 @@
 //! the `data-live-*` attributes of rendered live components, through
 //! requests to the test kernel. `testQueryStringMappingAttribute` stays
 //! pending: its component has a `useSerializerForHydration` prop, and the
-//! reduced test kernel has no serializer. `testAbsoluteUrlWithLiveQueryProp`
-//! stays pending: it runs a component action, and the fixture components'
-//! methods are not ported.
+//! reduced test kernel has no serializer.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/AddLiveAttributesSubscriberTest.php
 
@@ -13,6 +11,8 @@
     reason = "a browser keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
 
+use php_value::Value;
+use php_value::json::decode_assoc;
 use serde_json::{Value as Json, json};
 use symfony_dom_crawler::Crawler;
 
@@ -172,6 +172,51 @@ fn testAbsoluteUrl() {
     assert!(props["@attributes"].get("id").is_some());
     assert!(props.get("count").is_some());
     assert_eq!(json!(0), props["count"]);
+}
+
+#[test]
+fn testAbsoluteUrlWithLiveQueryProp() {
+    let browser = Browser::new(CLASS);
+    let first = visit(
+        &browser,
+        "/render-template/render_with_absolute_url?count=1",
+        "div",
+    )
+    .first();
+    browser.assert_contains("Count: 1");
+    let props = match decode_assoc(
+        attr(&first, "data-live-props-value")
+            .expect("props")
+            .as_bytes(),
+        512,
+        false,
+    ) {
+        Ok(Value::Array(props)) => props,
+        other => panic!("props: {other:?}"),
+    };
+    let div = browser
+        .post_props(
+            "http://localhost/_components/with_absolute_url/increase",
+            &props,
+        )
+        .assert_contains("Count: 2")
+        .crawler()
+        .filter("div")
+        .expect("filter");
+
+    let props = json_attr(&div, "data-live-props-value");
+
+    assert_eq!(Some("live"), attr(&div, "data-controller").as_deref());
+    assert_eq!(
+        Some("http://localhost/_components/with_absolute_url"),
+        attr(&div, "data-live-url-value").as_deref()
+    );
+    assert_eq!(3, props.as_object().expect("props").len());
+    assert!(props.get("@checksum").is_some());
+    assert!(props.get("@attributes").is_some());
+    assert!(props["@attributes"].get("id").is_some());
+    assert!(props.get("count").is_some());
+    assert_eq!(json!(2), props["count"]);
 }
 
 #[test]

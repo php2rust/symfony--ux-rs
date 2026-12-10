@@ -8,14 +8,28 @@
 
 use std::sync::MutexGuard;
 
-use php_value::PhpArray;
+use php_value::json::encode;
+use php_value::{Key, PhpArray, Value};
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dom_crawler::Crawler;
+use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::WebTestCase;
 use symfony_framework_bundle::test::web_test_case::SharedClient;
+use symfony_ux_live_component::dependency_injection::service_objects::{
+    hydrator_of, metadata_factory_of,
+};
+use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
+use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
 
 use crate::kernel_controllers;
 use crate::test_kernel::{Hooks, add_template_map, kernel_test_case, one_at_a_time};
+
+/// The live id `mountComponent()` gives a component without one.
+const DUMMY_LIVE_ID: &str = "in-a-real-scenario-it-would-already-have-one";
+const COMPONENT_FACTORY: &str = "ux.twig_component.component_factory";
+const METADATA_FACTORY: &str = "ux.live_component.metadata_factory";
+const HYDRATOR: &str = "ux.live_component.component_hydrator";
 
 /// `$this->browser()`: one client of one booted kernel. Dropping it is
 /// the test's `tearDown()`.
@@ -59,6 +73,101 @@ impl Browser {
         self
     }
 
+    /// A service of the booted kernel's container (`self::getContainer()
+    /// ->get($id)`).
+    pub fn service(&self, id: &str) -> Value {
+        self.case
+            .with_test_container(|container| container.get(id, InvalidBehavior::Exception))
+            .expect("service")
+            .unwrap_or_else(|| panic!("no {id} service"))
+    }
+
+    /// `$this->mountComponent($name, $data)`: with the dummy live id.
+    pub fn mount_component(&self, name: &str, data: PhpArray) -> MountedComponentHandle {
+        let mut data = data;
+        let mut attributes = match data.get(&Key::from("attributes")) {
+            Some(Value::Array(attributes)) => attributes.clone(),
+            _ => PhpArray::new(),
+        };
+        if !attributes
+            .get(&Key::from("id"))
+            .is_some_and(Value::is_truthy)
+        {
+            attributes.insert("id", Value::from(DUMMY_LIVE_ID));
+            data.insert("attributes", Value::Array(attributes));
+        }
+        component_factory_of(&self.service(COMPONENT_FACTORY))
+            .expect("component factory")
+            .create(name.as_bytes(), data)
+            .unwrap_or_else(|e| panic!("mount {name}: {e:?}"))
+    }
+
+    /// `$this->dehydrateComponent($mounted)->getProps()`.
+    pub fn dehydrate_component(&self, mounted: &MountedComponentHandle) -> PhpArray {
+        let metadata = metadata_factory_of(&self.service(METADATA_FACTORY))
+            .expect("metadata factory")
+            .get_metadata(mounted.name())
+            .expect("metadata");
+        hydrator_of(&self.service(HYDRATOR))
+            .expect("hydrator")
+            .dehydrate(mounted.component(), mounted.attributes(), &metadata)
+            .expect("dehydrate")
+            .get_props()
+            .clone()
+    }
+
+    /// `->post($url, ['body' => ['data' => json_encode(['props' =>
+    /// $props])]])`.
+    pub fn post_props(&self, url: &str, props: &PhpArray) -> &Self {
+        self.post_data(url, props, None)
+    }
+
+    /// `->post($url, ['body' => ['data' => json_encode(['props' =>
+    /// $props, 'args' => $args])]])`.
+    pub fn post_data(&self, url: &str, props: &PhpArray, args: Option<&PhpArray>) -> &Self {
+        let mut data = PhpArray::new();
+        data.insert("props", Value::Array(props.clone()));
+        if let Some(args) = args {
+            data.insert("args", Value::Array(args.clone()));
+        }
+        let json = encode(&Value::Array(data), 0, 512)
+            .ok()
+            .and_then(|encoded| encoded.json)
+            .expect("json_encode");
+        let mut parameters = PhpArray::new();
+        parameters.insert("data", Value::from(json));
+        self.request(
+            "POST",
+            url,
+            RequestOptions {
+                parameters,
+                ..RequestOptions::default()
+            },
+        )
+    }
+
+    /// `->assertStatus($expected)`.
+    pub fn assert_status(&self, expected: i64) -> &Self {
+        assert_eq!(expected, self.status(), "{}", self.content());
+        self
+    }
+
+    /// `->assertHeaderContains($header, $expected)`.
+    pub fn assert_header_contains(&self, header: &str, expected: &str) -> &Self {
+        let value = self.client.with(|browser| {
+            browser
+                .get_internal_response()
+                .expect("response")
+                .get_header(header)
+                .unwrap_or_default()
+        });
+        assert!(
+            value.contains(expected),
+            "Expected header {header:?} ({value:?}) to contain {expected:?}"
+        );
+        self
+    }
+
     /// `->visit($url)`, `->get($url)`.
     pub fn visit(&self, url: &str) -> &Self {
         self.request("GET", url, RequestOptions::default())
@@ -93,6 +202,77 @@ impl Browser {
             (200..300).contains(&status),
             "Expected successful status code (2xx), got {status}:\n{}",
             self.content()
+        );
+        self
+    }
+
+    /// `->throwExceptions()`.
+    pub fn throw_exceptions(&self) -> &Self {
+        self.client
+            .with_mut(|browser| browser.catch_exceptions(false));
+        self
+    }
+
+    /// `->assertOn($expected)`: the path (and query) of the last request.
+    pub fn assert_on(&self, expected: &str) -> &Self {
+        let uri = self.client.with(|browser| {
+            browser
+                .get_internal_request()
+                .expect("request")
+                .get_uri()
+                .to_owned()
+        });
+        let path = uri
+            .split_once("://")
+            .and_then(|(_, rest)| rest.find('/').map(|at| rest[at..].to_owned()))
+            .unwrap_or(uri);
+        assert_eq!(expected, path);
+        self
+    }
+
+    /// The elements `selector` selects in the last response.
+    fn elements(&self, selector: &str) -> Crawler {
+        self.crawler().filter(selector).expect("filter")
+    }
+
+    /// `->assertSeeElement($selector)`.
+    pub fn assert_see_element(&self, selector: &str) -> &Self {
+        assert!(
+            self.elements(selector).count() > 0,
+            "Expected to see element {selector:?}:\n{}",
+            self.content()
+        );
+        self
+    }
+
+    /// `->assertSeeIn($selector, $expected)`.
+    pub fn assert_see_in(&self, selector: &str, expected: &str) -> &Self {
+        let text = self
+            .elements(selector)
+            .text(None, true)
+            .unwrap_or_else(|e| panic!("text of {selector:?}: {e:?}"));
+        assert!(
+            text.contains(expected),
+            "Expected {selector:?} ({text:?}) to contain {expected:?}"
+        );
+        self
+    }
+
+    /// `->assertElementAttributeContains($selector, $attribute, $expected)`.
+    pub fn assert_element_attribute_contains(
+        &self,
+        selector: &str,
+        attribute: &str,
+        expected: &str,
+    ) -> &Self {
+        let value = self
+            .elements(selector)
+            .attr(attribute, None)
+            .expect("attr")
+            .unwrap_or_default();
+        assert!(
+            value.contains(expected),
+            "Expected {selector:?}[{attribute}] ({value:?}) to contain {expected:?}"
         );
         self
     }

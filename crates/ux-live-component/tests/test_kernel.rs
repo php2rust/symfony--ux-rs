@@ -15,13 +15,14 @@
     reason = "the kernel API shares bundles and the class registry (Arc), as PHP shares objects"
 )]
 
+use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
 use std::result::Result as StdResult;
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
 use std::{env, fs, iter, process};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value, php_array};
 use serde_json::Value as Json;
 use symfony_cache::{
     NullAdapter, PhpArrayAdapter, dependency_injection as cache_dependency_injection,
@@ -75,6 +76,7 @@ use symfony_ux_live_component::config as live_config;
 use symfony_ux_live_component::dependency_injection::live_component_extension::TEMPLATES_MAP_FILENAME;
 use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
+use symfony_ux_live_component::twig::TemplateCacheWarmer;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use twig::extension::Extension;
 
@@ -226,7 +228,66 @@ pub fn classes() -> ClassRegistry {
     kernel_components::register(&mut registry);
     routing_php_file_loader(&mut registry);
     kernel_services::register(&mut registry);
+    template_cache_warmer(&mut registry);
     registry
+}
+
+thread_local! {
+    /// Whether the test wrote its own template map
+    /// ([`add_template_map`]) since its kernel was created.
+    static TEMPLATE_MAP_ADDED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The `TemplateCacheWarmer` service, which keeps a template map that the
+/// test wrote: PHP warms the cache only when it builds the container, and
+/// a reboot of the kernel (the browser's next request) loads the
+/// container from the cache. This port builds the container at each
+/// boot.
+#[derive(Debug)]
+struct TestTemplateCacheWarmer(Value);
+
+impl PhpObject for TestTemplateCacheWarmer {
+    fn class(&self) -> &str {
+        TemplateCacheWarmer::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0
+            .as_object()
+            .is_some_and(|inner| inner.instance_of(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.0
+            .as_object()
+            .map_or_else(Vec::new, |inner| inner.methods())
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("warmUp") && TEMPLATE_MAP_ADDED.get() {
+            return Some(Ok(Value::Array(PhpArray::new())));
+        }
+        self.0.as_object()?.call_method(name, arguments)
+    }
+}
+
+fn template_cache_warmer(registry: &mut ClassRegistry) {
+    let Some(class) = registry.class(TemplateCacheWarmer::CLASS) else {
+        return;
+    };
+    let mut class = (*class).clone();
+    let Some(constructor) = class.constructor.take() else {
+        return;
+    };
+    let class = class.with_constructor(move |arguments| {
+        let warmer = constructor.call(arguments)?;
+        Ok(Value::Object(Arc::new(TestTemplateCacheWarmer(warmer))))
+    });
+    registry.add_class(class);
 }
 
 /// `LiveComponentBundle`'s route file, where the kernel's
@@ -624,6 +685,7 @@ impl KernelTestCaseHooks for Hooks {
 
 /// The `KernelTestCase` of the test class `class`.
 pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
+    TEMPLATE_MAP_ADDED.set(false);
     let globals = Arc::new(Mutex::new(Globals::new()));
     KernelTestCase::with_globals(Hooks(class, Arc::clone(&globals)), globals)
 }
@@ -633,8 +695,12 @@ pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
 pub fn one_at_a_time() -> MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     // a test that failed holding the lock leaves nothing to undo
-    LOCK.clear_poison();
-    LOCK.lock().expect("one kernel at a time")
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a failed test leaves nothing to undo"
+    )]
+    let guard = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    guard
 }
 
 /// `LiveComponentTestHelper::addTemplateMap($obscuredName,
@@ -650,6 +716,7 @@ pub fn add_template_map(
 ) -> Result<()> {
     let cache_dir = text(&container.get_parameter("kernel.cache_dir")?);
     let file = format!("{cache_dir}/{TEMPLATES_MAP_FILENAME}");
+    TEMPLATE_MAP_ADDED.set(true);
     let mut map = PhpArray::new();
     map.insert(obscured_name, Value::from(template_name));
     let mut values = PhpArray::new();

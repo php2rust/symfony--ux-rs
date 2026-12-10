@@ -11,6 +11,11 @@
 //! `/assets/` path. The services the asset mapper is built from are
 //! placeholders.
 //!
+//! The `twig.error_renderer.html` service (`TwigErrorRenderer`) is its
+//! fallback `HtmlErrorRenderer`: symfony-rs has not ported
+//! `TwigErrorRenderer`, and it renders with its fallback in this kernel,
+//! which has no `@Twig/Exception/error*.html.twig` template.
+//!
 //! Upstream: none
 
 #![expect(
@@ -27,7 +32,7 @@ use symfony_asset_mapper::asset_mapper_dev_server_subscriber::{
 };
 use symfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset, Result as AssetResult};
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::{Error, ErrorKind};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_event_dispatcher::{
@@ -36,6 +41,10 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::locale_aware_listener::{self, LocaleAwareListener};
+use symfony_http_kernel::services::ErrorRendererObject;
+
+/// `Symfony\Bridge\Twig\ErrorRenderer\TwigErrorRenderer`.
+const TWIG_ERROR_RENDERER: &str = "Symfony\\Bridge\\Twig\\ErrorRenderer\\TwigErrorRenderer";
 
 /// `Symfony\Component\String\Slugger\AsciiSlugger`.
 const ASCII_SLUGGER: &str = "Symfony\\Component\\String\\Slugger\\AsciiSlugger";
@@ -216,6 +225,28 @@ fn add(
     registry.add_class(metadata);
 }
 
+/// The static method `name` of `class`, run by `f`.
+fn add_static(
+    registry: &mut ClassRegistry,
+    class: &str,
+    name: &str,
+    f: impl Fn(&PhpArray) -> symfony_dependency_injection::Result<Value> + Send + Sync + 'static,
+) {
+    let mut metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone());
+    metadata
+        .methods
+        .retain(|m| !m.name.eq_ignore_ascii_case(name));
+    metadata.methods.push(MethodMetadata {
+        implementation: MethodMetadata::default()
+            .with_implementation(f)
+            .implementation,
+        ..MethodMetadata::public(name).with_static(true)
+    });
+    registry.add_class(metadata);
+}
+
 /// Declares the constructors to `registry`.
 pub fn register(registry: &mut ClassRegistry) {
     add(registry, ASCII_SLUGGER, |arguments| {
@@ -240,6 +271,26 @@ pub fn register(registry: &mut ClassRegistry) {
             listener: OnceLock::new(),
         };
         Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+    });
+    // new TwigErrorRenderer($twig, $fallbackErrorRenderer, $debug): no
+    // error template, so its fallback renders every error
+    add(registry, TWIG_ERROR_RENDERER, |arguments| {
+        let fallback = arguments.get(&Key::Int(1)).cloned().unwrap_or_default();
+        if ErrorRendererObject::of(&fallback).is_none() {
+            return Err(Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{TWIG_ERROR_RENDERER}::__construct(): Argument #2 ($fallbackErrorRenderer) must be of type ?Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer, {} given",
+                    fallback.debug_type()
+                ),
+            ));
+        }
+        Ok(fallback)
+    });
+    // TwigErrorRenderer::isDebug($requestStack, $debug): the renderer
+    // above does not read it
+    add_static(registry, TWIG_ERROR_RENDERER, "isDebug", |arguments| {
+        Ok(arguments.get(&Key::Int(1)).cloned().unwrap_or_default())
     });
     for class in ASSET_MAPPER_SERVICES.into_iter().chain([ASSET_MAPPER]) {
         add(registry, class, move |_| {

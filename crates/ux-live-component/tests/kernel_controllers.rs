@@ -1,6 +1,7 @@
 //! The test kernel's controllers (`kernel::index`,
-//! `kernel::renderTemplate`, `kernel::renderNamespacedTemplate`), as the
-//! http-kernel program of the thread that handles the requests.
+//! `kernel::renderTemplate`, `kernel::renderNamespacedTemplate`) and the
+//! fixture components' actions, as the http-kernel program of the thread
+//! that handles the requests.
 //!
 //! Upstream: symfony/ux-live-component tests/Fixtures/Kernel.php
 
@@ -12,7 +13,9 @@
 use std::sync::Arc;
 
 use php_value::constants::Registry;
+use php_value::vectors::decode;
 use php_value::{Handle, PhpString, Thrown, Value};
+use serde_json::Value as Json;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -20,6 +23,7 @@ use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
 
+use crate::kernel_components;
 use crate::test_kernel::KERNEL_CLASS;
 
 /// `FilesystemLoader::MAIN_NAMESPACE`.
@@ -142,9 +146,68 @@ fn kernel_class() -> Class {
         ))
 }
 
-/// Declares the program of this thread: the kernel's controllers.
+/// A recorded parameter of a fixture component's method.
+fn parameter(json: &Json) -> Parameter {
+    let mut parameter = Parameter::new(json["name"].as_str().expect("parameter name"));
+    if let Some(ty) = json["type"].as_str() {
+        match ty.strip_prefix('?') {
+            Some(ty) => parameter = parameter.typed(ty).nullable(),
+            None => parameter = parameter.typed(ty),
+        }
+    }
+    if json["optional"].as_bool() == Some(true) {
+        let default = if json["default"].is_null() {
+            Value::Null
+        } else {
+            decode(&json["default"]).expect("parameter default")
+        };
+        parameter = parameter.with_default(default);
+    }
+    parameter
+}
+
+/// The fixture component `class` with its public methods (its parents'
+/// too), each running on the component object.
+fn component_class(class: &'static str) -> Class {
+    kernel_components::methods(class)
+        .into_iter()
+        .filter(|method| {
+            method["visibility"].as_str() == Some("public")
+                && method["static"].as_bool() != Some(true)
+        })
+        .fold(Class::new(class), |declared, method| {
+            let name = method["name"].as_str().expect("method name");
+            let parameters = method["parameters"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(parameter);
+            let unbound = Controller::new(move |_| {
+                Err(throwable(Thrown::new(
+                    "Error",
+                    format!("Non-static method {class}::{name}() cannot be called statically"),
+                    0,
+                )))
+            })
+            .with_name(format!("{class}::{name}"))
+            .with_parameters(parameters);
+            declared.with_method(Method::new(name, unbound).with_this(
+                move |component, arguments| {
+                    call(component, name, arguments).map(ControllerResult::Value)
+                },
+            ))
+        })
+}
+
+/// Declares the program of this thread: the kernel's controllers and the
+/// fixture components (their actions are controllers).
 pub fn declare() {
     let mut classes = ClassRegistry::new();
     classes.declare_class(kernel_class()).expect("kernel class");
+    for class in kernel_components::component_names() {
+        classes
+            .declare_class(component_class(class))
+            .expect("component class");
+    }
     program::declare(Program::new(classes, Registry::default()));
 }

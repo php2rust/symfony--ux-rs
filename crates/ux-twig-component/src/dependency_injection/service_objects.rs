@@ -141,23 +141,28 @@ impl PhpObject for DeferredService {
     }
 
     fn methods(&self) -> Vec<String> {
-        if self.class == COMPONENT_PROPERTIES {
-            vec!["warmup".to_owned()]
-        } else {
-            Vec::new()
+        match self.class {
+            COMPONENT_PROPERTIES => vec!["warmup".to_owned()],
+            // the services resetter calls them (kernel.reset)
+            COMPONENT_FACTORY | COMPONENT_RENDERER => vec!["reset".to_owned()],
+            _ => Vec::new(),
         }
     }
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        if self.class != COMPONENT_PROPERTIES || !name.eq_ignore_ascii_case("warmup") {
-            return None;
-        }
-        Some(
-            component_properties(&self.arguments)
-                .and_then(|properties| properties.warmup())
-                .map(|()| Value::Null)
-                .map_err(|e| thrown(&e)),
-        )
+        let result = match self.class {
+            COMPONENT_PROPERTIES if name.eq_ignore_ascii_case("warmup") => {
+                component_properties(&self.arguments).and_then(|properties| properties.warmup())
+            }
+            COMPONENT_FACTORY if name.eq_ignore_ascii_case("reset") => {
+                component_factory(&self.arguments).and_then(|factory| factory.reset())
+            }
+            COMPONENT_RENDERER if name.eq_ignore_ascii_case("reset") => {
+                component_renderer(&self.arguments).map(|renderer| renderer.reset())
+            }
+            _ => return None,
+        };
+        Some(result.map(|()| Value::Null).map_err(|e| thrown(&e)))
     }
 }
 
