@@ -1,8 +1,11 @@
-//! The `Symfony\UX\LiveComponent\Twig` namespace: so far the template map
-//! that hides template names from the browser, and its cache warmer.
+//! The `Symfony\UX\LiveComponent\Twig` namespace: the template map that
+//! hides template names from the browser and its cache warmer, the
+//! extension and its runtime.
 //!
 //! Upstream: none
 
+pub mod live_component_extension;
+pub mod live_component_runtime;
 pub mod template_cache_warmer;
 pub mod template_map;
 

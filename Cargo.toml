@@ -48,6 +48,7 @@ symfony-dependency-injection = { git = "https://github.com/php2rust/symfony--sym
 symfony-http-foundation = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
 symfony-var-dumper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
 symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
+symfony-routing = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
 symfony-framework-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
 symfony-dom-crawler = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }
 symfony-console = { package = "php2rust-symfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", rev = "fb8b047bf1b352591aa63a78d4f4761d3998ebc6" }

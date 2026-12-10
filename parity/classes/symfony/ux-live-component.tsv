@@ -46,8 +46,8 @@ src/Test/TestLiveComponent.php	TestLiveComponent	211	pending
 src/Test/Util/AssertDispatchedEvent.php	AssertDispatchedEvent	31	pending	
 src/Test/Util/AssertEmittedEvent.php	AssertEmittedEvent	27	pending	
 src/Twig/DeterministicTwigIdCalculator.php	DeterministicTwigIdCalculator	67	pending	
-src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	pending	
-src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	pending	
+src/Twig/LiveComponentExtension.php	LiveComponentExtension	13	ported	crates/ux-live-component/src/twig/live_component_extension.rs
+src/Twig/LiveComponentRuntime.php	LiveComponentRuntime	46	ported	crates/ux-live-component/src/twig/live_component_runtime.rs
 src/Twig/TemplateCacheWarmer.php	TemplateCacheWarmer	28	ported	crates/ux-live-component/src/twig/template_cache_warmer.rs
 src/Twig/TemplateMap.php	TemplateMap	22	ported	crates/ux-live-component/src/twig/template_map.rs
 src/Util/ChildComponentPartialRenderer.php	ChildComponentPartialRenderer	85	pending	

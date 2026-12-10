@@ -25,6 +25,10 @@ symfony-form = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-property-access = { workspace = true }
+# LiveComponentRuntime::getComponentUrl() (UrlGeneratorInterface).
+symfony-routing = { workspace = true }
+# LiveComponentRuntime::liveAction() (StimulusHelper).
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # LiveComponentMetadataFactory (PropertyTypeExtractor).
 symfony-property-info = { workspace = true }
 # LivePropMetadata's type.
@@ -48,6 +52,8 @@ php-pcre = { workspace = true }
 rstest = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
+# ComponentFactory's component container in LiveComponentRuntimeTest.
+psr-container = { workspace = true }
 
 [lints]
 workspace = true
