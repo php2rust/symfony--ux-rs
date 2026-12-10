@@ -1,7 +1,9 @@
-//! Port of tests/Unit/Util/FingerprintCalculatorTest.php, and the
-//! fingerprint upstream's integration test expects.
+//! Port of tests/Unit/Util/FingerprintCalculatorTest.php, and of
+//! tests/Integration/Util/FingerprintCalculatorTest.php's test that needs
+//! no Doctrine entity: the calculator is built as the container builds
+//! `ux.live_component.fingerprint_calculator` (the test kernel's secret).
 //!
-//! Upstream: symfony/ux-live-component tests/Unit/Util/FingerprintCalculatorTest.php
+//! Upstream: symfony/ux-live-component tests/Unit/Util/FingerprintCalculatorTest.php tests/Integration/Util/FingerprintCalculatorTest.php
 
 use php_value::{PhpArray, php_array};
 use rstest::rstest;
@@ -22,14 +24,10 @@ fn testConstructWithEmptySecret() {
     );
 }
 
-/// tests/Integration/Util/FingerprintCalculatorTest.php's
-/// testFingerprintOnlyUsesPropsThatAcceptUpdates, its fingerprint for the
-/// test kernel's secret (`'S3CRET'`) without the kernel: only `foo`
-/// accepts updates from the parent. The upstream test stays pending until
-/// the kernel gives the `ux.live_component.fingerprint_calculator`
-/// service.
+/// The integration test, its metadata mock returning `foo` only: with
+/// `foo` the one prop that accepts updates from the parent.
 #[rstest]
-fn fingerprint_of_the_props_that_accept_updates() {
+fn testFingerprintOnlyUsesPropsThatAcceptUpdates() {
     let calculator = FingerprintCalculator::new(b"S3CRET").unwrap();
     let metadata = LiveComponentMetadata::new(
         ComponentMetadata::new(PhpArray::new()),

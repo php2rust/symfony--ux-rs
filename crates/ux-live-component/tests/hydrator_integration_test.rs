@@ -16,32 +16,32 @@
     reason = "the hydrator shares the metadata factory (Rc), as upstream's services do"
 )]
 
-use std::fmt;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use php_value::json::decode_assoc;
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyStore};
-use php_value::value::new_object;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
+use php_value::{Object, PhpArray, Thrown, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_property_access::PropertyAccess;
 use symfony_property_info::extractor::ReflectionExtractor;
-use symfony_type_info::class_table;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_ux_live_component::attribute::LiveComponentClass;
-use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
+use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs};
 use symfony_ux_live_component::exception::{is_bad_request, is_hydration_exception};
 use symfony_ux_live_component::live_component_hydrator::{
     CHECKSUM_SLOT_PROPS_FROM_PARENT, LiveComponentHydrator,
 };
 use symfony_ux_live_component::metadata::live_component_metadata::LiveComponentMetadata;
 use symfony_ux_live_component::metadata::live_component_metadata_factory::{
-    ComponentMetadataProvider, LiveComponentMetadataFactory, register_live_component_class,
+    ComponentMetadataProvider, LiveComponentMetadataFactory,
 };
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use twig::runtime::escaper::EscaperRuntime;
+
+use crate::live_fixtures::{
+    FixtureClass, class_with, class_with_plain, live_prop, typed, update_from_parent, writable,
+};
 
 /// The secret of the test kernel (`framework.secret`).
 const SECRET: &[u8] = b"S3CRET";
@@ -53,136 +53,6 @@ impl ComponentMetadataProvider for NoComponents {
     fn metadata_for(&self, _name: &[u8]) -> Result<ComponentMetadata, twig::Error> {
         unreachable!("the tests build their metadata")
     }
-}
-
-/// An object of a fixture class.
-struct Instance {
-    info: Arc<ClassInfo>,
-    store: PropertyStore,
-}
-
-impl fmt::Debug for Instance {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Instance")
-            .field("class", &self.info.name)
-            .finish_non_exhaustive()
-    }
-}
-
-impl PhpObject for Instance {
-    fn class(&self) -> &str {
-        &self.info.name
-    }
-
-    fn properties(&self) -> PhpArray {
-        self.store.to_array()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        self.info.methods.iter().map(|m| m.name.clone()).collect()
-    }
-
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        // the fixtures' methods do nothing
-        self.methods()
-            .iter()
-            .any(|method| method.eq_ignore_ascii_case(name))
-            .then_some(Ok(Value::Null))
-    }
-
-    fn class_info(&self) -> Option<&ClassInfo> {
-        Some(&self.info)
-    }
-
-    fn property_store(&self) -> Option<&PropertyStore> {
-        Some(&self.store)
-    }
-}
-
-/// A fixture class: its metadata and `#[LiveProp]`s.
-struct FixtureClass {
-    info: Arc<ClassInfo>,
-}
-
-impl FixtureClass {
-    /// Declares `class` (for the property info extractor and the metadata
-    /// factory).
-    fn declare(class: LiveComponentClass) -> Self {
-        class_table::declare_class(class.info.clone());
-        let info = Arc::new(class.info.clone());
-        register_live_component_class(class);
-        Self { info }
-    }
-
-    /// `new Class()`.
-    fn create(&self) -> Object {
-        new_object(Instance {
-            store: PropertyStore::new(&self.info),
-            info: Arc::clone(&self.info),
-        })
-    }
-
-    /// `$object->name`.
-    fn get(object: &Object, name: &str) -> Value {
-        object
-            .property_store()
-            .and_then(|store| store.get(name))
-            .unwrap_or_default()
-    }
-}
-
-/// A public typed property with a default.
-fn typed(class: &str, name: &str, ty: &str, default: Value) -> PropertyInfo {
-    let mut property = PropertyInfo::new(name).typed(ty).default_value(default);
-    class.clone_into(&mut property.class);
-    property
-}
-
-/// `#[LiveProp(...)]`.
-fn live_prop(args: LivePropArgs) -> LiveProp {
-    LiveProp::new(args).unwrap()
-}
-
-/// `#[LiveProp(writable: true)]`.
-fn writable() -> LiveProp {
-    live_prop(LivePropArgs {
-        writable: Writable::Bool(true),
-        ..LivePropArgs::default()
-    })
-}
-
-/// `#[LiveProp(updateFromParent: true)]`.
-fn update_from_parent() -> LiveProp {
-    live_prop(LivePropArgs {
-        update_from_parent: true,
-        ..LivePropArgs::default()
-    })
-}
-
-/// A live prop of a fixture class: name, type, default and `#[LiveProp]`.
-type LivePropSpec<'a> = (&'a str, &'a str, Value, LiveProp);
-
-/// A class with live props.
-fn class_with(name: &str, props: Vec<LivePropSpec<'_>>) -> FixtureClass {
-    class_with_plain(name, props, Vec::new())
-}
-
-/// A class with live props, then properties that are not live props.
-fn class_with_plain(
-    name: &str,
-    props: Vec<LivePropSpec<'_>>,
-    plain: Vec<PropertyInfo>,
-) -> FixtureClass {
-    let mut info = ClassInfo::new(name);
-    for (prop, ty, default, _) in &props {
-        info.properties.push(typed(name, prop, ty, default.clone()));
-    }
-    info.properties.extend(plain);
-    let mut class = LiveComponentClass::new(info);
-    for (prop, _, _, live_prop) in props {
-        class = class.live_prop(prop, live_prop);
-    }
-    FixtureClass::declare(class)
 }
 
 /// The services of the test kernel.
