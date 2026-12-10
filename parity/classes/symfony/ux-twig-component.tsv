@@ -8,7 +8,7 @@ src/Attribute/FromMethod.php	FromMethod	8	ported	crates/ux-twig-component/src/at
 src/Attribute/PostMount.php	PostMount	8	ported	crates/ux-twig-component/src/attribute/post_mount.rs
 src/Attribute/PreMount.php	PreMount	8	ported	crates/ux-twig-component/src/attribute/pre_mount.rs
 src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack.rs
-src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	pending	
+src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	ported	crates/ux-twig-component/src/cache_warmer/twig_component_cache_warmer.rs
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	ported	crates/ux-twig-component/src/command/twig_component_debug_command.rs
 src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
 src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs

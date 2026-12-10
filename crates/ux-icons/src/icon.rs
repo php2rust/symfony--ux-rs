@@ -4,10 +4,17 @@
 //! Upstream: symfony/ux-icons src/Icon.php
 
 use std::fmt;
+#[expect(
+    clippy::disallowed_types,
+    reason = "VarExporter's class hooks are shared closures"
+)]
+use std::sync::Arc;
+use std::sync::Once;
 
 use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_var_exporter::deep_clone::{self, Restored, State};
 use twig::runtime::escaper::html;
 
 use crate::exception::Error;
@@ -199,6 +206,48 @@ impl fmt::Display for Icon {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_html())
     }
+}
+
+/// `__serialize()` and `__unserialize()`: how `VarExporter` (a
+/// `PhpFilesAdapter`'s files) exports an icon and builds it back,
+/// `[$innerSvg, $attributes]`. Called once; later calls do nothing.
+#[expect(
+    clippy::disallowed_types,
+    reason = "VarExporter's class hooks are shared closures"
+)]
+pub fn register_serialization() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        deep_clone::register_class(
+            CLASS,
+            Arc::new(|object: &Object| {
+                let icon = object.downcast_ref::<Icon>()?;
+                Some(State::Unserialize(PhpArray::list([
+                    Value::from(icon.inner_svg.as_str()),
+                    Value::Array(icon.attributes.clone()),
+                ])))
+            }),
+            Arc::new(|restored| {
+                let Restored::Unserialize(data) = restored else {
+                    return Err(symfony_var_exporter::Error(format!(
+                        "{CLASS} has no properties to restore."
+                    )));
+                };
+                let inner_svg = data
+                    .get(&Key::Int(0))
+                    .and_then(Value::to_php_string)
+                    .map_or_default(|s| s.to_string_lossy().into_owned());
+                let attributes = match data.get(&Key::Int(1)) {
+                    Some(Value::Array(attributes)) => attributes.clone(),
+                    _ => PhpArray::new(),
+                };
+                Ok(new_object(Icon {
+                    inner_svg,
+                    attributes,
+                }))
+            }),
+        );
+    });
 }
 
 /// An icon is a PHP object too, so that a cache pool can store it (a

@@ -6,6 +6,9 @@
 //!
 //! Upstream: symfony/ux-icons src/IconCacheWarmer.php
 
+use std::borrow::Borrow;
+use std::marker::PhantomData;
+
 use symfony_cache_contracts::CacheInterface;
 
 use crate::exception::Error;
@@ -14,21 +17,38 @@ use crate::icon_finder_interface::IconFinderInterface;
 use crate::icon_registry_interface::IconRegistryInterface;
 use crate::registry::cache_icon_registry::CacheIconRegistry;
 
-/// `IconCacheWarmer`.
-pub struct IconCacheWarmer<R, C, F> {
-    registry: CacheIconRegistry<R, C>,
+/// `IconCacheWarmer`. The registry `P` is a `CacheIconRegistry<R, C>`,
+/// owned or shared (a container's service).
+pub struct IconCacheWarmer<R, C, F, P = CacheIconRegistry<R, C>> {
+    registry: P,
     icons: F,
+    cache_icon_registry: PhantomData<fn() -> (R, C)>,
 }
 
-impl<R: IconRegistryInterface, C: CacheInterface, F: IconFinderInterface> IconCacheWarmer<R, C, F> {
+impl<R, C, F, P> IconCacheWarmer<R, C, F, P>
+where
+    R: IconRegistryInterface,
+    C: CacheInterface,
+    F: IconFinderInterface,
+    P: Borrow<CacheIconRegistry<R, C>>,
+{
     /// `new IconCacheWarmer($registry, $icons)`.
-    pub const fn new(registry: CacheIconRegistry<R, C>, icons: F) -> Self {
-        Self { registry, icons }
+    pub const fn new(registry: P, icons: F) -> Self {
+        Self {
+            registry,
+            icons,
+            cache_icon_registry: PhantomData,
+        }
     }
 
     /// The registry.
-    pub const fn registry(&self) -> &CacheIconRegistry<R, C> {
-        &self.registry
+    pub fn registry(&self) -> &CacheIconRegistry<R, C> {
+        self.registry.borrow()
+    }
+
+    /// The finder.
+    pub const fn icons(&self) -> &F {
+        &self.icons
     }
 
     /// `warm($onSuccess, $onFailure)`: fetches each icon again; an
@@ -45,7 +65,7 @@ impl<R: IconRegistryInterface, C: CacheInterface, F: IconFinderInterface> IconCa
     ) -> Result<(), Error> {
         for name in self.icons.icons() {
             let name = name?;
-            match self.registry.get_with_refresh(&name, true) {
+            match self.registry().get_with_refresh(&name, true) {
                 Ok(icon) => on_success(&name, &icon),
                 Err(e @ Error::IconNotFound(_)) => on_failure(&name, &e),
                 Err(e) => return Err(e),
@@ -73,7 +93,7 @@ impl<R: IconRegistryInterface, C: CacheInterface, F: IconFinderInterface> IconCa
                 break;
             };
             // catch (\Exception): a failing icon is skipped
-            let _ = self.registry.get(&name);
+            let _ = self.registry().get(&name);
         }
 
         Vec::new()

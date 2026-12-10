@@ -2772,6 +2772,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-twig-bundle",
  "symfony-ux-twig-component",
+ "symfony-var-exporter",
 ]
 
 [[package]]

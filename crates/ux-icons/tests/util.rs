@@ -3,8 +3,9 @@
 //!
 //! Upstream: symfony/ux-icons tests/Util/InMemoryIconRegistry.php
 
-use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use symfony_ux_icons::exception::{Error, IconNotFoundException};
 use symfony_ux_icons::icon::Icon;
@@ -14,25 +15,26 @@ use symfony_ux_icons::icon_registry_interface::IconRegistryInterface;
 /// `InMemoryIconRegistry`.
 #[derive(Debug, Default)]
 pub struct InMemoryIconRegistry {
-    icons: RefCell<HashMap<String, Icon>>,
+    icons: Mutex<HashMap<String, Icon>>,
 }
 
 impl InMemoryIconRegistry {
     pub fn new(icons: Vec<(&str, Icon)>) -> Self {
         Self {
-            icons: RefCell::new(icons.into_iter().map(|(n, i)| (n.to_owned(), i)).collect()),
+            icons: Mutex::new(icons.into_iter().map(|(n, i)| (n.to_owned(), i)).collect()),
         }
     }
 
     pub fn set(&self, name: &str, icon: Icon) {
-        self.icons.borrow_mut().insert(name.to_owned(), icon);
+        self.icons.lock().unwrap().insert(name.to_owned(), icon);
     }
 }
 
 impl IconRegistryInterface for InMemoryIconRegistry {
     fn get(&self, name: &str) -> Result<Icon, Error> {
         self.icons
-            .borrow()
+            .lock()
+            .unwrap()
             .get(name)
             .cloned()
             .ok_or_else(|| IconNotFoundException::new(format!("Icon \"{name}\" not found.")).into())
@@ -44,12 +46,12 @@ impl IconRegistryInterface for InMemoryIconRegistry {
 #[derive(Debug)]
 pub struct CountingRegistry {
     pub inner: InMemoryIconRegistry,
-    pub gets: &'static Cell<usize>,
+    pub gets: &'static AtomicUsize,
 }
 
 impl IconRegistryInterface for CountingRegistry {
     fn get(&self, name: &str) -> Result<Icon, Error> {
-        self.gets.set(self.gets.get() + 1);
+        self.gets.fetch_add(1, Ordering::Relaxed);
         self.inner.get(name)
     }
 }
