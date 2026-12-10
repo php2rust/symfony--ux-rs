@@ -31,6 +31,14 @@ const COMPONENT_FACTORY: &str = "ux.twig_component.component_factory";
 const METADATA_FACTORY: &str = "ux.live_component.metadata_factory";
 const HYDRATOR: &str = "ux.live_component.component_hydrator";
 
+/// `json_encode($data)`.
+fn json(data: &PhpArray) -> String {
+    encode(&Value::Array(data.clone()), 0, 512)
+        .ok()
+        .and_then(|encoded| encoded.json)
+        .expect("json_encode")
+}
+
 /// `$this->browser()`: one client of one booted kernel. Dropping it is
 /// the test's `tearDown()`.
 pub struct Browser {
@@ -125,22 +133,32 @@ impl Browser {
     /// `->post($url, ['body' => ['data' => json_encode(['props' =>
     /// $props, 'args' => $args])]])`.
     pub fn post_data(&self, url: &str, props: &PhpArray, args: Option<&PhpArray>) -> &Self {
+        self.post_with_server(url, props, args, PhpArray::new())
+    }
+
+    /// `->post($url, ['headers' => $headers, 'body' => ['data' =>
+    /// json_encode(...)]])`; `server` holds the headers as `HTTP_*`
+    /// server parameters.
+    pub fn post_with_server(
+        &self,
+        url: &str,
+        props: &PhpArray,
+        args: Option<&PhpArray>,
+        server: PhpArray,
+    ) -> &Self {
         let mut data = PhpArray::new();
         data.insert("props", Value::Array(props.clone()));
         if let Some(args) = args {
             data.insert("args", Value::Array(args.clone()));
         }
-        let json = encode(&Value::Array(data), 0, 512)
-            .ok()
-            .and_then(|encoded| encoded.json)
-            .expect("json_encode");
         let mut parameters = PhpArray::new();
-        parameters.insert("data", Value::from(json));
+        parameters.insert("data", Value::from(json(&data)));
         self.request(
             "POST",
             url,
             RequestOptions {
                 parameters,
+                server,
                 ..RequestOptions::default()
             },
         )
@@ -149,6 +167,34 @@ impl Browser {
     /// `->assertStatus($expected)`.
     pub fn assert_status(&self, expected: i64) -> &Self {
         assert_eq!(expected, self.status(), "{}", self.content());
+        self
+    }
+
+    /// The bytes of the last response's content.
+    pub fn content_bytes(&self) -> Vec<u8> {
+        self.client.with(|browser| {
+            browser
+                .get_internal_response()
+                .expect("response")
+                .get_content()
+                .as_bytes()
+                .to_vec()
+        })
+    }
+
+    /// A header of the last response (`null` when it has none).
+    pub fn header(&self, header: &str) -> Option<String> {
+        self.client.with(|browser| {
+            browser
+                .get_internal_response()
+                .expect("response")
+                .get_header(header)
+        })
+    }
+
+    /// `->assertHeaderEquals($header, $expected)`.
+    pub fn assert_header_equals(&self, header: &str, expected: Option<&str>) -> &Self {
+        assert_eq!(expected, self.header(header).as_deref(), "header {header}");
         self
     }
 
@@ -166,6 +212,28 @@ impl Browser {
             "Expected header {header:?} ({value:?}) to contain {expected:?}"
         );
         self
+    }
+
+    /// `->post($url, ...)` that throws (`->throwExceptions()`): what it
+    /// throws.
+    pub fn post_props_error(&self, url: &str, props: &PhpArray) -> symfony_browser_kit::Error {
+        let mut data = PhpArray::new();
+        data.insert("props", Value::Array(props.clone()));
+        let mut parameters = PhpArray::new();
+        parameters.insert("data", Value::from(json(&data)));
+        match self.client.with_mut(|browser| {
+            browser.request(
+                "POST",
+                url,
+                RequestOptions {
+                    parameters,
+                    ..RequestOptions::default()
+                },
+            )
+        }) {
+            Ok(_) => panic!("POST {url} threw nothing"),
+            Err(e) => e,
+        }
     }
 
     /// `->visit($url)`, `->get($url)`.

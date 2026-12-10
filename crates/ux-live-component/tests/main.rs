@@ -16,6 +16,7 @@ mod data_model_props_subscriber_test;
 mod defer_live_component_subscriber_test;
 mod dehydrated_props_test;
 mod deterministic_twig_id_calculator_test;
+mod download_components;
 mod fingerprint_calculator_test;
 mod fixture_components;
 mod hydrator_integration_test;

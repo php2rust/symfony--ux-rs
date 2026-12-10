@@ -4,7 +4,11 @@
 //! (`testCanRenderComponentAsHtml`, `testWithNullableEntity`), Security
 //! (`testCanHaveControllerAttributes`,
 //! `testCanInjectSecurityUserIntoAction`) stay pending: the reduced test
-//! kernel has neither.
+//! kernel has neither. `testCanRedirectFromComponentAction` stays pending:
+//! its action takes a `UrlGeneratorInterface` service argument, and
+//! symfony-rs has no service value resolver. `testDownloadAlongsideABrowserEvent`
+//! stays pending: its component's `#[Required]` `setLiveResponder()` is
+//! not called by the test kernel.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/LiveComponentSubscriberTest.php
 
@@ -13,7 +17,10 @@
     reason = "a browser keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
 
+use std::str;
+
 use php_value::{PhpArray, Value};
+use serde_json::{Value as Json, json};
 
 use crate::browser::Browser;
 
@@ -239,4 +246,403 @@ fn testInjectsLiveArgs() {
         .assert_contains("Arg1: hello")
         .assert_contains("Arg2: 666")
         .assert_contains("Arg3: 33.3");
+}
+
+/// What `postDownloadAction()` gives: the HTML part, the file part and
+/// the response's headers.
+struct Download {
+    html: Vec<u8>,
+    file: Vec<u8>,
+    headers: Vec<(&'static str, Option<String>)>,
+}
+
+impl Download {
+    /// `$result['headers']->get($name)`.
+    fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(header, _)| header.eq_ignore_ascii_case(name))
+            .and_then(|(_, value)| value.as_deref())
+    }
+
+    /// `$result['html']` as text.
+    fn html(&self) -> String {
+        String::from_utf8_lossy(&self.html).into_owned()
+    }
+
+    /// `json_decode($result['file'], true)`.
+    fn file_json(&self) -> Json {
+        serde_json::from_slice(&self.file).expect("json file")
+    }
+}
+
+/// The headers the download tests read.
+const DOWNLOAD_HEADERS: [&str; 6] = [
+    "X-Live-Download-Filename",
+    "X-Live-Download-Type",
+    "X-Live-Html-Length",
+    "X-Live-Download-Url",
+    "Content-Type",
+    "Content-Length",
+];
+
+/// `$this->postDownloadAction($action, $props)`.
+fn post_download_action(browser: &Browser, action: &str, props: &PhpArray) -> Download {
+    browser
+        .throw_exceptions()
+        .post_props(&format!("/_components/download_file/{action}"), props)
+        .assert_status(200);
+    let body = browser.content_bytes();
+    let headers = DOWNLOAD_HEADERS.map(|name| (name, browser.header(name)));
+    let html_length = headers[2]
+        .1
+        .as_deref()
+        .and_then(|length| length.parse::<usize>().ok())
+        .unwrap_or(0)
+        .min(body.len());
+    Download {
+        html: body[..html_length].to_vec(),
+        file: body[html_length..].to_vec(),
+        headers: headers.to_vec(),
+    }
+}
+
+/// `rawurldecode($string)`.
+fn rawurldecode(string: &str) -> String {
+    let bytes = string.as_bytes();
+    let mut decoded = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        let hex = bytes
+            .get(at + 1..at + 3)
+            .and_then(|hex| str::from_utf8(hex).ok())
+            .and_then(|hex| u8::from_str_radix(hex, 16).ok());
+        match (bytes[at], hex) {
+            (b'%', Some(byte)) => {
+                decoded.push(byte);
+                at += 3;
+            }
+            (byte, _) => {
+                decoded.push(byte);
+                at += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&decoded).into_owned()
+}
+
+/// A browser and the dehydrated props of a mounted `download_file`.
+fn download_file() -> (Browser, PhpArray) {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "download_file", PhpArray::new());
+    (browser, props)
+}
+
+#[test]
+fn testDownloadRidesAlongTheRenderedComponent() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "download", &props);
+
+    // the HTML part is a real component render, not a stub
+    assert!(result.html().contains("data-live-props-value"));
+    assert_eq!(json!({"foo": "bar"}), result.file_json());
+    assert_eq!(
+        "foo.json",
+        rawurldecode(result.header("X-Live-Download-Filename").expect("filename"))
+    );
+    assert_eq!(
+        Some("application/json"),
+        result.header("X-Live-Download-Type")
+    );
+    assert_eq!(
+        Some("application/vnd.live-component+html"),
+        result.header("Content-Type")
+    );
+}
+
+#[test]
+fn testDownloadKeepsStateChangedByTheAction() {
+    // the whole point of riding along: the action's LiveProp change survives
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "download", &props);
+
+    assert!(result.html().contains("<span id=\"count\">1</span>"));
+}
+
+#[test]
+fn testHtmlLengthIsExactSoTheSplitIsLossless() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "download", &props);
+    let html_length: usize = result
+        .header("X-Live-Html-Length")
+        .and_then(|length| length.parse().ok())
+        .unwrap_or(0);
+
+    assert_eq!(html_length, result.html.len());
+    // nothing is lost or duplicated between the two parts
+    assert_eq!(
+        html_length + result.file.len(),
+        [result.html.as_slice(), result.file.as_slice()]
+            .concat()
+            .len()
+    );
+}
+
+#[test]
+fn testDownloadOfBytesThatAreNotValidUtf8() {
+    // the split must happen on bytes: decoding first would corrupt this payload
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadBinary", &props);
+
+    assert_eq!(b"\x00\x01\x02\xFF\xFE".as_slice(), result.file.as_slice());
+    assert_eq!(5, result.file.len());
+}
+
+#[test]
+fn testDownloadWithMultibyteHtmlSplitsOnBytesNotCharacters() {
+    // the rendered HTML carries a multibyte filename, so a character-based
+    // offset would land mid-sequence and shift the file
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadNonAsciiFilename", &props);
+
+    assert_eq!("résumé content".as_bytes(), result.file.as_slice());
+    assert_eq!(
+        "résumé.txt",
+        rawurldecode(result.header("X-Live-Download-Filename").expect("filename"))
+    );
+}
+
+#[test]
+fn testDownloadFilenameIsPercentEncodedForTheHeader() {
+    // headers are ASCII-only: encoding sidesteps the RFC 5987 dance entirely
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadNonAsciiFilename", &props);
+    let raw = result.header("X-Live-Download-Filename").expect("filename");
+
+    assert_eq!("r%C3%A9sum%C3%A9.txt", raw);
+    assert!(raw.bytes().all(|byte| (0x20..=0x7e).contains(&byte)));
+}
+
+#[test]
+fn testDownloadDefaultsToOctetStream() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadWithoutContentType", &props);
+
+    assert_eq!(
+        Some("application/octet-stream"),
+        result.header("X-Live-Download-Type")
+    );
+    assert_eq!(b"plain content".as_slice(), result.file.as_slice());
+}
+
+#[test]
+fn testDownloadOfEmptyContent() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadEmpty", &props);
+
+    assert_eq!(b"".as_slice(), result.file.as_slice());
+    assert_eq!(
+        "empty.txt",
+        rawurldecode(result.header("X-Live-Download-Filename").expect("filename"))
+    );
+}
+
+#[test]
+fn testActionWithoutDownloadCarriesNoDownloadHeaders() {
+    let (browser, props) = download_file();
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/download_file/noDownload", &props)
+        .assert_status(200)
+        .assert_header_equals("X-Live-Html-Length", None)
+        .assert_header_equals("X-Live-Download-Filename", None)
+        .assert_see_in("#count", "1");
+}
+
+#[test]
+fn testStreamedDownloadFromAResource() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "streamFromResource", &props);
+
+    assert!(result.html().contains("data-live-props-value"));
+    assert_eq!(json!({"foo": "bar"}), result.file_json());
+    // the component still re-rendered, exactly like the buffered variant
+    assert!(result.html().contains("<span id=\"count\">1</span>"));
+}
+
+#[test]
+fn testStreamedDownloadFromAClosure() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "streamFromClosure", &props);
+
+    assert_eq!(b"chunk-1chunk-2".as_slice(), result.file.as_slice());
+    assert_eq!(
+        "chunks.txt",
+        rawurldecode(result.header("X-Live-Download-Filename").expect("filename"))
+    );
+}
+
+#[test]
+fn testStreamedDownloadWithSizeCarriesContentLength() {
+    // both lengths known: the browser can report progress over the whole body
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "streamFromResource", &props);
+    let html_length: usize = result
+        .header("X-Live-Html-Length")
+        .and_then(|length| length.parse().ok())
+        .unwrap_or(0);
+
+    assert_eq!(
+        Some((html_length + result.file.len()).to_string().as_str()),
+        result.header("Content-Length")
+    );
+}
+
+#[test]
+fn testStreamedDownloadWithoutSizeOmitsContentLength() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "streamBinaryWithoutSize", &props);
+
+    assert_eq!(None, result.header("Content-Length"));
+    // streaming must not corrupt bytes either
+    assert_eq!(b"\x00\x01\x02\xFF\xFE".as_slice(), result.file.as_slice());
+}
+
+#[test]
+fn testStreamedAndBufferedDownloadsProduceTheSameWireFormat() {
+    // the client cannot tell the two apart: same headers, same layout
+    let (browser, props) = download_file();
+
+    let buffered = post_download_action(&browser, "download", &props);
+    let streamed = post_download_action(&browser, "streamFromResource", &props);
+
+    assert_eq!(buffered.file, streamed.file);
+    assert_eq!(
+        buffered.header("X-Live-Download-Filename"),
+        streamed.header("X-Live-Download-Filename")
+    );
+    assert_eq!(
+        buffered.header("X-Live-Html-Length"),
+        streamed.header("X-Live-Html-Length")
+    );
+}
+
+#[test]
+fn testDownloadUrlLeavesTheRenderUntouched() {
+    // the recommended path: the browser fetches the file itself, nothing rides along
+    let (browser, props) = download_file();
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/download_file/downloadUrl", &props)
+        .assert_status(200)
+        .assert_header_equals("X-Live-Download-Url", Some("/downloads/report.csv"))
+        .assert_header_equals("X-Live-Html-Length", None)
+        .assert_header_equals("X-Live-Download-Filename", None)
+        .assert_see_in("#count", "1");
+}
+
+#[test]
+fn testDownloadFileFromAnSplFileInfo() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadFromSplFileInfo", &props);
+
+    assert_eq!(json!({"foo": "bar"}), result.file_json());
+    // no filename was given: it comes from the basename
+    assert_eq!(
+        "foo.json",
+        rawurldecode(result.header("X-Live-Download-Filename").expect("filename"))
+    );
+}
+
+#[test]
+fn testStreamedDownloadFromAGenerator() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "streamFromGenerator", &props);
+
+    assert_eq!(b"part-1part-2".as_slice(), result.file.as_slice());
+}
+
+#[test]
+fn testDownloadFromALiveListener() {
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "onRefreshRequested", &props);
+
+    assert_eq!(b"from a listener".as_slice(), result.file.as_slice());
+    assert!(result.html().contains("<span id=\"count\">1</span>"));
+}
+
+#[test]
+fn testDownloadFromTheDefaultActionIsRejected() {
+    // the default action runs on every re-render: a polling component would otherwise
+    // fire a download every few hundred milliseconds
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "download_from_default_action", PhpArray::new());
+
+    let error = browser
+        .throw_exceptions()
+        .post_props_error("/_components/download_from_default_action", &props);
+
+    assert_eq!("LogicException", error.class());
+    assert!(
+        error
+            .message()
+            .contains("cannot be returned from the default action"),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn testAnActionCanStillRedirect() {
+    // combining a redirect and a download is impossible by construction now: an action
+    // returns one or the other
+    let (browser, props) = download_file();
+    let mut server = PhpArray::new();
+    server.insert(
+        "HTTP_ACCEPT",
+        Value::from("application/vnd.live-component+html"),
+    );
+    server.insert("HTTP_X_REQUESTED_WITH", Value::from("XMLHttpRequest"));
+
+    browser
+        .throw_exceptions()
+        .post_with_server(
+            "/_components/download_file/downloadThenRedirect",
+            &props,
+            None,
+            server,
+        )
+        .assert_status(204)
+        .assert_header_contains("X-Live-Redirect", "1")
+        .assert_header_equals("X-Live-Html-Length", None);
+}
+
+#[test]
+fn testDownloadIsNotCarriedOverToTheNextResponse() {
+    // the responder is a shared service: a consumed download must not leak
+    let (browser, props) = download_file();
+
+    post_download_action(&browser, "download", &props);
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/download_file/noDownload", &props)
+        .assert_status(200)
+        .assert_header_equals("X-Live-Html-Length", None);
 }

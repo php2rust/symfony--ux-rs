@@ -23,6 +23,7 @@ use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
 
+use crate::download_components::ResponseValue;
 use crate::kernel_components;
 use crate::test_kernel::KERNEL_CLASS;
 
@@ -193,7 +194,15 @@ fn component_class(class: &'static str) -> Class {
             .with_parameters(parameters);
             declared.with_method(Method::new(name, unbound).with_this(
                 move |component, arguments| {
-                    call(component, name, arguments).map(ControllerResult::Value)
+                    let result = call(component, name, arguments)?;
+                    // a response the method returns is the controller's
+                    Ok(result
+                        .as_object()
+                        .and_then(|o| o.downcast_ref::<ResponseValue>())
+                        .map_or_else(
+                            || ControllerResult::Value(result.clone()),
+                            |response| ControllerResult::Response(response.0.clone()),
+                        ))
                 },
             ))
         })
