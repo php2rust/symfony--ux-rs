@@ -18,9 +18,11 @@ use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
 use php_value::vectors::decode;
-use php_value::{Handle, Key, Object, PhpArray, Value, php_array};
+use php_value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_http_foundation::redirect_response::RedirectResponse;
+use symfony_http_foundation::response::Response;
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
 use symfony_ux_live_component::attribute::live_listener::LiveListener;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -36,7 +38,7 @@ use symfony_ux_twig_component::attribute::ComponentClass;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
 use symfony_ux_twig_component::dependency_injection::service_objects::register_component_class;
 
-use crate::download_components;
+use crate::download_components::{self, ResponseValue};
 use crate::live_fixtures::{Body, FixtureClass};
 use crate::test_kernel::DATA;
 use crate::url_bound_props::{self, UrlBoundProps};
@@ -447,6 +449,59 @@ fn emit_bodies() -> Vec<(&'static str, Body)> {
     ]
 }
 
+/// `return new RedirectResponse($router->generate('homepage'), 302,
+/// $headers)`, with the router as the first argument.
+fn redirect_home(headers: &'static [(&'static str, &'static str)]) -> Body {
+    Arc::new(move |_, arguments| {
+        let router = arguments
+            .first()
+            .and_then(Value::as_object)
+            .ok_or_else(|| {
+                Thrown::new("Error", "Call to a member function generate() on null", 0)
+            })?;
+        let url = router
+            .call_method("generate", &[Value::from("homepage")])
+            .unwrap_or_else(|| {
+                Err(Thrown::new(
+                    "Error",
+                    format!("Call to undefined method {}::generate()", router.class()),
+                    0,
+                ))
+            })?;
+        let url = url.to_php_string().unwrap_or_default();
+        let redirect = RedirectResponse::new(url.to_string_lossy().as_ref(), 302, headers.to_vec())
+            .map_err(|e| Thrown::new("InvalidArgumentException", e.to_string(), 0))?;
+        Ok(Value::new_object(ResponseValue(Handle::new(
+            Response::from(redirect),
+        ))))
+    })
+}
+
+/// `WithActions`: `add()` appends its `$what` argument to `$items`,
+/// `redirect()` goes home, `exception()` throws.
+fn with_actions_bodies() -> Vec<(&'static str, Body)> {
+    vec![
+        (
+            "add",
+            Arc::new(|store, arguments| {
+                let mut items = match store.get("items") {
+                    Some(Value::Array(items)) => items,
+                    _ => PhpArray::new(),
+                };
+                // a list always has its next index free
+                let _ = items.push(arguments.first().cloned().unwrap_or(Value::Null));
+                store.set("items", Value::Array(items));
+                Ok(Value::Null)
+            }),
+        ),
+        ("redirect", redirect_home(&[])),
+        (
+            "exception",
+            Arc::new(|_, _| Err(Thrown::new("RuntimeException", "Exception message", 0))),
+        ),
+    ]
+}
+
 /// The bodies of the fixture components' methods that change the
 /// component (the others return a constant).
 fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
@@ -458,7 +513,9 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
             ("preDehydrateMethod", set_true("preDehydrateCalled")),
             ("postHydrateMethod", set_true("postHydrateCalled")),
             ("preReRenderMethod", set_true("preReRenderCalled")),
+            ("redirect", redirect_home(&[("X-Custom-Header", "1")])),
         ],
+        "WithActions" => with_actions_bodies(),
         "AlternateRoute" | "WithAbsoluteUrl" => vec![("increase", add("count", None))],
         "Component6" => vec![("inject", inject())],
         "TrackRenders" => vec![("preReRender", add("reRenders", None))],

@@ -3,11 +3,7 @@
 //! the event assertions, on the booted test kernel.
 //!
 //! Pending: `testRenderingIsLazy`, `testActingAs` (Security),
-//! `testCanSubmitForm` (Foundry and form), `testCanAccessResponse` and
-//! `testCannotUpdateComponentIfNoLongerInContext` (`Component2::redirect()`
-//! takes a `UrlGeneratorInterface` service argument, and symfony-rs has no
-//! service value resolver), `testCanEmitEvent` (two listeners make a
-//! batch, and `BatchActionController` is not ported yet) and
+//! `testCanSubmitForm` (Foundry and form) and
 //! `testSetLocaleRenderLocalizedComponent` (its template reads
 //! `app.request.locale`, and symfony-rs's `AppVariable` does not give
 //! templates the request).
@@ -22,8 +18,9 @@
 use std::fmt::Debug;
 use std::sync::MutexGuard;
 
-use php_value::{Key, Object, PhpArray, Value, php_array};
+use php_value::{Key, Object, PhpArray, PhpString, Value, php_array};
 use symfony_framework_bundle::test::KernelTestCase;
+use symfony_http_foundation::response::Response;
 use symfony_ux_live_component::test::interacts_with_live_components::{
     Error, InteractsWithLiveComponents,
 };
@@ -139,6 +136,51 @@ fn testCanCallLiveAction() {
 
     assert!(render(&mut component).contains("Count: 2"));
     assert_eq!(Value::Int(2), property(&mut component, "count"));
+}
+
+#[test]
+fn testCanEmitEvent() {
+    let case = Case::new();
+    let mut component = case.create("component2", PhpArray::new());
+
+    assert!(render(&mut component).contains("Count: 1"));
+    assert_eq!(Value::Int(1), property(&mut component, "count"));
+
+    component
+        .emit("triggerIncrease", php_array! { "amount" => 2 })
+        .expect("emit");
+
+    assert!(render(&mut component).contains("Count: 5"));
+    assert_eq!(Value::Int(5), property(&mut component, "count"));
+}
+
+#[test]
+fn testCanAccessResponse() {
+    let case = Case::new();
+    let mut component = case.create("component2", PhpArray::new());
+
+    call(&mut component, "redirect");
+    let response = component.response().expect("response");
+
+    assert_eq!(302, response.with(Response::get_status_code));
+    assert_eq!(
+        Some(PhpString::from("1")),
+        response.with(|r| r.headers().get("X-Custom-Header", None))
+    );
+}
+
+#[test]
+fn testCannotUpdateComponentIfNoLongerInContext() {
+    let case = Case::new();
+    let mut component = case.create("component2", PhpArray::new());
+    call(&mut component, "redirect");
+
+    let error = component
+        .call("increase", PhpArray::new(), PhpArray::new())
+        .map(|_| ())
+        .expect_err("LogicException");
+
+    assert_eq!("LogicException", error.class);
 }
 
 #[test]

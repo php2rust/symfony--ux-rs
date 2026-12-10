@@ -23,6 +23,7 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
+use symfony_ux_live_component::controller::batch_action_controller;
 
 use crate::download_components::ResponseValue;
 use crate::kernel_components;
@@ -253,5 +254,8 @@ pub fn declare() {
             .declare_class(component_class(class))
             .expect("component class");
     }
+    classes
+        .declare_class(batch_action_controller::declare_class())
+        .expect("batch action controller class");
     program::declare(Program::new(classes, Registry::default()));
 }

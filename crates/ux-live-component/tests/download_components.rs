@@ -20,8 +20,10 @@ use php_value::{Handle, PhpString, Thrown, Value, php_array, stream as php_strea
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::echo;
+use symfony_ux_live_component::component_tools_trait::ComponentToolsTrait;
 use symfony_ux_live_component::live_response::{Content, LiveResponse, SplFileInfo};
 
+use crate::kernel_components::Tools;
 use crate::live_fixtures::Body;
 
 /// `__DIR__.'/../files/foo.json'`.
@@ -250,6 +252,19 @@ fn others() -> Vec<(&'static str, Body)> {
                 Ok(Value::new_object(ResponseValue(Handle::new(
                     Response::from(redirect),
                 ))))
+            }),
+        ),
+        (
+            "downloadAndDispatchBrowserEvent",
+            body(|store, _| {
+                Tools(store)
+                    .dispatch_browser_event("export:done", php_array! { "format" => "csv" });
+                download(
+                    "with an event",
+                    Some("evented.txt"),
+                    Some("text/plain"),
+                    None,
+                )
             }),
         ),
         (

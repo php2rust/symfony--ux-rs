@@ -12,6 +12,7 @@
 pub mod attribute;
 pub mod component_tools_trait;
 pub mod config;
+pub mod controller;
 pub mod dependency_injection;
 pub mod event_listener;
 pub mod exception;
