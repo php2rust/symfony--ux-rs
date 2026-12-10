@@ -2,11 +2,8 @@
 //! components through `createLiveComponent()` (`TestLiveComponent`) and
 //! the event assertions, on the booted test kernel.
 //!
-//! Pending: `testRenderingIsLazy`, `testActingAs` (Security),
-//! `testCanSubmitForm` (Foundry and form) and
-//! `testSetLocaleRenderLocalizedComponent` (its template reads
-//! `app.request.locale`, and symfony-rs's `AppVariable` does not give
-//! templates the request).
+//! Pending: `testRenderingIsLazy`, `testActingAs` (Security) and
+//! `testCanSubmitForm` (Foundry and form).
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/Test/InteractsWithLiveComponentsTest.php
 
@@ -494,4 +491,22 @@ fn testComponentDispatchesBrowserEventWithIncorrectDataFails() {
         );
 
     assert!(message.contains("The event \"browser-event\" payload is different than expected."));
+}
+
+#[test]
+fn testSetLocaleRenderLocalizedComponent() {
+    let case = Case::new();
+    let mut component = case.create("localized_route", PhpArray::new());
+    component.set_route_locale("fr");
+    assert!(render(&mut component).contains("Locale: fr"));
+
+    component.refresh().expect("refresh");
+    assert!(render(&mut component).contains("Locale: fr"));
+
+    component.set_route_locale("es");
+    assert!(render(&mut component).contains("Locale: es"));
+
+    let mut component = case.create("localized_route", PhpArray::new());
+    component.set_route_locale("de");
+    assert!(render(&mut component).contains("Locale: de"));
 }
