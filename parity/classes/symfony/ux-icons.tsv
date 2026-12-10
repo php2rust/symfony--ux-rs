@@ -28,4 +28,4 @@ src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	ported	crates/ux-i
 src/Twig/UXIconComponent.php	UXIconComponent	5	pending	
 src/Twig/UXIconExtension.php	UXIconExtension	12	ported	crates/ux-icons/src/twig/callables.rs crates/ux-icons/src/twig/ux_icon_extension.rs
 src/Twig/UXIconRuntime.php	UXIconRuntime	36	ported	crates/ux-icons/src/twig/ux_icon_runtime.rs
-src/UXIconsBundle.php	UXIconsBundle	9	pending	
+src/UXIconsBundle.php	UXIconsBundle	9	ported	crates/ux-icons/src/ux_icons_bundle.rs

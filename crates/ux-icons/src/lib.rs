@@ -21,3 +21,4 @@ pub mod icon_renderer_interface;
 pub mod iconify;
 pub mod registry;
 pub mod twig;
+pub mod ux_icons_bundle;

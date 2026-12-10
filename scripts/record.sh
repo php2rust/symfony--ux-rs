@@ -3,10 +3,14 @@
 #
 #   scripts/record.sh stimulus-bundle  crates/stimulus-bundle/tests/data/stimulus_bundle.json
 #   scripts/record.sh twig-component-lexer  crates/ux-twig-component/tests/data/component_lexer.json
+#   scripts/record.sh ux-icons-kernel  crates/ux-icons/tests/data/kernel.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
-# and writes its JSON under the crate's tests/data/. Without Docker, set
+# and writes its JSON under the crate's tests/data/. The kernel recorders
+# also need the Composer install of oracle/kernel/composer.json, made in
+# upstream/kernel-vendor/ with the composer:2 image on first use (set
+# CA_BUNDLE to a CA file for a proxy). Without Docker, set
 # ORACLE=local to run the recorders with the PHP on the PATH (the file
 # records the PHP version it was made with).
 set -euo pipefail
@@ -34,12 +38,26 @@ record() {
     echo "written to $out"
 }
 
+# The kernel recorders' Composer install (upstream/kernel-vendor).
+kernel_install() {
+    local dir=upstream/kernel-vendor
+    [[ -f $dir/vendor/autoload.php ]] && return 0
+    mkdir -p "$dir"
+    cp oracle/kernel/composer.json "$dir/composer.json"
+    local ca=()
+    [[ -f ${CA_BUNDLE:-} ]] && ca=(-v "$CA_BUNDLE:/ca.crt:ro" -e SSL_CERT_FILE=/ca.crt -e COMPOSER_CAFILE=/ca.crt)
+    ${DOCKER:-docker} run --rm -v "$root/$dir:/app" "${ca[@]}" -e HTTPS_PROXY -e https_proxy \
+        -w /app composer:2 install --no-interaction --ignore-platform-reqs >&2
+}
+
 stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.json stimulus_bundle.php; }
 twig_component_lexer() { record crates/ux-twig-component/tests/data/component_lexer.json twig_component_lexer.php; }
+ux_icons_kernel() { kernel_install; record crates/ux-icons/tests/data/kernel.json ux_icons_kernel.php; }
 
 case "${1:-}" in
     stimulus-bundle) stimulus_bundle ;;
     twig-component-lexer) twig_component_lexer ;;
-    all) stimulus_bundle; twig_component_lexer ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|all" >&2; exit 2 ;;
+    ux-icons-kernel) ux_icons_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|all" >&2; exit 2 ;;
 esac
