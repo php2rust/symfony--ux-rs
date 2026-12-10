@@ -265,10 +265,10 @@ fn component(name: &str) -> (LiveComponentClass, ComponentClass) {
     for property in json["properties"].as_array().into_iter().flatten() {
         for (class, arguments) in attributes(property) {
             if class == LIVE_PROP {
-                live = live.live_prop(
-                    property["name"].as_str().expect("property name"),
-                    live_prop(&arguments),
-                );
+                let name = property["name"].as_str().expect("property name");
+                live = live
+                    .live_prop(name, live_prop(&arguments))
+                    .live_prop_arguments(name, arguments);
             }
         }
     }

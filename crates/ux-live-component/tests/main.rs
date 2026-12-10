@@ -31,6 +31,7 @@ mod kernel_services;
 mod live_attributes_collection_test;
 mod live_collection_trait_test;
 mod live_component_configuration_test;
+mod live_component_debug_command_test;
 mod live_component_extension_asset_mapper_test;
 mod live_component_extension_test;
 mod live_component_extension_twig_test;

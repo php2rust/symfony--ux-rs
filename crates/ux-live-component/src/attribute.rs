@@ -16,6 +16,7 @@ pub mod post_hydrate;
 pub mod pre_dehydrate;
 pub mod pre_re_render;
 
+use php_value::PhpArray;
 use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
 
 use crate::attribute::live_arg::LiveArg;
@@ -56,6 +57,10 @@ pub struct LiveComponentClass {
     /// Whether the class itself carries `#[AsLiveComponent]` (a class
     /// attribute is not inherited).
     pub as_live_component: bool,
+    /// The arguments of each property's `#[LiveProp]` as written
+    /// (`ReflectionAttribute::getArguments()`: by name or position), the
+    /// parents' included.
+    pub live_prop_arguments: Vec<(String, PhpArray)>,
 }
 
 impl LiveComponentClass {
@@ -68,6 +73,7 @@ impl LiveComponentClass {
             live_props: Vec::new(),
             live_args: Vec::new(),
             as_live_component: false,
+            live_prop_arguments: Vec::new(),
         }
     }
 
@@ -96,7 +102,31 @@ impl LiveComponentClass {
                     .push((method.clone(), parameter.clone(), live_arg.clone()));
             }
         }
+        for (property, arguments) in &parent.live_prop_arguments {
+            if !self.live_prop_arguments.iter().any(|(p, _)| p == property) {
+                self.live_prop_arguments
+                    .push((property.clone(), arguments.clone()));
+            }
+        }
         self
+    }
+
+    /// The arguments of the `#[LiveProp]` on the property `name`, as
+    /// written.
+    #[must_use]
+    pub fn live_prop_arguments(mut self, name: &str, arguments: PhpArray) -> Self {
+        self.live_prop_arguments.push((name.to_owned(), arguments));
+        self
+    }
+
+    /// `$reflection->getAttributes(LiveProp::class)[0]->getArguments()` of
+    /// the property `name`.
+    #[must_use]
+    pub fn live_prop_arguments_of(&self, name: &str) -> Option<&PhpArray> {
+        self.live_prop_arguments
+            .iter()
+            .find(|(property, _)| property == name)
+            .map(|(_, arguments)| arguments)
     }
 
     /// `#[LiveArg(...)]` on the parameter `parameter` of `method`.
