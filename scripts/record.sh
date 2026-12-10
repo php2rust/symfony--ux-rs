@@ -5,6 +5,7 @@
 #   scripts/record.sh twig-component-lexer  crates/ux-twig-component/tests/data/component_lexer.json
 #   scripts/record.sh ux-icons-kernel  crates/ux-icons/tests/data/kernel.json
 #   scripts/record.sh template-icon-finder  crates/ux-icons/tests/data/template_icon_finder.json
+#   scripts/record.sh ux-icons-commands  crates/ux-icons/tests/data/commands.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -54,6 +55,7 @@ kernel_install() {
 stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.json stimulus_bundle.php; }
 twig_component_lexer() { record crates/ux-twig-component/tests/data/component_lexer.json twig_component_lexer.php; }
 ux_icons_kernel() { kernel_install; record crates/ux-icons/tests/data/kernel.json ux_icons_kernel.php; }
+ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands.json ux_icons_commands.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -61,6 +63,7 @@ case "${1:-}" in
     twig-component-lexer) twig_component_lexer ;;
     ux-icons-kernel) ux_icons_kernel ;;
     template-icon-finder) template_icon_finder ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|all" >&2; exit 2 ;;
+    ux-icons-commands) ux_icons_commands ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|all" >&2; exit 2 ;;
 esac

@@ -17,6 +17,9 @@ crates/stimulus-bundle/tests/stimulus_helper_test.rs	symfony/stimulus-bundle	tes
 crates/stimulus-bundle/tests/stimulus_loader_java_script_compiler_test.rs	symfony/stimulus-bundle	tests/AssetMapper/StimulusLoaderJavaScriptCompilerTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
 crates/stimulus-bundle/tests/stimulus_twig_extension_test.rs	symfony/stimulus-bundle	tests/Twig/StimulusTwigExtensionTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
 crates/stimulus-bundle/tests/ux_package_reader_test.rs	symfony/stimulus-bundle	tests/Ux/UxPackageReaderTest.php	3a042de9aff0ce706990c8cccd70661222c06e9e
+crates/ux-icons/src/command/import_icon_command.rs	symfony/ux-icons	src/Command/ImportIconCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/command/lock_icons_command.rs	symfony/ux-icons	src/Command/LockIconsCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/command/search_icon_command.rs	symfony/ux-icons	src/Command/SearchIconCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/command/warm_cache_command.rs	symfony/ux-icons	src/Command/WarmCacheCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/config/asset_mapper.rs	symfony/ux-icons	config/asset_mapper.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/config/services.rs	symfony/ux-icons	config/services.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
