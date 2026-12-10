@@ -1,39 +1,293 @@
 //! The fixture components of the test kernel (`tests/Fixtures/Component`)
-//! that the kernel tests render: their classes, as reflection reads them,
-//! and the constructors of their services.
+//! as reflection reads them: their classes, properties, methods and
+//! attributes, from the classes PHP declared when `data/kernel.json` was
+//! recorded, and the constructors of their services (`new $class()`: an
+//! object with the class's property defaults).
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::reflection::ClassInfo;
+use php_value::ops::to_int;
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
+use php_value::vectors::decode;
+use php_value::{Key, PhpArray, Value};
+use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_ux_live_component::attribute::live_arg::LiveArg;
+use symfony_ux_live_component::attribute::live_listener::LiveListener;
+use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
+use symfony_ux_live_component::attribute::post_hydrate::PostHydrate;
+use symfony_ux_live_component::attribute::pre_dehydrate::PreDehydrate;
+use symfony_ux_live_component::attribute::pre_re_render::PreReRender;
+use symfony_ux_live_component::attribute::{LiveComponentClass, MethodAttribute};
+use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 use symfony_ux_twig_component::attribute::ComponentClass;
+use symfony_ux_twig_component::attribute::post_mount::PostMount;
 use symfony_ux_twig_component::dependency_injection::service_objects::register_component_class;
 
 use crate::live_fixtures::FixtureClass;
+use crate::test_kernel::DATA;
 
 /// The fixture components' namespace.
 const NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
 
-/// `#[AsTwigComponent('input_component')] final class InputComponent {}`.
-fn input_component() -> ClassInfo {
-    ClassInfo::new(&format!("{NAMESPACE}InputComponent"))
+const AS_LIVE_COMPONENT: &str = "Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent";
+const LIVE_PROP: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveProp";
+const LIVE_ACTION: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveAction";
+const LIVE_LISTENER: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveListener";
+const LIVE_ARG: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveArg";
+const POST_HYDRATE: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PostHydrate";
+const PRE_DEHYDRATE: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PreDehydrate";
+const PRE_RE_RENDER: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PreReRender";
+const POST_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PostMount";
+
+/// The `LiveProp` constructor's parameters, in order.
+const LIVE_PROP_PARAMETERS: [&str; 11] = [
+    "writable",
+    "hydrateWith",
+    "dehydrateWith",
+    "useSerializerForHydration",
+    "serializationContext",
+    "fieldName",
+    "format",
+    "updateFromParent",
+    "onUpdated",
+    "url",
+    "modifier",
+];
+
+/// The recorded attributes of a class, method, parameter or property:
+/// `(class, arguments)`.
+fn attributes(json: &Json) -> Vec<(String, PhpArray)> {
+    json["attributes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|attribute| {
+            let arguments = match decode(&attribute[1]).expect("attribute arguments") {
+                Value::Array(arguments) => arguments,
+                _ => PhpArray::new(),
+            };
+            (
+                attribute[0].as_str().expect("attribute class").to_owned(),
+                arguments,
+            )
+        })
+        .collect()
 }
 
-/// Declares a component class that is not live, and the constructor of
-/// its service (`new $class()`).
-fn twig_component(registry: &mut ClassRegistry, info: ClassInfo) {
-    register_component_class(ComponentClass::new(info.clone()));
-    let class = info.name.clone();
-    let fixture = FixtureClass::plain(info);
-    let metadata = registry
-        .class(&class)
-        .map_or_else(|| ClassMetadata::class(&class), |c| (*c).clone())
-        .with_constructor(move |_| Ok(Value::Object(fixture.create())));
-    registry.add_class(metadata);
+/// An argument by name, or by its position in `parameters`.
+fn named<'a>(arguments: &'a PhpArray, parameters: &[&str], name: &str) -> Option<&'a Value> {
+    arguments.get(&Key::from(name)).or_else(|| {
+        let position = parameters.iter().position(|p| *p == name)?;
+        arguments.get(&Key::Int(i64::try_from(position).ok()?))
+    })
 }
 
-/// Declares the fixture components to `registry`.
+fn text(value: &Value) -> String {
+    value
+        .to_php_string()
+        .map_or_default(|s| s.to_string_lossy().into_owned())
+}
+
+fn optional_text(value: Option<&Value>) -> Option<String> {
+    value.filter(|v| !v.is_null()).map(text)
+}
+
+/// The property `name` of a recorded object (`new UrlMapping(...)`).
+fn object_property(object: &Value, name: &str) -> Value {
+    object
+        .as_object()
+        .and_then(|object| object.properties().get(&Key::from(name)).cloned())
+        .unwrap_or_default()
+}
+
+/// `new LiveProp(...)` from its recorded arguments.
+fn live_prop(arguments: &PhpArray) -> LiveProp {
+    let argument = |name: &str| named(arguments, &LIVE_PROP_PARAMETERS, name);
+    let writable = match argument("writable") {
+        Some(Value::Array(paths)) => Writable::Paths(paths.values().map(text).collect()),
+        Some(value) => Writable::Bool(value.is_truthy()),
+        None => Writable::Bool(false),
+    };
+    let url = match argument("url") {
+        None | Some(Value::Bool(false) | Value::Null) => None,
+        Some(Value::Bool(true)) => Some(UrlMapping::default()),
+        Some(mapping) => Some(UrlMapping {
+            as_: optional_text(Some(&object_property(mapping, "as"))),
+            map_path: object_property(mapping, "mapPath").is_truthy(),
+        }),
+    };
+    LiveProp::new(LivePropArgs {
+        writable,
+        hydrate_with: optional_text(argument("hydrateWith")),
+        dehydrate_with: optional_text(argument("dehydrateWith")),
+        use_serializer_for_hydration: argument("useSerializerForHydration")
+            .is_some_and(Value::is_truthy),
+        serialization_context: match argument("serializationContext") {
+            Some(Value::Array(context)) => context.clone(),
+            _ => PhpArray::new(),
+        },
+        field_name: optional_text(argument("fieldName")),
+        format: optional_text(argument("format")),
+        update_from_parent: argument("updateFromParent").is_some_and(Value::is_truthy),
+        on_updated: argument("onUpdated").cloned().unwrap_or_default(),
+        url,
+        modifier: optional_text(argument("modifier")),
+    })
+    .expect("a valid #[LiveProp]")
+}
+
+/// `$priority` of a hook attribute.
+fn priority(arguments: &PhpArray) -> i64 {
+    named(arguments, &["priority"], "priority").map_or(0, to_int)
+}
+
+/// The visibility of a recorded member.
+fn visibility(json: &Json) -> Visibility {
+    match json["visibility"].as_str() {
+        Some("private") => Visibility::Private,
+        Some("protected") => Visibility::Protected,
+        _ => Visibility::Public,
+    }
+}
+
+/// The class, as reflection sees it, without its parent's members.
+fn class_info(json: &Json) -> ClassInfo {
+    let name = json["name"].as_str().expect("class name");
+    let mut info = ClassInfo::new(name);
+    for method in json["methods"].as_array().into_iter().flatten() {
+        let mut info_method = MethodInfo::new(method["name"].as_str().expect("method name"));
+        if let Some(ty) = method["return"].as_str() {
+            info_method = info_method.returns(ty);
+        }
+        info_method.visibility = visibility(method);
+        info = info.method(info_method);
+    }
+    for property in json["properties"].as_array().into_iter().flatten() {
+        if property["static"].as_bool() == Some(true) {
+            continue;
+        }
+        let mut info_property =
+            PropertyInfo::new(property["name"].as_str().expect("property name"))
+                .visibility(visibility(property));
+        if let Some(ty) = property["type"].as_str() {
+            info_property = info_property.typed(ty);
+        }
+        if !property["default"].is_null() {
+            info_property = info_property
+                .default_value(decode(&property["default"]).expect("property default"));
+        }
+        name.clone_into(&mut info_property.class);
+        info = info.property(info_property);
+    }
+    info
+}
+
+/// The fixture component `name` as a `LiveComponentClass` and a
+/// `ComponentClass`, its parent first.
+fn component(name: &str) -> (LiveComponentClass, ComponentClass) {
+    let json = recorded(name);
+    let mut live = LiveComponentClass::new(class_info(json));
+    let mut post_mounts = Vec::new();
+    for (class, _) in attributes(json) {
+        if class == AS_LIVE_COMPONENT {
+            live = live.with_as_live_component();
+        }
+    }
+    for method in json["methods"].as_array().into_iter().flatten() {
+        let method_name = method["name"].as_str().expect("method name");
+        for (class, arguments) in attributes(method) {
+            let attribute = match class.as_str() {
+                LIVE_ACTION => MethodAttribute::LiveAction,
+                LIVE_LISTENER => MethodAttribute::LiveListener(LiveListener::new(&text(
+                    named(&arguments, &["eventName"], "eventName").expect("eventName"),
+                ))),
+                POST_HYDRATE => {
+                    MethodAttribute::PostHydrate(PostHydrate::new(priority(&arguments)))
+                }
+                PRE_DEHYDRATE => {
+                    MethodAttribute::PreDehydrate(PreDehydrate::new(priority(&arguments)))
+                }
+                PRE_RE_RENDER => {
+                    MethodAttribute::PreReRender(PreReRender::new(priority(&arguments)))
+                }
+                POST_MOUNT => {
+                    post_mounts.push((method_name.to_owned(), priority(&arguments)));
+                    continue;
+                }
+                _ => continue,
+            };
+            live = live.with(method_name, attribute);
+        }
+        for parameter in method["parameters"].as_array().into_iter().flatten() {
+            for (class, arguments) in attributes(parameter) {
+                if class == LIVE_ARG {
+                    let name = optional_text(named(&arguments, &["name"], "name"));
+                    live = live.live_arg(
+                        method_name,
+                        parameter["name"].as_str().expect("parameter name"),
+                        LiveArg::new(name.as_deref()),
+                    );
+                }
+            }
+        }
+    }
+    for property in json["properties"].as_array().into_iter().flatten() {
+        for (class, arguments) in attributes(property) {
+            if class == LIVE_PROP {
+                live = live.live_prop(
+                    property["name"].as_str().expect("property name"),
+                    live_prop(&arguments),
+                );
+            }
+        }
+    }
+    if let Some(parent) = json["parent"].as_str() {
+        let (parent, _) = component(parent);
+        live = live.extends(&parent);
+    }
+    let mut twig = ComponentClass::new(live.info.clone());
+    for (method, priority) in post_mounts {
+        twig = twig.post_mount(&method, PostMount { priority });
+    }
+    (live, twig)
+}
+
+/// The recorded class `name`.
+fn recorded(name: &str) -> &'static Json {
+    DATA["classes"]
+        .as_array()
+        .expect("classes")
+        .iter()
+        .find(|class| class["name"].as_str() == Some(name))
+        .unwrap_or_else(|| panic!("{name} was not recorded"))
+}
+
+/// Declares each fixture component to `registry` (its service's
+/// constructor), to twig-component and live-component (its class's
+/// attributes) and to type-info's class table.
 pub fn register(registry: &mut ClassRegistry) {
-    twig_component(registry, input_component());
+    let names: Vec<&str> = DATA["classes"]
+        .as_array()
+        .expect("classes")
+        .iter()
+        .filter_map(|class| class["name"].as_str())
+        .filter(|name| {
+            name.strip_prefix(NAMESPACE)
+                .is_some_and(|short| !short.contains('\\'))
+        })
+        .collect();
+    for name in names {
+        if recorded(name)["kind"].as_str() != Some("class") {
+            continue;
+        }
+        let (live, twig) = component(name);
+        register_component_class(twig);
+        let fixture = FixtureClass::declare(live);
+        let metadata = registry
+            .class(name)
+            .map_or_else(|| ClassMetadata::class(name), |c| (*c).clone())
+            .with_constructor(move |_| Ok(Value::Object(fixture.create())));
+        registry.add_class(metadata);
+    }
 }

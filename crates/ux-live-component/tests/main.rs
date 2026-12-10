@@ -10,6 +10,7 @@
 )]
 
 mod as_live_component_test;
+mod data_model_props_subscriber_test;
 mod defer_live_component_subscriber_test;
 mod dehydrated_props_test;
 mod deterministic_twig_id_calculator_test;

@@ -85,16 +85,6 @@ impl FixtureClass {
         }
     }
 
-    /// A class that is not a live component (declared for the property
-    /// info extractor only).
-    pub fn plain(info: ClassInfo) -> Self {
-        class_table::declare_class(info.clone());
-        Self {
-            info,
-            returns: Vec::new(),
-        }
-    }
-
     /// `new Class()`.
     /// With `method` returning `value` (the other methods return null).
     #[must_use]

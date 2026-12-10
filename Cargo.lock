@@ -2958,6 +2958,7 @@ dependencies = [
  "base64",
  "crc32fast",
  "hmac",
+ "php2rust-date",
  "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",

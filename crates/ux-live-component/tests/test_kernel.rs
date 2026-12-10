@@ -17,14 +17,17 @@
 
 use std::path::Path;
 use std::rc::Rc;
+use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once};
 use std::{env, fs, iter, process};
 
 use php_value::{Key, Value, php_array};
 use serde_json::Value as Json;
 use symfony_cache::dependency_injection as cache_dependency_injection;
-use symfony_config::composer;
+use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::LoaderInterface;
+use symfony_config::loader::loader_object::LoaderObject;
+use symfony_config::{Error as ConfigError, composer};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::argument::rewindable_generator::Generator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -38,7 +41,7 @@ use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, 
 use symfony_dependency_injection::parameter_bag::container_bag_object;
 use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
 use symfony_dependency_injection::{
-    env_var_classes, logger_object, recorded_classes, service_locator,
+    Error, ErrorKind, env_var_classes, logger_object, recorded_classes, service_locator,
 };
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
@@ -60,10 +63,13 @@ use symfony_http_kernel::{
 use symfony_mime::dependency_injection::register_classes as mime_classes;
 use symfony_property_access::dependency_injection as property_access_dependency_injection;
 use symfony_property_info::dependency_injection::register_classes as property_info_classes;
+use symfony_routing::loader::configurator::{AddTrait, RouteTrait, RoutingConfigurator};
+use symfony_routing::loader::php_file_loader::PhpFileLoader as RoutingPhpFileLoader;
 use symfony_stimulus_bundle::dependency_injection::service_objects as stimulus_service_objects;
 use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
 use symfony_twig_bridge::service::{ExtensionObject, register_templates};
 use symfony_twig_bundle::TwigBundle;
+use symfony_ux_live_component::config as live_config;
 use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
@@ -121,6 +127,10 @@ pub fn project_dir() {
     for file in component_files() {
         fs::write(components.join(file), b"").expect("component file");
     }
+    // The routing `PhpFileLoader` runs the Rust port of the route file.
+    let routes = live_routes_file();
+    fs::create_dir_all(Path::new(&routes).parent().expect("config")).expect("config");
+    fs::write(&routes, b"").expect("routes.php");
 }
 
 /// The names of the PHP files in `tests/Fixtures/Component`: the files of
@@ -210,8 +220,51 @@ pub fn classes() -> ClassRegistry {
     testing_deterministic_id_twig_extension(&mut registry);
     import_map_extension(&mut registry);
     kernel_components::register(&mut registry);
+    routing_php_file_loader(&mut registry);
     registry
 }
+
+/// `LiveComponentBundle`'s route file, where the kernel's
+/// `@LiveComponentBundle/config/routes.php` import finds it (the bundle's
+/// path is [`PHP_PROJECT_DIR`]).
+fn live_routes_file() -> String {
+    format!("{PHP_PROJECT_DIR}/config/routes.php")
+}
+
+/// `new PhpFileLoader($locator, $env)` of the routing, with the Rust port
+/// of `LiveComponentBundle`'s route file registered.
+fn routing_php_file_loader(registry: &mut ClassRegistry) {
+    let metadata = registry
+        .class(ROUTING_PHP_FILE_LOADER)
+        .map_or_else(
+            || ClassMetadata::class(ROUTING_PHP_FILE_LOADER),
+            |c| (*c).clone(),
+        )
+        .with_constructor(|arguments| {
+            let locator = arguments
+                .get(&Key::Int(0))
+                .and_then(FileLocatorObject::of)
+                .ok_or_else(|| {
+                    Error::new(
+                        ErrorKind::Other("TypeError".to_owned()),
+                        format!("{ROUTING_PHP_FILE_LOADER}::__construct(): Argument #1 ($locator) must be of type Symfony\\Component\\Config\\FileLocatorInterface"),
+                    )
+                })?;
+            let env = arguments
+                .get(&Key::Int(1))
+                .filter(|v| !v.is_null())
+                .map(text);
+            let loader = RoutingPhpFileLoader::new(locator, env.as_deref());
+            for (_, file) in live_config::routing_php_files() {
+                loader.register(&live_routes_file(), file);
+            }
+            Ok(LoaderObject::value(loader))
+        });
+    registry.add_class(metadata);
+}
+
+/// `Symfony\Component\Routing\Loader\PhpFileLoader`.
+const ROUTING_PHP_FILE_LOADER: &str = "Symfony\\Component\\Routing\\Loader\\PhpFileLoader";
 
 /// `new ServicesResetter($resettableServices, $resetMethods)`, which
 /// symfony-rs does not register yet: the services are the container's
@@ -444,6 +497,69 @@ impl MicroKernelSubclass for TestKernel {
                 Some("Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\Component1"),
             )?
             .tag("twig.component", php_array!["live" => true])?;
+        Ok(())
+    }
+
+    fn configure_routes(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        routes: &RoutingConfigurator,
+    ) -> StdResult<(), ConfigError> {
+        routes
+            .import(
+                "@LiveComponentBundle/config/routes.php",
+                None,
+                false,
+                &Value::Null,
+            )?
+            .prefix("/_components", true)?;
+
+        routes
+            .add("template", "/render-template/{template}")?
+            .controller("kernel::renderTemplate")?;
+        routes
+            .add(
+                "render_namespaced_template",
+                "/render-namespaced-template/{template}",
+            )?
+            .controller("kernel::renderNamespacedTemplate")?;
+        routes.add("homepage", "/")?.controller("kernel::index")?;
+        routes
+            .add(
+                "alternate_live_route",
+                "/alt/{_live_component}/{_live_action}",
+            )?
+            .defaults(&php_array!["_live_action" => "get"])?;
+        routes
+            .add(
+                "localized_route",
+                "/locale/{_locale}/{_live_component}/{_live_action}",
+            )?
+            .defaults(&php_array!["_live_action" => "get"])?;
+        routes
+            .add("route_with_prop", "/route_with_prop/{pathProp}")?
+            .methods(&["GET"])?
+            .requirements(&php_array!["pathProp" => "\\w+"])?;
+        routes
+            .add(
+                "route_with_alias_prop",
+                "/route_with_alias_prop/{pathAlias}",
+            )?
+            .requirements(&php_array!["pathAlias" => "\\w+"])?;
+        routes
+            .add(
+                "route_with_two_props",
+                "/route_with_two_props/{pathProp}/{pathAlias}",
+            )?
+            .methods(&["GET"])?
+            .requirements(&php_array!["pathProp" => "\\w+", "pathAlias" => "\\w+"])?;
+        routes
+            .add(
+                "route_with_two_path_params_but_one_prop",
+                "/route_with_two_path_params_but_one_prop/{pathProp}/{id}",
+            )?
+            .methods(&["GET"])?
+            .requirements(&php_array!["pathProp" => "\\w+", "id" => "\\d+"])?;
         Ok(())
     }
 
