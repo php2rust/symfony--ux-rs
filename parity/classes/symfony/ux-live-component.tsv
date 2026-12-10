@@ -14,7 +14,7 @@ src/ComponentToolsTrait.php	ComponentToolsTrait	27	ported	crates/ux-live-compone
 src/ComponentValidator.php	ComponentValidator	47	pending	
 src/ComponentValidatorInterface.php	ComponentValidatorInterface	7	pending	
 src/ComponentWithFormTrait.php	ComponentWithFormTrait	183	pending	
-src/Controller/BatchActionController.php	BatchActionController	38	pending	
+src/Controller/BatchActionController.php	BatchActionController	38	ported	crates/ux-live-component/src/controller/batch_action_controller.rs
 src/DefaultActionTrait.php	DefaultActionTrait	7	pending	
 src/DependencyInjection/Compiler/ComponentDefaultActionPass.php	ComponentDefaultActionPass	21	ported	crates/ux-live-component/src/dependency_injection/compiler/component_default_action_pass.rs
 src/DependencyInjection/Compiler/LiveComponentPass.php	LiveComponentPass	19	ported	crates/ux-live-component/src/dependency_injection/compiler/live_component_pass.rs

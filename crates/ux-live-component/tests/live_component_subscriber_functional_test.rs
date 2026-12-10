@@ -4,11 +4,7 @@
 //! (`testCanRenderComponentAsHtml`, `testWithNullableEntity`), Security
 //! (`testCanHaveControllerAttributes`,
 //! `testCanInjectSecurityUserIntoAction`) stay pending: the reduced test
-//! kernel has neither. `testCanRedirectFromComponentAction` stays pending:
-//! its action takes a `UrlGeneratorInterface` service argument, and
-//! symfony-rs has no service value resolver. `testDownloadAlongsideABrowserEvent`
-//! stays pending: its component's `#[Required]` `setLiveResponder()` is
-//! not called by the test kernel.
+//! kernel has neither.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/LiveComponentSubscriberTest.php
 
@@ -224,6 +220,35 @@ fn testItUseBlocksFromEmbeddedContextUsingMultipleComponentsWithNamespacedTempla
 }
 
 #[test]
+fn testCanRedirectFromComponentAction() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "component2", PhpArray::new());
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/component2", &props)
+        .assert_successful()
+        .intercept_redirects()
+        // with no custom header, it redirects like a normal browser
+        .post_props("/_components/component2/redirect", &props)
+        .assert_redirected_to("/");
+
+    // with custom header, a special 204 is returned
+    let mut server = PhpArray::new();
+    server.insert(
+        "HTTP_ACCEPT",
+        Value::from("application/vnd.live-component+html"),
+    );
+    server.insert("HTTP_X_REQUESTED_WITH", Value::from("XMLHttpRequest"));
+    browser
+        .post_with_server("/_components/component2/redirect", &props, None, server)
+        .assert_status(204)
+        .assert_header_equals("Location", Some("/"))
+        .assert_header_contains("X-Live-Redirect", "1")
+        .assert_header_equals("X-Custom-Header", Some("1"));
+}
+
+#[test]
 fn testInjectsLiveArgs() {
     let browser = Browser::new(CLASS);
     let props = dehydrated(&browser, "component6", PhpArray::new());
@@ -308,7 +333,7 @@ fn post_download_action(browser: &Browser, action: &str, props: &PhpArray) -> Do
 }
 
 /// `rawurldecode($string)`.
-fn rawurldecode(string: &str) -> String {
+pub fn rawurldecode(string: &str) -> String {
     let bytes = string.as_bytes();
     let mut decoded = Vec::new();
     let mut at = 0;
@@ -606,6 +631,18 @@ fn testDownloadFromTheDefaultActionIsRejected() {
             .contains("cannot be returned from the default action"),
         "{error:?}"
     );
+}
+
+#[test]
+fn testDownloadAlongsideABrowserEvent() {
+    // both ride on the same render: the event lands in the attributes, the file after the HTML
+    let (browser, props) = download_file();
+
+    let result = post_download_action(&browser, "downloadAndDispatchBrowserEvent", &props);
+
+    assert_eq!(b"with an event", result.file.as_slice());
+    assert!(result.html().contains("data-live-events-to-dispatch-value"));
+    assert!(result.html().contains("export:done"));
 }
 
 #[test]

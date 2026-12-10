@@ -73,6 +73,7 @@ use twig::extension::Extension;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
+use crate::controller::batch_action_controller::{self, BatchActionControllerObject};
 use crate::event_listener::add_live_attributes_subscriber::AddLiveAttributesSubscriber;
 use crate::event_listener::data_model_props_subscriber::DataModelPropsSubscriber;
 use crate::event_listener::defer_live_component_subscriber::DeferLiveComponentSubscriber;
@@ -982,6 +983,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             let extension: Rc<dyn Extension> = Rc::new(LiveComponentExtension);
             Ok(extension)
         }))
+    });
+    add(registry, batch_action_controller::CLASS, |arguments| {
+        let kernel = argument(arguments, 0);
+        BatchActionControllerObject::value(&kernel).ok_or_else(|| {
+            di_error(&type_error(
+                "Symfony\\Component\\HttpKernel\\HttpKernelInterface",
+                &kernel,
+            ))
+        })
     });
     register_subscribers(registry);
 }

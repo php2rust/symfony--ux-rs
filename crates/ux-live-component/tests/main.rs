@@ -11,6 +11,7 @@
 
 mod add_live_attributes_subscriber_test;
 mod as_live_component_test;
+mod batch_action_controller_test;
 mod browser;
 mod data_model_props_subscriber_test;
 mod defer_live_component_subscriber_test;
@@ -43,6 +44,7 @@ mod live_form_utility_test;
 mod live_prop_inheritance_test;
 mod live_prop_metadata_test;
 mod live_prop_test;
+mod live_responder_functional_test;
 mod live_responder_test;
 mod live_response_test;
 mod model_binding_parser_test;

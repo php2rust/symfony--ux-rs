@@ -8,7 +8,7 @@
 
 use std::sync::MutexGuard;
 
-use php_value::json::encode;
+use php_value::json::{decode_assoc, encode};
 use php_value::{Key, PhpArray, Value};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
@@ -151,8 +151,15 @@ impl Browser {
         if let Some(args) = args {
             data.insert("args", Value::Array(args.clone()));
         }
+        self.post_json(url, &data, server)
+    }
+
+    /// `->post($url, ['headers' => $headers, 'body' => ['data' =>
+    /// json_encode($data)]])`; `server` holds the headers as `HTTP_*`
+    /// server parameters.
+    pub fn post_json(&self, url: &str, data: &PhpArray, server: PhpArray) -> &Self {
         let mut parameters = PhpArray::new();
-        parameters.insert("data", Value::from(json(&data)));
+        parameters.insert("data", Value::from(json(data)));
         self.request(
             "POST",
             url,
@@ -162,6 +169,66 @@ impl Browser {
                 ..RequestOptions::default()
             },
         )
+    }
+
+    /// `->expectException(...)->post($url, ['body' => ['data' =>
+    /// json_encode($data)]])`: what the request throws.
+    pub fn post_json_error(&self, url: &str, data: &PhpArray) -> symfony_browser_kit::Error {
+        self.throw_exceptions();
+        let mut parameters = PhpArray::new();
+        parameters.insert("data", Value::from(json(data)));
+        match self.client.with_mut(|browser| {
+            browser.request(
+                "POST",
+                url,
+                RequestOptions {
+                    parameters,
+                    ..RequestOptions::default()
+                },
+            )
+        }) {
+            Ok(_) => panic!("POST {url} threw nothing"),
+            Err(e) => e,
+        }
+    }
+
+    /// `json_decode($crawler->filter($selector)->first()
+    /// ->attr('data-live-props-value'), true)`.
+    pub fn live_props(&self, selector: &str) -> PhpArray {
+        let props = self
+            .crawler()
+            .filter(selector)
+            .expect("filter")
+            .first()
+            .attr("data-live-props-value", None)
+            .expect("attr")
+            .expect("data-live-props-value");
+        match decode_assoc(props.as_bytes(), 512, false) {
+            Ok(Value::Array(props)) => props,
+            other => panic!("live props {props:?}: {other:?}"),
+        }
+    }
+
+    /// `->interceptRedirects()`.
+    pub fn intercept_redirects(&self) -> &Self {
+        self.client
+            .with_mut(|browser| browser.follow_redirects(false));
+        self
+    }
+
+    /// `->assertRedirectedTo($expected)`: a redirect, then, followed, the
+    /// page `expected`.
+    pub fn assert_redirected_to(&self, expected: &str) -> &Self {
+        let status = self.status();
+        assert!(
+            (300..400).contains(&status),
+            "Expected redirect status code (3xx), got {status}:\n{}",
+            self.content()
+        );
+        self.client
+            .with_mut(|browser| browser.follow_redirect().map(|_| ()))
+            .unwrap_or_else(|e| panic!("followRedirect(): {e:?}"));
+        self.assert_on(expected)
     }
 
     /// `->assertStatus($expected)`.
