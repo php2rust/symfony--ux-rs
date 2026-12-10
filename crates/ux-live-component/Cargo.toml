@@ -37,6 +37,11 @@ symfony-property-info = { workspace = true, features = ["dependency-injection"] 
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
+# Test\TestLiveComponent: requests to the booted kernel (KernelBrowser,
+# KernelTestCase) and the crawler of the responses.
+symfony-browser-kit = { workspace = true }
+symfony-dom-crawler = { workspace = true }
+symfony-framework-bundle = { workspace = true }
 # The run-time services: the `twig` service's extensions and runtimes,
 # and the `router` service as a URL generator.
 symfony-twig-bridge = { workspace = true }

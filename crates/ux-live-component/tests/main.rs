@@ -20,6 +20,7 @@ mod download_components;
 mod fingerprint_calculator_test;
 mod fixture_components;
 mod hydrator_integration_test;
+mod interacts_with_live_components_test;
 mod kernel_components;
 mod kernel_controllers;
 mod kernel_recorded;
