@@ -7,7 +7,7 @@ use php_value::PhpArray;
 use crate::exception::Error;
 
 /// `IconRendererInterface`.
-pub trait IconRendererInterface {
+pub trait IconRendererInterface: Send + Sync {
     /// `renderIcon($name, $attributes)`: the `<svg>` markup.
     ///
     /// # Errors

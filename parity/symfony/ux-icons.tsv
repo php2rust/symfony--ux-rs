@@ -11,10 +11,10 @@ tests/Integration/Command/SearchIconCommandTest.php	SearchIconCommandTest::testS
 tests/Integration/Command/SearchIconCommandTest.php	SearchIconCommandTest::testSearchWithPrefixMatchingMultipleSet	pending	
 tests/Integration/Command/SearchIconCommandTest.php	SearchIconCommandTest::testSearchWithPrefixName	pending	
 tests/Integration/Command/WarmCacheCommandTest.php	WarmCacheCommandTest::testCanWarmCache	pending	
-tests/Integration/IconRendererTest.php	IconRendererTest::testIconRenderService	pending	
-tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererAlias	pending	
-tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererIsPrivate	pending	
-tests/Integration/IconRendererTest.php	IconRendererTest::testIconsAreFetchedAgainAfterServicesReset	pending	
+tests/Integration/IconRendererTest.php	IconRendererTest::testIconRenderService	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconRenderService
+tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererAlias	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconRendererAlias
+tests/Integration/IconRendererTest.php	IconRendererTest::testIconRendererIsPrivate	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconRendererIsPrivate
+tests/Integration/IconRendererTest.php	IconRendererTest::testIconsAreFetchedAgainAfterServicesReset	ported	crates/ux-icons/tests/integration_icon_renderer_test.rs::testIconsAreFetchedAgainAfterServicesReset
 tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testIconInDirectoryWithUnderscoreIsNotFound	pending	
 tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testRenderAliasIcons	pending	
 tests/Integration/RenderIconsInTwigTest.php	RenderIconsInTwigTest::testRenderIcons	pending	

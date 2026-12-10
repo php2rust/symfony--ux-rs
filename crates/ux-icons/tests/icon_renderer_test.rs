@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/ux-icons tests/Unit/IconRendererTest.php
 
-use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use php_value::{PhpArray, Value};
 use rstest::rstest;
@@ -129,7 +129,7 @@ fn testRenderIconWithAttributes() {
 
 #[rstest]
 fn testRenderIconRendersTheSameIconOnlyOnceUntilReset() {
-    let gets: &'static Cell<usize> = Box::leak(Box::new(Cell::new(0)));
+    let gets: &'static AtomicUsize = Box::leak(Box::new(AtomicUsize::new(0)));
     let registry = CountingRegistry {
         inner: InMemoryIconRegistry::new(vec![(
             "foo",
@@ -168,7 +168,7 @@ fn testRenderIconRendersTheSameIconOnlyOnceUntilReset() {
             .unwrap()
     );
     // $registry->expects($this->exactly(3))->method('get')
-    assert_eq!(3, gets.get());
+    assert_eq!(3, gets.load(Ordering::Relaxed));
 }
 
 #[rstest]

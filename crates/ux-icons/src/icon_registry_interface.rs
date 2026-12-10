@@ -6,7 +6,7 @@ use crate::exception::Error;
 use crate::icon::Icon;
 
 /// `IconRegistryInterface`.
-pub trait IconRegistryInterface {
+pub trait IconRegistryInterface: Send + Sync {
     /// `get($name)`.
     ///
     /// # Errors

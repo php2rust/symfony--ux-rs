@@ -10,7 +10,7 @@ use crate::exception::Error;
 pub type IconNames<'a> = Box<dyn Iterator<Item = Result<String, Error>> + 'a>;
 
 /// `IconFinderInterface`.
-pub trait IconFinderInterface {
+pub trait IconFinderInterface: Send + Sync {
     /// `icons()`: names are either prefixed (`lucide:circle`) or, for
     /// icons stored in the local icon directory, bare (`circle`).
     fn icons(&self) -> IconNames<'_>;

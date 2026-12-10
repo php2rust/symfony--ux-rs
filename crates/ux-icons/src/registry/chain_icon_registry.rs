@@ -8,15 +8,32 @@ use crate::exception::{Error, IconNotFoundException};
 use crate::icon::Icon;
 use crate::icon_registry_interface::IconRegistryInterface;
 
+/// The registries a container gives, read again on each `get()` (PHP
+/// iterates the `iterable` each time).
+pub type RegistryIterable =
+    Box<dyn Fn() -> Result<Vec<Box<dyn IconRegistryInterface>>, Error> + Send + Sync>;
+
+/// `iterable $registries`: a list, or an iterable read on each `get()`.
+enum Registries {
+    List(Vec<Box<dyn IconRegistryInterface>>),
+    Iterable(RegistryIterable),
+}
+
 /// `ChainIconRegistry`: the first registry that has the icon.
 pub struct ChainIconRegistry {
-    registries: Vec<Box<dyn IconRegistryInterface>>,
+    registries: Registries,
 }
 
 impl fmt::Debug for ChainIconRegistry {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ChainIconRegistry")
-            .field("registries", &self.registries.len())
+            .field(
+                "registries",
+                &match &self.registries {
+                    Registries::List(list) => list.len().to_string(),
+                    Registries::Iterable(_) => "iterable".to_owned(),
+                },
+            )
             .finish()
     }
 }
@@ -25,14 +42,33 @@ impl ChainIconRegistry {
     /// `new ChainIconRegistry($registries)`.
     #[must_use]
     pub fn new(registries: Vec<Box<dyn IconRegistryInterface>>) -> Self {
-        Self { registries }
+        Self {
+            registries: Registries::List(registries),
+        }
+    }
+
+    /// `new ChainIconRegistry($registries)` with a lazy iterable (a
+    /// container's `tagged_iterator`).
+    #[must_use]
+    pub fn from_iterable(registries: RegistryIterable) -> Self {
+        Self {
+            registries: Registries::Iterable(registries),
+        }
     }
 }
 
 impl IconRegistryInterface for ChainIconRegistry {
     fn get(&self, name: &str) -> Result<Icon, Error> {
+        let read;
+        let registries = match &self.registries {
+            Registries::List(list) => list,
+            Registries::Iterable(iterable) => {
+                read = iterable()?;
+                &read
+            }
+        };
         let mut last = None;
-        for registry in &self.registries {
+        for registry in registries {
             match registry.get(name) {
                 Ok(icon) => return Ok(icon),
                 Err(Error::IconNotFound(e)) => last = Some(e),
