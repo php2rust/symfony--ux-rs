@@ -100,4 +100,13 @@ pub trait LiveServiceLocator: Send + Sync {
             "Symfony\\UX\\LiveComponent\\Util\\RequestPropsExtractor",
         ))
     }
+
+    /// The `router` service (`RouterInterface`), as a PHP value.
+    ///
+    /// # Errors
+    ///
+    /// When the locator does not have it.
+    fn router(&self) -> Result<php_value::Value, Error> {
+        Err(not_found("Symfony\\Component\\Routing\\RouterInterface"))
+    }
 }

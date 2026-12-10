@@ -25,7 +25,7 @@ src/EventListener/DataModelPropsSubscriber.php	DataModelPropsSubscriber	44	porte
 src/EventListener/DeferLiveComponentSubscriber.php	DeferLiveComponentSubscriber	68	ported	crates/ux-live-component/src/event_listener/defer_live_component_subscriber.rs
 src/EventListener/InterceptChildComponentRenderSubscriber.php	InterceptChildComponentRenderSubscriber	69	ported	crates/ux-live-component/src/event_listener/intercept_child_component_render_subscriber.rs
 src/EventListener/LiveComponentSubscriber.php	LiveComponentSubscriber	349	ported	crates/ux-live-component/src/event_listener/live_component_subscriber.rs
-src/EventListener/LiveUrlSubscriber.php	LiveUrlSubscriber	114	pending	
+src/EventListener/LiveUrlSubscriber.php	LiveUrlSubscriber	114	ported	crates/ux-live-component/src/event_listener/live_url_subscriber.rs
 src/EventListener/RequestInitializeSubscriber.php	RequestInitializeSubscriber	46	ported	crates/ux-live-component/src/event_listener/request_initialize_subscriber.rs
 src/EventListener/ResetDeterministicIdSubscriber.php	ResetDeterministicIdSubscriber	23	ported	crates/ux-live-component/src/event_listener/reset_deterministic_id_subscriber.rs
 src/Exception/HydrationException.php	HydrationException	5	ported	crates/ux-live-component/src/exception.rs

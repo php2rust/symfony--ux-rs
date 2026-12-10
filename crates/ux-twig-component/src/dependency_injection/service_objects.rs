@@ -209,6 +209,19 @@ pub fn component_renderer_of(value: &Value) -> Result<ComponentRenderer, Error> 
     component_renderer(&DeferredService::arguments(value, COMPONENT_RENDERER)?)
 }
 
+/// The `twig` service a `ux.twig_component.component_renderer` service
+/// value renders with (its first constructor argument).
+///
+/// # Errors
+///
+/// When `value` is not that service.
+pub fn component_renderer_twig_of(value: &Value) -> Result<Value, Error> {
+    Ok(argument(
+        &DeferredService::arguments(value, COMPONENT_RENDERER)?,
+        0,
+    ))
+}
+
 /// A Twig error as a PHP exception.
 fn thrown(error: &Error) -> Thrown {
     Thrown::new(error.class(), PhpString::from(error.message()), 0)

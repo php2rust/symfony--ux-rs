@@ -81,6 +81,10 @@ symfony-http-kernel = { workspace = true }
 symfony-mime = { workspace = true, features = ["dependency-injection"] }
 symfony-twig-bundle = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# The functional tests: requests to the test kernel (`tests/browser.rs`).
+symfony-browser-kit = { workspace = true }
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-dom-crawler = { workspace = true }
 
 [lints]
 workspace = true

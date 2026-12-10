@@ -9,7 +9,7 @@
 use php_value::ops::to_int;
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
 use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, Value};
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
@@ -26,6 +26,7 @@ use symfony_ux_twig_component::dependency_injection::service_objects::register_c
 
 use crate::live_fixtures::FixtureClass;
 use crate::test_kernel::DATA;
+use crate::url_bound_props::{self, UrlBoundProps};
 
 /// The fixture components' namespace.
 const NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
@@ -266,6 +267,15 @@ fn recorded(name: &str) -> &'static Json {
 /// Declares each fixture component to `registry` (its service's
 /// constructor), to twig-component and live-component (its class's
 /// attributes) and to type-info's class table.
+/// The fixture components whose methods do more than return a constant:
+/// their hand-written objects.
+fn with_behaviour(name: &str) -> Option<fn() -> Object> {
+    match name {
+        url_bound_props::COMPONENT_WITH_URL_BOUND_PROPS => Some(UrlBoundProps::create),
+        _ => None,
+    }
+}
+
 pub fn register(registry: &mut ClassRegistry) {
     let names: Vec<&str> = DATA["classes"]
         .as_array()
@@ -284,10 +294,15 @@ pub fn register(registry: &mut ClassRegistry) {
         let (live, twig) = component(name);
         register_component_class(twig);
         let fixture = FixtureClass::declare(live);
+        let behaviour = with_behaviour(name);
         let metadata = registry
             .class(name)
             .map_or_else(|| ClassMetadata::class(name), |c| (*c).clone())
-            .with_constructor(move |_| Ok(Value::Object(fixture.create())));
+            .with_constructor(move |_| {
+                Ok(Value::Object(
+                    behaviour.map_or_else(|| fixture.create(), |create| create()),
+                ))
+            });
         registry.add_class(metadata);
     }
 }
