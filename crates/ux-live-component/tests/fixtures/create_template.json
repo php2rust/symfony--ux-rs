@@ -1,0 +1,9 @@
+{
+  "templates": [
+    [null, "<button {{ live_action('save', {name: 'a\"b'}) }}>"],
+    [null, "{{ ('data-controller=\"foo\" ' ~ live_action('save'))|raw }}"],
+    [null, "<twig:input_component {{ ...live_action('save', {id: 5}, {debounce: 300}) }} />"],
+    [null, "<twig:input_component {{ ...live_action('save', {name: 'a\"b'}, [], 'keydown.esc') }} />"],
+    [null, "<div {{ live_action('save')|stimulus_controller('foo') }}>"]
+  ]
+}

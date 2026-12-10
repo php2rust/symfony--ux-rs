@@ -26,6 +26,8 @@ twig = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-http-kernel = { workspace = true }
+# The run-time services' constructors (ExtensionObject).
+symfony-twig-bridge = { workspace = true }
 
 [build-dependencies]
 php-value = { workspace = true }

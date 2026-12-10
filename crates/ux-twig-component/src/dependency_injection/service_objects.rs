@@ -3,14 +3,19 @@
 //! A booted container calls them: `ux.twig_component.component_template_finder`,
 //! `component_factory`, `component_properties`, `component_stack`,
 //! `component_renderer`, `twig.component_runtime`,
-//! `twig.component_extension` and `twig.lexer`.
+//! `twig.component_extension`, `twig.lexer` and the
+//! `component_logger_listener` subscriber.
 //!
 //! Twig and the services that render with it are bound to the thread of
 //! their environment, while container services are shared. So the
-//! renderer, the factory, the properties, the stack and the template
-//! finder are [`DeferredService`]s: each keeps its constructor arguments,
-//! and `ComponentRuntime` (a twig-bridge `RuntimeObject`) builds them on
-//! the thread of each environment that renders a component. The
+//! renderer, the factory, the properties and the template finder are
+//! [`DeferredService`]s: each keeps its constructor arguments, and
+//! `ComponentRuntime` (a twig-bridge `RuntimeObject`) builds them on the
+//! thread of each environment that renders a component
+//! ([`component_factory_of`] and [`component_renderer_of`] build them for
+//! other packages' services). The stack is one shared
+//! [`ComponentStackObject`]: every renderer pushes on it and the live
+//! subscribers read it. The
 //! extension and the lexer are twig-bridge `ExtensionObject` and
 //! `LexerObject` services. Classes of components are declared with
 //! [`register_component_class`], as PHP's reflection finds them.
@@ -35,7 +40,7 @@ use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, full_dispatcher_of};
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_twig_bridge::service::{ExtensionObject, LexerObject, RuntimeObject};
 use twig::Source;
@@ -51,6 +56,9 @@ use crate::component_properties::ComponentProperties;
 use crate::component_renderer::ComponentRenderer;
 use crate::component_stack::ComponentStack;
 use crate::component_template_finder::ComponentTemplateFinder;
+use crate::event_listener::twig_component_logger_listener::{
+    self as logger_listener, TwigComponentLoggerListener,
+};
 use crate::twig::component_extension::ComponentExtension;
 use crate::twig::component_lexer::ComponentLexer;
 use crate::twig::component_runtime::{self, ComponentNameRenderer, ComponentRuntime};
@@ -151,6 +159,54 @@ impl PhpObject for DeferredService {
                 .map_err(|e| thrown(&e)),
         )
     }
+}
+
+/// The `ux.twig_component.component_stack` service: one stack that the
+/// renderers of every thread and the live subscribers share, as PHP
+/// shares the service.
+#[derive(Debug)]
+pub struct ComponentStackObject(pub ComponentStack);
+
+impl PhpObject for ComponentStackObject {
+    fn class(&self) -> &str {
+        COMPONENT_STACK
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// The stack of a `ux.twig_component.component_stack` service value (the
+/// same stack: a clone shares it).
+#[must_use]
+pub fn component_stack_of(value: &Value) -> Option<ComponentStack> {
+    value
+        .as_object()
+        .and_then(|object| object.downcast_ref::<ComponentStackObject>())
+        .map(|stack| stack.0.clone())
+}
+
+/// A `ux.twig_component.component_factory` service value, as a factory of
+/// the calling thread.
+///
+/// # Errors
+///
+/// When `value` is not that service, or its arguments are not services
+/// of the expected classes.
+pub fn component_factory_of(value: &Value) -> Result<ComponentFactory, Error> {
+    component_factory(&DeferredService::arguments(value, COMPONENT_FACTORY)?)
+}
+
+/// A `ux.twig_component.component_renderer` service value, as a renderer
+/// of the calling thread.
+///
+/// # Errors
+///
+/// When `value` is not that service, or its arguments are not services
+/// of the expected classes.
+pub fn component_renderer_of(value: &Value) -> Result<ComponentRenderer, Error> {
+    component_renderer(&DeferredService::arguments(value, COMPONENT_RENDERER)?)
 }
 
 /// A Twig error as a PHP exception.
@@ -408,12 +464,20 @@ fn event_dispatcher(
 fn component_renderer(arguments: &PhpArray) -> Result<ComponentRenderer, Error> {
     let factory = DeferredService::arguments(&argument(arguments, 2), COMPONENT_FACTORY)?;
     let properties = DeferredService::arguments(&argument(arguments, 3), COMPONENT_PROPERTIES)?;
-    DeferredService::arguments(&argument(arguments, 4), COMPONENT_STACK)?;
+    let stack = component_stack_of(&argument(arguments, 4)).ok_or_else(|| {
+        Error::exception(
+            "TypeError",
+            format!(
+                "A {COMPONENT_STACK} service was expected, {} given.",
+                argument(arguments, 4).debug_type()
+            ),
+        )
+    })?;
     Ok(ComponentRenderer::new(
         Box::new(event_dispatcher(&argument(arguments, 1))?),
         component_factory(&factory)?,
         component_properties(&properties)?,
-        ComponentStack::new(),
+        stack,
     ))
 }
 
@@ -463,13 +527,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         COMPONENT_TEMPLATE_FINDER,
         COMPONENT_FACTORY,
         COMPONENT_PROPERTIES,
-        COMPONENT_STACK,
         COMPONENT_RENDERER,
     ] {
         add(registry, class, move |arguments| {
             Ok(DeferredService::value(class, arguments))
         });
     }
+    add(registry, COMPONENT_STACK, |_| {
+        Ok(Value::Object(Arc::new(ComponentStackObject(
+            ComponentStack::new(),
+        ))))
+    });
     add(registry, component_runtime::CLASS, |arguments| {
         let renderer = DeferredService::arguments(&argument(arguments, 0), COMPONENT_RENDERER)
             .map_err(|e| di_error(e.class(), String::from_utf8_lossy(e.message()).into_owned()))?;
@@ -490,5 +558,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
     add(registry, COMPONENT_LEXER, |_| {
         Ok(LexerObject::value(COMPONENT_LEXER, ComponentLexer::lexer))
+    });
+    add(registry, logger_listener::CLASS, |_| {
+        Ok(CallableObject::subscriber(Arc::new(TwigComponentLoggerListener::new())).into_value())
     });
 }

@@ -130,6 +130,7 @@ crates/ux-live-component/tests/live_collection_trait_test.rs	symfony/ux-live-com
 crates/ux-live-component/tests/live_component_configuration_test.rs	symfony/ux-live-component	tests/Unit/DependencyInjection/LiveComponentConfigurationTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_extension_asset_mapper_test.rs	symfony/ux-live-component	tests/Unit/DependencyInjection/LiveComponentExtensionAssetMapperTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_extension_test.rs	symfony/ux-live-component	tests/Unit/DependencyInjection/LiveComponentExtensionTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/live_component_extension_twig_test.rs	symfony/ux-live-component	tests/Integration/Twig/LiveComponentExtensionTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_hydrator_test.rs	symfony/ux-live-component	tests/Unit/LiveComponentHydratorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_metadata_factory_test.rs	symfony/ux-live-component	tests/Functional/Metadata/LiveComponentMetadataFactoryTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_metadata_test.rs	symfony/ux-live-component	tests/Unit/Metadata/LiveComponentMetadataTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50

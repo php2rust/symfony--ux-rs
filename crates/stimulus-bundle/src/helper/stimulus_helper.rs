@@ -21,6 +21,16 @@ pub struct StimulusHelper {
 }
 
 impl StimulusHelper {
+    /// `new StimulusHelper($twig)` with the escaper of an environment of
+    /// `charset` (a container's `twig` service, which the helper does not
+    /// hold: it is bound to the thread that renders).
+    #[must_use]
+    pub fn with_charset(charset: &[u8]) -> Self {
+        Self {
+            escaper: EscaperRuntime::new(charset),
+        }
+    }
+
     /// `new StimulusHelper($twig)`: without an environment, the helper
     /// escapes as `new Environment(new ArrayLoader())` does.
     #[must_use]

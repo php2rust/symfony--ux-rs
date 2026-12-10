@@ -19,23 +19,28 @@ psr-cache = { workspace = true }
 symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
-symfony-event-dispatcher = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
 # The bundle's path and its embedded files (vendor://).
 symfony-finder = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
-symfony-property-access = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 # LiveComponentRuntime::getComponentUrl() (UrlGeneratorInterface).
 symfony-routing = { workspace = true }
 # LiveComponentRuntime::liveAction() (StimulusHelper).
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
-# LiveComponentMetadataFactory (PropertyTypeExtractor).
-symfony-property-info = { workspace = true }
+# LiveComponentMetadataFactory (PropertyTypeExtractor); the services
+# that the container gives it.
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
+# The run-time services: the `twig` service's extensions and runtimes,
+# and the `router` service as a URL generator.
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
 twig = { workspace = true }
 # DeterministicTwigIdCalculator: crc32().
 crc32fast = "1.5.6"
@@ -48,6 +53,7 @@ sha2 = { version = "0.11.2", default-features = false }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 [build-dependencies]
+serde_json = { workspace = true }
 twig = { workspace = true }
 
 [dev-dependencies]
