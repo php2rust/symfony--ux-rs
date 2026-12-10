@@ -8,14 +8,14 @@ members = [
 resolver = "3"
 
 # PHP behaviour crates from php2rust/compatibility-tools, pinned to a
-# commit (the same rev as doctrine--persistence-rs). The alias keeps
+# commit. The alias keeps
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
 # php2rust-dom's `Dom\XMLDocument` subset (IconFactory).
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "48b1366681910b2b86414c2a5c79f1c8139ed94a" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
 # that uses the same compatibility-tools rev: the commit symfony-rs pins
