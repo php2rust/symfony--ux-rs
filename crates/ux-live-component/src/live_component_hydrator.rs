@@ -4,8 +4,9 @@
 //! (with its checksum), and that data and the frontend's updates back into
 //! the component's props.
 //!
-//! Not ported yet: hydrating dates, backed enums and `symfony/uid`
-//! values (dehydrating dates and backed enums is ported), and
+//! Not ported yet: hydrating backed enums and `symfony/uid` values
+//! (dehydrating backed enums is ported), dates of other classes than
+//! `\DateTime` and `\DateTimeImmutable`, and
 //! `useSerializerForHydration` (no serializer is ported: the
 //! [`LiveSerializer`] a caller gives is used).
 //!
@@ -27,6 +28,8 @@ use std::rc::Rc;
 use std::{fmt, slice};
 
 use hmac::{Hmac, KeyInit, Mac};
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, FormatError};
 use php_value::json::encode;
 use php_value::ops::{to_float, to_int};
 use php_value::reflection::PropertyInfo;
@@ -60,6 +63,30 @@ const CHECKSUM_KEY: &str = "@checksum";
 pub const CHECKSUM_SLOT_PROPS: &str = "props";
 /// `LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT`.
 pub const CHECKSUM_SLOT_PROPS_FROM_PARENT: &str = "propsFromParent";
+
+/// The date class a `hydrateObjectValue()` creates.
+#[derive(Debug, Clone, Copy)]
+enum DateClass {
+    /// `\DateTime`.
+    Mutable,
+    /// `\DateTimeImmutable` (also for `\DateTimeInterface`).
+    Immutable,
+}
+
+/// `is_a($className, \DateTimeInterface::class, true)`: the class to
+/// create. Other date classes than PHP's are not supported.
+fn date_class(class_name: &str) -> Option<DateClass> {
+    let class_name = class_name.trim_start_matches('\\');
+    if class_name.eq_ignore_ascii_case("DateTime") {
+        Some(DateClass::Mutable)
+    } else if class_name.eq_ignore_ascii_case("DateTimeImmutable")
+        || class_name.eq_ignore_ascii_case("DateTimeInterface")
+    {
+        Some(DateClass::Immutable)
+    } else {
+        None
+    }
+}
 
 /// `\DateTimeInterface::RFC3339`.
 const RFC3339: &str = "Y-m-d\\TH:i:sP";
@@ -1082,23 +1109,39 @@ impl LiveComponentHydrator {
         component: &Object,
     ) -> Result<Value, Thrown> {
         let _ = allows_null;
-        // enum, date time, uid: not ported yet
+        // enum, uid: not ported yet
         if class_table::is_a(class_name, "BackedEnum")
-            || class_table::is_a(class_name, "DateTimeInterface")
-            || class_name.eq_ignore_ascii_case("DateTimeInterface")
             || class_table::is_a(class_name, "Symfony\\Component\\Uid\\AbstractUid")
         {
-            let _ = date_format;
-            if let Value::String(_) = value {
-            } else if class_table::is_a(class_name, "DateTimeInterface") {
+            return Err(logic(format!(
+                "Hydrating \"{class_name}\" values is not ported yet."
+            )));
+        }
+
+        // date time
+        if let Some(date_class) = date_class(class_name) {
+            let Value::String(text) = value else {
                 return Err(bad_request(format!(
                     "The model path \"{property_path_for_error}\" was sent an invalid data type \"{}\" for a date.",
                     debug_type(value)
                 )));
-            }
-            return Err(logic(format!(
-                "Hydrating \"{class_name}\" values is not ported yet."
-            )));
+            };
+
+            let effective_date_format = date_format.filter(|f| !f.is_empty()).unwrap_or(RFC3339);
+
+            let text = text.to_string_lossy();
+            return DateTimeImmutable::create_from_format(effective_date_format, &text, None)
+                .map(|date| match date_class {
+                    DateClass::Immutable => Value::new_object(date),
+                    DateClass::Mutable => DateTime::object(date),
+                })
+                .map_err(|e| match e {
+                    // a format php-date does not read: not PHP's `false`
+                    FormatError::Date(e) => logic(e.to_string()),
+                    FormatError::Failed(_) => bad_request(format!(
+                        "The model path \"{property_path_for_error}\" was sent invalid date data \"{text}\" or in an invalid format. Make sure it's a valid date and it matches the expected format \"{effective_date_format}\"."
+                    )),
+                });
         }
 
         for extension in &self.hydration_extensions {
