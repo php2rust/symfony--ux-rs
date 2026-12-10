@@ -16,6 +16,7 @@ mod deterministic_twig_id_calculator_test;
 mod fingerprint_calculator_test;
 mod fixture_components;
 mod hydrator_integration_test;
+mod kernel_recorded;
 mod live_attributes_collection_test;
 mod live_collection_trait_test;
 mod live_component_configuration_test;
@@ -38,6 +39,7 @@ mod model_binding_parser_test;
 mod request_props_extractor_test;
 mod template_cache_warmer_test;
 mod template_map;
+mod test_kernel;
 mod testing_deterministic_id_twig_extension;
 mod url_bound_props;
 

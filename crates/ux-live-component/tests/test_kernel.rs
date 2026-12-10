@@ -1,0 +1,299 @@
+//! tests/Fixtures/Kernel.php, reduced to `FrameworkBundle`, `TwigBundle`,
+//! `TwigComponentBundle`, `LiveComponentBundle` and `StimulusBundle`
+//! (Daniel's choice: Doctrine, Security and Foundry are not ported), on
+//! the classes PHP declared when `data/kernel.json` was recorded
+//! (`scripts/record.sh live-component-kernel`, whose
+//! `lib/live_component_kernel.php` is the reduced kernel), with the Rust
+//! constructors of the classes the kernel's services use.
+//!
+//! Upstream: symfony/ux-live-component tests/Fixtures/Kernel.php
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "the kernel API shares bundles and the class registry (Arc), as PHP shares objects"
+)]
+
+use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
+use std::{env, fs, process};
+
+use php_value::php_array;
+use serde_json::Value as Json;
+use symfony_config::composer;
+use symfony_config::loader::LoaderInterface;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
+use symfony_dependency_injection::loader::SharedContainer;
+use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
+use symfony_dependency_injection::{env_var_classes, recorded_classes, service_locator};
+use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
+use symfony_finder::fs::realpath;
+use symfony_framework_bundle::FrameworkBundle;
+use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernelSubclass};
+use symfony_framework_bundle::resources::config::php_files as framework_php_files;
+use symfony_http_client::dependency_injection::register_classes as http_client_classes;
+use symfony_mime::dependency_injection::register_classes as mime_classes;
+use symfony_property_info::dependency_injection::register_classes as property_info_classes;
+use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
+use symfony_twig_bundle::TwigBundle;
+use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
+use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
+
+pub static DATA: LazyLock<Json> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
+});
+
+/// Where `ROOT` is here: a directory under the system's temporary one.
+pub static ROOT: LazyLock<String> = LazyLock::new(|| {
+    let dir = env::temp_dir().join(format!(
+        "symfony-ux-live-component-kernel-{}",
+        process::id()
+    ));
+    fs::create_dir_all(&dir).expect("root");
+    let real = realpath(dir.to_string_lossy().as_bytes()).expect("realpath");
+    String::from_utf8_lossy(&real).replace('\\', "/")
+});
+
+/// The kernel's project directory when PHP ran it (the package's copy),
+/// which the recording writes as `ROOT/project`. The kernel here has the
+/// same one: the cache pools' namespaces hash it (`cache.prefix.seed`).
+pub const PHP_PROJECT_DIR: &str = "/tmp/ux-live-component";
+
+/// The fixture components' namespace and directory (`__NAMESPACE__.'\\Component\\'`
+/// and `__DIR__.'/Component'`).
+const COMPONENT_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
+const FIXTURES: &str = "tests/Fixtures";
+
+/// `Kernel::class`.
+pub const KERNEL_CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Kernel";
+
+/// Makes the package's `templates/` and `tests/Fixtures` in
+/// [`PHP_PROJECT_DIR`]: the templates
+/// (`TwigBundle` adds its loader path only if the directory exists), and
+/// an empty file for each fixture component's PHP file, which the
+/// services' `load()` finds by glob (the classes themselves are the
+/// recorded ones).
+pub fn project_dir() {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/templates");
+    let to = Path::new(PHP_PROJECT_DIR).join(FIXTURES);
+    copy_dir(&from, &to.join("templates"));
+    // The package's templates (`@LiveComponent/...`).
+    copy_dir(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("templates"),
+        &Path::new(PHP_PROJECT_DIR).join("templates"),
+    );
+    let components = to.join("Component");
+    fs::create_dir_all(&components).expect("Component");
+    for file in component_files() {
+        fs::write(components.join(file), b"").expect("component file");
+    }
+}
+
+/// The names of the PHP files in `tests/Fixtures/Component`: the files of
+/// the classes PHP declared there, and the excluded ones.
+fn component_files() -> Vec<String> {
+    let prefix = format!("ROOT/project/{FIXTURES}/Component/");
+    let mut files: Vec<String> = DATA["classes"]
+        .as_array()
+        .expect("classes")
+        .iter()
+        .filter_map(|class| class["file"].as_str())
+        .filter_map(|file| file.strip_prefix(&prefix))
+        .map(str::to_owned)
+        .collect();
+    files.extend(
+        DATA["excluded"]
+            .as_array()
+            .expect("excluded")
+            .iter()
+            .filter_map(Json::as_str)
+            .filter_map(|file| file.strip_prefix("Component/"))
+            .map(str::to_owned),
+    );
+    files.sort();
+    files.dedup();
+    files
+}
+
+/// Copies the directory `from` to `to`, recursively.
+fn copy_dir(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("fixture directory");
+    for entry in fs::read_dir(from).expect("fixtures") {
+        let entry = entry.expect("fixture");
+        let path = entry.path();
+        if path.is_dir() {
+            copy_dir(&path, &to.join(entry.file_name()));
+        } else {
+            fs::copy(&path, to.join(entry.file_name())).expect("copy");
+        }
+    }
+}
+
+/// The classes PHP declared, the package's files where PHP had them
+/// ([`PHP_PROJECT_DIR`]), with the Rust constructors of the compiler
+/// passes the bundles create by class.
+pub fn classes() -> ClassRegistry {
+    let classes: Json = serde_json::from_str(
+        &DATA["classes"]
+            .to_string()
+            .replace("ROOT/project", PHP_PROJECT_DIR),
+    )
+    .expect("classes");
+    let mut registry = recorded_classes::registry(&classes, &ROOT);
+    event_dispatcher_classes(&mut registry);
+    symfony_console_dependency_injection::register_classes(&mut registry);
+    env_var_classes::register_classes(&mut registry);
+    service_locator::register_classes(&mut registry);
+    http_client_classes(&mut registry);
+    symfony_twig_bundle::register_classes(&mut registry);
+    symfony_ux_twig_component::register_classes(&mut registry);
+    symfony_ux_live_component::register_classes(&mut registry);
+    mime_classes(&mut registry);
+    property_info_classes(&mut registry);
+    registry
+}
+
+/// `vendor/composer/installed.php` of the recorded install: the
+/// versions, and the packages only the root's require-dev reaches.
+pub fn install() {
+    let versions = recorded_classes::installed_versions(&DATA["versions"]);
+    composer::set_installed_versions(versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())));
+    let dev = DATA["dev"].as_array().expect("dev");
+    composer::set_dev_requirements(dev.iter().filter_map(Json::as_str));
+    // FrameworkBundle's service files are on disk in PHP's install, where
+    // the `AssetMapper` checks of LiveComponentExtension::prepend() and
+    // StimulusExtension::prepend() find `Resources/config/asset_mapper.php`;
+    // the port embeds them when the extension loads them.
+    drop(framework_php_files());
+}
+
+/// `final class Kernel extends BaseKernel { use MicroKernelTrait; }`.
+pub struct TestKernel {
+    pub classes: Arc<ClassRegistry>,
+}
+
+impl MicroKernelSubclass for TestKernel {
+    fn class(&self) -> &'static str {
+        KERNEL_CLASS
+    }
+
+    /// PHP finds the package's root (its `composer.json`) from the
+    /// kernel's file.
+    fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
+        Ok(PHP_PROJECT_DIR.to_owned())
+    }
+
+    fn register_bundles(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BundleInterface>>> {
+        Ok(vec![
+            Arc::new(FrameworkBundle::new(self.platform())),
+            Arc::new(TwigBundle::new()),
+            Arc::new(TwigComponentBundle::new()),
+            // The root package of upstream's install.
+            Arc::new(LiveComponentBundle::at(PHP_PROJECT_DIR)),
+            Arc::new(StimulusBundle::new()),
+        ])
+    }
+
+    fn configure_container(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        container: &ContainerConfigurator,
+        _loader: &Arc<dyn LoaderInterface>,
+        _builder: &SharedContainer,
+    ) -> Result<()> {
+        container.extension(
+            "framework",
+            php_array![
+                "csrf_protection" => php_array!["enabled" => false],
+                "secret" => "S3CRET",
+                "test" => true,
+                "router" => php_array!["utf8" => true],
+                "secrets" => false,
+                "http_method_override" => false,
+                "property_info" => php_array![
+                    "enabled" => true,
+                    "with_constructor_extractor" => false,
+                ],
+                "php_errors" => php_array!["log" => true],
+                "handle_all_throwables" => true,
+            ],
+            false,
+        )?;
+
+        container.extension(
+            "twig",
+            php_array!["default_path" => "%kernel.project_dir%/tests/Fixtures/templates"],
+            false,
+        )?;
+
+        container.extension(
+            "twig_component",
+            php_array![
+                "defaults" => php_array![COMPONENT_NAMESPACE => "components/"],
+                "anonymous_template_directory" => "components/",
+            ],
+            false,
+        )?;
+
+        // Upstream's __DIR__: the package's tests/Fixtures.
+        let fixtures = format!("{PHP_PROJECT_DIR}/{FIXTURES}");
+        let excluded: Vec<String> = DATA["excluded"]
+            .as_array()
+            .expect("excluded")
+            .iter()
+            .filter_map(Json::as_str)
+            .map(|file| format!("{fixtures}/{file}"))
+            .collect();
+
+        let services = container.services()?;
+        let _ = services.defaults().autowire(true)?.autoconfigure(true)?;
+        // disable logging errors to the console
+        services.set(Some("logger"), Some("Psr\\Log\\NullLogger"))?;
+        drop(
+            services
+                .load(COMPONENT_NAMESPACE, &format!("{fixtures}/Component"))
+                .exclude(excluded),
+        );
+        services
+            .set(
+                Some("Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\TestingDeterministicIdTwigExtension"),
+                None,
+            )?
+            .args(php_array![service(
+                "ux.live_component.deterministic_id_calculator"
+            )])?;
+        services
+            .set(
+                Some("some_service_id"),
+                Some("Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\Component1"),
+            )?
+            .tag("twig.component", php_array!["live" => true])?;
+        Ok(())
+    }
+
+    /// symfony/console is installed.
+    fn bundle_classes(&self) -> BundleClasses {
+        BundleClasses::new().with(
+            symfony_console_dependency_injection::CONSOLE_BUNDLE,
+            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
+            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
+        )
+    }
+
+    fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
+        Some(self.classes.clone())
+    }
+}
+
+/// One booted kernel at a time: the kernels share [`PHP_PROJECT_DIR`]
+/// and its cache directory, as PHPUnit runs one test at a time.
+pub fn one_at_a_time() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    // a test that failed holding the lock leaves nothing to undo
+    LOCK.clear_poison();
+    LOCK.lock().expect("one kernel at a time")
+}

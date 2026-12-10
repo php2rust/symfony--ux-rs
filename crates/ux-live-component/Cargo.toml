@@ -20,6 +20,8 @@ symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
+# The bundle's path and its embedded files (vendor://).
+symfony-finder = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true }
 symfony-http-foundation = { workspace = true }
@@ -49,16 +51,28 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 twig = { workspace = true }
 
 [dev-dependencies]
-symfony-property-info = { workspace = true }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
 symfony-type-info = { workspace = true }
 twig = { workspace = true }
 # expectExceptionMessageMatches()
 php-pcre = { workspace = true }
 rstest = { workspace = true }
 symfony-config = { workspace = true }
-symfony-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
 # ComponentFactory's component container in LiveComponentRuntimeTest.
 psr-container = { workspace = true }
+# The live test kernel (tests/test_kernel.rs).
+serde_json = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-http-kernel = { workspace = true }
+symfony-mime = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bundle = { workspace = true }
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 
 [lints]
 workspace = true

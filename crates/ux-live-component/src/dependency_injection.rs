@@ -2,4 +2,5 @@
 //!
 //! Upstream: none
 
+pub mod compiler;
 pub mod live_component_extension;
