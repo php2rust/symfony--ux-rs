@@ -1,0 +1,38 @@
+{
+    "scalar_types": {
+        "int": 1,
+        "float": 1.0,
+        "bool": true,
+        "nullableInt": 1,
+        "nullableFloat": 1.0,
+        "nullableBool": true,
+        "@attributes": {
+            "id": "in-a-real-scenario-it-would-already-have-one"
+        },
+        "@checksum": "KXABkCa1YjCDpWU3jpthbKmT8TJuwSsyM2JwqVzjg7w="
+    },
+    "nested": {
+        "data": {
+            "z": 1,
+            "a": {
+                "y": "é/<>&'\"\u2028",
+                "b": 2.5,
+                "c": null
+            },
+            "list": [
+                3,
+                1,
+                2
+            ],
+            "10": true,
+            "2": "two"
+        },
+        "renamed": "Ryan",
+        "count": null,
+        "@checksum": "j59d8KoeZK/cqU6AffmXD5qX9+G8N6d9/VPJpaAig0A="
+    },
+    "from_parent": {
+        "shouldUppercase": true,
+        "@checksum": "RdMJItMMcSgBcrjdYXB6go0PUbmMOe+p1f53jlWgOy8="
+    }
+}

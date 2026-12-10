@@ -1,6 +1,9 @@
 //! The `Symfony\UX\LiveComponent\Attribute` namespace: PHP attributes as
-//! data. [`LiveComponentClass`] is a class with the attributes of its
-//! methods, which is what upstream reads with reflection.
+//! data.
+//!
+//! [`LiveComponentClass`] is a class with the attributes of its
+//! methods and the `#[LiveProp]`s of the properties it declares, which is
+//! what upstream reads with reflection.
 //!
 //! Upstream: none
 
@@ -15,6 +18,7 @@ pub mod pre_re_render;
 use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
 
 use crate::attribute::live_listener::LiveListener;
+use crate::attribute::live_prop::LiveProp;
 use crate::attribute::post_hydrate::PostHydrate;
 use crate::attribute::pre_dehydrate::PreDehydrate;
 use crate::attribute::pre_re_render::PreReRender;
@@ -34,13 +38,17 @@ pub enum MethodAttribute {
     PreReRender(PreReRender),
 }
 
-/// A class and the attributes of its methods, inherited ones included.
+/// A class, the attributes of its methods (inherited ones included) and
+/// the `#[LiveProp]` of each property it declares.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LiveComponentClass {
     /// What `ReflectionClass` sees.
     pub info: ClassInfo,
     /// Each method's attributes, in declaration order.
     pub method_attributes: Vec<(String, MethodAttribute)>,
+    /// `#[LiveProp]` of the properties the class declares, in declaration
+    /// order (a parent's are its own class's).
+    pub live_props: Vec<(String, LiveProp)>,
 }
 
 impl LiveComponentClass {
@@ -50,6 +58,7 @@ impl LiveComponentClass {
         Self {
             info,
             method_attributes: Vec::new(),
+            live_props: Vec::new(),
         }
     }
 
@@ -65,6 +74,13 @@ impl LiveComponentClass {
                     .push((method.clone(), attribute.clone()));
             }
         }
+        self
+    }
+
+    /// `#[LiveProp(...)]` on the property `name`.
+    #[must_use]
+    pub fn live_prop(mut self, name: &str, live_prop: LiveProp) -> Self {
+        self.live_props.push((name.to_owned(), live_prop));
         self
     }
 
