@@ -6,6 +6,7 @@
 //!
 //! Upstream: none
 
+use std::fmt::Write as _;
 use std::sync::MutexGuard;
 
 use php_value::json::{decode_assoc, encode};
@@ -37,6 +38,36 @@ fn json(data: &PhpArray) -> String {
         .ok()
         .and_then(|encoded| encoded.json)
         .expect("json_encode")
+}
+
+/// `urlencode($string)`.
+pub fn urlencode(string: &str) -> String {
+    let mut encoded = String::new();
+    for byte in string.bytes() {
+        match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
+                encoded.push(char::from(byte));
+            }
+            b' ' => encoded.push('+'),
+            _ => {
+                let _ = write!(encoded, "%{byte:02X}");
+            }
+        }
+    }
+    encoded
+}
+
+/// `http_build_query($data)` for string values.
+pub fn http_build_query(data: &[(&str, String)]) -> String {
+    data.iter()
+        .map(|(key, value)| format!("{}={}", urlencode(key), urlencode(value)))
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
+/// `json_encode($data)` of an array.
+pub fn json_encode(data: &PhpArray) -> String {
+    json(data)
 }
 
 /// `$this->browser()`: one client of one booted kernel. Dropping it is
@@ -421,6 +452,23 @@ impl Browser {
     /// `->assertContains($text)`.
     pub fn assert_contains(&self, text: &str) -> &Self {
         self.assert_see(text)
+    }
+
+    /// `->assertNotContains($text)`.
+    pub fn assert_not_contains(&self, text: &str) -> &Self {
+        let content = self.content();
+        assert!(
+            !content.contains(text),
+            "Expected not to find {text:?}:\n{content}"
+        );
+        self
+    }
+
+    /// `->assertElementCount($selector, $count)`.
+    pub fn assert_element_count(&self, selector: &str, count: usize) -> &Self {
+        let found = self.crawler().filter(selector).expect("filter").count();
+        assert_eq!(count, found, "elements matching {selector:?}");
+        self
     }
 
     /// `->assertSee($text)`.

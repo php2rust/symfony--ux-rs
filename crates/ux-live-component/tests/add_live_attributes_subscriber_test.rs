@@ -23,7 +23,8 @@ const CLASS: &str =
 
 /// The deterministic id of the `todo_item` components in `todo_list.html.twig`.
 /// If that template changes, this will need to be updated.
-const TODO_ITEM_DETERMINISTIC_PREFIX: &str = "live-1715058793-";
+pub const TODO_ITEM_DETERMINISTIC_PREFIX: &str = "live-1715058793-";
+pub const TODO_ITEM_DETERMINISTIC_PREFIX_EMBEDDED: &str = "live-2285361477-";
 
 /// `$crawler->attr($name)`.
 fn attr(crawler: &Crawler, name: &str) -> Option<String> {

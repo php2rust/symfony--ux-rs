@@ -12,13 +12,14 @@
 )]
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use php_value::ops::to_int;
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
 use php_value::vectors::decode;
-use php_value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
+use php_value::{Handle, Key, Object, PhpArray, PhpString, Thrown, Value, php_array};
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_http_foundation::redirect_response::RedirectResponse;
@@ -33,6 +34,7 @@ use symfony_ux_live_component::attribute::{LiveComponentClass, MethodAttribute};
 use symfony_ux_live_component::component_tools_trait::ComponentToolsTrait;
 use symfony_ux_live_component::dependency_injection::service_objects::live_responder_of;
 use symfony_ux_live_component::live_responder::LiveResponder;
+use symfony_ux_live_component::live_response::LiveResponse;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 use symfony_ux_twig_component::attribute::ComponentClass;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
@@ -502,6 +504,44 @@ fn with_actions_bodies() -> Vec<(&'static str, Body)> {
     ]
 }
 
+/// `RemoveComponent::$preReRenderCalls`.
+pub static PRE_RE_RENDER_CALLS: AtomicI64 = AtomicI64::new(0);
+
+/// `RemoveComponent`: `dismiss()` and `dismissWithEvents()` return
+/// `LiveResponse::remove()`, `keep()` counts, `beforeReRender()` counts
+/// the re-renders in the static property.
+fn remove_bodies() -> Vec<(&'static str, Body)> {
+    fn remove() -> Value {
+        Value::new_object(LiveResponse::remove())
+    }
+    vec![
+        (
+            "dismiss",
+            Arc::new(|store, arguments| {
+                add("count", None)(store, arguments)?;
+                Ok(remove())
+            }),
+        ),
+        (
+            "dismissWithEvents",
+            Arc::new(|store, _| {
+                let tools = Tools(store);
+                tools.emit("componentRemoved", php_array! { "id" => 42 }, None);
+                tools.dispatch_browser_event("component:removed", php_array! { "id" => 42 });
+                Ok(remove())
+            }),
+        ),
+        ("keep", add("count", None)),
+        (
+            "beforeReRender",
+            Arc::new(|_, _| {
+                PRE_RE_RENDER_CALLS.fetch_add(1, Ordering::SeqCst);
+                Ok(Value::Null)
+            }),
+        ),
+    ]
+}
+
 /// The bodies of the fixture components' methods that change the
 /// component (the others return a constant).
 fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
@@ -516,6 +556,25 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
             ("redirect", redirect_home(&[("X-Custom-Header", "1")])),
         ],
         "WithActions" => with_actions_bodies(),
+        "RemoveComponent" => remove_bodies(),
+        "DeferredComponent" => vec![(
+            "getLongAwaitedData",
+            Arc::new(|_, _| Ok(Value::from("Long awaited data"))),
+        )],
+        "SimpleTwigComponent" => vec![(
+            "getFooBar",
+            Arc::new(|store, _| {
+                let text = |name: &str| {
+                    store
+                        .get(name)
+                        .and_then(|value| value.to_php_string())
+                        .unwrap_or_default()
+                };
+                let mut foo_bar = text("foo").as_bytes().to_vec();
+                foo_bar.extend_from_slice(text("bar").as_bytes());
+                Ok(Value::String(PhpString::from(foo_bar)))
+            }),
+        )],
         "AlternateRoute" | "WithAbsoluteUrl" => vec![("increase", add("count", None))],
         "Component6" => vec![("inject", inject())],
         "TrackRenders" => vec![("preReRender", add("reRenders", None))],
