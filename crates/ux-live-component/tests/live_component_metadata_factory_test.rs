@@ -11,10 +11,10 @@ use rstest::{fixture, rstest};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_type_info::class_table;
 use symfony_type_info::type_resolver::TypeResolver;
+use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::metadata::live_component_metadata_factory::{
-    ComponentMetadataProvider, LiveComponentClass, LiveComponentMetadataFactory,
-    register_live_component_class,
+    ComponentMetadataProvider, LiveComponentMetadataFactory, register_live_component_class,
 };
 use symfony_ux_live_component::metadata::live_prop_metadata::LivePropMetadata;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;

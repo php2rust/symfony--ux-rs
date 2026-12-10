@@ -3,8 +3,9 @@
 //! attributes, with their types.
 //!
 //! php-value's class model has no attributes, so a component class's
-//! `#[LiveProp]`s are declared with [`register_live_component_class`]:
-//! its reflection model and the attribute of each property it declares.
+//! `#[LiveProp]`s are declared with [`register_live_component_class`]: a
+//! [`LiveComponentClass`] with the attribute of each property it
+//! declares.
 //! The parents' properties come from their own declarations.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -26,35 +27,8 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 
 use super::live_component_metadata::LiveComponentMetadata;
 use super::live_prop_metadata::LivePropMetadata;
+use crate::attribute::LiveComponentClass;
 use crate::attribute::live_prop::LiveProp;
-
-/// A class with `#[LiveProp]` properties: its reflection model and the
-/// attribute of each property it declares, in declaration order.
-#[derive(Debug, Clone)]
-pub struct LiveComponentClass {
-    /// What `ReflectionClass` sees.
-    pub info: ClassInfo,
-    /// `#[LiveProp]` of the properties the class declares.
-    pub live_props: Vec<(String, LiveProp)>,
-}
-
-impl LiveComponentClass {
-    /// A class without live props.
-    #[must_use]
-    pub const fn new(info: ClassInfo) -> Self {
-        Self {
-            info,
-            live_props: Vec::new(),
-        }
-    }
-
-    /// `#[LiveProp(...)]` on the property `name`.
-    #[must_use]
-    pub fn live_prop(mut self, name: &str, live_prop: LiveProp) -> Self {
-        self.live_props.push((name.to_owned(), live_prop));
-        self
-    }
-}
 
 /// The declared classes, by lowercased name.
 static CLASSES: LazyLock<Mutex<BTreeMap<String, LiveComponentClass>>> =
