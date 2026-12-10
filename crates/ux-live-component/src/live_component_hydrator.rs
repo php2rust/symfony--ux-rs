@@ -9,9 +9,13 @@
 //! `useSerializerForHydration` (no serializer is ported: the
 //! [`LiveSerializer`] a caller gives is used).
 //!
+//! `Util\TypeHelper::traverse()` (a fallback for type-info before 7.3)
+//! is type-info's own `Type::traverse()` here.
+//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/ux-live-component src/LiveComponentHydrator.php
+//! Upstream: symfony/ux-live-component src/Util/TypeHelper.php
 
 #![expect(
     clippy::disallowed_types,

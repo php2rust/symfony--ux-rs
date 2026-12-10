@@ -79,6 +79,7 @@ crates/ux-live-component/src/exception.rs	symfony/ux-live-component	src/Exceptio
 crates/ux-live-component/src/hydration.rs	symfony/ux-live-component	src/Hydration/HydrationExtensionInterface.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_collection_trait.rs	symfony/ux-live-component	src/LiveCollectionTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_component_hydrator.rs	symfony/ux-live-component	src/LiveComponentHydrator.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/live_component_hydrator.rs	symfony/ux-live-component	src/Util/TypeHelper.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_responder.rs	symfony/ux-live-component	src/LiveResponder.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_response.rs	symfony/ux-live-component	src/LiveResponse.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/metadata/live_component_metadata.rs	symfony/ux-live-component	src/Metadata/LiveComponentMetadata.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -91,8 +92,11 @@ crates/ux-live-component/src/util/dehydrated_props.rs	symfony/ux-live-component	
 crates/ux-live-component/src/util/fingerprint_calculator.rs	symfony/ux-live-component	src/Util/FingerprintCalculator.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/json_util.rs	symfony/ux-live-component	src/Util/JsonUtil.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/live_attributes_collection.rs	symfony/ux-live-component	src/Util/LiveAttributesCollection.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/util/live_component_stack.rs	symfony/ux-live-component	src/Util/LiveComponentStack.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/live_form_utility.rs	symfony/ux-live-component	src/Util/LiveFormUtility.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/util/model_binding_parser.rs	symfony/ux-live-component	src/Util/ModelBindingParser.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/util/request_props_extractor.rs	symfony/ux-live-component	src/Util/RequestPropsExtractor.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/util/twig_attribute_helper_factory.rs	symfony/ux-live-component	src/Util/TwigAttributeHelperFactory.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/as_live_component_test.rs	symfony/ux-live-component	tests/Unit/Attribute/AsLiveComponentTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/defer_live_component_subscriber_test.rs	symfony/ux-live-component	tests/Unit/EventListener/DeferLiveComponentSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/dehydrated_props_test.rs	symfony/ux-live-component	tests/Unit/Util/DehydratedPropsTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -115,6 +119,7 @@ crates/ux-live-component/tests/live_prop_test.rs	symfony/ux-live-component	tests
 crates/ux-live-component/tests/live_responder_test.rs	symfony/ux-live-component	tests/Unit/LiveResponderTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_response_test.rs	symfony/ux-live-component	tests/Unit/LiveResponseTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/model_binding_parser_test.rs	symfony/ux-live-component	tests/Unit/Util/ModelBindingParserTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/request_props_extractor_test.rs	symfony/ux-live-component	tests/Functional/Util/RequestPropsExtractorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/template_cache_warmer_test.rs	symfony/ux-live-component	tests/Unit/Twig/TemplateCacheWarmerTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-twig-component/src/anonymous_component.rs	symfony/ux-twig-component	src/AnonymousComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/attribute/as_twig_component.rs	symfony/ux-twig-component	src/Attribute/AsTwigComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4

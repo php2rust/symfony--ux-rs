@@ -55,11 +55,11 @@ src/Util/DehydratedProps.php	DehydratedProps	78	ported	crates/ux-live-component/
 src/Util/FingerprintCalculator.php	FingerprintCalculator	20	ported	crates/ux-live-component/src/util/fingerprint_calculator.rs
 src/Util/JsonUtil.php	JsonUtil	11	ported	crates/ux-live-component/src/util/json_util.rs
 src/Util/LiveAttributesCollection.php	LiveAttributesCollection	72	ported	crates/ux-live-component/src/util/live_attributes_collection.rs
-src/Util/LiveComponentStack.php	LiveComponentStack	37	pending	
+src/Util/LiveComponentStack.php	LiveComponentStack	37	ported	crates/ux-live-component/src/util/live_component_stack.rs
 src/Util/LiveControllerAttributesCreator.php	LiveControllerAttributesCreator	104	pending	
 src/Util/LiveFormUtility.php	LiveFormUtility	36	ported	crates/ux-live-component/src/util/live_form_utility.rs
 src/Util/ModelBindingParser.php	ModelBindingParser	25	ported	crates/ux-live-component/src/util/model_binding_parser.rs
-src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	pending	
-src/Util/TwigAttributeHelperFactory.php	TwigAttributeHelperFactory	11	pending	
-src/Util/TypeHelper.php	TypeHelper	24	pending	
+src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	ported	crates/ux-live-component/src/util/request_props_extractor.rs
+src/Util/TwigAttributeHelperFactory.php	TwigAttributeHelperFactory	11	ported	crates/ux-live-component/src/util/twig_attribute_helper_factory.rs
+src/Util/TypeHelper.php	TypeHelper	24	ported	crates/ux-live-component/src/live_component_hydrator.rs
 src/ValidatableComponentTrait.php	ValidatableComponentTrait	99	pending	
