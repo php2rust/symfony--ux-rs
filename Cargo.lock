@@ -2749,6 +2749,7 @@ version = "0.1.0"
 dependencies = [
  "php2rust-dom",
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-twig",
  "php2rust-twig-html-extra",
  "php2rust-value",

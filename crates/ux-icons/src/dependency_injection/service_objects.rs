@@ -2,7 +2,7 @@
 //!
 //! A container that creates its services from a class registry (a booted
 //! kernel) gets `IconFactory`, the registries, `IconRenderer`,
-//! `ChainIconFinder` and `IconCacheWarmer`. Each service is a PHP object
+//! `ChainIconFinder`, `IconCacheWarmer` and `WarmCacheCommand`. Each service is a PHP object
 //! ([`IconRegistryObject`], [`IconRendererObject`], [`IconFinderObject`],
 //! [`IconCacheWarmerObject`]) that
 //! the other services and the tests call through `PhpObject` methods or
@@ -24,14 +24,16 @@ use psr_cache::Throwable;
 use symfony_cache::CacheItem;
 use symfony_cache::php_files_adapter::{PhpFilesAdapter, PhpFilesAdapterObject};
 use symfony_cache_contracts::{CacheInterface, Callback};
+use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind, Result as DiResult};
 
+use crate::command::warm_cache_command::{CLASS as WARM_CACHE_COMMAND, WarmCacheCommand};
 use crate::exception::{Error, IconNotFoundException, icon_not_found_exception};
 use crate::finder::chain_icon_finder::ChainIconFinder;
 use crate::icon::{self, Icon};
-use crate::icon_cache_warmer::IconCacheWarmer;
+use crate::icon_cache_warmer::{IconCacheWarmer, WarmIcons};
 use crate::icon_factory::IconFactory;
 use crate::icon_finder_interface::{IconFinderInterface, IconNames};
 use crate::icon_registry_interface::IconRegistryInterface;
@@ -769,6 +771,51 @@ fn new_icon_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
     ))))
 }
 
+/// A warmer the container gives: an [`IconCacheWarmerObject`].
+pub struct ServiceWarmer(Object);
+
+impl WarmIcons for ServiceWarmer {
+    fn warm(
+        &self,
+        on_success: &mut dyn FnMut(&str, &Icon),
+        on_failure: &mut dyn FnMut(&str, &Error),
+    ) -> Result<(), Error> {
+        // the constructor checked the class
+        self.0.downcast_ref::<IconCacheWarmerObject>().map_or_else(
+            || {
+                Err(Error::Runtime(format!(
+                    "{} is not an icon cache warmer.",
+                    self.0.class()
+                )))
+            },
+            |warmer| warmer.0.warm(on_success, on_failure),
+        )
+    }
+}
+
+/// `new WarmCacheCommand($warmer)`.
+fn new_warm_cache_command(arguments: &PhpArray) -> DiResult<Value> {
+    let warmer = object_argument(
+        arguments,
+        WARM_CACHE_COMMAND,
+        0,
+        "warmer",
+        ICON_CACHE_WARMER,
+    )?;
+    if warmer.downcast_ref::<IconCacheWarmerObject>().is_none() {
+        return Err(type_error(
+            WARM_CACHE_COMMAND,
+            0,
+            "warmer",
+            ICON_CACHE_WARMER,
+            &Value::Object(warmer),
+        ));
+    }
+    let command = WarmCacheCommand::command(Box::new(ServiceWarmer(warmer)))
+        .map_err(|e| DiError::new(ErrorKind::Other(e.class().to_owned()), e.message()))?;
+    Ok(SharedCommand::new(command).to_value())
+}
+
 /// A class's Rust constructor.
 type Constructor = fn(&PhpArray) -> DiResult<Value>;
 
@@ -777,7 +824,7 @@ type Constructor = fn(&PhpArray) -> DiResult<Value>;
 /// declares how `VarExporter` exports an [`Icon`] (a cached icon).
 pub fn register_classes(registry: &mut ClassRegistry) {
     icon::register_serialization();
-    let constructors: [(&str, Constructor); 7] = [
+    let constructors: [(&str, Constructor); 8] = [
         (ICON_FACTORY, |_| {
             Ok(Value::Object(new_object(IconFactoryObject)))
         }),
@@ -787,6 +834,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         (ICON_RENDERER, new_icon_renderer),
         (CHAIN_ICON_FINDER, new_chain_icon_finder),
         (ICON_CACHE_WARMER, new_icon_cache_warmer),
+        (WARM_CACHE_COMMAND, new_warm_cache_command),
     ];
     for (class, constructor) in constructors {
         let metadata = registry

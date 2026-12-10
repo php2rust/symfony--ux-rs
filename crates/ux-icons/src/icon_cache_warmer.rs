@@ -99,3 +99,35 @@ where
         Vec::new()
     }
 }
+
+/// `IconCacheWarmer::warm()`, for a command that takes any warmer (one it
+/// owns, or a container's service).
+pub trait WarmIcons: Send + Sync {
+    /// `warm($onSuccess, $onFailure)`.
+    ///
+    /// # Errors
+    ///
+    /// What the finder or the registry throws, other than
+    /// `IconNotFoundException`.
+    fn warm(
+        &self,
+        on_success: &mut dyn FnMut(&str, &Icon),
+        on_failure: &mut dyn FnMut(&str, &Error),
+    ) -> Result<(), Error>;
+}
+
+impl<R, C, F, P> WarmIcons for IconCacheWarmer<R, C, F, P>
+where
+    R: IconRegistryInterface,
+    C: CacheInterface,
+    F: IconFinderInterface,
+    P: Borrow<CacheIconRegistry<R, C>> + Send + Sync,
+{
+    fn warm(
+        &self,
+        on_success: &mut dyn FnMut(&str, &Icon),
+        on_failure: &mut dyn FnMut(&str, &Error),
+    ) -> Result<(), Error> {
+        Self::warm(self, on_success, on_failure)
+    }
+}

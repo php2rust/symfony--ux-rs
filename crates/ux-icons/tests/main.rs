@@ -23,10 +23,12 @@ mod in_memory_icon_registry_test;
 mod integration_icon_renderer_test;
 mod kernel_recorded;
 mod local_svg_icon_registry_test;
+mod template_icon_finder_test;
 mod test_kernel;
 mod util;
 mod ux_icon_runtime_test;
 mod ux_icons_bundle_test;
+mod warm_cache_command_test;
 
 use std::path::PathBuf;
 
