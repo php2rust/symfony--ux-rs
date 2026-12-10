@@ -1,15 +1,15 @@
 # symfony/stimulus-bundle at 3a042de9aff0ce706990c8cccd70661222c06e9e: upstream file	classes	code lines	status	rust files
-config/services.php	-	48	pending	
+config/services.php	-	48	ported	crates/stimulus-bundle/src/config/services.rs
 src/AssetMapper/AutoImportLocator.php	AutoImportLocator	45	ported	crates/stimulus-bundle/src/asset_mapper/auto_import_locator.rs
 src/AssetMapper/ControllersMapGenerator.php	ControllersMapGenerator	116	ported	crates/stimulus-bundle/src/asset_mapper/controllers_map_generator.rs
 src/AssetMapper/MappedControllerAsset.php	MappedControllerAsset	11	ported	crates/stimulus-bundle/src/asset_mapper/mapped_controller_asset.rs
 src/AssetMapper/MappedControllerAutoImport.php	MappedControllerAutoImport	9	ported	crates/stimulus-bundle/src/asset_mapper/mapped_controller_auto_import.rs
 src/AssetMapper/StimulusLoaderJavaScriptCompiler.php	StimulusLoaderJavaScriptCompiler	86	ported	crates/stimulus-bundle/src/asset_mapper/stimulus_loader_java_script_compiler.rs
-src/DependencyInjection/Compiler/RemoveAssetMapperServicesCompiler.php	RemoveAssetMapperServicesCompiler	13	pending	
-src/DependencyInjection/StimulusExtension.php	StimulusExtension	72	pending	
+src/DependencyInjection/Compiler/RemoveAssetMapperServicesCompiler.php	RemoveAssetMapperServicesCompiler	13	ported	crates/stimulus-bundle/src/dependency_injection/compiler/remove_asset_mapper_services_compiler.rs
+src/DependencyInjection/StimulusExtension.php	StimulusExtension	72	ported	crates/stimulus-bundle/src/dependency_injection/stimulus_extension.rs
 src/Dto/StimulusAttributes.php	StimulusAttributes	160	ported	crates/stimulus-bundle/src/dto/stimulus_attributes.rs
 src/Helper/StimulusHelper.php	StimulusHelper	16	ported	crates/stimulus-bundle/src/helper/stimulus_helper.rs
-src/StimulusBundle.php	StimulusBundle	15	pending	
+src/StimulusBundle.php	StimulusBundle	15	ported	crates/stimulus-bundle/src/stimulus_bundle.rs
 src/Twig/StimulusTwigExtension.php	StimulusTwigExtension	61	ported	crates/stimulus-bundle/src/twig/callables.rs crates/stimulus-bundle/src/twig/stimulus_twig_extension.rs
 src/Ux/UxPackageMetadata.php	UxPackageMetadata	10	ported	crates/stimulus-bundle/src/ux/ux_package_metadata.rs
 src/Ux/UxPackageReader.php	UxPackageReader	34	ported	crates/stimulus-bundle/src/ux/ux_package_reader.rs

@@ -313,10 +313,18 @@ pub fn process(
             registry
                 .config
                 .insert(Key::from_bytes(&key_name), Value::Array(tag));
-            registry.references.retain(|(name, _)| *name != key_name);
-            registry
+            // $componentReferences[$tag['key']] = new Reference($id): a key
+            // set again keeps its place.
+            match registry
                 .references
-                .push((key_name.clone(), service.id.clone()));
+                .iter_mut()
+                .find(|(name, _)| *name == key_name)
+            {
+                Some((_, id)) => id.clone_from(&service.id),
+                None => registry
+                    .references
+                    .push((key_name.clone(), service.id.clone())),
+            }
             component_names.push(key_name.clone());
             registry
                 .class_map

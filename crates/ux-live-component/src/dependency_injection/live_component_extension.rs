@@ -17,7 +17,6 @@
     reason = "attribute configurators are shared (Arc), as the container stores them"
 )]
 
-use std::path::Path;
 use std::sync::Arc;
 
 use php_value::string::trim;
@@ -32,6 +31,7 @@ use symfony_dependency_injection::extension::{
 use symfony_dependency_injection::{
     ContainerBuilder, Error, ErrorKind, InvalidBehavior, Parameter, Reference, Result,
 };
+use symfony_finder::fs;
 use symfony_ux_twig_component::attribute::as_twig_component::Template;
 
 use crate::attribute::as_live_component::{AsLiveComponent, AsLiveComponentArgs};
@@ -47,7 +47,7 @@ pub const TEMPLATES_MAP_FILENAME: &str = "live_components_twig_templates.map";
 pub const HYDRATION_EXTENSION_TAG: &str = "live_component.hydration_extension";
 
 /// `__DIR__.'/../../assets/dist'`.
-const ASSETS_DIST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/dist");
+pub const ASSETS_DIST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/dist");
 
 const NS: &str = "Symfony\\UX\\LiveComponent\\";
 const AS_LIVE_COMPONENT: &str = "Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent";
@@ -133,7 +133,8 @@ impl LiveComponentExtension {
             "{}/Resources/config/asset_mapper.php",
             path.to_string_lossy()
         );
-        Ok(Path::new(&file).is_file())
+        // is_file(), which sees the embedded vendor:// files
+        Ok(fs::is_file(file.as_bytes()))
     }
 
     /// `load($configs, $container)`.

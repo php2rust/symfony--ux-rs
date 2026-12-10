@@ -15,6 +15,7 @@ mod auto_import_locator_test;
 mod controllers_map_generator_test;
 mod recorded_test;
 mod stimulus_attributes_test;
+mod stimulus_extension_test;
 mod stimulus_helper_test;
 mod stimulus_loader_java_script_compiler_test;
 mod stimulus_twig_extension_test;

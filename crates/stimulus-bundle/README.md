@@ -48,12 +48,11 @@ that renders the template, as the bundle's service wiring does.
 | `ControllersMapGenerator`: the enabled controllers of `controllers.json` (fetch mode, `name` overrides, autoimports) and the `*[-_]controller.[jt]s` files of the controller paths (sorted by name, `.ts` skipped beside a `.js`, lazy by a `stimulusFetch: 'lazy'` comment), with upstream's messages | `src/AssetMapper/ControllersMapGenerator.php`, `src/AssetMapper/MappedControllerAsset.php` | ControllersMapGeneratorTest (3) |
 | `AutoImportLocator`: an autoimport as a mapped asset, a file of the UX package, or a root `importmap.php` entry, with upstream's messages | `src/AssetMapper/AutoImportLocator.php`, `src/AssetMapper/MappedControllerAutoImport.php` | AutoImportLocatorTest (3) |
 | `StimulusLoaderJavaScriptCompiler`: supports the bundle's `assets/dist/controllers.js`; writes the eager imports, the lazy `import()`s (with autoimports through `Promise.all()`), `isApplicationDebug`, and the controllers as dependencies | `src/AssetMapper/StimulusLoaderJavaScriptCompiler.php` | StimulusLoaderJavaScriptCompilerTest (2) |
+| `StimulusExtension`: `load()` (`config/services.php`, the controllers map generator's `controller_paths` and `controllers_json`), `prepend()` (the bundle's `assets/dist` and the excluded patterns, with `AssetMapperBundle` or FrameworkBundle's `Resources/config/asset_mapper.php`), the `stimulus` tree; `StimulusBundle` (its path `vendor://symfony/stimulus-bundle`, `RemoveAssetMapperServicesCompiler`); `config/services.php` | `src/DependencyInjection/StimulusExtension.php`, `src/DependencyInjection/Compiler/RemoveAssetMapperServicesCompiler.php`, `src/StimulusBundle.php`, `config/services.php` | StimulusExtensionTest (3; 4 cases); ux-live-component's `kernel_recorded` (the compiled container of its test kernel equals PHP's) |
 
-Nothing outside this table is claimed. Pending:
-`src/DependencyInjection/*`, `src/StimulusBundle.php`,
-`config/services.php`, StimulusHelperTest `testIsAutowirable` and
-StimulusControllerLoaderFunctionalTest (they boot a kernel), and
-StimulusExtensionTest.
+Nothing outside this table is claimed. Pending: StimulusHelperTest
+`testIsAutowirable` and StimulusControllerLoaderFunctionalTest (they
+boot a kernel).
 
 ## Known differences from PHP
 

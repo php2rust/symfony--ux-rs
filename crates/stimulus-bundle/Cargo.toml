@@ -22,6 +22,10 @@ symfony-asset-mapper = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }
 twig = { workspace = true }
+# The bundle and its extension.
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-http-kernel = { workspace = true }
 
 [build-dependencies]
 php-value = { workspace = true }

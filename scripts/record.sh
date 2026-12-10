@@ -8,13 +8,16 @@
 #   scripts/record.sh ux-icons-commands  crates/ux-icons/tests/data/commands.json
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
 #   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
+#   scripts/record.sh live-component-kernel  crates/ux-live-component/tests/data/kernel.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
 # and writes its JSON under the crate's tests/data/. The kernel recorders
 # also need the Composer install of oracle/kernel/composer.json, made in
 # upstream/kernel-vendor/ with the composer:2 image on first use (set
-# CA_BUNDLE to a CA file for a proxy). Without Docker, set
+# CA_BUNDLE to a CA file for a proxy). The live component kernel has its
+# own install (oracle/live-kernel/composer.json in
+# upstream/live-kernel-vendor). Without Docker, set
 # ORACLE=local to run the recorders with the PHP on the PATH (the file
 # records the PHP version it was made with).
 set -euo pipefail
@@ -42,16 +45,19 @@ record() {
     echo "written to $out"
 }
 
-# The kernel recorders' Composer install (upstream/kernel-vendor).
+# The kernel recorders' Composer install (upstream/kernel-vendor, or DIR
+# from oracle/SOURCE/composer.json). Set COMPOSER_PREFER_SOURCE=1 where
+# GitHub's dist downloads need a token (git clones do not).
 kernel_install() {
-    local dir=upstream/kernel-vendor
+    local dir=${1:-upstream/kernel-vendor} source=${2:-kernel}
     [[ -f $dir/vendor/autoload.php ]] && return 0
     mkdir -p "$dir"
-    cp oracle/kernel/composer.json "$dir/composer.json"
-    local ca=()
-    [[ -f ${CA_BUNDLE:-} ]] && ca=(-v "$CA_BUNDLE:/ca.crt:ro" -e SSL_CERT_FILE=/ca.crt -e COMPOSER_CAFILE=/ca.crt)
-    ${DOCKER:-docker} run --rm -v "$root/$dir:/app" "${ca[@]}" -e HTTPS_PROXY -e https_proxy \
-        -w /app composer:2 install --no-interaction --ignore-platform-reqs >&2
+    cp "oracle/$source/composer.json" "$dir/composer.json"
+    local ca=() prefer=()
+    [[ -f ${CA_BUNDLE:-} ]] && ca=(-v "$CA_BUNDLE:/ca.crt:ro" -e SSL_CERT_FILE=/ca.crt -e GIT_SSL_CAINFO=/ca.crt -e COMPOSER_CAFILE=/ca.crt)
+    [[ -n ${COMPOSER_PREFER_SOURCE:-} ]] && prefer=(--prefer-source)
+    ${DOCKER:-docker} run --rm --network host -v "$root/$dir:/app" "${ca[@]}" -e HTTPS_PROXY -e https_proxy \
+        -w /app composer:2 install "${prefer[@]}" --no-interaction --ignore-platform-reqs >&2
 }
 
 stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.json stimulus_bundle.php; }
@@ -60,6 +66,7 @@ ux_icons_kernel() { kernel_install; record crates/ux-icons/tests/data/kernel.jso
 ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands.json ux_icons_commands.php; }
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
 live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
+live_component_kernel() { kernel_install upstream/live-kernel-vendor live-kernel; record crates/ux-live-component/tests/data/kernel.json live_component_kernel.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -70,6 +77,7 @@ case "${1:-}" in
     ux-icons-commands) ux_icons_commands ;;
     live-component-hydrator) live_component_hydrator ;;
     live-component-subscriber) live_component_subscriber ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|all" >&2; exit 2 ;;
+    live-component-kernel) live_component_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|all" >&2; exit 2 ;;
 esac
