@@ -128,6 +128,7 @@ crates/ux-live-component/tests/add_live_attributes_subscriber_test.rs	symfony/ux
 crates/ux-live-component/tests/as_live_component_test.rs	symfony/ux-live-component	tests/Unit/Attribute/AsLiveComponentTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/batch_action_controller_test.rs	symfony/ux-live-component	tests/Functional/Controller/BatchActionControllerTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/data_model_props_subscriber_test.rs	symfony/ux-live-component	tests/Integration/EventListener/DataModelPropsSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/defer_live_component_subscriber_functional_test.rs	symfony/ux-live-component	tests/Functional/EventListener/DeferLiveComponentSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/defer_live_component_subscriber_test.rs	symfony/ux-live-component	tests/Unit/EventListener/DeferLiveComponentSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/dehydrated_props_test.rs	symfony/ux-live-component	tests/Unit/Util/DehydratedPropsTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/deterministic_twig_id_calculator_test.rs	symfony/ux-live-component	tests/Integration/Twig/DeterministicTwigIdCalculatorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -135,6 +136,7 @@ crates/ux-live-component/tests/fingerprint_calculator_test.rs	symfony/ux-live-co
 crates/ux-live-component/tests/fingerprint_calculator_test.rs	symfony/ux-live-component	tests/Integration/Util/FingerprintCalculatorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/hydrator_integration_test.rs	symfony/ux-live-component	tests/Integration/LiveComponentHydratorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/interacts_with_live_components_test.rs	symfony/ux-live-component	tests/Functional/Test/InteractsWithLiveComponentsTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/intercept_child_component_render_subscriber_functional_test.rs	symfony/ux-live-component	tests/Functional/EventListener/InterceptChildComponentRenderSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/kernel_controllers.rs	symfony/ux-live-component	tests/Fixtures/Kernel.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/kernel_recorded.rs	symfony/ux-live-component	tests/Fixtures/Kernel.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_attributes_collection_test.rs	symfony/ux-live-component	tests/Unit/Util/LiveAttributesCollectionTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -155,6 +157,7 @@ crates/ux-live-component/tests/live_prop_metadata_test.rs	symfony/ux-live-compon
 crates/ux-live-component/tests/live_prop_test.rs	symfony/ux-live-component	tests/Unit/Attribute/LivePropTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_responder_functional_test.rs	symfony/ux-live-component	tests/Functional/LiveResponderTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_responder_test.rs	symfony/ux-live-component	tests/Unit/LiveResponderTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/live_response_remove_test.rs	symfony/ux-live-component	tests/Functional/LiveResponseRemoveTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_response_test.rs	symfony/ux-live-component	tests/Unit/LiveResponseTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/model_binding_parser_test.rs	symfony/ux-live-component	tests/Unit/Util/ModelBindingParserTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/request_props_extractor_test.rs	symfony/ux-live-component	tests/Functional/Util/RequestPropsExtractorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
