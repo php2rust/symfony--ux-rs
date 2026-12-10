@@ -183,3 +183,10 @@ debug = "line-tables-only"
 [profile.test]
 debug = "line-tables-only"
 
+
+[patch."https://github.com/php2rust/compatibility-tools"]
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
+php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "69f64a930d9f5b473893ce6e0006012a23f39c55" }
