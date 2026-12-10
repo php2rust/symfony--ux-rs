@@ -2964,6 +2964,7 @@ dependencies = [
  "hmac",
  "php2rust-date",
  "php2rust-regex",
+ "php2rust-symfony-console",
  "php2rust-twig",
  "php2rust-value",
  "psr-cache",

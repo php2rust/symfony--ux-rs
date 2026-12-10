@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod attribute;
+pub mod command;
 pub mod component_tools_trait;
 pub mod config;
 pub mod controller;

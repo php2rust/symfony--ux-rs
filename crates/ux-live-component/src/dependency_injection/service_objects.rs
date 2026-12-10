@@ -39,6 +39,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_console::ConsoleError;
+use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -73,6 +75,9 @@ use twig::extension::Extension;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
+use crate::command::live_component_debug_command::{
+    self, LiveComponentDebugCommand, MetadataFactoryClosure,
+};
 use crate::controller::batch_action_controller::{self, BatchActionControllerObject};
 use crate::event_listener::add_live_attributes_subscriber::AddLiveAttributesSubscriber;
 use crate::event_listener::data_model_props_subscriber::DataModelPropsSubscriber;
@@ -887,6 +892,33 @@ fn new_template_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
     Ok(Value::Object(Arc::new(TemplateCacheWarmerObject(warmer))))
 }
 
+/// `new LiveComponentDebugCommand($metadataFactory, $liveComponentList)`.
+fn new_debug_command(arguments: &PhpArray) -> DiResult<Value> {
+    let factory = argument(arguments, 0);
+    let live_component_list = match argument(arguments, 1) {
+        Value::Array(list) => list,
+        other => {
+            return Err(di_error(&Error::exception(
+                "TypeError",
+                format!(
+                    "{}::__construct(): Argument #2 ($liveComponentList) must be of type array, {} given",
+                    live_component_debug_command::CLASS,
+                    other.debug_type()
+                ),
+            )));
+        }
+    };
+    let closure: MetadataFactoryClosure = Arc::new(move || {
+        metadata_factory_of(&factory).map_err(|e| ConsoleError::Other {
+            class: e.class().to_owned(),
+            message: e.to_string(),
+        })
+    });
+    let command = LiveComponentDebugCommand::command(closure, &live_component_list)
+        .map_err(|e| DiError::new(ErrorKind::Other(e.class().to_owned()), e.message()))?;
+    Ok(SharedCommand::new(command).to_value())
+}
+
 /// A subscriber as the container's service.
 fn subscriber(subscriber: Arc<dyn EventSubscriber>) -> Value {
     CallableObject::subscriber(subscriber).into_value()
@@ -984,6 +1016,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(extension)
         }))
     });
+    add(
+        registry,
+        live_component_debug_command::CLASS,
+        new_debug_command,
+    );
     add(registry, batch_action_controller::CLASS, |arguments| {
         let kernel = argument(arguments, 0);
         BatchActionControllerObject::value(&kernel).ok_or_else(|| {

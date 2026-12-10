@@ -8,7 +8,7 @@ src/Attribute/LiveProp.php	LiveProp	151	ported	crates/ux-live-component/src/attr
 src/Attribute/PostHydrate.php	PostHydrate	8	ported	crates/ux-live-component/src/attribute/post_hydrate.rs
 src/Attribute/PreDehydrate.php	PreDehydrate	8	ported	crates/ux-live-component/src/attribute/pre_dehydrate.rs
 src/Attribute/PreReRender.php	PreReRender	8	ported	crates/ux-live-component/src/attribute/pre_re_render.rs
-src/Command/LiveComponentDebugCommand.php	LiveComponentDebugCommand	199	pending	
+src/Command/LiveComponentDebugCommand.php	LiveComponentDebugCommand	199	ported	crates/ux-live-component/src/command/live_component_debug_command.rs
 src/Component/ComponentValidationErrors.php	ComponentValidationErrors	41	pending	
 src/ComponentToolsTrait.php	ComponentToolsTrait	27	ported	crates/ux-live-component/src/component_tools_trait.rs
 src/ComponentValidator.php	ComponentValidator	47	pending	
