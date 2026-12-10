@@ -1,0 +1,7 @@
+{
+  "templates": [
+    [null, "<twig:ux:icon name=\"flowbite:close-outline\" />"],
+    [null, "<twig:ux:icon name=\"flowbite:x-outline\" />"],
+    [null, "{{ ux_icon('sub_dir:check') }}"]
+  ]
+}

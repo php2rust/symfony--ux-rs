@@ -3,4 +3,5 @@
 //! Upstream: none
 
 pub mod compiler;
+pub mod service_objects;
 pub mod twig_component_extension;

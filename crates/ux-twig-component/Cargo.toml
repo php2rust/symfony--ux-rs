@@ -20,7 +20,7 @@ symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
 symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
-symfony-event-dispatcher = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
 symfony-finder = { workspace = true }
 # RenderedComponent::crawler().
 symfony-dom-crawler = { workspace = true }
@@ -31,7 +31,8 @@ symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-var-dumper = { workspace = true }
 symfony-event-dispatcher-contracts = { workspace = true }
-symfony-property-access = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 twig = { workspace = true }
 twig-html-extra = { workspace = true }

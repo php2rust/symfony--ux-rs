@@ -52,4 +52,5 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         );
     }
     cache_warmer::twig_component_cache_warmer::register_classes(registry);
+    dependency_injection::service_objects::register_classes(registry);
 }

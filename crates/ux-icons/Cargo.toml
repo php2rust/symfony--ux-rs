@@ -12,6 +12,9 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+twig-component = ["dep:symfony-ux-twig-component"]
+
 [dependencies]
 php-dom = { workspace = true }
 php-pcre = { workspace = true }
@@ -29,7 +32,15 @@ symfony-http-client = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-var-exporter = { workspace = true }
 twig = { workspace = true }
+symfony-twig-bridge = { workspace = true }
+# `UXIconComponent` for ux-twig-component's `ComponentProperties` (feature
+# `twig-component`).
+symfony-ux-twig-component = { path = "../ux-twig-component", optional = true }
 twig-html-extra = { workspace = true }
+
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
@@ -41,7 +52,9 @@ symfony-framework-bundle = { workspace = true }
 symfony-property-info = { workspace = true, features = ["dependency-injection"] }
 symfony-mime = { workspace = true, features = ["dependency-injection"] }
 symfony-twig-bundle = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
+symfony-ux-icons = { path = ".", features = ["twig-component"] }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true, features = ["vectors"] }
 rstest = { workspace = true }
