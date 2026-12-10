@@ -35,6 +35,7 @@ mod live_component_debug_command_test;
 mod live_component_extension_asset_mapper_test;
 mod live_component_extension_test;
 mod live_component_extension_twig_test;
+mod live_component_hydrator_kernel_test;
 mod live_component_hydrator_test;
 mod live_component_metadata_factory_test;
 mod live_component_metadata_test;
