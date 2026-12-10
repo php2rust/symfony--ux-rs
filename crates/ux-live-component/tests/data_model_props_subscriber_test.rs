@@ -6,14 +6,12 @@
 //! Upstream: symfony/ux-live-component tests/Integration/EventListener/DataModelPropsSubscriberTest.php
 
 use php_value::{PhpArray, Value};
-use symfony_cache::{NullAdapter, PhpArrayAdapter};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_twig_bridge::service::EnvironmentObject;
-use symfony_ux_live_component::dependency_injection::live_component_extension::TEMPLATES_MAP_FILENAME;
 use symfony_ux_twig_component::component_renderer_interface::ComponentRendererInterface;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_renderer_of;
 
-use crate::test_kernel::{kernel_test_case, one_at_a_time};
+use crate::test_kernel::{add_template_map, kernel_test_case, one_at_a_time};
 
 const CLASS: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Integration\\EventListener\\DataModelPropsSubscriberTest";
@@ -34,15 +32,7 @@ fn create_and_render(name: &str, props: PhpArray, template_map: Option<(&str, &s
     let html = test
         .with_test_container(|container| {
             if let Some((obscured_name, template_name)) = template_map {
-                let cache_dir = container.get_parameter("kernel.cache_dir")?;
-                let file = format!("{}/{TEMPLATES_MAP_FILENAME}", text(&cache_dir));
-                let mut map = PhpArray::new();
-                map.insert(obscured_name, Value::from(template_name));
-                let mut values = PhpArray::new();
-                values.insert("map", Value::Array(map));
-                PhpArrayAdapter::create(file.as_str(), NullAdapter::new())
-                    .warm_up(&values)
-                    .expect("template map");
+                add_template_map(container, obscured_name, template_name)?;
             }
             let renderer = container
                 .get(
@@ -107,10 +97,4 @@ fn testDataModelPropsAreAvailableInEmbeddedComponents() {
         html.contains("<input data-model=\"content\" value=\"default content on mount\" />"),
         "{html}"
     );
-}
-
-fn text(value: &Value) -> String {
-    value
-        .to_php_string()
-        .map_or_default(|s| s.to_string_lossy().into_owned())
 }

@@ -21,9 +21,11 @@ use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once};
 use std::{env, fs, iter, process};
 
-use php_value::{Key, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
-use symfony_cache::dependency_injection as cache_dependency_injection;
+use symfony_cache::{
+    NullAdapter, PhpArrayAdapter, dependency_injection as cache_dependency_injection,
+};
 use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::loader::loader_object::LoaderObject;
@@ -49,11 +51,11 @@ use symfony_finder::fs::realpath;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::resources::config::php_files as framework_php_files;
 use symfony_framework_bundle::test::{
-    KernelTestCase, KernelTestCaseHooks, TestKernel as BootedKernel,
+    KernelTestCase, KernelTestCaseHooks, TestContainer, TestKernel as BootedKernel,
 };
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services, routing,
-    secrets, test,
+    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
+    request_services, routing, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::Kernel;
@@ -70,14 +72,15 @@ use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
 use symfony_twig_bridge::service::{ExtensionObject, register_templates};
 use symfony_twig_bundle::TwigBundle;
 use symfony_ux_live_component::config as live_config;
+use symfony_ux_live_component::dependency_injection::live_component_extension::TEMPLATES_MAP_FILENAME;
 use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use twig::extension::Extension;
 
 use crate::generated::fixtures;
-use crate::kernel_components;
 use crate::testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension;
+use crate::{kernel_components, kernel_services};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -208,6 +211,7 @@ pub fn classes() -> ClassRegistry {
     services_resetter(&mut registry);
     // The services of the `twig` service and of the components it renders.
     routing::register_classes(&mut registry);
+    request_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
     file_locator::register_classes(&mut registry);
@@ -221,6 +225,7 @@ pub fn classes() -> ClassRegistry {
     import_map_extension(&mut registry);
     kernel_components::register(&mut registry);
     routing_php_file_loader(&mut registry);
+    kernel_services::register(&mut registry);
     registry
 }
 
@@ -579,7 +584,7 @@ impl MicroKernelSubclass for TestKernel {
 
 /// `new Kernel($environment, $debug)`, after [`install()`] and
 /// [`project_dir()`].
-pub fn kernel(environment: &str, debug: bool) -> Result<BootedKernel> {
+fn kernel(environment: &str, debug: bool, globals: Arc<Mutex<Globals>>) -> Result<BootedKernel> {
     install();
     project_dir();
     register_kernel_templates();
@@ -589,14 +594,14 @@ pub fn kernel(environment: &str, debug: bool) -> Result<BootedKernel> {
         Kernel::wrap(MicroKernel::new(TestKernel {
             classes: Arc::new(classes()),
         })),
-        Arc::new(Mutex::new(Globals::new())),
+        globals,
     )?;
     Ok(kernel)
 }
 
 /// A test class that extends `KernelTestCase`, with `KERNEL_CLASS` set
 /// to `Kernel` (upstream's phpunit.xml.dist).
-pub struct Hooks(pub &'static str);
+pub struct Hooks(pub &'static str, Arc<Mutex<Globals>>);
 
 impl KernelTestCaseHooks for Hooks {
     fn class(&self) -> &str {
@@ -613,13 +618,14 @@ impl KernelTestCaseHooks for Hooks {
         environment: &str,
         debug: bool,
     ) -> Option<Result<BootedKernel>> {
-        (class == KERNEL_CLASS).then(|| kernel(environment, debug))
+        (class == KERNEL_CLASS).then(|| kernel(environment, debug, Arc::clone(&self.1)))
     }
 }
 
 /// The `KernelTestCase` of the test class `class`.
 pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
-    KernelTestCase::with_globals(Hooks(class), Arc::new(Mutex::new(Globals::new())))
+    let globals = Arc::new(Mutex::new(Globals::new()));
+    KernelTestCase::with_globals(Hooks(class, Arc::clone(&globals)), globals)
 }
 
 /// One booted kernel at a time: the kernels share [`PHP_PROJECT_DIR`]
@@ -629,4 +635,27 @@ pub fn one_at_a_time() -> MutexGuard<'static, ()> {
     // a test that failed holding the lock leaves nothing to undo
     LOCK.clear_poison();
     LOCK.lock().expect("one kernel at a time")
+}
+
+/// `LiveComponentTestHelper::addTemplateMap($obscuredName,
+/// $templateName)`: the template map file of the booted kernel.
+///
+/// # Errors
+///
+/// When the container has no `kernel.cache_dir`.
+pub fn add_template_map(
+    container: &TestContainer,
+    obscured_name: &str,
+    template_name: &str,
+) -> Result<()> {
+    let cache_dir = text(&container.get_parameter("kernel.cache_dir")?);
+    let file = format!("{cache_dir}/{TEMPLATES_MAP_FILENAME}");
+    let mut map = PhpArray::new();
+    map.insert(obscured_name, Value::from(template_name));
+    let mut values = PhpArray::new();
+    values.insert("map", Value::Array(map));
+    PhpArrayAdapter::create(file.as_str(), NullAdapter::new())
+        .warm_up(&values)
+        .expect("template map");
+    Ok(())
 }

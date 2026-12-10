@@ -1,5 +1,5 @@
 {
-    "description": "The Composer install of oracle/recorders/live_component_kernel.php (scripts/record.sh installs it in upstream/live-kernel-vendor): what symfony/ux-live-component's tests/Fixtures/Kernel.php runs on, as `composer install` in symfony/ux-live-component gives it: its require in require and, in require-dev, the part of its require-dev that the reduced kernel uses (the packages the Rust ports have; Doctrine, Security, Foundry, form, validator, serializer, uid, expression-language, options-resolver and phpunit are left out), so that Composer\\InstalledVersions and FrameworkBundle's willBeAvailable() see dev-only packages as they do there. The other symfony/* packages are pinned in require-dev at the versions of oracle/kernel/composer.json. The recorder loads symfony/ux-live-component from upstream/.",
+    "description": "The Composer install of oracle/recorders/live_component_kernel.php (scripts/record.sh installs it in upstream/live-kernel-vendor): what symfony/ux-live-component's tests/Fixtures/Kernel.php runs on, as `composer install` in symfony/ux-live-component gives it: its require in require and, in require-dev, the part of its require-dev that the reduced kernel uses (the packages the Rust ports have; Doctrine, Security, Foundry, form, validator, serializer, uid, expression-language, options-resolver and phpunit are left out), the BrowserKit, DomCrawler and CssSelector packages that zenstruck/browser (upstream's functional test browser) installs, at the versions symfony-rs ports, so that FrameworkBundle defines `test.client` as it does there, so that Composer\\InstalledVersions and FrameworkBundle's willBeAvailable() see dev-only packages as they do there. The other symfony/* packages are pinned in require-dev at the versions of oracle/kernel/composer.json. The recorder loads symfony/ux-live-component from upstream/.",
     "require": {
         "symfony/deprecation-contracts": "3.7.1",
         "symfony/property-access": "8.1.10",
@@ -35,7 +35,10 @@
         "symfony/twig-bridge": "8.1.10",
         "symfony/var-dumper": "8.1.10",
         "symfony/var-exporter": "8.1.10",
-        "psr/log": "3.0.2"
+        "psr/log": "3.0.2",
+        "symfony/browser-kit": "8.1.9",
+        "symfony/css-selector": "8.1.6",
+        "symfony/dom-crawler": "8.1.5"
     },
     "config": {
         "allow-plugins": false,

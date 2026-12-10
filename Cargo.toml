@@ -52,6 +52,7 @@ symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs",
 symfony-routing = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }
 symfony-framework-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }
 symfony-dom-crawler = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }
+symfony-browser-kit = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }
 symfony-console = { package = "php2rust-symfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }
 # FrameworkBundle test kernels (ux-icons tests/Fixtures/TestKernel.php).
 symfony-twig-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b9f0cfe50e249497460059bca2532c365fc89706" }

@@ -56,15 +56,18 @@ use symfony_property_info::{
     PropertyInitializableExtractor, PropertyListExtractor, PropertyTypeExtractor,
 };
 use symfony_stimulus_bundle::dependency_injection::service_objects::stimulus_helper_of;
-use symfony_twig_bridge::service::{ExtensionObject, RuntimeObject};
+use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
 use symfony_twig_bundle::bridge_services::ServiceUrlGenerator;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_type_info::{Exception as TypeException, Type};
+use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_factory::ComponentFactory;
+use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::component_stack::ComponentStack;
 use symfony_ux_twig_component::dependency_injection::service_objects::{
-    component_factory_of, component_stack_of,
+    component_factory_of, component_renderer_of, component_renderer_twig_of, component_stack_of,
 };
+use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
 use twig::Error;
 use twig::extension::Extension;
 use twig::runtime::escaper::EscaperRuntime;
@@ -74,11 +77,17 @@ use crate::event_listener::add_live_attributes_subscriber::AddLiveAttributesSubs
 use crate::event_listener::data_model_props_subscriber::DataModelPropsSubscriber;
 use crate::event_listener::defer_live_component_subscriber::DeferLiveComponentSubscriber;
 use crate::event_listener::intercept_child_component_render_subscriber::InterceptChildComponentRenderSubscriber;
+use crate::event_listener::live_component_subscriber::{
+    self, LiveComponentContainer, LiveComponentSubscriber,
+};
+use crate::event_listener::live_url_subscriber::{self, LiveUrlSubscriber};
 use crate::event_listener::request_initialize_subscriber::RequestInitializeSubscriber;
 use crate::event_listener::reset_deterministic_id_subscriber::ResetDeterministicIdSubscriber;
 use crate::live_component_hydrator::LiveComponentHydrator;
 use crate::live_responder::LiveResponder;
-use crate::metadata::live_component_metadata_factory::LiveComponentMetadataFactory;
+use crate::metadata::live_component_metadata_factory::{
+    Error as MetadataError, LiveComponentMetadataFactory,
+};
 use crate::service_locator::LiveServiceLocator;
 use crate::twig::deterministic_twig_id_calculator::DeterministicTwigIdCalculator;
 use crate::twig::live_component_extension::{EXTENSION, LiveComponentExtension};
@@ -118,6 +127,10 @@ pub const LIVE_RESPONDER: &str = "Symfony\\UX\\LiveComponent\\LiveResponder";
 pub const LIVE_COMPONENT_STACK: &str = "Symfony\\UX\\LiveComponent\\Util\\LiveComponentStack";
 /// `Symfony\UX\TwigComponent\ComponentFactory`, a key of the locators.
 const COMPONENT_FACTORY: &str = "Symfony\\UX\\TwigComponent\\ComponentFactory";
+/// `RouterInterface::class`.
+const ROUTER_INTERFACE: &str = "Symfony\\Component\\Routing\\RouterInterface";
+/// `ComponentRenderer::class`.
+const COMPONENT_RENDERER: &str = "Symfony\\UX\\TwigComponent\\ComponentRenderer";
 
 /// The event subscribers of the bundle.
 const DATA_MODEL_PROPS_SUBSCRIBER: &str =
@@ -728,6 +741,62 @@ impl LiveServiceLocator for Locator {
     fn request_props_extractor(&self) -> Result<Rc<RequestPropsExtractor>, Error> {
         request_props_extractor_of(&locator_get(&self.0, REQUEST_PROPS_EXTRACTOR)?)
     }
+
+    fn router(&self) -> Result<Value, Error> {
+        locator_get(&self.0, ROUTER_INTERFACE)
+    }
+}
+
+/// A Twig error as the PHP exception it is.
+fn twig_thrown(error: &Error) -> Thrown {
+    Thrown::new(error.class(), PhpString::from(error.message()), 0)
+}
+
+/// `LiveComponentSubscriber`'s service locator.
+impl LiveComponentContainer for Locator {
+    fn metadata_for(&self, name: &str) -> Result<ComponentMetadata, Thrown> {
+        let factory = locator_get(&self.0, COMPONENT_FACTORY)
+            .and_then(|f| component_factory_of(&f))
+            .map_err(|e| twig_thrown(&e))?;
+        factory
+            .metadata_for(name.as_bytes())
+            .map_err(|e| twig_thrown(&e))
+    }
+
+    fn get(&self, name: &str) -> Result<php_value::Object, Thrown> {
+        let factory = locator_get(&self.0, COMPONENT_FACTORY)
+            .and_then(|f| component_factory_of(&f))
+            .map_err(|e| twig_thrown(&e))?;
+        factory.get(name.as_bytes()).map_err(|e| twig_thrown(&e))
+    }
+
+    fn render(&self, mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown> {
+        let service = locator_get(&self.0, COMPONENT_RENDERER).map_err(|e| twig_thrown(&e))?;
+        let renderer = component_renderer_of(&service).map_err(|e| twig_thrown(&e))?;
+        let twig = component_renderer_twig_of(&service).map_err(|e| twig_thrown(&e))?;
+        let environment = EnvironmentObject::of(&twig)
+            .ok_or_else(|| twig_thrown(&type_error("Twig\\Environment", &twig)))?;
+        environment
+            .with_environment(|env| renderer.render(env, mounted))
+            .map_err(|e| twig_thrown(&e))
+    }
+
+    fn hydrate(
+        &self,
+        component: &php_value::Object,
+        props: PhpArray,
+        updated: &PhpArray,
+        name: &str,
+        props_from_parent: PhpArray,
+    ) -> Result<ComponentAttributes, Thrown> {
+        let factory = LiveServiceLocator::metadata_factory(self).map_err(|e| twig_thrown(&e))?;
+        let metadata = factory.get_metadata(name.as_bytes()).map_err(|e| match e {
+            MetadataError::Twig(e) => twig_thrown(&e),
+            MetadataError::Thrown(thrown) => thrown,
+        })?;
+        let hydrator = LiveServiceLocator::hydrator(self).map_err(|e| twig_thrown(&e))?;
+        hydrator.hydrate(component, props, updated, &metadata, props_from_parent)
+    }
 }
 
 /// The services `RequestInitializeSubscriber`'s constructor takes.
@@ -957,6 +1026,18 @@ fn register_subscribers(registry: &mut ClassRegistry) {
             }),
             Box::new(accessor),
         ))))
+    });
+    add(registry, live_component_subscriber::CLASS, |arguments| {
+        let test_mode = argument(arguments, 1).is_truthy();
+        Ok(subscriber(Arc::new(LiveComponentSubscriber::new(
+            Arc::new(Locator(argument(arguments, 0))),
+            test_mode,
+        ))))
+    });
+    add(registry, live_url_subscriber::CLASS, |arguments| {
+        Ok(subscriber(Arc::new(LiveUrlSubscriber::new(Arc::new(
+            Locator(argument(arguments, 0)),
+        )))))
     });
     add(registry, DEFER_SUBSCRIBER, |_| {
         Ok(subscriber(Arc::new(DeferLiveComponentSubscriber::new())))

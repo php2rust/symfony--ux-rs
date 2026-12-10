@@ -9,7 +9,9 @@
     reason = "test code; test names are PHPUnit's"
 )]
 
+mod add_live_attributes_subscriber_test;
 mod as_live_component_test;
+mod browser;
 mod data_model_props_subscriber_test;
 mod defer_live_component_subscriber_test;
 mod dehydrated_props_test;
@@ -18,7 +20,9 @@ mod fingerprint_calculator_test;
 mod fixture_components;
 mod hydrator_integration_test;
 mod kernel_components;
+mod kernel_controllers;
 mod kernel_recorded;
+mod kernel_services;
 mod live_attributes_collection_test;
 mod live_collection_trait_test;
 mod live_component_configuration_test;

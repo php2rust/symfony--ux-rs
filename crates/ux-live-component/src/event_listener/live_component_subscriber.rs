@@ -31,7 +31,7 @@ use php_value::object::Closure;
 use php_value::stream::{self as php_stream, Resource};
 use php_value::{Handle, Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::{
-    Callable, EventDispatcherInterface, EventObject, Subscription, UndefinedMethod,
+    Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
 use symfony_http_foundation::exception::{Class as FoundationClass, Error as FoundationError};
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
@@ -986,6 +986,12 @@ fn rawurlencode(string: &str) -> String {
         }
     }
     encoded
+}
+
+impl EventSubscriber for LiveComponentSubscriber {
+    fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
+        Self::get_subscribed_events()
+    }
 }
 
 impl Callable for LiveComponentSubscriber {
