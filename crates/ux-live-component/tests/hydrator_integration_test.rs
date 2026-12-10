@@ -18,15 +18,17 @@
 
 use std::rc::Rc;
 
+use php_date::object::DateTime;
+use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::json::decode_assoc;
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
-use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_property_access::PropertyAccess;
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_ux_live_component::attribute::LiveComponentClass;
-use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs};
+use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::exception::{is_bad_request, is_hydration_exception};
 use symfony_ux_live_component::live_component_hydrator::{
     CHECKSUM_SLOT_PROPS_FROM_PARENT, LiveComponentHydrator,
@@ -496,5 +498,66 @@ fn hydrate_recorded_nested_props(services: Services) {
     assert_eq!(
         recorded("nested").get(&"data".into()).cloned(),
         Some(FixtureClass::get(&component, "data"))
+    );
+}
+
+/// A class with a writable `\DateTime $createdAt` with `format`, set to
+/// now by its constructor. (`testPassingArrayToWritablePropForHydrationIsNotAllowed`
+/// stays pending: its prop has no format, and php-date's
+/// `createFromFormat()` does not read the `P` of `DATE_RFC3339`.)
+fn created_at_class(name: &str, format: &str) -> FixtureClass {
+    class_with(
+        name,
+        vec![(
+            "createdAt",
+            "DateTime",
+            DateTime::object(DateTimeImmutable::now()),
+            live_prop(LivePropArgs {
+                writable: Writable::Bool(true),
+                format: Some(format.to_owned()),
+                ..LivePropArgs::default()
+            }),
+        )],
+    )
+}
+
+#[rstest]
+fn testHydrationWithInvalidDate(services: Services) {
+    let class = created_at_class("class@anonymous/HydrationWithInvalidDate", "Y. m. d.");
+    // mountWith()
+    let component = class.create();
+    let zone = DateTimeZone::new("America/New_York").unwrap();
+    let created_at = DateTimeImmutable::new("2023-03-05 9:23", Some(&zone)).unwrap();
+    component
+        .property_store()
+        .unwrap()
+        .set("createdAt", DateTime::object(created_at));
+    let metadata = services.live_metadata("__testing", &class);
+
+    let dehydrated_props = services.dehydrate(&component, PhpArray::new(), &metadata);
+
+    // assertDehydratesTo()
+    assert_eq!(
+        Some(&Value::from("2023. 03. 05.")),
+        dehydrated_props.get(&Key::from("createdAt"))
+    );
+
+    // userUpdatesProps(): hydrates a new component
+    let error = hydrate_component(
+        &services,
+        &class.create(),
+        &metadata,
+        dehydrated_props,
+        &php_array! { "createdAt" => "0" },
+    )
+    .map(|_| ())
+    .expect_err("BadRequestHttpException");
+    assert_eq!(
+        "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+        error.class
+    );
+    assert_eq!(
+        "The model path \"createdAt\" was sent invalid date data \"0\" or in an invalid format. Make sure it's a valid date and it matches the expected format \"Y. m. d.\".",
+        error.message.to_string_lossy()
     );
 }

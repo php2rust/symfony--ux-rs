@@ -34,6 +34,8 @@ symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # LiveComponentMetadataFactory (PropertyTypeExtractor); the services
 # that the container gives it.
 symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+# LiveComponentHydrator: hydrating dates.
+php-date = { workspace = true }
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 # debug:live-component.
