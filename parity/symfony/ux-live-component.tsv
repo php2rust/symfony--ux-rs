@@ -207,8 +207,8 @@ tests/Unit/Form/Type/LiveCollectionTypeTest.php	LiveCollectionTypeTest::testAddB
 tests/Unit/Form/Type/LiveCollectionTypeTest.php	LiveCollectionTypeTest::testAddButtonPrototypeDefaultBlockPrefixes	pending	
 tests/Unit/Form/Type/LiveCollectionTypeTest.php	LiveCollectionTypeTest::testDeleteButtonPrototypeBlockPrefixesWithCustomBlockPrefix	pending	
 tests/Unit/Form/Type/LiveCollectionTypeTest.php	LiveCollectionTypeTest::testDeleteButtonPrototypeDefaultBlockPrefixes	pending	
-tests/Unit/LiveCollectionTraitTest.php	LiveCollectionTraitTest::testAddCollectionItem	pending	
-tests/Unit/LiveCollectionTraitTest.php	LiveCollectionTraitTest::testRemoveCollectionItem	pending	
+tests/Unit/LiveCollectionTraitTest.php	LiveCollectionTraitTest::testAddCollectionItem	ported	crates/ux-live-component/tests/live_collection_trait_test.rs::testAddCollectionItem
+tests/Unit/LiveCollectionTraitTest.php	LiveCollectionTraitTest::testRemoveCollectionItem	ported	crates/ux-live-component/tests/live_collection_trait_test.rs::testRemoveCollectionItem
 tests/Unit/LiveComponentHydratorTest.php	LiveComponentHydratorTest::testConstructWithEmptySecret	pending	
 tests/Unit/LiveComponentHydratorTest.php	LiveComponentHydratorTest::testItCanHydrateWithNullValues	pending	
 tests/Unit/LiveResponderTest.php	LiveResponderTest::testDispatchBrowserEvent	ported	crates/ux-live-component/tests/live_responder_test.rs::testDispatchBrowserEvent
@@ -253,7 +253,7 @@ tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testGetNestedPathsF
 tests/Unit/Util/DehydratedPropsTest.php	DehydratedPropsTest::testRemovePropValue	ported	crates/ux-live-component/tests/dehydrated_props_test.rs::testRemovePropValue
 tests/Unit/Util/FingerprintCalculatorTest.php	FingerprintCalculatorTest::testConstructWithEmptySecret	ported	crates/ux-live-component/tests/fingerprint_calculator_test.rs::testConstructWithEmptySecret
 tests/Unit/Util/LiveAttributesCollectionTest.php	LiveAttributesCollectionTest::testToArray	ported	crates/ux-live-component/tests/live_attributes_collection_test.rs::testToArray
-tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testDoesFormContainAnyErrors	pending	
-tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testRemovePathsNotInData	pending	
+tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testDoesFormContainAnyErrors	ported	crates/ux-live-component/tests/live_form_utility_test.rs::testDoesFormContainAnyErrors
+tests/Unit/Util/LiveFormUtilityTest.php	LiveFormUtilityTest::testRemovePathsNotInData	ported	crates/ux-live-component/tests/live_form_utility_test.rs::testRemovePathsNotInData
 tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseAllValidStrings	ported	crates/ux-live-component/tests/model_binding_parser_test.rs::testParseAllValidStrings
 tests/Unit/Util/ModelBindingParserTest.php	ModelBindingParserTest::testParseThrowsExceptionWithMultipleColons	ported	crates/ux-live-component/tests/model_binding_parser_test.rs::testParseThrowsExceptionWithMultipleColons

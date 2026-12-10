@@ -20,6 +20,9 @@ symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
+# LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
+symfony-form = { workspace = true }
+symfony-property-access = { workspace = true }
 # LivePropMetadata's type.
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
