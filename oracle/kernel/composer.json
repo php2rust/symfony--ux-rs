@@ -1,0 +1,46 @@
+{
+    "description": "The kernel recorders' Composer install (scripts/record.sh installs it in upstream/kernel-vendor): what symfony/ux-icons' tests/Fixtures/TestKernel.php runs on, as `composer install` in symfony/ux-icons gives it: its require in require and its require-dev (without phpunit/phpunit and zenstruck/console-test) in require-dev, so that Composer\\InstalledVersions tells dev-only packages apart as it does there. Each package that the Rust ports pin is at that version: symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0 (twigphp--Twig-rs), symfony/ux-twig-component v3.6.0 (parity/packages.tsv); twig/html-extra's split repository has no v3.30.0, so it is v3.31.1. The recorders load symfony/ux-icons from upstream/.",
+    "require": {
+        "symfony/cache": "8.1.10",
+        "symfony/cache-contracts": "3.7.1",
+        "symfony/config": "8.1.10",
+        "symfony/dependency-injection": "8.1.10",
+        "symfony/deprecation-contracts": "3.7.1",
+        "symfony/error-handler": "8.1.10",
+        "symfony/event-dispatcher": "8.1.5",
+        "symfony/event-dispatcher-contracts": "3.7.1",
+        "symfony/filesystem": "8.1.9",
+        "symfony/finder": "8.1.10",
+        "symfony/framework-bundle": "8.1.10",
+        "symfony/http-foundation": "8.1.11",
+        "symfony/http-kernel": "8.1.11",
+        "symfony/mime": "8.1.10",
+        "symfony/routing": "8.1.11",
+        "symfony/service-contracts": "3.7.3",
+        "symfony/translation-contracts": "3.7.1",
+        "symfony/twig-bridge": "8.1.10",
+        "symfony/twig-bundle": "8.1.9",
+        "symfony/var-dumper": "8.1.10",
+        "symfony/var-exporter": "8.1.10",
+        "twig/html-extra": "3.31.1",
+        "twig/twig": "3.30.0"
+    },
+    "require-dev": {
+        "symfony/asset-mapper": "8.1.9",
+        "symfony/console": "8.1.9",
+        "symfony/http-client": "8.1.9",
+        "symfony/http-client-contracts": "3.7.3",
+        "symfony/property-access": "8.1.10",
+        "symfony/property-info": "8.1.10",
+        "symfony/string": "8.1.10",
+        "symfony/type-info": "8.1.10",
+        "psr/log": "3.0.2",
+        "symfony/ux-twig-component": "3.6.0"
+    },
+    "config": {
+        "allow-plugins": false,
+        "audit": {
+            "block-insecure": false
+        }
+    }
+}

@@ -81,7 +81,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             "ux_icons.registry",
             None,
             PhpArray::new(),
-            false
+            true
         )])?;
 
     services.alias(".ux_icons.icon_registry", ".ux_icons.cache_icon_registry")?;
@@ -133,7 +133,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             "ux_icons.finder",
             None,
             PhpArray::new(),
-            false
+            true
         )])?;
 
     services

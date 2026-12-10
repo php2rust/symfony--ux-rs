@@ -20,6 +20,7 @@ mod icon_test;
 mod iconify_on_demand_registry_test;
 mod iconify_test;
 mod in_memory_icon_registry_test;
+mod kernel_recorded;
 mod local_svg_icon_registry_test;
 mod util;
 mod ux_icon_runtime_test;

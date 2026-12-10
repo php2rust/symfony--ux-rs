@@ -42,4 +42,4 @@ src/Twig/PropsNode.php	PropsNode	88	ported	crates/ux-twig-component/src/twig/pro
 src/Twig/PropsTokenParser.php	PropsTokenParser	39	ported	crates/ux-twig-component/src/twig/props_token_parser.rs
 src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	ported	crates/ux-twig-component/src/twig/twig_environment_configurator.rs
 src/Twig/TwigPreLexer.php	TwigPreLexer	514	ported	crates/ux-twig-component/src/twig/twig_pre_lexer.rs
-src/TwigComponentBundle.php	TwigComponentBundle	15	pending	
+src/TwigComponentBundle.php	TwigComponentBundle	15	ported	crates/ux-twig-component/src/twig_component_bundle.rs

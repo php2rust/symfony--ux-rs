@@ -32,6 +32,7 @@ pub mod event_listener;
 pub mod mounted_component;
 pub mod test;
 pub mod twig;
+pub mod twig_component_bundle;
 
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 

@@ -24,13 +24,24 @@ symfony-dependency-injection = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }
 symfony-http-client = { workspace = true }
+symfony-http-kernel = { workspace = true }
 twig = { workspace = true }
 twig-html-extra = { workspace = true }
 
 [dev-dependencies]
+serde_json = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-mime = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bundle = { workspace = true }
+symfony-ux-twig-component = { path = "../ux-twig-component" }
 symfony-cache = { workspace = true }
 symfony-config = { workspace = true }
-symfony-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
 rstest = { workspace = true }
 
 [lints]

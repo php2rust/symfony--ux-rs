@@ -5,20 +5,32 @@
 //! as the arguments of `ComponentFactory` (`$config`, `$classMap`) and of
 //! the component locator.
 //!
-//! symfony/dependency-injection's `ContainerBuilder` is not used here: the
-//! tagged services come as [`TaggedComponent`]s, the
-//! `ux.twig_component.component_defaults` parameter as an array. The
-//! `setLexer()` call on `twig` and the debug command argument are left to
-//! the caller.
+//! [`process`] builds the registry from [`TaggedComponent`]s and the
+//! `ux.twig_component.component_defaults` array; [`TwigComponentPass`] is
+//! the compiler pass, which reads them from a `ContainerBuilder` (each
+//! class's methods and their `#[PreMount]` and `#[PostMount]` from the
+//! container's class registry, as `new \ReflectionClass()` sees them) and
+//! gives the registry to the factory, the component properties and the
+//! debug command.
 //!
 //! Upstream: symfony/ux-twig-component src/DependencyInjection/Compiler/TwigComponentPass.php
 
 use std::cmp::Reverse;
 
+use php_value::ops::to_int;
+use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_dependency_injection::class_metadata::{
+    ClassRegistry, MethodMetadata, Visibility as MethodVisibility,
+};
+use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
+use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
 use crate::attribute::ComponentClass;
 use crate::attribute::as_twig_component::AsTwigComponent;
+use crate::attribute::post_mount::PostMount;
+use crate::attribute::pre_mount::PreMount;
 
 /// A service tagged `twig.component`: its id, class and tags.
 #[derive(Debug, Clone)]
@@ -67,6 +79,169 @@ fn logic_exception(message: String) -> Thrown {
         message,
         0,
     )
+}
+
+/// `final class TwigComponentPass implements CompilerPassInterface`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct TwigComponentPass;
+
+impl TwigComponentPass {
+    /// `TwigComponentPass::class`.
+    pub const CLASS: &'static str =
+        "Symfony\\UX\\TwigComponent\\DependencyInjection\\Compiler\\TwigComponentPass";
+
+    /// `new TwigComponentPass()`.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self
+    }
+}
+
+impl CompilerPassInterface for TwigComponentPass {
+    fn class(&self) -> &str {
+        Self::CLASS
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        if container.has_definition("twig")
+            && container.has_definition("ux.twig_component.twig.lexer")
+        {
+            container.get_definition("twig")?.add_method_call(
+                "setLexer",
+                PhpArray::list([Value::from(Reference::new("ux.twig_component.twig.lexer"))]),
+                false,
+            )?;
+        }
+
+        let component_defaults =
+            match container.get_parameter("ux.twig_component.component_defaults")? {
+                Value::Array(defaults) => defaults,
+                _ => PhpArray::new(),
+            };
+        container
+            .get_parameter_bag_mut()
+            .remove("ux.twig_component.component_defaults")?;
+
+        let classes = container.class_registry();
+        let mut services = Vec::new();
+        for (id, tags) in container
+            .find_tagged_service_ids("twig.component", false)?
+            .iter()
+        {
+            let definition = container.find_definition(id)?;
+
+            // component services must not be shared
+            definition.set_shared(false);
+            let fqcn = definition.class().unwrap_or_default();
+            services.push(TaggedComponent {
+                id: id.to_owned(),
+                class: component_class(&classes, &fqcn),
+                tags: tags
+                    .values()
+                    .filter_map(|tag| match tag {
+                        Value::Array(tag) => Some(tag.clone()),
+                        _ => None,
+                    })
+                    .collect(),
+            });
+        }
+        let registry = process(&services, &component_defaults).map_err(|e| {
+            Error::new(
+                ErrorKind::Other(e.class.clone()),
+                e.message.to_string_lossy().into_owned(),
+            )
+        })?;
+
+        let mut references = PhpArray::new();
+        for (name, id) in &registry.references {
+            references.insert(Key::from_bytes(name), Value::from(Reference::new(id)));
+        }
+        let locator = ServiceLocatorTagPass::register(container, &references, None)?;
+        let factory_definition =
+            container.find_definition("ux.twig_component.component_factory")?;
+        factory_definition.set_argument(1, Value::from(locator));
+        factory_definition.set_argument(4, Value::Array(registry.config.clone()));
+        factory_definition.set_argument(5, Value::Array(registry.class_map.clone()));
+
+        let component_properties_definition =
+            container.find_definition("ux.twig_component.component_properties")?;
+        component_properties_definition.set_argument(
+            1,
+            Value::Array(
+                registry
+                    .class_map
+                    .keys()
+                    .map(|class| (class.clone(), Value::Null))
+                    .collect(),
+            ),
+        );
+
+        let debug_command_definition =
+            container.find_definition("ux.twig_component.command.debug")?;
+        debug_command_definition.set_argument(3, Value::Array(registry.class_map));
+        Ok(())
+    }
+}
+
+/// `new \ReflectionClass($class)`, as the pass reads it: the public
+/// methods (the class's own first, then its parents'), with their
+/// `#[PreMount]` and `#[PostMount]`. A class the registry does not know
+/// has none.
+fn component_class(classes: &ClassRegistry, class: &str) -> ComponentClass {
+    let mut info = ClassInfo::new(class);
+    let mut pre_mounts = Vec::new();
+    let mut post_mounts = Vec::new();
+    let mut next = classes.class(class);
+    while let Some(metadata) = next {
+        for method in &metadata.methods {
+            if info
+                .methods
+                .iter()
+                .any(|m| m.name.eq_ignore_ascii_case(&method.name))
+            {
+                continue;
+            }
+            let mut method_info = MethodInfo::new(&method.name);
+            method_info.class.clone_from(&metadata.name);
+            method_info.visibility = match method.visibility {
+                MethodVisibility::Public => Visibility::Public,
+                MethodVisibility::Protected => Visibility::Protected,
+                MethodVisibility::Private => Visibility::Private,
+            };
+            info.methods.push(method_info);
+            if let Some(priority) = hook_priority(method, PRE_MOUNT) {
+                pre_mounts.push((method.name.clone(), PreMount { priority }));
+            }
+            if let Some(priority) = hook_priority(method, POST_MOUNT) {
+                post_mounts.push((method.name.clone(), PostMount { priority }));
+            }
+        }
+        next = metadata
+            .parent
+            .as_deref()
+            .and_then(|parent| classes.class(parent));
+    }
+    let mut component = ComponentClass::new(info);
+    component.pre_mounts = pre_mounts;
+    component.post_mounts = post_mounts;
+    component
+}
+
+const PRE_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PreMount";
+const POST_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PostMount";
+
+/// `$attribute->newInstance()->priority` of the method's `attribute`
+/// (`priority` is its first parameter, 0 by default).
+fn hook_priority(method: &MethodMetadata, attribute: &str) -> Option<i64> {
+    let attribute = method
+        .attributes
+        .iter()
+        .find(|a| a.class.eq_ignore_ascii_case(attribute))?;
+    let priority = attribute
+        .arguments
+        .get(&Key::from("priority"))
+        .or_else(|| attribute.arguments.get(&Key::Int(0)));
+    Some(priority.map_or(0, to_int))
 }
 
 /// `process($container)`'s registry.
