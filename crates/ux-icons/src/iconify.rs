@@ -487,3 +487,85 @@ fn is_valid_query(query: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b',')
 }
+
+/// What the commands call on an `Iconify`, as a trait object.
+///
+/// A command takes any `Iconify` (its cache pool and HTTP client are type
+/// parameters). `chunk()` gives its batches as a list, each error where
+/// the iteration reaches it.
+pub trait IconifyInterface: Send + Sync {
+    /// [`Iconify::metadata_for`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::metadata_for`].
+    fn metadata_for(&self, prefix: &str) -> Result<Value, Error>;
+
+    /// [`Iconify::fetch_icon`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::fetch_icon`].
+    fn fetch_icon(&self, prefix: &str, name: &str) -> Result<Icon, Error>;
+
+    /// [`Iconify::fetch_icons`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::fetch_icons`].
+    fn fetch_icons(&self, prefix: &str, names: &[&str]) -> Result<Vec<(String, Icon)>, Error>;
+
+    /// [`Iconify::has_icon_set`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::has_icon_set`].
+    fn has_icon_set(&self, prefix: &str) -> Result<bool, Error>;
+
+    /// [`Iconify::get_icon_sets`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::get_icon_sets`].
+    fn get_icon_sets(&self) -> Result<PhpArray, Error>;
+
+    /// [`Iconify::search_icons`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::search_icons`].
+    fn search_icons(&self, prefix: &str, query: &str) -> Result<PhpArray, Error>;
+
+    /// [`Iconify::chunk`], collected.
+    fn chunk(&self, prefix: &str, names: &[&str]) -> Vec<Result<Vec<String>, Error>>;
+}
+
+impl<K: CacheInterface, C: HttpClientInterface> IconifyInterface for Iconify<K, C> {
+    fn metadata_for(&self, prefix: &str) -> Result<Value, Error> {
+        Self::metadata_for(self, prefix)
+    }
+
+    fn fetch_icon(&self, prefix: &str, name: &str) -> Result<Icon, Error> {
+        Self::fetch_icon(self, prefix, name)
+    }
+
+    fn fetch_icons(&self, prefix: &str, names: &[&str]) -> Result<Vec<(String, Icon)>, Error> {
+        Self::fetch_icons(self, prefix, names)
+    }
+
+    fn has_icon_set(&self, prefix: &str) -> Result<bool, Error> {
+        Self::has_icon_set(self, prefix)
+    }
+
+    fn get_icon_sets(&self) -> Result<PhpArray, Error> {
+        Self::get_icon_sets(self)
+    }
+
+    fn search_icons(&self, prefix: &str, query: &str) -> Result<PhpArray, Error> {
+        Self::search_icons(self, prefix, query)
+    }
+
+    fn chunk(&self, prefix: &str, names: &[&str]) -> Vec<Result<Vec<String>, Error>> {
+        Self::chunk(self, prefix, names).collect()
+    }
+}

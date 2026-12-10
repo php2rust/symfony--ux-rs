@@ -2,9 +2,9 @@
 config/asset_mapper.php	-	15	ported	crates/ux-icons/src/config/asset_mapper.rs
 config/services.php	-	131	ported	crates/ux-icons/src/config/services.rs
 config/twig_component.php	-	8	ported	crates/ux-icons/src/config/twig_component.rs
-src/Command/ImportIconCommand.php	ImportIconCommand	87	pending	
-src/Command/LockIconsCommand.php	LockIconsCommand	85	pending	
-src/Command/SearchIconCommand.php	SearchIconCommand	185	pending	
+src/Command/ImportIconCommand.php	ImportIconCommand	87	ported	crates/ux-icons/src/command/import_icon_command.rs
+src/Command/LockIconsCommand.php	LockIconsCommand	85	ported	crates/ux-icons/src/command/lock_icons_command.rs
+src/Command/SearchIconCommand.php	SearchIconCommand	185	ported	crates/ux-icons/src/command/search_icon_command.rs
 src/Command/WarmCacheCommand.php	WarmCacheCommand	37	ported	crates/ux-icons/src/command/warm_cache_command.rs
 src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	ported	crates/ux-icons/src/dependency_injection/ux_icons_extension.rs
 src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	

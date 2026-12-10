@@ -1,0 +1,158 @@
+{
+    "import": {
+        "can_import_icon": [
+            {
+                "status": 0,
+                "display": "\n Icon set: uiw icons (License: MIT)\n  Importing uiw:dashboard ...\n\u001b[1A\u001b[K ✓ Imported uiw:dashboard\n\n [OK] Imported 1/1 icons.                                                       \n\n",
+                "files": {
+                    "uiw/dashboard.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><path fill=\"currentColor\" d=\"M10 2a8 8 0 1 0 0 16\"/></svg>"
+                }
+            }
+        ],
+        "invalid_icon_name": [
+            {
+                "status": 1,
+                "display": "\n [ERROR] Invalid icon name \"something\".                                         \n\n [ERROR] Imported 0/1 icons.                                                    \n\n",
+                "files": []
+            }
+        ],
+        "non_existent_icon_set": [
+            {
+                "status": 1,
+                "display": "\n [ERROR] Icon set \"something\" not found.                                        \n\n [ERROR] Imported 0/1 icons.                                                    \n\n",
+                "files": []
+            }
+        ],
+        "non_existent_icon": [
+            {
+                "status": 1,
+                "display": "\n Icon set: Lucide (License: ISC)\n  Importing lucide:not-existing-icon ...\n\u001b[1A\u001b[K ✗ Not Found lucide:not-existing-icon\n\n [ERROR] Imported 0/1 icons.                                                    \n\n",
+                "files": []
+            }
+        ],
+        "non_existent_icon_with_existent_one": [
+            {
+                "status": 0,
+                "display": "\n Icon set: Lucide (License: ISC)\n  Importing lucide:circle ...\n  Importing lucide:not-existing-icon ...\n\u001b[2A\u001b[K ✓ Imported lucide:circle\n\u001b[K ✗ Not Found lucide:not-existing-icon\n\n [WARNING] Imported 1/2 icons.                                                  \n\n",
+                "files": {
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>"
+                }
+            }
+        ],
+        "two_sets_and_a_duplicate": [
+            {
+                "status": 0,
+                "display": "\n Icon set: Lucide (License: ISC)\n  Importing lucide:mail ...\n  Importing lucide:circle ...\n\u001b[2A\u001b[K ✓ Imported lucide:mail\n\u001b[K ✓ Imported lucide:circle\n\n Icon set: uiw icons (License: MIT)\n  Importing uiw:dashboard ...\n\u001b[1A\u001b[K ✓ Imported uiw:dashboard\n\n [WARNING] Imported 3/4 icons.                                                  \n\n",
+                "files": {
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+                    "lucide/mail.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/></g></svg>",
+                    "uiw/dashboard.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><path fill=\"currentColor\" d=\"M10 2a8 8 0 1 0 0 16\"/></svg>"
+                }
+            }
+        ]
+    },
+    "lock": {
+        "import_found_icons": [
+            {
+                "status": 0,
+                "display": "\n // Scanning project for icons...                                               \n\n // Adding icons aliases...                                                     \n\n ✓ Imported lucide:circle (License: ISC). Render with: {{ ux_icon('lucide:circle') }}\n ✓ Imported lucide:circle-off (License: ISC). Render with: {{ ux_icon('lu:circle-off') }}\n ✓ Imported flag:eu-4x3 (License: MIT). Render with: {{ ux_icon('flag:eu-4x3') }}\n ✓ Imported iconamoon:3d-duotone (License: CC BY 4.0). Render with: {{ ux_icon('iconamoon:3d-duotone') }}\n ✓ Imported lucide:mail (License: ISC). Render with: {{ ux_icon('lucide:mail') }}\n ✗ IconSet Not Found: og:twitter.\n ✗ Icon Not Found: lucide:not-there.\n\n [OK] Imported 5 icons.                                                         \n\n",
+                "files": {
+                    "flag/eu-4x3.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#039\" d=\"M0 0h640v480H0z\"/></svg>",
+                    "iconamoon/3d-duotone.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"m12 3l7.794 4.5v7.845z\" opacity=\".16\"/></svg>",
+                    "lucide/circle-off.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"m2 2l20 20\"/></svg>",
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+                    "lucide/mail.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/></g></svg>"
+                }
+            },
+            {
+                "status": 0,
+                "display": "\n // Scanning project for icons...                                               \n\n // Adding icons aliases...                                                     \n\n [OK] Imported 0 icons.                                                         \n\n",
+                "files": {
+                    "flag/eu-4x3.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#039\" d=\"M0 0h640v480H0z\"/></svg>",
+                    "iconamoon/3d-duotone.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"m12 3l7.794 4.5v7.845z\" opacity=\".16\"/></svg>",
+                    "lucide/circle-off.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"m2 2l20 20\"/></svg>",
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+                    "lucide/mail.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/></g></svg>"
+                }
+            }
+        ],
+        "force_import_found_icons": [
+            {
+                "status": 0,
+                "display": "\n // Scanning project for icons...                                               \n\n // Adding icons aliases...                                                     \n\n ✓ Imported lucide:circle (License: ISC). Render with: {{ ux_icon('lucide:circle') }}\n ✓ Imported lucide:circle-off (License: ISC). Render with: {{ ux_icon('lu:circle-off') }}\n ✓ Imported flag:eu-4x3 (License: MIT). Render with: {{ ux_icon('flag:eu-4x3') }}\n ✓ Imported iconamoon:3d-duotone (License: CC BY 4.0). Render with: {{ ux_icon('iconamoon:3d-duotone') }}\n ✓ Imported lucide:mail (License: ISC). Render with: {{ ux_icon('lucide:mail') }}\n\n [OK] Imported 5 icons.                                                         \n\n",
+                "files": {
+                    "flag/eu-4x3.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#039\" d=\"M0 0h640v480H0z\"/></svg>",
+                    "iconamoon/3d-duotone.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"m12 3l7.794 4.5v7.845z\" opacity=\".16\"/></svg>",
+                    "lucide/circle-off.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"m2 2l20 20\"/></svg>",
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+                    "lucide/mail.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/></g></svg>"
+                }
+            },
+            {
+                "status": 0,
+                "display": "\n // Scanning project for icons...                                               \n\n // Adding icons aliases...                                                     \n\n ✓ Imported lucide:circle (License: ISC). Render with: {{ ux_icon('lucide:circle') }}\n ✓ Imported lucide:circle-off (License: ISC). Render with: {{ ux_icon('lu:circle-off') }}\n ✓ Imported lucide:circle (License: ISC). Render with: {{ ux_icon('lucide:circle') }}\n ✓ Imported flag:eu-4x3 (License: MIT). Render with: {{ ux_icon('flag:eu-4x3') }}\n ✓ Imported iconamoon:3d-duotone (License: CC BY 4.0). Render with: {{ ux_icon('iconamoon:3d-duotone') }}\n ✓ Imported lucide:mail (License: ISC). Render with: {{ ux_icon('lucide:mail') }}\n ✗ Icon Not Found: lucide:not-there.\n\n [OK] Imported 6 icons.                                                         \n\n",
+                "files": {
+                    "flag/eu-4x3.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#039\" d=\"M0 0h640v480H0z\"/></svg>",
+                    "iconamoon/3d-duotone.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"m12 3l7.794 4.5v7.845z\" opacity=\".16\"/></svg>",
+                    "lucide/circle-off.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"m2 2l20 20\"/></svg>",
+                    "lucide/circle.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+                    "lucide/mail.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/></g></svg>"
+                }
+            }
+        ]
+    },
+    "search": {
+        "one_set": {
+            "status": 0,
+            "display": " ---------- ------- --------- -------- --------------- \n  Icon set   Icons   License   Prefix   Example        \n ---------- ------- --------- -------- --------------- \n  Lucide         3   ISC       lucide   lucide:circle  \n ---------- ------- --------- -------- --------------- \n\nSearch \"arrow\" in Lucide icons:\n\n php bin/console ux:icons:search lucide arrow\n\n"
+        },
+        "sets_matching_prefix": {
+            "status": 0,
+            "display": " ------------------- ------- ----------- ---------- ---------------- \n  Icon set            Icons   License     Prefix     Example         \n ------------------- ------- ----------- ---------- ---------------- \n  Boxicons              814   MIT         boxicons   boxicons:alarm  \n  BoxIcons v2 Solid     665   CC BY 4.0   bxs        bxs:bell        \n  Boxicons Brands       155               bxl        bxl:github      \n ------------------- ------- ----------- ---------- ---------------- \n\n"
+        },
+        "sets_matching_name": {
+            "status": 0,
+            "display": " ------------------- ------- ----------- ---------- ---------------- \n  Icon set            Icons   License     Prefix     Example         \n ------------------- ------- ----------- ---------- ---------------- \n  uiw icons               1   MIT         uiw        uiw:dashboard   \n  Flag Icons              1   MIT         flag       flag:eu-4x3     \n  Boxicons              814   MIT         boxicons   boxicons:alarm  \n  BoxIcons v2 Solid     665   CC BY 4.0   bxs        bxs:bell        \n  Boxicons Brands       155               bxl        bxl:github      \n ------------------- ------- ----------- ---------- ---------------- \n\n"
+        },
+        "no_set": {
+            "status": 2,
+            "display": "\n [ERROR] No icon sets found for prefix \"nothing\".                               \n\n"
+        },
+        "search_all_pages": {
+            "status": 0,
+            "display": "Searching Lucide icons \"arrow\"...\nFound 32 icons.\n ------------------------------------------ ------------------------------------------ \n  lucide:arrow-big-down                      lucide:arrow-big-left                     \n  lucide:arrow-big-right                     lucide:arrow-big-up                       \n  lucide:arrow-down                          lucide:arrow-down-0-1                     \n  lucide:arrow-down-1-0                      lucide:arrow-down-a-z                     \n  lucide:arrow-down-left                     lucide:arrow-down-narrow-wide             \n  lucide:arrow-down-right                    lucide:arrow-down-to-line                 \n  lucide:arrow-down-wide-narrow              lucide:arrow-left                         \n  lucide:arrow-left-right                    lucide:arrow-right                        \n  lucide:arrow-up                            lucide:arrow-up-0-1                       \n  lucide:arrow-up-1-0                        lucide:arrow-up-a-z                       \n  lucide:arrow-up-down                       lucide:arrow-up-from-line                 \n  lucide:arrow-up-left                       lucide:arrow-up-narrow-wide               \n ------------------------------------------ ------------------------------------------ \n\n Page 1/2. Continue? (yes/no) [yes]:\n > \n\u001b[5A\u001b[K ------------------------------------------ ------------------------------------------ \n  lucide:arrow-up-right                      lucide:arrow-up-wide-narrow               \n  lucide:circle-arrow-down                   lucide:circle-arrow-left                  \n  lucide:circle-arrow-out-up-left            lucide:circle-arrow-out-up-right          \n  lucide:circle-arrow-right                  lucide:circle-arrow-up                    \n ------------------------------------------ ------------------------------------------ \n\nSee all the lucide icons on: https://ux.symfony.com/icons?set=lucide\n\n"
+        },
+        "search_first_page": {
+            "status": 0,
+            "display": "Searching Lucide icons \"arrow\"...\nFound 32 icons.\n ------------------------------------------ ------------------------------------------ \n  lucide:arrow-big-down                      lucide:arrow-big-left                     \n  lucide:arrow-big-right                     lucide:arrow-big-up                       \n  lucide:arrow-down                          lucide:arrow-down-0-1                     \n  lucide:arrow-down-1-0                      lucide:arrow-down-a-z                     \n  lucide:arrow-down-left                     lucide:arrow-down-narrow-wide             \n  lucide:arrow-down-right                    lucide:arrow-down-to-line                 \n  lucide:arrow-down-wide-narrow              lucide:arrow-left                         \n  lucide:arrow-left-right                    lucide:arrow-right                        \n  lucide:arrow-up                            lucide:arrow-up-0-1                       \n  lucide:arrow-up-1-0                        lucide:arrow-up-a-z                       \n  lucide:arrow-up-down                       lucide:arrow-up-from-line                 \n  lucide:arrow-up-left                       lucide:arrow-up-narrow-wide               \n ------------------------------------------ ------------------------------------------ \n\n Page 1/2. Continue? (yes/no) [yes]:\n > \n\nSee all the lucide icons on: https://ux.symfony.com/icons?set=lucide\n\n"
+        },
+        "search_one_page": {
+            "status": 0,
+            "display": "Searching Lucide icons \"circle\"...\nFound 6 icons.\n ------------------------------------------ ------------------------------------------ \n  lucide:circle-arrow-down                   lucide:circle-arrow-left                  \n  lucide:circle-arrow-out-up-left            lucide:circle-arrow-out-up-right          \n  lucide:circle-arrow-right                  lucide:circle-arrow-up                    \n ------------------------------------------ ------------------------------------------ \n\nSee all the lucide icons on: https://ux.symfony.com/icons?set=lucide\n\n"
+        },
+        "search_nothing_found": {
+            "status": 0,
+            "display": "Searching Lucide icons \"zzz\"...\nFound 0 icons.\n\nSee all the lucide icons on: https://ux.symfony.com/icons?set=lucide\n\n"
+        },
+        "choose_set": {
+            "status": 0,
+            "display": "\n Select an icon set:\n  [0] Boxicons\n  [1] BoxIcons v2 Solid\n  [2] Boxicons Brands\n > \nSearching Boxicons Brands icons \"arrow\"...\nFound 1 icons.\n ------------------------------------------ \n  bxl:arrow-ish                             \n ------------------------------------------ \n\nSee all the bxl icons on: https://ux.symfony.com/icons?set=bxl\n\n"
+        },
+        "exact_prefix": {
+            "status": 0,
+            "display": "Searching Boxicons icons \"arrow\"...\nFound 2 icons.\n ------------------------------------------ ------------------------------------------ \n  boxicons:arrow-left                        boxicons:arrow-right                      \n ------------------------------------------ ------------------------------------------ \n\nSee all the boxicons icons on: https://ux.symfony.com/icons?set=boxicons\n\n"
+        },
+        "search_error": {
+            "status": 1,
+            "display": "Searching uiw icons icons \"arrow\"... ✗\n\n [ERROR] An error occurred while searching for icons.                           \n\n"
+        },
+        "search_error_verbose": {
+            "status": 1,
+            "display": "Searching uiw icons icons \"arrow\"... ✗\n\n [ERROR] An error occurred while searching for icons.                           \n\nHTTP 500 returned for \"https://iconify.test/search?query=arrow&prefix=uiw\".\n"
+        },
+        "ask_prefix": {
+            "status": 0,
+            "display": "\n Prefix or name of the icon set (ex: bootstrap, fa, tabler):\n > \n ------------ ------- --------- -------- ------------- \n  Icon set     Icons   License   Prefix   Example      \n ------------ ------- --------- -------- ------------- \n  Flag Icons       1   MIT       flag     flag:eu-4x3  \n ------------ ------- --------- -------- ------------- \n\nSearch \"arrow\" in Flag Icons icons:\n\n php bin/console ux:icons:search flag arrow\n\n"
+        }
+    }
+}

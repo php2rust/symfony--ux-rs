@@ -13,6 +13,7 @@
 mod auto_lock_icon_registry_test;
 mod cache_icon_registry_test;
 mod chain_icon_finder_test;
+mod commands_recorded;
 mod icon_cache_warmer_test;
 mod icon_factory_test;
 mod icon_renderer_test;
