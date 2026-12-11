@@ -24,6 +24,7 @@ symfony-event-dispatcher = { workspace = true, features = ["dependency-injection
 symfony-finder = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true }
+symfony-options-resolver = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-property-access = { workspace = true, features = ["dependency-injection"] }

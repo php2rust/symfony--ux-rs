@@ -17,6 +17,7 @@ pub mod controller;
 pub mod dependency_injection;
 pub mod event_listener;
 pub mod exception;
+pub mod form;
 pub mod hydration;
 pub mod live_collection_trait;
 pub mod live_component_bundle;

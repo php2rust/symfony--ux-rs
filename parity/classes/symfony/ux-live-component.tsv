@@ -29,7 +29,7 @@ src/EventListener/LiveUrlSubscriber.php	LiveUrlSubscriber	114	ported	crates/ux-l
 src/EventListener/RequestInitializeSubscriber.php	RequestInitializeSubscriber	46	ported	crates/ux-live-component/src/event_listener/request_initialize_subscriber.rs
 src/EventListener/ResetDeterministicIdSubscriber.php	ResetDeterministicIdSubscriber	23	ported	crates/ux-live-component/src/event_listener/reset_deterministic_id_subscriber.rs
 src/Exception/HydrationException.php	HydrationException	5	ported	crates/ux-live-component/src/exception.rs
-src/Form/Type/LiveCollectionType.php	LiveCollectionType	90	pending	
+src/Form/Type/LiveCollectionType.php	LiveCollectionType	90	ported	crates/ux-live-component/src/form/types/live_collection_type.rs
 src/Hydration/DoctrineEntityHydrationExtension.php	DoctrineEntityHydrationExtension	67	pending	
 src/Hydration/HydrationExtensionInterface.php	HydrationExtensionInterface	7	ported	crates/ux-live-component/src/hydration.rs
 src/LiveCollectionTrait.php	LiveCollectionTrait	39	ported	crates/ux-live-component/src/live_collection_trait.rs
