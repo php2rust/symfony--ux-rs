@@ -150,6 +150,40 @@ fn testItDoesNotOverrideDataLiveIdIfSpecified() {
 }
 
 #[test]
+fn testQueryStringMappingAttribute() {
+    let browser = Browser::new(CLASS);
+    let div = browser
+        .visit("/render-template/render_component_with_url_bound_props")
+        .assert_successful()
+        .crawler()
+        .filter("div")
+        .expect("filter");
+
+    let query_mapping = json_attr(&div, "data-live-query-mapping-value");
+    let expected = json!({
+        "stringProp": {"name": "stringProp"},
+        "intProp": {"name": "intProp"},
+        "arrayProp": {"name": "arrayProp"},
+        "objectProp": {"name": "objectProp"},
+        "field1": {"name": "field1"},
+        "field2": {"name": "field2"},
+        "maybeBoundProp": {"name": "maybeBoundProp"},
+        "boundPropWithAlias": {"name": "q"},
+        "boundPropWithCustomAlias": {"name": "customAlias"},
+        "pathProp": {"name": "pathProp"},
+        "pathPropWithAlias": {"name": "pathAlias"},
+        "objectPropWithSerializerForHydration": {"name": "objectPropWithSerializerForHydration"},
+        "propertyWithModifierAndAlias": {"name": "alias_p"},
+        "pathPropForAnotherController": {"name": "pathPropForAnotherController"},
+        "arrayPropAlias": {"name": "arr_alias"},
+        "arr_field_name": {"name": "arr_field_name"},
+    });
+
+    // assertEquals() on arrays with string keys: the order does not count
+    assert_eq!(expected, query_mapping);
+}
+
+#[test]
 fn testAbsoluteUrl() {
     let browser = Browser::new(CLASS);
     let div = browser

@@ -659,6 +659,7 @@ pub fn methods(name: &str) -> Vec<&'static Json> {
 pub fn register(registry: &mut ClassRegistry) {
     form_components::register();
     validating_component::register();
+    url_bound_props::declare_to_serializer();
     for name in component_names() {
         let (live, twig) = component(name);
         register_component_class(twig);

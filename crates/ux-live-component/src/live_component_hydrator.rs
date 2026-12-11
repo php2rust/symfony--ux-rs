@@ -25,6 +25,7 @@
 
 use std::fmt::Write as _;
 use std::rc::Rc;
+use std::sync::{PoisonError, RwLock};
 use std::{fmt, slice};
 
 use hmac::{Hmac, KeyInit, Mac};
@@ -110,6 +111,28 @@ pub trait LiveSerializer {
 
 /// `new $className()` of a class whose objects a live prop holds (a DTO).
 pub type Instantiator = fn() -> Object;
+
+/// The classes a program declares for `new $className()` in every
+/// hydrator (the container's `ux.live_component.component_hydrator`
+/// included), as PHP's autoloader finds them.
+static INSTANTIATORS: RwLock<Vec<(String, Instantiator)>> = RwLock::new(Vec::new());
+
+/// Declares how `new $className()` creates the objects of `class` for
+/// every hydrator.
+pub fn register_instantiator(class: &str, instantiator: Instantiator) {
+    let mut instantiators = INSTANTIATORS.write().unwrap_or_else(poisoned);
+    instantiators.retain(|(c, _)| !c.eq_ignore_ascii_case(class));
+    instantiators.push((class.to_owned(), instantiator));
+}
+
+/// The guard of a poisoned lock: the list as the panic left it.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a registration is one retain and one push, so a panic cannot leave an entry half-written"
+)]
+fn poisoned<G>(poisoned: PoisonError<G>) -> G {
+    poisoned.into_inner()
+}
 
 /// `class LiveComponentHydrator`.
 pub struct LiveComponentHydrator {
@@ -338,6 +361,23 @@ impl LiveComponentHydrator {
     pub fn with_instantiator(mut self, class: &str, instantiator: Instantiator) -> Self {
         self.instantiators.push((class.to_owned(), instantiator));
         self
+    }
+
+    /// The instantiator of `class`: this hydrator's, else the one
+    /// [`register_instantiator`] declared.
+    fn instantiator(&self, class: &str) -> Option<Instantiator> {
+        self.instantiators
+            .iter()
+            .find(|(c, _)| c.eq_ignore_ascii_case(class))
+            .map(|(_, instantiate)| *instantiate)
+            .or_else(|| {
+                INSTANTIATORS
+                    .read()
+                    .unwrap_or_else(poisoned)
+                    .iter()
+                    .find(|(c, _)| c.eq_ignore_ascii_case(class))
+                    .map(|(_, instantiate)| *instantiate)
+            })
     }
 
     /// `$this->propertyAccessor->getValue($objectOrArray, $path)`.
@@ -1160,11 +1200,7 @@ impl LiveComponentHydrator {
         }
 
         if let Value::Array(array) = value {
-            let Some((_, instantiate)) = self
-                .instantiators
-                .iter()
-                .find(|(class, _)| class.eq_ignore_ascii_case(class_name))
-            else {
+            let Some(instantiate) = self.instantiator(class_name) else {
                 return Err(Thrown::new(
                     "Error",
                     format!("Class \"{class_name}\" not found"),

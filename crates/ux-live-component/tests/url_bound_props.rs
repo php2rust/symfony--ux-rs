@@ -4,16 +4,24 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the serializer's class registry takes a shared closure (Instantiator, an Arc)"
+)]
+
 use std::fmt;
+use std::sync::Arc;
 
 use php_value::reflection::{
     ClassInfo, MethodInfo, PropertyInfo, PropertyStore, Type as ReflectionType,
 };
 use php_value::value::new_object;
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use symfony_serializer::php::{self as serializer_php, attribute as serializer_attribute};
 use symfony_type_info::class_table;
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
+use symfony_ux_live_component::live_component_hydrator::register_instantiator;
 use symfony_ux_live_component::metadata::live_component_metadata_factory::register_live_component_class;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 
@@ -224,6 +232,34 @@ pub fn declare() {
     register_live_component_class(class.with_as_live_component());
 }
 
+/// Declares `Address` to the class table, the hydrators and the
+/// serializer: `new Address()` and
+/// `#[SerializedName(serializedName: 'c')]` on `$city`.
+pub fn declare_to_serializer() {
+    if class_table::get(ADDRESS).is_none() {
+        class_table::declare_class(address_class());
+    }
+    register_instantiator(ADDRESS, new_address);
+    serializer_php::register_class(ADDRESS, Arc::new(new_address));
+    serializer_attribute::declare(
+        ADDRESS,
+        serializer_attribute::ClassAttributes {
+            class: Vec::new(),
+            properties: vec![
+                ("address".to_owned(), Vec::new()),
+                (
+                    "city".to_owned(),
+                    vec![serializer_attribute::Attribute::new(
+                        "Symfony\\Component\\Serializer\\Attribute\\SerializedName",
+                        php_array! { "serializedName" => "c" },
+                    )],
+                ),
+            ],
+            methods: Vec::new(),
+        },
+    );
+}
+
 /// An object of a class with a property store and no method.
 pub struct Plain {
     info: ClassInfo,
@@ -345,6 +381,28 @@ impl PhpObject for UrlBoundProps {
                 }))
             }
             "getarrayfieldname" => Ok(Value::from("arr_field_name")),
+            // `#[LiveAction] updateLiveProp(#[LiveArg] string $propName,
+            // #[LiveArg] mixed $propValue)`
+            "updateliveprop" => {
+                let prop_name = arguments
+                    .first()
+                    .and_then(Value::to_php_string)
+                    .map_or_default(|name| name.to_string_lossy().into_owned());
+                if self.info.properties.iter().any(|p| p.name == prop_name) {
+                    self.store
+                        .set(&prop_name, arguments.get(1).cloned().unwrap_or_default());
+                    Ok(Value::Null)
+                } else {
+                    Err(Thrown::new(
+                        "InvalidArgumentException",
+                        format!(
+                            "Property \"{prop_name}\" does not exist on component \"{COMPONENT_WITH_URL_BOUND_PROPS}\"."
+                        ),
+                        0,
+                    ))
+                }
+            }
+            "__invoke" => Ok(Value::Null),
             _ => return None,
         })
     }
