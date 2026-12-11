@@ -94,6 +94,7 @@ crates/ux-live-component/src/event_listener/live_url_subscriber.rs	symfony/ux-li
 crates/ux-live-component/src/event_listener/request_initialize_subscriber.rs	symfony/ux-live-component	src/EventListener/RequestInitializeSubscriber.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/event_listener/reset_deterministic_id_subscriber.rs	symfony/ux-live-component	src/EventListener/ResetDeterministicIdSubscriber.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/exception.rs	symfony/ux-live-component	src/Exception/HydrationException.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/form/types/live_collection_type.rs	symfony/ux-live-component	src/Form/Type/LiveCollectionType.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/hydration.rs	symfony/ux-live-component	src/Hydration/HydrationExtensionInterface.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_collection_trait.rs	symfony/ux-live-component	src/LiveCollectionTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/live_component_bundle.rs	symfony/ux-live-component	src/LiveComponentBundle.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
@@ -142,6 +143,7 @@ crates/ux-live-component/tests/kernel_controllers.rs	symfony/ux-live-component	t
 crates/ux-live-component/tests/kernel_recorded.rs	symfony/ux-live-component	tests/Fixtures/Kernel.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_attributes_collection_test.rs	symfony/ux-live-component	tests/Unit/Util/LiveAttributesCollectionTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_collection_trait_test.rs	symfony/ux-live-component	tests/Unit/LiveCollectionTraitTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/live_collection_type_test.rs	symfony/ux-live-component	tests/Unit/Form/Type/LiveCollectionTypeTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_configuration_test.rs	symfony/ux-live-component	tests/Unit/DependencyInjection/LiveComponentConfigurationTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_debug_command_test.rs	symfony/ux-live-component	tests/Integration/Command/LiveComponentDebugCommandTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/live_component_extension_asset_mapper_test.rs	symfony/ux-live-component	tests/Unit/DependencyInjection/LiveComponentExtensionAssetMapperTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
