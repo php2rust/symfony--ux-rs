@@ -222,14 +222,51 @@ pub fn classes() -> ClassRegistry {
     property_access_dependency_injection::register_classes(&mut registry);
     stimulus_service_objects::register_classes(&mut registry);
     live_service_objects::register_classes(&mut registry);
-    live_service_objects::register_property_info_classes(&mut registry);
     testing_deterministic_id_twig_extension(&mut registry);
     import_map_extension(&mut registry);
     kernel_components::register(&mut registry);
     routing_php_file_loader(&mut registry);
     kernel_services::register(&mut registry);
     template_cache_warmer(&mut registry);
+    // The form, validator, property-info and property-access services.
+    validator_files();
+    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    live_service_objects::register_property_info_classes(&mut registry);
+    form_extension_file(&mut registry);
     registry
+}
+
+/// `FormExtension` at its `vendor://` path: `TwigBundle` adds the
+/// directory of its form themes (`Resources/views/Form`) to the Twig
+/// loader, and twig-bridge embeds those themes under `vendor://`.
+fn form_extension_file(registry: &mut ClassRegistry) {
+    const FORM_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\FormExtension";
+    if let Some(class) = registry.class(FORM_EXTENSION) {
+        let class = (*class)
+            .clone()
+            .with_file("vendor://symfony/twig-bridge/Extension/FormExtension.php");
+        registry.add_class(class);
+    }
+}
+
+/// The files of symfony/validator's constraint validators, empty:
+/// `validator.php` loads `{validators_dir}/*Validator.php` as services,
+/// which globs the directory.
+fn validator_files() {
+    const DIR: &str = "ROOT/vendor/symfony/validator/Constraints/";
+    fs::create_dir_all(DIR.replace("ROOT", &ROOT)).expect("validator dir");
+    for file in DATA["classes"]
+        .as_array()
+        .expect("classes")
+        .iter()
+        .filter_map(|class| class["file"].as_str())
+    {
+        if let Some(name) = file.strip_prefix(DIR)
+            && !name.contains('/')
+        {
+            fs::write(file.replace("ROOT", &ROOT), b"").expect("validator file");
+        }
+    }
 }
 
 thread_local! {

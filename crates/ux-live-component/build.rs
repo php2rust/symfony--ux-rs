@@ -7,7 +7,7 @@
 //! set too. The environment has the extensions and options of the test
 //! kernel: twig-component's `ComponentExtension` (and its
 //! `ComponentLexer`), `LiveComponentExtension`, stimulus-bundle's
-//! `StimulusTwigExtension` and the fixture
+//! `StimulusTwigExtension`, twig-bridge's `FormExtension` and the fixture
 //! `TestingDeterministicIdTwigExtension`.
 //!
 //! Upstream: none
@@ -26,8 +26,11 @@ use std::path::Path;
 use std::rc::Rc;
 use std::{env, fs};
 
+use ::twig::compiler::Compiler;
 use ::twig::extension::Extension;
+use ::twig::token_parser::TokenParser;
 use ::twig::{Autoescape, Environment, EnvironmentOptions, TwigCallable, compiler};
+use symfony_twig_bridge::extension::form_extension::definition as form_definition;
 
 #[path = "../ux-twig-component/src/twig/callables.rs"]
 mod callables;
@@ -105,6 +108,43 @@ impl Extension for StimulusTwigExtension {
     }
 }
 
+/// twig-bridge's `FormExtension`, as the compiler sees it.
+struct FormExtension;
+
+impl Extension for FormExtension {
+    fn name(&self) -> &'static str {
+        form_definition::CLASS
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "twig's Extension trait shares token parsers (Rc)"
+    )]
+    fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+        form_definition::token_parsers()
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        form_definition::functions()
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        form_definition::filters()
+    }
+
+    fn tests(&self) -> Vec<TwigCallable> {
+        form_definition::tests()
+    }
+
+    fn compile_statement(
+        &self,
+        compiler: &mut Compiler<'_>,
+        node: &::twig::Node,
+    ) -> Result<(), ::twig::Error> {
+        form_definition::compile_statement(compiler, node)
+    }
+}
+
 /// An environment with the test kernel's extensions and options
 /// (`strict_variables` and `debug` are `%kernel.debug%`, true in
 /// `KernelTestCase`; `TwigBundle`'s `autoescape` is `name`).
@@ -117,6 +157,7 @@ fn environment() -> Environment {
         Rc::new(twig::component_extension::ComponentExtension::default()),
         Rc::new(live_component_extension::LiveComponentExtension),
         Rc::new(StimulusTwigExtension),
+        Rc::new(FormExtension),
         Rc::new(testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension),
     ];
     let options = EnvironmentOptions {

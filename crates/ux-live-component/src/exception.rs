@@ -3,6 +3,7 @@
 //! Upstream: symfony/ux-live-component src/Exception/HydrationException.php
 
 use php_value::Thrown;
+use symfony_http_kernel::exception::{HttpArgs, HttpException};
 
 /// `HydrationException::class` (a `BadRequestHttpException`).
 pub const HYDRATION_EXCEPTION: &str = "Symfony\\UX\\LiveComponent\\Exception\\HydrationException";
@@ -37,4 +38,25 @@ pub fn is_bad_request(thrown: &Thrown) -> bool {
         .class
         .eq_ignore_ascii_case(BAD_REQUEST_HTTP_EXCEPTION)
         || is_hydration_exception(thrown)
+}
+
+/// `UnprocessableEntityHttpException::class`.
+pub const UNPROCESSABLE_ENTITY_HTTP_EXCEPTION: &str =
+    "Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException";
+
+/// The kernel's exception for a PHP exception that a component method
+/// threw: an `UnprocessableEntityHttpException` (what
+/// `ComponentWithFormTrait::submitForm()` throws) keeps its status code.
+#[must_use]
+pub fn http_exception(thrown: &Thrown) -> Option<HttpException> {
+    thrown
+        .class
+        .eq_ignore_ascii_case(UNPROCESSABLE_ENTITY_HTTP_EXCEPTION)
+        .then(|| {
+            HttpException::unprocessable_entity(HttpArgs {
+                message: thrown.message.clone(),
+                code: thrown.code,
+                ..HttpArgs::default()
+            })
+        })
 }
