@@ -24,6 +24,7 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::{FormViewRef, view_of};
 use symfony_http_kernel::exception::{HttpArgs, HttpException};
 
+use crate::exception::UNPROCESSABLE_ENTITY_HTTP_EXCEPTION;
 use crate::util::live_form_utility::{does_form_contain_any_errors, remove_paths_not_in_data};
 
 /// `TranslatableInterface::class`.
@@ -63,6 +64,21 @@ impl fmt::Display for Error {
 }
 
 impl StdError for Error {}
+
+/// The exception as PHP code sees it: what a component's method throws.
+impl From<Error> for Thrown {
+    fn from(error: Error) -> Self {
+        match error {
+            Error::Form(error) => Self::new(error.class_name(), error.message, error.code),
+            Error::Http(error) => Self::new(
+                UNPROCESSABLE_ENTITY_HTTP_EXCEPTION,
+                error.get_message().clone(),
+                error.get_code(),
+            ),
+            Error::Thrown(thrown) => thrown,
+        }
+    }
+}
 
 /// The properties of the trait.
 #[derive(Clone)]

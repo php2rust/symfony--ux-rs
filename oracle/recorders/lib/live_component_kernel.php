@@ -29,13 +29,10 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
     {
         use MicroKernelTrait;
 
-        /** The fixture components left out: they need symfony/form, symfony/validator or symfony/security-core, which the reduced kernel's install has not. */
+        /** The fixture components left out: they need Doctrine or symfony/security-core, which the reduced kernel's install has not. */
         public const EXCLUDED = [
             'Component/FormComponentWithManyDifferentFieldsType.php',
-            'Component/FormWithCollectionTypeComponent.php',
-            'Component/FormWithLiveCollectionTypeComponent.php',
             'Component/FormWithUserInterfaceComponent.php',
-            'Component/ValidatingComponent.php',
             'Component/WithSecurity.php',
         ];
 
@@ -83,6 +80,9 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                 'http_method_override' => false,
                 'property_info' => ['enabled' => true, 'with_constructor_extractor' => false],
                 'php_errors' => ['log' => true],
+                'validation' => [
+                    'email_validation_mode' => 'html5',
+                ],
                 'handle_all_throwables' => true,
             ]);
 

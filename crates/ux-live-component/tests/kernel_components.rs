@@ -37,10 +37,12 @@ use symfony_ux_live_component::live_responder::LiveResponder;
 use symfony_ux_live_component::live_response::LiveResponse;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 use symfony_ux_twig_component::attribute::ComponentClass;
+use symfony_ux_twig_component::attribute::expose_in_template::ExposeInTemplate;
 use symfony_ux_twig_component::attribute::post_mount::PostMount;
 use symfony_ux_twig_component::dependency_injection::service_objects::register_component_class;
 
 use crate::download_components::{self, ResponseValue};
+use crate::form_components::{self, FormComponent};
 use crate::live_fixtures::{Body, FixtureClass};
 use crate::test_kernel::DATA;
 use crate::url_bound_props::{self, UrlBoundProps};
@@ -57,6 +59,7 @@ const POST_HYDRATE: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PostHydrate";
 const PRE_DEHYDRATE: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PreDehydrate";
 const PRE_RE_RENDER: &str = "Symfony\\UX\\LiveComponent\\Attribute\\PreReRender";
 const POST_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PostMount";
+const EXPOSE_IN_TEMPLATE: &str = "Symfony\\UX\\TwigComponent\\Attribute\\ExposeInTemplate";
 
 /// The `LiveProp` constructor's parameters, in order.
 const LIVE_PROP_PARAMETERS: [&str; 11] = [
@@ -280,7 +283,27 @@ fn component(name: &str) -> (LiveComponentClass, ComponentClass) {
     for (method, priority) in post_mounts {
         twig = twig.post_mount(&method, PostMount { priority });
     }
+    for property in json["properties"].as_array().into_iter().flatten() {
+        for (class, arguments) in attributes(property) {
+            if class == EXPOSE_IN_TEMPLATE {
+                twig = twig.expose_property(
+                    property["name"].as_str().expect("property name"),
+                    expose_in_template(&arguments),
+                );
+            }
+        }
+    }
     (live, twig)
+}
+
+/// `new ExposeInTemplate(...)` from its recorded arguments.
+fn expose_in_template(arguments: &PhpArray) -> ExposeInTemplate {
+    const PARAMETERS: [&str; 3] = ["name", "getter", "destruct"];
+    let mut attribute = ExposeInTemplate::new();
+    attribute.name = optional_text(named(arguments, &PARAMETERS, "name"));
+    attribute.getter = optional_text(named(arguments, &PARAMETERS, "getter"));
+    attribute.destruct = named(arguments, &PARAMETERS, "destruct").is_some_and(Value::is_truthy);
+    attribute
 }
 
 /// The recorded class `name`.
@@ -623,6 +646,7 @@ pub fn methods(name: &str) -> Vec<&'static Json> {
 /// constructor), to twig-component and live-component (its class's
 /// attributes) and to type-info's class table.
 pub fn register(registry: &mut ClassRegistry) {
+    form_components::register();
     for name in component_names() {
         let (live, twig) = component(name);
         register_component_class(twig);
@@ -645,7 +669,9 @@ pub fn register(registry: &mut ClassRegistry) {
             .map_or_else(|| ClassMetadata::class(name), |c| (*c).clone())
             .with_constructor(move |_| {
                 Ok(Value::Object(
-                    behaviour.map_or_else(|| fixture.create(), |create| create()),
+                    FormComponent::create(&fixture.info).unwrap_or_else(|| {
+                        behaviour.map_or_else(|| fixture.create(), |create| create())
+                    }),
                 ))
             });
         registry.add_class(metadata);

@@ -54,6 +54,7 @@ use symfony_ux_twig_component::mounted_component::{MountedComponent, MountedComp
 
 use crate::attribute::as_live_component::AsLiveComponent;
 use crate::attribute::live_arg::LiveArg;
+use crate::exception::http_exception;
 use crate::live_response::{CLASS as LIVE_RESPONSE, Content, LiveResponse};
 use crate::metadata::live_component_metadata_factory::live_component_class;
 
@@ -131,9 +132,13 @@ impl fmt::Debug for LiveComponentSubscriber {
     }
 }
 
-/// A thrown PHP exception, as the kernel carries it.
+/// A thrown PHP exception, as the kernel carries it (an HTTP exception
+/// as one, so that it keeps its status code).
 fn throwable(thrown: Thrown) -> Throwable {
-    Arc::new(thrown)
+    match http_exception(&thrown) {
+        Some(http) => Arc::new(http),
+        None => Arc::new(thrown),
+    }
 }
 
 /// A `\RuntimeException` or another exception of PHP.

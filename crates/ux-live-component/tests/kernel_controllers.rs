@@ -24,6 +24,7 @@ use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
 use symfony_ux_live_component::controller::batch_action_controller;
+use symfony_ux_live_component::exception::http_exception;
 
 use crate::download_components::ResponseValue;
 use crate::kernel_components;
@@ -33,7 +34,11 @@ use crate::test_kernel::KERNEL_CLASS;
 const MAIN_NAMESPACE: &str = "__main__";
 
 fn throwable(thrown: Thrown) -> Throwable {
-    Arc::new(thrown)
+    // the UnprocessableEntityHttpException of a form component
+    match http_exception(&thrown) {
+        Some(http) => Arc::new(http),
+        None => Arc::new(thrown),
+    }
 }
 
 /// `$object->$method(...$arguments)`.

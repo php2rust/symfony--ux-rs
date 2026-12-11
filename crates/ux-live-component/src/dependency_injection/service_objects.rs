@@ -18,10 +18,11 @@
 //!   `RuntimeObject`. A subscriber that reads services from a service
 //!   locator gets a [`LiveServiceLocator`] over that locator.
 //!
-//! symfony-rs has no constructors for the `property_info`
-//! (`PropertyInfoExtractor`) and `type_info.resolver` (`TypeResolver`)
-//! services yet; [`register_property_info_classes`] gives the ones the
-//! metadata factory needs.
+//! symfony-rs has no constructor for the `type_info.resolver`
+//! (`TypeResolver`) service yet, and has one for `property_info`
+//! (`PropertyInfoExtractor`) only in the framework bundle's run-time
+//! classes; [`register_property_info_classes`] gives the ones the
+//! metadata factory needs that the registry lacks.
 //!
 //! Upstream: none
 
@@ -48,9 +49,13 @@ use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::EventSubscriber;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_form::dependency_injection::services::form_type_value;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::PropertyAccessor;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_property_info::dependency_injection::extractor_objects::{
+    LazyPropertyInfoExtractor, PropertyInfoExtractorObject,
+};
 use symfony_property_info::dependency_injection::reflection_extractor_object::ReflectionExtractorObject;
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::{
@@ -89,6 +94,7 @@ use crate::event_listener::live_component_subscriber::{
 use crate::event_listener::live_url_subscriber::{self, LiveUrlSubscriber};
 use crate::event_listener::request_initialize_subscriber::RequestInitializeSubscriber;
 use crate::event_listener::reset_deterministic_id_subscriber::ResetDeterministicIdSubscriber;
+use crate::form::types::{LiveCollectionType, live_collection_type};
 use crate::live_component_hydrator::LiveComponentHydrator;
 use crate::live_responder::LiveResponder;
 use crate::metadata::live_component_metadata_factory::{
@@ -547,6 +553,21 @@ impl PropertyTypeExtractor for ServiceTypeExtractor {
     }
 }
 
+/// symfony-rs's `property_info` service as the metadata factory's type
+/// extractor.
+struct SharedTypeExtractor(Arc<LazyPropertyInfoExtractor>);
+
+impl PropertyTypeExtractor for SharedTypeExtractor {
+    fn get_type(
+        &self,
+        class: &str,
+        property: &str,
+        context: &Context,
+    ) -> Result<Option<Type>, TypeException> {
+        self.0.get_type(class, property, context)
+    }
+}
+
 /// The services of an `iterator` argument.
 fn iterated(value: &Value) -> DiResult<Vec<Value>> {
     match value {
@@ -628,15 +649,23 @@ fn property_info_extractor(arguments: &PhpArray) -> DiResult<PropertyInfoExtract
 /// type-info's own.
 fn metadata_factory(arguments: &PhpArray) -> Result<LiveComponentMetadataFactory, Error> {
     let extractor = argument(arguments, 1);
-    let extractor = extractor
-        .as_object()
-        .and_then(|object| object.downcast_ref::<PropertyInfoObject>())
-        .ok_or_else(|| type_error(PROPERTY_INFO_EXTRACTOR, &extractor))?
-        .extractor()
-        .map_err(|e| Error::exception(e.class(), e.message()))?;
+    let extractor: Box<dyn PropertyTypeExtractor> =
+        if let Some(extractor) = PropertyInfoExtractorObject::of(&extractor) {
+            // symfony-rs's `property_info` service
+            Box::new(SharedTypeExtractor(extractor))
+        } else {
+            Box::new(ServiceTypeExtractor(
+                extractor
+                    .as_object()
+                    .and_then(|object| object.downcast_ref::<PropertyInfoObject>())
+                    .ok_or_else(|| type_error(PROPERTY_INFO_EXTRACTOR, &extractor))?
+                    .extractor()
+                    .map_err(|e| Error::exception(e.class(), e.message()))?,
+            ))
+        };
     Ok(LiveComponentMetadataFactory::new(
         Box::new(component_factory(&argument(arguments, 0))?),
-        Box::new(ServiceTypeExtractor(extractor)),
+        extractor,
         TypeResolver::create(None),
     ))
 }
@@ -955,6 +984,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(LiveService::value(class, arguments))
         });
     }
+    // the `ux.live_component.form.type.live_collection` form type
+    add(registry, live_collection_type::CLASS, |_| {
+        Ok(form_type_value(Arc::new(LiveCollectionType)))
+    });
     add(registry, ID_CALCULATOR, |_| {
         Ok(Value::Object(Arc::new(IdCalculatorObject(Arc::new(
             DeterministicTwigIdCalculator::new(),
@@ -1108,12 +1141,19 @@ fn register_subscribers(registry: &mut ClassRegistry) {
 /// and a `TypeResolver` that the metadata factory replaces with
 /// `TypeResolver::create()`.
 pub fn register_property_info_classes(registry: &mut ClassRegistry) {
-    add(registry, PROPERTY_INFO_EXTRACTOR, |arguments| {
-        Ok(Value::Object(Arc::new(PropertyInfoObject {
-            arguments: arguments.clone(),
-            extractor: OnceLock::new(),
-        })))
-    });
+    // symfony-rs's own constructor, where the registry has it
+    // (`symfony_framework_bundle::run_time_classes()`), stays.
+    if registry
+        .class(PROPERTY_INFO_EXTRACTOR)
+        .is_none_or(|class| class.constructor.is_none())
+    {
+        add(registry, PROPERTY_INFO_EXTRACTOR, |arguments| {
+            Ok(Value::Object(Arc::new(PropertyInfoObject {
+                arguments: arguments.clone(),
+                extractor: OnceLock::new(),
+            })))
+        });
+    }
     add(registry, TYPE_RESOLVER, |_| {
         Ok(Shared::value(TYPE_RESOLVER, ()))
     });

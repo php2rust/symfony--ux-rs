@@ -43,9 +43,16 @@ pub fn does_form_contain_any_errors(form_view: &FormViewRef) -> bool {
         Value::Null => false,
         // \count() of a Countable (FormErrorIterator)
         Value::Object(errors) => errors
-            .call_method("count", &[])
+            .php_count()
             .and_then(Result::ok)
-            .is_some_and(|count| count.is_truthy()),
+            .map(|count| count > 0)
+            .or_else(|| {
+                errors
+                    .call_method("count", &[])
+                    .and_then(Result::ok)
+                    .map(|count| count.is_truthy())
+            })
+            .unwrap_or_default(),
         other => other.is_truthy(),
     };
     if has_errors {
