@@ -26,6 +26,7 @@ symfony-finder = { workspace = true }
 symfony-form = { workspace = true, features = ["dependency-injection"] }
 # ComponentValidator, ValidatableComponentTrait.
 symfony-validator = { workspace = true, features = ["dependency-injection"] }
+symfony-serializer = { workspace = true, features = ["dependency-injection"] }
 symfony-options-resolver = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }

@@ -28,6 +28,7 @@ pub mod live_component_hydrator;
 pub mod live_responder;
 pub mod live_response;
 pub mod metadata;
+pub mod serializer;
 pub mod service_locator;
 pub mod test;
 pub mod twig;
