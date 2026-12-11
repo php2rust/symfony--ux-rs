@@ -35,37 +35,37 @@ psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d9716
 # and symfony/finder for stimulus-bundle's AssetMapper classes, from
 # php2rust/symfony--symfony-rs at the merge of its PR #200, which uses the
 # same compatibility-tools and twig revs.
-symfony-http-client = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-cache = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-property-access = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-event-dispatcher = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-event-dispatcher-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-asset-mapper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-finder = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-config = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-dependency-injection = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-http-foundation = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-var-dumper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-routing = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-framework-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-dom-crawler = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-browser-kit = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-console = { package = "php2rust-symfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
+symfony-http-client = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-cache = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-property-access = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-event-dispatcher = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-event-dispatcher-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-asset-mapper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-finder = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-config = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-dependency-injection = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-http-foundation = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-var-dumper = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-routing = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-framework-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-dom-crawler = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-browser-kit = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-console = { package = "php2rust-symfony-console", git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
 # FrameworkBundle test kernels (ux-icons tests/Fixtures/TestKernel.php).
-symfony-twig-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-twig-bridge = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-console-dependency-injection = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-dotenv = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-property-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-type-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-form = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-options-resolver = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-validator = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-mime = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
-symfony-var-exporter = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "8104e2d77dc5b294c25edd1f14a55ca94238dcb3" }
+symfony-twig-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-twig-bridge = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-console-dependency-injection = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-dotenv = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-property-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-type-info = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-form = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-options-resolver = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-validator = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-mime = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
+symfony-var-exporter = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "e21f398f1e9fc85769a8a3b3b424d4c395710d5a" }
 psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev = "2500d62562f51db2ab017a89f4e5fd404abbce73" }
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "292d8dde742a39692745186d04c6701511151e15" }
 # Test crates.
