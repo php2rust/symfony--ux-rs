@@ -369,6 +369,10 @@ impl AdapterInterface for ServicePool {
     fn clear_prefix(&self, prefix: &[u8]) -> bool {
         self.0.clear_prefix(prefix)
     }
+
+    fn debug_type(&self) -> String {
+        self.0.debug_type()
+    }
 }
 
 /// A component renderer of the `ComponentRuntime` locator (`->render($props)`).

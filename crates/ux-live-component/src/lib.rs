@@ -12,6 +12,7 @@
 pub mod attribute;
 pub mod command;
 pub mod component_tools_trait;
+pub mod component_with_form_trait;
 pub mod config;
 pub mod controller;
 pub mod dependency_injection;

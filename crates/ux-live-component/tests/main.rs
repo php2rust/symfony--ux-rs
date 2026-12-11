@@ -13,6 +13,7 @@ mod add_live_attributes_subscriber_test;
 mod as_live_component_test;
 mod batch_action_controller_test;
 mod browser;
+mod component_with_form_trait_test;
 mod data_model_props_subscriber_test;
 mod defer_live_component_subscriber_functional_test;
 mod defer_live_component_subscriber_test;
