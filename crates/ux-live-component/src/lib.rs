@@ -11,7 +11,9 @@
 
 pub mod attribute;
 pub mod command;
+pub mod component;
 pub mod component_tools_trait;
+pub mod component_validator;
 pub mod component_with_form_trait;
 pub mod config;
 pub mod controller;
@@ -30,6 +32,7 @@ pub mod service_locator;
 pub mod test;
 pub mod twig;
 pub mod util;
+pub mod validatable_component_trait;
 
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 

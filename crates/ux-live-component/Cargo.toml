@@ -24,6 +24,8 @@ symfony-event-dispatcher = { workspace = true, features = ["dependency-injection
 symfony-finder = { workspace = true }
 # LiveFormUtility (FormView), LiveCollectionTrait (PropertyAccessor).
 symfony-form = { workspace = true, features = ["dependency-injection"] }
+# ComponentValidator, ValidatableComponentTrait.
+symfony-validator = { workspace = true, features = ["dependency-injection"] }
 symfony-options-resolver = { workspace = true }
 symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
@@ -98,8 +100,6 @@ symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 symfony-browser-kit = { workspace = true }
 symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
 symfony-dom-crawler = { workspace = true }
-# The constraints of the form fixtures (`tests/form_components.rs`).
-symfony-validator = { workspace = true }
 
 [lints]
 workspace = true

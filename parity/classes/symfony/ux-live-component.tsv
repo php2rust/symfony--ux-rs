@@ -9,10 +9,10 @@ src/Attribute/PostHydrate.php	PostHydrate	8	ported	crates/ux-live-component/src/
 src/Attribute/PreDehydrate.php	PreDehydrate	8	ported	crates/ux-live-component/src/attribute/pre_dehydrate.rs
 src/Attribute/PreReRender.php	PreReRender	8	ported	crates/ux-live-component/src/attribute/pre_re_render.rs
 src/Command/LiveComponentDebugCommand.php	LiveComponentDebugCommand	199	ported	crates/ux-live-component/src/command/live_component_debug_command.rs
-src/Component/ComponentValidationErrors.php	ComponentValidationErrors	41	pending	
+src/Component/ComponentValidationErrors.php	ComponentValidationErrors	41	ported	crates/ux-live-component/src/component/component_validation_errors.rs
 src/ComponentToolsTrait.php	ComponentToolsTrait	27	ported	crates/ux-live-component/src/component_tools_trait.rs
-src/ComponentValidator.php	ComponentValidator	47	pending	
-src/ComponentValidatorInterface.php	ComponentValidatorInterface	7	pending	
+src/ComponentValidator.php	ComponentValidator	47	ported	crates/ux-live-component/src/component_validator.rs
+src/ComponentValidatorInterface.php	ComponentValidatorInterface	7	ported	crates/ux-live-component/src/component_validator.rs
 src/ComponentWithFormTrait.php	ComponentWithFormTrait	183	ported	crates/ux-live-component/src/component_with_form_trait.rs
 src/Controller/BatchActionController.php	BatchActionController	38	ported	crates/ux-live-component/src/controller/batch_action_controller.rs
 src/DefaultActionTrait.php	DefaultActionTrait	7	pending	
@@ -62,4 +62,4 @@ src/Util/ModelBindingParser.php	ModelBindingParser	25	ported	crates/ux-live-comp
 src/Util/RequestPropsExtractor.php	RequestPropsExtractor	49	ported	crates/ux-live-component/src/util/request_props_extractor.rs
 src/Util/TwigAttributeHelperFactory.php	TwigAttributeHelperFactory	11	ported	crates/ux-live-component/src/util/twig_attribute_helper_factory.rs
 src/Util/TypeHelper.php	TypeHelper	24	ported	crates/ux-live-component/src/live_component_hydrator.rs
-src/ValidatableComponentTrait.php	ValidatableComponentTrait	99	pending	
+src/ValidatableComponentTrait.php	ValidatableComponentTrait	99	ported	crates/ux-live-component/src/validatable_component_trait.rs

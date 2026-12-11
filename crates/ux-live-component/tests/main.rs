@@ -64,6 +64,8 @@ mod template_map;
 mod test_kernel;
 mod testing_deterministic_id_twig_extension;
 mod url_bound_props;
+mod validatable_component_trait_test;
+mod validating_component;
 
 /// The fixture templates, compiled by the build script.
 mod generated {
