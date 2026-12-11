@@ -46,6 +46,7 @@ use crate::form_components::{self, FormComponent};
 use crate::live_fixtures::{Body, FixtureClass};
 use crate::test_kernel::DATA;
 use crate::url_bound_props::{self, UrlBoundProps};
+use crate::validating_component::{self, ValidatingComponent};
 
 /// The fixture components' namespace.
 const NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
@@ -282,6 +283,16 @@ fn component(name: &str) -> (LiveComponentClass, ComponentClass) {
     let mut twig = ComponentClass::new(live.info.clone());
     for (method, priority) in post_mounts {
         twig = twig.post_mount(&method, PostMount { priority });
+    }
+    for method in json["methods"].as_array().into_iter().flatten() {
+        for (class, arguments) in attributes(method) {
+            if class == EXPOSE_IN_TEMPLATE {
+                twig = twig.expose_method(
+                    method["name"].as_str().expect("method name"),
+                    expose_in_template(&arguments),
+                );
+            }
+        }
     }
     for property in json["properties"].as_array().into_iter().flatten() {
         for (class, arguments) in attributes(property) {
@@ -647,6 +658,7 @@ pub fn methods(name: &str) -> Vec<&'static Json> {
 /// attributes) and to type-info's class table.
 pub fn register(registry: &mut ClassRegistry) {
     form_components::register();
+    validating_component::register();
     for name in component_names() {
         let (live, twig) = component(name);
         register_component_class(twig);
@@ -669,9 +681,11 @@ pub fn register(registry: &mut ClassRegistry) {
             .map_or_else(|| ClassMetadata::class(name), |c| (*c).clone())
             .with_constructor(move |_| {
                 Ok(Value::Object(
-                    FormComponent::create(&fixture.info).unwrap_or_else(|| {
-                        behaviour.map_or_else(|| fixture.create(), |create| create())
-                    }),
+                    FormComponent::create(&fixture.info)
+                        .or_else(|| ValidatingComponent::create(&fixture.info))
+                        .unwrap_or_else(|| {
+                            behaviour.map_or_else(|| fixture.create(), |create| create())
+                        }),
                 ))
             });
         registry.add_class(metadata);

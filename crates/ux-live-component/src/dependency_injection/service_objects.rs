@@ -83,6 +83,7 @@ use twig::runtime_loader::Runtime;
 use crate::command::live_component_debug_command::{
     self, LiveComponentDebugCommand, MetadataFactoryClosure,
 };
+use crate::component_validator::{self, ComponentValidator, ComponentValidatorObject};
 use crate::controller::batch_action_controller::{self, BatchActionControllerObject};
 use crate::event_listener::add_live_attributes_subscriber::AddLiveAttributesSubscriber;
 use crate::event_listener::data_model_props_subscriber::DataModelPropsSubscriber;
@@ -987,6 +988,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     // the `ux.live_component.form.type.live_collection` form type
     add(registry, live_collection_type::CLASS, |_| {
         Ok(form_type_value(Arc::new(LiveCollectionType)))
+    });
+    add(registry, component_validator::CLASS, |arguments| {
+        Ok(Value::Object(Arc::new(ComponentValidatorObject(Arc::new(
+            ComponentValidator::new(argument(arguments, 0)),
+        )))))
     });
     add(registry, ID_CALCULATOR, |_| {
         Ok(Value::Object(Arc::new(IdCalculatorObject(Arc::new(
