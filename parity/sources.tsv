@@ -79,6 +79,7 @@ crates/ux-live-component/src/attribute/pre_dehydrate.rs	symfony/ux-live-componen
 crates/ux-live-component/src/attribute/pre_re_render.rs	symfony/ux-live-component	src/Attribute/PreReRender.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/command/live_component_debug_command.rs	symfony/ux-live-component	src/Command/LiveComponentDebugCommand.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/component_tools_trait.rs	symfony/ux-live-component	src/ComponentToolsTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/component_with_form_trait.rs	symfony/ux-live-component	src/ComponentWithFormTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/config/routes.rs	symfony/ux-live-component	config/routes.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/controller/batch_action_controller.rs	symfony/ux-live-component	src/Controller/BatchActionController.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/dependency_injection/compiler/component_default_action_pass.rs	symfony/ux-live-component	src/DependencyInjection/Compiler/ComponentDefaultActionPass.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50

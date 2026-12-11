@@ -2,8 +2,9 @@
 //! actions that add and remove an item of a collection field of a
 //! component's form values.
 //!
-//! The trait's `ComponentWithFormTrait` part is not ported yet: a
-//! component gives its `$formName` and `$formValues` through
+//! A component gives its `$formName` and `$formValues` (the
+//! `ComponentWithFormTrait` part, a
+//! [`crate::component_with_form_trait::FormState`]) through
 //! [`LiveCollectionTrait::form_name`] and
 //! [`LiveCollectionTrait::form_values_mut`].
 //!
