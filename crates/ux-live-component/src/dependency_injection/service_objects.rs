@@ -54,7 +54,7 @@ use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_property_access::PropertyAccessor;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_property_info::dependency_injection::extractor_objects::{
-    LazyPropertyInfoExtractor, PropertyInfoExtractorObject,
+    PropertyInfoExtractorObject, PropertyInfoService,
 };
 use symfony_property_info::dependency_injection::reflection_extractor_object::ReflectionExtractorObject;
 use symfony_property_info::extractor::ReflectionExtractor;
@@ -96,11 +96,12 @@ use crate::event_listener::live_url_subscriber::{self, LiveUrlSubscriber};
 use crate::event_listener::request_initialize_subscriber::RequestInitializeSubscriber;
 use crate::event_listener::reset_deterministic_id_subscriber::ResetDeterministicIdSubscriber;
 use crate::form::types::{LiveCollectionType, live_collection_type};
-use crate::live_component_hydrator::LiveComponentHydrator;
+use crate::live_component_hydrator::{LiveComponentHydrator, LiveSerializer};
 use crate::live_responder::LiveResponder;
 use crate::metadata::live_component_metadata_factory::{
     Error as MetadataError, LiveComponentMetadataFactory,
 };
+use crate::serializer::ComponentSerializer;
 use crate::service_locator::LiveServiceLocator;
 use crate::twig::deterministic_twig_id_calculator::DeterministicTwigIdCalculator;
 use crate::twig::live_component_extension::{EXTENSION, LiveComponentExtension};
@@ -556,7 +557,7 @@ impl PropertyTypeExtractor for ServiceTypeExtractor {
 
 /// symfony-rs's `property_info` service as the metadata factory's type
 /// extractor.
-struct SharedTypeExtractor(Arc<LazyPropertyInfoExtractor>);
+struct SharedTypeExtractor(Arc<dyn PropertyInfoService>);
 
 impl PropertyTypeExtractor for SharedTypeExtractor {
     fn get_type(
@@ -694,17 +695,23 @@ fn hydrator(arguments: &PhpArray) -> Result<LiveComponentHydrator, Error> {
             format!("The Rust LiveComponentHydrator has no hydration extensions, {count} given."),
         ));
     }
-    if !matches!(argument(arguments, 3), Value::Null) {
-        return Err(Error::exception(
-            "LogicException",
-            "The Rust LiveComponentHydrator has no serializer.",
-        ));
-    }
+    let serializer = argument(arguments, 3);
+    let serializer: Option<Box<dyn LiveSerializer>> = match serializer {
+        Value::Null => None,
+        serializer => Some(Box::new(ComponentSerializer::of(&serializer).ok_or_else(
+            || {
+                type_error(
+                    "Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface|Symfony\\Component\\Serializer\\Normalizer\\DenormalizerInterface|null",
+                    &serializer,
+                )
+            },
+        )?)),
+    };
     LiveComponentHydrator::new(
         Vec::new(),
         Box::new(property_accessor(&argument(arguments, 1))?),
         metadata_factory_of(&argument(arguments, 2))?,
-        None,
+        serializer,
         &text(&argument(arguments, 4)),
         escaper(&argument(arguments, 5))?,
     )
