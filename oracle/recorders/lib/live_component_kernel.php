@@ -7,10 +7,12 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
     use Psr\Log\NullLogger;
     use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
     use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+    use Symfony\Bundle\SecurityBundle\SecurityBundle;
     use Symfony\Bundle\TwigBundle\TwigBundle;
     use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+    use Symfony\Component\Security\Core\User\InMemoryUser;
     use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
     use Symfony\UX\LiveComponent\LiveComponentBundle;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component1;
@@ -22,18 +24,16 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
     use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
     /**
-     * Upstream's Kernel without DoctrineBundle, SecurityBundle and
-     * ZenstruckFoundryBundle.
+     * Upstream's Kernel without DoctrineBundle and ZenstruckFoundryBundle.
      */
     final class Kernel extends BaseKernel
     {
         use MicroKernelTrait;
 
-        /** The fixture components left out: they need Doctrine or symfony/security-core, which the reduced kernel's install has not. */
+        /** The fixture components left out: they need Doctrine, which the reduced kernel's install has not. */
         public const EXCLUDED = [
             'Component/FormComponentWithManyDifferentFieldsType.php',
             'Component/FormWithUserInterfaceComponent.php',
-            'Component/WithSecurity.php',
         ];
 
         public function index(): Response
@@ -64,6 +64,7 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
         {
             yield new FrameworkBundle();
             yield new TwigBundle();
+            yield new SecurityBundle();
             yield new TwigComponentBundle();
             yield new LiveComponentBundle();
             yield new StimulusBundle();
@@ -84,10 +85,24 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                     'email_validation_mode' => 'html5',
                 ],
                 'handle_all_throwables' => true,
+                'session' => [
+                    'storage_factory_id' => 'session.storage.factory.mock_file',
+                    'cookie_secure' => 'auto',
+                    'cookie_samesite' => 'lax',
+                    'handler_id' => null,
+                ],
             ]);
 
             $c->extension('twig', [
                 'default_path' => '%kernel.project_dir%/tests/Fixtures/templates',
+            ]);
+
+            $c->extension('security', [
+                'password_hashers' => [InMemoryUser::class => 'plaintext'],
+                'providers' => ['users' => ['memory' => ['users' => ['kevin' => ['password' => 'pass', 'roles' => ['ROLE_USER']]]]]],
+                'firewalls' => ['main' => [
+                    'lazy' => true,
+                ]],
             ]);
 
             $c->extension('twig_component', [

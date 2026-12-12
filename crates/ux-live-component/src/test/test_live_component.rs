@@ -21,6 +21,7 @@ use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::response::Response;
+use symfony_security_core::user::UserRef;
 use symfony_ux_twig_component::component_factory::ComponentFactory;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::test::rendered_component::RenderedComponent;
@@ -190,6 +191,25 @@ impl TestLiveComponent {
             PhpArray::new(),
         )?;
         Ok(component)
+    }
+
+    /// `actingAs($user, $firewallContext)`: logs the user in on the raw
+    /// client (in case the entire component requires authentication).
+    ///
+    /// # Errors
+    ///
+    /// What the client's `loginUser()` throws.
+    pub fn acting_as(
+        &mut self,
+        user: UserRef,
+        firewall_context: &str,
+    ) -> Result<&mut Self, Thrown> {
+        // we call loginUser() on the raw client in case the entire component requires authentication
+        self.client
+            .with_mut(|browser| browser.login_user(user, firewall_context, PhpArray::new()))
+            .map_err(browser_thrown)?;
+
+        Ok(self)
     }
 
     /// `call($action, $arguments, $files)`.

@@ -17,6 +17,8 @@ use symfony_dom_crawler::Crawler;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::WebTestCase;
 use symfony_framework_bundle::test::web_test_case::SharedClient;
+use symfony_security_core::authentication::token::storage::token_storage::token_storage_of;
+use symfony_security_core::user::user_interface::UserRef;
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
 };
@@ -93,6 +95,32 @@ impl Browser {
             client,
             _one: one,
         }
+    }
+
+    /// `->actingAs($user)` (zenstruck/browser: `loginUser($user, 'main')`).
+    pub fn acting_as(&self, user: UserRef) -> &Self {
+        self.client
+            .with_mut(|browser| browser.login_user(user, "main", PhpArray::new()))
+            .expect("loginUser()");
+        self
+    }
+
+    /// `->assertAuthenticated($as)` (zenstruck/browser): the token of
+    /// `security.untracked_token_storage` is the user `as`'s.
+    pub fn assert_authenticated(&self, as_user: &str) -> &Self {
+        let storage = self.service("security.untracked_token_storage");
+        let token = token_storage_of(&storage)
+            .expect("a token storage")
+            .get_token()
+            .expect("getToken()")
+            .expect("Expected to be authenticated but NOT.");
+        assert_eq!(
+            as_user,
+            token.get_user_identifier(),
+            "Expected to be authenticated as \"{as_user}\" but authenticated as \"{}\".",
+            token.get_user_identifier()
+        );
+        self
     }
 
     /// `$this->addTemplateMap($obscuredName, $templateName)`.
@@ -492,7 +520,12 @@ impl Browser {
 
     /// `->assertContains($text)`.
     pub fn assert_contains(&self, text: &str) -> &Self {
-        self.assert_see(text)
+        let content = self.content();
+        assert!(
+            content.contains(text),
+            "Expected to find {text:?}:\n{content}"
+        );
+        self
     }
 
     /// `->assertNotContains($text)`.
@@ -512,15 +545,36 @@ impl Browser {
         self
     }
 
-    /// `->assertSee($text)`.
+    /// `->assertSee($text)`: Mink's `pageTextContains()`, case-insensitive
+    /// and with whitespace runs read as one space. This reads the content,
+    /// not only the page text.
     pub fn assert_see(&self, text: &str) -> &Self {
         let content = self.content();
+        assert!(see(&content, text), "Expected to see {text:?}:\n{content}");
+        self
+    }
+
+    /// `->assertNotSee($text)`: Mink's `pageTextNotContains()`.
+    pub fn assert_not_see(&self, text: &str) -> &Self {
+        let content = self.content();
         assert!(
-            content.contains(text),
-            "Expected to see {text:?}:\n{content}"
+            !see(&content, text),
+            "Expected not to see {text:?}:\n{content}"
         );
         self
     }
+}
+
+/// Whether `content` contains `text`, case-insensitive, with whitespace
+/// runs read as one space (Mink's `/\s+/u` and `/.../ui`).
+fn see(content: &str, text: &str) -> bool {
+    let normalize = |s: &str| {
+        s.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase()
+    };
+    normalize(content).contains(&normalize(text))
 }
 
 impl Drop for Browser {

@@ -23,6 +23,8 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
+use symfony_security_http::attribute::current_user::{CURRENT_USER, CurrentUser};
+use symfony_security_http::attribute::is_granted::{IS_GRANTED, IsGranted};
 use symfony_ux_live_component::controller::batch_action_controller;
 use symfony_ux_live_component::exception::http_exception;
 
@@ -154,9 +156,33 @@ fn kernel_class() -> Class {
         ))
 }
 
+/// The recorded attributes of a class, method or parameter that the
+/// request handling reads, as objects: Security's `#[IsGranted]` and
+/// `#[CurrentUser]`. The others are read from the components' metadata.
+fn attribute_objects(json: &Json) -> Vec<Value> {
+    kernel_components::attributes(json)
+        .into_iter()
+        .filter_map(|(class, arguments)| match class.as_str() {
+            CURRENT_USER => Some(CurrentUser::new().object()),
+            IS_GRANTED => {
+                let named = |name| {
+                    kernel_components::named(&arguments, &["attribute", "subject"], name).cloned()
+                };
+                let mut is_granted = IsGranted::new(named("attribute").expect("attribute"));
+                if let Some(subject) = named("subject") {
+                    is_granted = is_granted.with_subject(subject);
+                }
+                Some(is_granted.object())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 /// A recorded parameter of a fixture component's method.
 fn parameter(json: &Json) -> Parameter {
-    let mut parameter = Parameter::new(json["name"].as_str().expect("parameter name"));
+    let mut parameter = Parameter::new(json["name"].as_str().expect("parameter name"))
+        .with_attributes(attribute_objects(json));
     if let Some(ty) = json["type"].as_str() {
         match ty.strip_prefix('?') {
             Some(ty) => parameter = parameter.typed(ty).nullable(),
@@ -225,7 +251,12 @@ fn component_class(class: &'static str) -> Class {
                 )))
             })
             .with_name(format!("{class}::{name}"))
-            .with_parameters(parameters);
+            .with_parameters(parameters)
+            .with_attributes(
+                attribute_objects(kernel_components::recorded(class))
+                    .into_iter()
+                    .chain(attribute_objects(method)),
+            );
             declared.with_method(Method::new(name, unbound).with_this(
                 move |component, arguments| {
                     let arguments: Vec<Value> = arguments

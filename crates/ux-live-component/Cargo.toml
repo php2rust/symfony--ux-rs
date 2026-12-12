@@ -49,6 +49,8 @@ symfony-ux-twig-component = { path = "../ux-twig-component" }
 # KernelTestCase) and the crawler of the responses.
 symfony-browser-kit = { workspace = true }
 symfony-dom-crawler = { workspace = true }
+# TestLiveComponent::actingAs(): the user KernelBrowser::loginUser() logs in.
+symfony-security-core = { workspace = true }
 symfony-framework-bundle = { workspace = true }
 # The run-time services: the `twig` service's extensions and runtimes,
 # and the `router` service as a URL generator.
@@ -101,6 +103,10 @@ symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 symfony-browser-kit = { workspace = true }
 symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
 symfony-dom-crawler = { workspace = true }
+# SecurityBundle in the test kernel and the WithSecurity component.
+symfony-security-bundle = { workspace = true }
+symfony-security-core = { workspace = true }
+symfony-security-http = { workspace = true }
 
 [lints]
 workspace = true

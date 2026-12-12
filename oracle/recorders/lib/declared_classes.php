@@ -1,5 +1,5 @@
 <?php
-// Copied from php2rust/symfony--symfony-rs oracle/recorders/lib/declared_classes.php (8d6a34d).
+// Copied from php2rust/symfony--symfony-rs oracle/recorders/lib/declared_classes.php (9247deb).
 // Every class, interface, trait and enum PHP has declared (Composer's own
 // left out), with what ReflectionClass says of it, as
 // framework_bundle_kernel.php records it (read by symfony-dependency-
@@ -93,7 +93,7 @@ function declared_classes(callable $root): array
             $returns = null;
             if ($method->isStatic() && $method->isPublic() && !$method->isAbstract()
                 && 0 === $method->getNumberOfRequiredParameters()
-                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats'], true)
+                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats', 'getPriority'], true)
                     || str_starts_with($method->name, 'getDefault'))) {
                 try {
                     $returns = typed_value($method->invoke(null));

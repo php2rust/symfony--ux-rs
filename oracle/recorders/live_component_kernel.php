@@ -1,10 +1,9 @@
 <?php
 // symfony/ux-live-component's tests/Fixtures/Kernel.php, reduced to the
-// bundles the Rust port has: FrameworkBundle, TwigBundle,
-// TwigComponentBundle, LiveComponentBundle and StimulusBundle (Doctrine,
-// Security and Foundry are not ported, so their configuration, the
-// serializer normalizers and the fixture components that need them are
-// left out). Built as upstream's functional tests build it: in the test
+// bundles the Rust port has: FrameworkBundle, TwigBundle, SecurityBundle,
+// TwigComponentBundle, LiveComponentBundle and StimulusBundle (Doctrine
+// and Foundry are not ported, so their configuration, the serializer
+// normalizers and the fixture components that need them are left out). Built as upstream's functional tests build it: in the test
 // environment with debug, on the install upstream's composer.json gives (oracle/live-kernel/composer.json,
 // installed in upstream/live-kernel-vendor by scripts/record.sh), with
 // ux-live-component loaded from upstream/symfony.
@@ -17,8 +16,10 @@
 // Records:
 // - "versions" and "dev" as ux_icons_kernel.php records them;
 // - "excluded": the fixture components the reduced kernel leaves out;
+// - "extensions": the loaded PHP extensions (FrameworkExtension asks
+//   extension_loaded('session'));
 // - "classes": every class PHP declared once the container was compiled
-//   (lib/declared_classes.php);
+//   and the classes of its services were loaded (lib/declared_classes.php);
 // - "container": the compiled container, as XmlDumper writes it.
 //
 // Paths are written from ROOT: the vendor directory is ROOT/vendor, the
@@ -35,7 +36,9 @@ namespace {
     require __DIR__.'/lib/declared_classes.php';
 
     use Composer\InstalledVersions;
+    use Symfony\Component\DependencyInjection\Argument\ArgumentInterface;
     use Symfony\Component\DependencyInjection\ContainerBuilder;
+    use Symfony\Component\DependencyInjection\Definition;
     use Symfony\Component\DependencyInjection\Dumper\XmlDumper;
     use Symfony\Component\Filesystem\Filesystem;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Kernel;
@@ -89,12 +92,35 @@ namespace {
 
         return $container;
     }, null, Kernel::class);
-    $xml = (new XmlDumper($compile($kernel)))->dump();
+    $container = $compile($kernel);
+    $xml = (new XmlDumper($container))->dump();
+
+    // The classes of the services, which the autoloader loads when a
+    // request makes a service (the security voters and strategies, for
+    // example): declared here so that "classes" has them.
+    $load = static function (mixed $value) use (&$load): void {
+        if (is_array($value)) {
+            array_walk($value, $load);
+        } elseif ($value instanceof Definition) {
+            $class = $value->getClass();
+            if (is_string($class) && !str_contains($class, '%')) {
+                class_exists($class) || interface_exists($class);
+            }
+            $load($value->getArguments());
+            $load($value->getMethodCalls());
+            $load($value->getProperties());
+            $load($value->getFactory());
+        } elseif ($value instanceof ArgumentInterface) {
+            $load($value->getValues());
+        }
+    };
+    $load($container->getDefinitions());
 
     echo json_encode([
         'versions' => $versions,
         'dev' => $dev,
         'excluded' => Kernel::EXCLUDED,
+        'extensions' => get_loaded_extensions(),
         'classes' => declared_classes($root),
         'container' => $root($xml),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

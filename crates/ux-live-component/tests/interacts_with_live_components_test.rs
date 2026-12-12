@@ -2,8 +2,8 @@
 //! components through `createLiveComponent()` (`TestLiveComponent`) and
 //! the event assertions, on the booted test kernel.
 //!
-//! Pending: `testRenderingIsLazy`, `testActingAs` (Security) and
-//! `testCanSubmitForm` (Foundry and form).
+//! Pending: `testRenderingIsLazy` and `testCanSubmitForm` (Foundry and
+//! form).
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/Test/InteractsWithLiveComponentsTest.php
 
@@ -18,6 +18,7 @@ use std::sync::MutexGuard;
 use php_value::{Key, Object, PhpArray, PhpString, Value, php_array};
 use symfony_framework_bundle::test::KernelTestCase;
 use symfony_http_foundation::response::Response;
+use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_ux_live_component::test::interacts_with_live_components::{
     Error, InteractsWithLiveComponents,
 };
@@ -509,4 +510,29 @@ fn testSetLocaleRenderLocalizedComponent() {
     let mut component = case.create("localized_route", PhpArray::new());
     component.set_route_locale("de");
     assert!(render(&mut component).contains("Locale: de"));
+}
+
+#[test]
+fn testActingAs() {
+    let case = Case::new();
+    let mut component = case.create("with_security", PhpArray::new());
+    component
+        .acting_as(
+            InMemoryUser::new(
+                Some("kevin"),
+                Some("pass"),
+                vec!["ROLE_USER".to_owned()],
+                true,
+            )
+            .expect("user")
+            .into_ref(),
+            "main",
+        )
+        .expect("actingAs()");
+
+    assert!(!render(&mut component).contains("Username: kevin"));
+
+    call(&mut component, "setUsername");
+
+    assert!(render(&mut component).contains("Username: kevin"));
 }
