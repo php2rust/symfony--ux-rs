@@ -34,16 +34,17 @@ use php_date::{DateTimeImmutable, FormatError};
 use php_value::compare::loose_equals;
 use php_value::json::encode;
 use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
-use php_value::ops::{to_float, to_int};
+use php_value::ops::{to_float, to_int, to_string};
 use php_value::reflection::PropertyInfo;
 use php_value::value::debug_class_name;
-use php_value::{Key, Object, PhpArray, Thrown, Value, base64};
+use php_value::{Key, Object, PhpArray, Thrown, Value, base64, php_array};
 use sha2::Sha256;
 use symfony_property_access::exception::{Class as AccessClass, Error as AccessError};
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::{Context, PropertyListExtractor};
-use symfony_serializer::php::enum_cases;
+use symfony_serializer::normalizer::uid_normalizer::ABSTRACT_UID;
+use symfony_serializer::php::{call_static, enum_cases};
 use symfony_type_info::{Identifier, Type, TypeIdentifier, class_table};
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use twig::runtime::escaper::EscaperRuntime;
@@ -1132,6 +1133,10 @@ impl LiveComponentHydrator {
             return value.try_property(b"value").map(Option::unwrap_or_default);
         }
 
+        if value.instance_of(ABSTRACT_UID) {
+            return to_string(&Value::Object(value.clone())).map(Value::String);
+        }
+
         for extension in &self.hydration_extensions {
             if extension.supports(class_type) {
                 return extension.dehydrate(value);
@@ -1204,11 +1209,16 @@ impl LiveComponentHydrator {
             return hydrate_enum(value, class_name, allows_null);
         }
 
-        // uid: not ported yet
-        if class_table::is_a(class_name, "Symfony\\Component\\Uid\\AbstractUid") {
-            return Err(logic(format!(
-                "Hydrating \"{class_name}\" values is not ported yet."
-            )));
+        // uid
+        if class_table::is_a(class_name, ABSTRACT_UID) {
+            if !matches!(value, Value::String(_)) {
+                return Err(bad_request(format!(
+                    "The model path \"{property_path_for_error}\" was sent an invalid data type \"{}\" for a uuid.",
+                    debug_type(value)
+                )));
+            }
+
+            return call_static(class_name, "fromString", &php_array![value.clone()]);
         }
 
         // date time

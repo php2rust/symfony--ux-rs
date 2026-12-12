@@ -24,11 +24,12 @@ use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::json::decode_assoc;
 use php_value::object::EnumCase;
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
-use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_property_access::PropertyAccess;
 use symfony_property_info::extractor::ReflectionExtractor;
-use symfony_serializer::php::register_enum;
+use symfony_serializer::php::{register_enum, register_static_method};
+use symfony_type_info::class_table;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -924,4 +925,205 @@ fn props_only(dehydrated: &PhpArray) -> PhpArray {
     let mut props = dehydrated.clone();
     props.remove(&Key::from("@checksum"));
     props
+}
+
+/// `Symfony\Component\Uid\AbstractUid`.
+const ABSTRACT_UID: &str = "Symfony\\Component\\Uid\\AbstractUid";
+/// `Symfony\Component\Uid\Uuid`.
+const UUID: &str = "Symfony\\Component\\Uid\\Uuid";
+/// `Symfony\Component\Uid\UuidV4`.
+const UUID_V4: &str = "Symfony\\Component\\Uid\\UuidV4";
+/// `Symfony\Component\Uid\Ulid`.
+const ULID: &str = "Symfony\\Component\\Uid\\Ulid";
+
+/// A uid object of the test (symfony/uid is not ported): its class and
+/// its canonical string (`__toString()`).
+#[derive(Debug)]
+struct Uid {
+    class: &'static str,
+    text: String,
+}
+
+impl PhpObject for Uid {
+    fn class(&self) -> &'static str {
+        self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == self.class || class == ABSTRACT_UID || (self.class == UUID_V4 && class == UUID)
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some(self.text.as_str().into())
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+}
+
+/// `new $class($text)`.
+fn uid(class: &'static str, text: &str) -> Value {
+    Value::new_object(Uid {
+        class,
+        text: text.to_owned(),
+    })
+}
+
+/// `assertEquals(new $class($text), $value)`.
+fn assert_uid(class: &str, text: &str, value: &Value) {
+    let Value::Object(object) = value else {
+        panic!("not a uid: {value:?}");
+    };
+    let uid = object.downcast_ref::<Uid>().unwrap();
+    assert_eq!((class, text), (uid.class, uid.text.as_str()));
+}
+
+/// The first argument of a static method, as a string.
+fn string_argument(arguments: &[Value]) -> String {
+    match arguments.first() {
+        Some(Value::String(text)) => text.to_string_lossy().into_owned(),
+        _ => String::new(),
+    }
+}
+
+/// Declares the uid classes the test uses, and their `fromString()`: the
+/// version digit of a RFC 4122 uuid picks its class, as
+/// `Uuid::fromString()` does (only version 4 here); a ULID stays a ULID.
+fn declare_uid_classes() {
+    static DECLARED: OnceLock<()> = OnceLock::new();
+    DECLARED.get_or_init(|| {
+        let declare = |name: &str, parents: &[&str]| {
+            let mut info = ClassInfo::new(name);
+            info.parents = parents.iter().map(|p| (*p).to_owned()).collect();
+            info.methods.push(MethodInfo::new("fromString"));
+            class_table::declare_class(info);
+        };
+        declare(ABSTRACT_UID, &[]);
+        declare(UUID, &[ABSTRACT_UID]);
+        declare(UUID_V4, &[UUID, ABSTRACT_UID]);
+        declare(ULID, &[ABSTRACT_UID]);
+        for class in [UUID, UUID_V4] {
+            register_static_method(
+                class,
+                "fromString",
+                Arc::new(|arguments: &[Value]| {
+                    let text = string_argument(arguments);
+                    match text.as_bytes().get(14) {
+                        Some(b'4') => Ok(uid(UUID_V4, &text)),
+                        _ => Err(Thrown::new(
+                            "InvalidArgumentException",
+                            format!("Invalid UUID: \"{text}\"."),
+                            0,
+                        )),
+                    }
+                }),
+            );
+        }
+        register_static_method(
+            ULID,
+            "fromString",
+            Arc::new(|arguments: &[Value]| {
+                let text = string_argument(arguments);
+                Ok(uid(ULID, &text))
+            }),
+        );
+    });
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Uuid:
+/// (de)hydrates correctly` case.
+#[rstest]
+fn hydration_uuid_dehydrates_and_hydrates(services: Services) {
+    declare_uid_classes();
+    let class = class_with(
+        "class@anonymous/UuidDehydratesAndHydrates",
+        vec![("id", UUID, Value::Null, LiveProp::default())],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("id", uid(UUID_V4, "ffdb229c-13e6-4bc4-939e-c8e73958104c"))],
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        php_array! { "id" => "ffdb229c-13e6-4bc4-939e-c8e73958104c" },
+        props_only(&dehydrated)
+    );
+    assert_uid(
+        UUID_V4,
+        "ffdb229c-13e6-4bc4-939e-c8e73958104c",
+        &FixtureClass::get(&object, "id"),
+    );
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Ulid:
+/// (de)hydrates correctly` case.
+#[rstest]
+fn hydration_ulid_dehydrates_and_hydrates(services: Services) {
+    declare_uid_classes();
+    let class = class_with(
+        "class@anonymous/UlidDehydratesAndHydrates",
+        vec![("id", ULID, Value::Null, LiveProp::default())],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("id", uid(ULID, "01AN4Z07BY79KA1307SR9X4MV3"))],
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        php_array! { "id" => "01AN4Z07BY79KA1307SR9X4MV3" },
+        props_only(&dehydrated)
+    );
+    assert_uid(
+        ULID,
+        "01AN4Z07BY79KA1307SR9X4MV3",
+        &FixtureClass::get(&object, "id"),
+    );
+}
+
+/// The uid branch of `hydrateObjectValue()`: a value that is not a string
+/// is a `BadRequestHttpException`, as for a date in
+/// `testPassingArrayToWritablePropForHydrationIsNotAllowed`.
+#[rstest]
+fn hydration_uuid_with_an_array_is_a_bad_request(services: Services) {
+    declare_uid_classes();
+    let class = class_with(
+        "class@anonymous/UuidWithAnArrayIsABadRequest",
+        vec![("id", UUID, Value::Null, writable())],
+    );
+    let component = class.create();
+    component
+        .property_store()
+        .unwrap()
+        .set("id", uid(UUID_V4, "ffdb229c-13e6-4bc4-939e-c8e73958104c"));
+    let metadata = services.live_metadata("__testing", &class);
+    let dehydrated_props = services.dehydrate(&component, PhpArray::new(), &metadata);
+
+    let error = hydrate_component(
+        &services,
+        &class.create(),
+        &metadata,
+        dehydrated_props,
+        &php_array! { "id" => php_array!["not-a-string"] },
+    )
+    .map(|_| ())
+    .expect_err("BadRequestHttpException");
+    assert_eq!(
+        (
+            "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+            "The model path \"id\" was sent an invalid data type \"array\" for a uuid.".to_owned()
+        ),
+        (
+            error.class.as_str(),
+            error.message.to_string_lossy().into_owned()
+        )
+    );
 }
