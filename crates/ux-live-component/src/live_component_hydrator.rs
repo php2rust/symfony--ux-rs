@@ -31,16 +31,20 @@ use std::{fmt, slice};
 use hmac::{Hmac, KeyInit, Mac};
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, FormatError};
+use php_value::compare::loose_equals;
 use php_value::json::encode;
-use php_value::ops::{to_float, to_int};
+use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
+use php_value::ops::{to_float, to_int, to_string};
 use php_value::reflection::PropertyInfo;
 use php_value::value::debug_class_name;
-use php_value::{Key, Object, PhpArray, Thrown, Value, base64};
+use php_value::{Key, Object, PhpArray, Thrown, Value, base64, php_array};
 use sha2::Sha256;
 use symfony_property_access::exception::{Class as AccessClass, Error as AccessError};
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::{Context, PropertyListExtractor};
+use symfony_serializer::normalizer::uid_normalizer::ABSTRACT_UID;
+use symfony_serializer::php::{call_static, enum_cases};
 use symfony_type_info::{Identifier, Type, TypeIdentifier, class_table};
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use twig::runtime::escaper::EscaperRuntime;
@@ -132,6 +136,54 @@ pub fn register_instantiator(class: &str, instantiator: Instantiator) {
 )]
 fn poisoned<G>(poisoned: PoisonError<G>) -> G {
     poisoned.into_inner()
+}
+
+/// The enum branch of `hydrateObjectValue()`: `$className::tryFrom($value)`
+/// (coercive mode), `null` for a nullable prop whose value is not a
+/// case's (`in_array()`, loose). The enum's cases are those
+/// `symfony_serializer::php::register_enum()` declared.
+fn hydrate_enum(value: &Value, class_name: &str, allows_null: bool) -> Result<Value, Thrown> {
+    let cases = enum_cases(class_name).ok_or_else(|| {
+        Thrown::new(
+            "Error",
+            format!(
+                "Class \"{}\" not found",
+                class_name.trim_start_matches('\\')
+            ),
+            0,
+        )
+    })?;
+    if allows_null
+        && !cases.iter().any(|case| {
+            case.downcast_ref::<EnumCase>()
+                .and_then(EnumCase::value)
+                .is_some_and(|backing| loose_equals(value, backing))
+        })
+    {
+        return Ok(Value::Null);
+    }
+
+    if !matches!(value, Value::Int(_) | Value::String(_)) {
+        return Err(hydration_exception(format!(
+            "Invalid value sent for enum \"{class_name}\"."
+        )));
+    }
+
+    match backed_enum_from(class_name, &cases, value) {
+        Some(Ok(case)) => Ok(Value::Object(case)),
+        // tryFrom(): null when no case has that value
+        Some(Err(EnumFromError::ValueError(_))) => Ok(Value::Null),
+        Some(Err(EnumFromError::TypeError(message))) => Err(Thrown::new(
+            "TypeError",
+            message.replacen("::from()", "::tryFrom()", 1),
+            0,
+        )),
+        None => Err(Thrown::new(
+            "Error",
+            format!("Call to undefined method {class_name}::tryFrom()"),
+            0,
+        )),
+    }
 }
 
 /// `class LiveComponentHydrator`.
@@ -1081,6 +1133,10 @@ impl LiveComponentHydrator {
             return value.try_property(b"value").map(Option::unwrap_or_default);
         }
 
+        if value.instance_of(ABSTRACT_UID) {
+            return to_string(&Value::Object(value.clone())).map(Value::String);
+        }
+
         for extension in &self.hydration_extensions {
             if extension.supports(class_type) {
                 return extension.dehydrate(value);
@@ -1148,14 +1204,21 @@ impl LiveComponentHydrator {
         property_path_for_error: &str,
         component: &Object,
     ) -> Result<Value, Thrown> {
-        let _ = allows_null;
-        // enum, uid: not ported yet
-        if class_table::is_a(class_name, "BackedEnum")
-            || class_table::is_a(class_name, "Symfony\\Component\\Uid\\AbstractUid")
-        {
-            return Err(logic(format!(
-                "Hydrating \"{class_name}\" values is not ported yet."
-            )));
+        // enum
+        if class_table::is_a(class_name, "BackedEnum") {
+            return hydrate_enum(value, class_name, allows_null);
+        }
+
+        // uid
+        if class_table::is_a(class_name, ABSTRACT_UID) {
+            if !matches!(value, Value::String(_)) {
+                return Err(bad_request(format!(
+                    "The model path \"{property_path_for_error}\" was sent an invalid data type \"{}\" for a uuid.",
+                    debug_type(value)
+                )));
+            }
+
+            return call_static(class_name, "fromString", &php_array![value.clone()]);
         }
 
         // date time
