@@ -17,15 +17,18 @@
 )]
 
 use std::rc::Rc;
+use std::sync::{Arc, OnceLock};
 
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_value::json::decode_assoc;
+use php_value::object::EnumCase;
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
 use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_property_access::PropertyAccess;
 use symfony_property_info::extractor::ReflectionExtractor;
+use symfony_serializer::php::register_enum;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -596,4 +599,329 @@ fn testPassingArrayToWritablePropForHydrationIsNotAllowed(services: Services) {
         "{}",
         error.message.to_string_lossy()
     );
+}
+
+/// The namespace of tests/Fixtures/Enum.
+const ENUM_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Enum\\";
+
+/// The cases of `tests/Fixtures/Enum/{IntEnum, StringEnum, ZeroIntEnum,
+/// EmptyStringEnum}.php`, declared once (enum cases are singletons).
+fn enum_cases(name: &str) -> Vec<Object> {
+    static ENUMS: OnceLock<Vec<(&'static str, Vec<Object>)>> = OnceLock::new();
+    let enums = ENUMS.get_or_init(|| {
+        let declare = |name: &'static str, cases: Vec<(&str, Value)>| {
+            let cases: Vec<(String, Option<Value>)> = cases
+                .into_iter()
+                .map(|(case, value)| (case.to_owned(), Some(value)))
+                .collect();
+            (
+                name,
+                register_enum(&format!("{ENUM_NAMESPACE}{name}"), &cases, &[]),
+            )
+        };
+        vec![
+            declare(
+                "IntEnum",
+                vec![("HIGH", Value::Int(10)), ("LOW", Value::Int(1))],
+            ),
+            declare(
+                "StringEnum",
+                vec![
+                    ("PENDING", Value::from("pending")),
+                    ("ACTIVE", Value::from("active")),
+                ],
+            ),
+            declare("ZeroIntEnum", vec![("ZERO", Value::Int(0))]),
+            declare("EmptyStringEnum", vec![("EMPTY", Value::from(""))]),
+        ]
+    });
+    enums
+        .iter()
+        .find(|(enum_name, _)| *enum_name == name)
+        .map(|(_, cases)| cases.clone())
+        .unwrap()
+}
+
+/// `Enum::CASE` (the case at `index` in the enum's declaration).
+fn enum_case(name: &str, index: usize) -> Value {
+    Value::Object(Arc::clone(&enum_cases(name)[index]))
+}
+
+/// The type of a prop typed with an enum of tests/Fixtures/Enum.
+fn enum_type(name: &str, nullable: bool) -> String {
+    enum_cases(name);
+    format!("{}{ENUM_NAMESPACE}{name}", if nullable { "?" } else { "" })
+}
+
+/// `HydrationTest::create($component)->mountWith($props)`, then
+/// `->userUpdatesProps($updated)`: the dehydrated props of the mounted
+/// component and a new component hydrated from them with the updates.
+fn mount_and_update(
+    services: &Services,
+    class: &FixtureClass,
+    mount: Vec<(&str, Value)>,
+    updated: &PhpArray,
+) -> (PhpArray, Object) {
+    let component = class.create();
+    for (prop, value) in mount {
+        component.property_store().unwrap().set(prop, value);
+    }
+    let metadata = services.live_metadata("__testing", class);
+    let dehydrated_props = services.dehydrate(&component, PhpArray::new(), &metadata);
+    let hydrated = class.create();
+    hydrate_component(
+        services,
+        &hydrated,
+        &metadata,
+        dehydrated_props.clone(),
+        updated,
+    )
+    .unwrap();
+    (dehydrated_props, hydrated)
+}
+
+/// `$value->value` of an enum case.
+fn backing_value(value: &Value) -> Option<Value> {
+    match value {
+        Value::Object(object) => object
+            .downcast_ref::<EnumCase>()
+            .and_then(EnumCase::value)
+            .cloned(),
+        _ => None,
+    }
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum: null
+/// remains null` case.
+#[rstest]
+fn hydration_enum_null_remains_null(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumNullRemainsNull",
+        vec![
+            (
+                "int",
+                &enum_type("IntEnum", true),
+                Value::Null,
+                LiveProp::default(),
+            ),
+            (
+                "string",
+                &enum_type("StringEnum", true),
+                Value::Null,
+                LiveProp::default(),
+            ),
+        ],
+    );
+    let (dehydrated, object) = mount_and_update(&services, &class, vec![], &PhpArray::new());
+
+    assert_eq!(
+        php_array! { "int" => Value::Null, "string" => Value::Null },
+        props_only(&dehydrated)
+    );
+    assert_eq!(Value::Null, FixtureClass::get(&object, "int"));
+    assert_eq!(Value::Null, FixtureClass::get(&object, "string"));
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum:
+/// (de)hydrates correctly` case.
+#[rstest]
+fn hydration_enum_dehydrates_and_hydrates(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumDehydratesAndHydrates",
+        vec![
+            (
+                "int",
+                &enum_type("IntEnum", true),
+                Value::Null,
+                LiveProp::default(),
+            ),
+            (
+                "string",
+                &enum_type("StringEnum", true),
+                Value::Null,
+                LiveProp::default(),
+            ),
+        ],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![
+            ("int", enum_case("IntEnum", 0)),
+            ("string", enum_case("StringEnum", 1)),
+        ],
+        &PhpArray::new(),
+    );
+
+    assert_eq!(
+        php_array! { "int" => 10, "string" => "active" },
+        props_only(&dehydrated)
+    );
+    assert!(FixtureClass::get(&object, "int").identical(&enum_case("IntEnum", 0)));
+    assert_eq!(
+        Some(Value::Int(10)),
+        backing_value(&FixtureClass::get(&object, "int"))
+    );
+    assert!(FixtureClass::get(&object, "string").identical(&enum_case("StringEnum", 1)));
+    assert_eq!(
+        Some(Value::from("active")),
+        backing_value(&FixtureClass::get(&object, "string"))
+    );
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum:
+/// writable enums can be changed` case.
+#[rstest]
+fn hydration_enum_writable_can_be_changed(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumWritableCanBeChanged",
+        vec![("int", &enum_type("IntEnum", true), Value::Null, writable())],
+    );
+    let (_, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("int", enum_case("IntEnum", 0))],
+        &php_array! { "int" => 1 },
+    );
+
+    assert_eq!(
+        Some(Value::Int(1)),
+        backing_value(&FixtureClass::get(&object, "int"))
+    );
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum: a
+/// non-scalar updated value is ignored gracefully (not a 500)` case.
+#[rstest]
+fn hydration_enum_non_scalar_update_is_ignored(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumNonScalarUpdateIsIgnored",
+        vec![(
+            "int",
+            &enum_type("IntEnum", false),
+            enum_case("IntEnum", 0),
+            writable(),
+        )],
+    );
+    let (_, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("int", enum_case("IntEnum", 0))],
+        &php_array! { "int" => php_array!["not-a-scalar"] },
+    );
+
+    assert!(FixtureClass::get(&object, "int").identical(&enum_case("IntEnum", 0)));
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum:
+/// null-like enum values are handled correctly` case.
+#[rstest]
+fn hydration_enum_null_like_values(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumNullLikeValues",
+        vec![
+            (
+                "zeroInt",
+                &enum_type("ZeroIntEnum", true),
+                Value::Null,
+                writable(),
+            ),
+            (
+                "zeroInt2",
+                &enum_type("ZeroIntEnum", true),
+                Value::Null,
+                writable(),
+            ),
+            (
+                "emptyString",
+                &enum_type("EmptyStringEnum", true),
+                Value::Null,
+                writable(),
+            ),
+        ],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![],
+        &php_array! { "zeroInt" => 0, "zeroInt2" => "0", "emptyString" => "" },
+    );
+
+    assert_eq!(
+        php_array! { "zeroInt" => Value::Null, "zeroInt2" => Value::Null, "emptyString" => Value::Null },
+        props_only(&dehydrated)
+    );
+    assert!(FixtureClass::get(&object, "zeroInt").identical(&enum_case("ZeroIntEnum", 0)));
+    assert!(FixtureClass::get(&object, "zeroInt2").identical(&enum_case("ZeroIntEnum", 0)));
+    assert!(FixtureClass::get(&object, "emptyString").identical(&enum_case("EmptyStringEnum", 0)));
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its `Enum:
+/// nullable enum with invalid value sets to null` case.
+#[rstest]
+fn hydration_enum_nullable_invalid_value_is_null(services: Services) {
+    let class = class_with(
+        "class@anonymous/EnumNullableInvalidValueIsNull",
+        vec![("int", &enum_type("IntEnum", true), Value::Null, writable())],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("int", enum_case("IntEnum", 0))],
+        &php_array! { "int" => 99999 },
+    );
+
+    assert_eq!(php_array! { "int" => 10 }, props_only(&dehydrated));
+    assert_eq!(Value::Null, FixtureClass::get(&object, "int"));
+}
+
+/// `testCanDehydrateAndHydrateComponentWithTestCases`, its
+/// `invalid_types_enum_with_an_invalid_value` case.
+#[rstest]
+fn hydration_invalid_types_enum_with_an_invalid_value(services: Services) {
+    let class = class_with(
+        "class@anonymous/InvalidTypesEnumWithAnInvalidValue",
+        vec![
+            (
+                "nullableInt",
+                &enum_type("IntEnum", true),
+                Value::Null,
+                writable(),
+            ),
+            (
+                "nonNullableInt",
+                &enum_type("IntEnum", false),
+                Value::Null,
+                writable(),
+            ),
+        ],
+    );
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![
+            ("nullableInt", enum_case("IntEnum", 1)),
+            ("nonNullableInt", enum_case("IntEnum", 1)),
+        ],
+        &php_array! { "nullableInt" => 500, "nonNullableInt" => 500 },
+    );
+
+    assert_eq!(
+        php_array! { "nullableInt" => 1, "nonNullableInt" => 1 },
+        props_only(&dehydrated)
+    );
+    // nullable int becomes null
+    assert_eq!(Value::Null, FixtureClass::get(&object, "nullableInt"));
+    // non-nullable change is rejected (1=LOW)
+    assert_eq!(
+        Some(Value::Int(1)),
+        backing_value(&FixtureClass::get(&object, "nonNullableInt"))
+    );
+}
+
+/// The dehydrated props without `@checksum` (`assertDehydratesTo()`).
+fn props_only(dehydrated: &PhpArray) -> PhpArray {
+    let mut props = dehydrated.clone();
+    props.remove(&Key::from("@checksum"));
+    props
 }
