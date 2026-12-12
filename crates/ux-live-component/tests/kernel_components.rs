@@ -24,6 +24,7 @@ use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
+use symfony_security_core::user::user_interface::user_of;
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
 use symfony_ux_live_component::attribute::live_listener::LiveListener;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -79,7 +80,7 @@ const LIVE_PROP_PARAMETERS: [&str; 11] = [
 
 /// The recorded attributes of a class, method, parameter or property:
 /// `(class, arguments)`.
-fn attributes(json: &Json) -> Vec<(String, PhpArray)> {
+pub fn attributes(json: &Json) -> Vec<(String, PhpArray)> {
     json["attributes"]
         .as_array()
         .into_iter()
@@ -98,7 +99,7 @@ fn attributes(json: &Json) -> Vec<(String, PhpArray)> {
 }
 
 /// An argument by name, or by its position in `parameters`.
-fn named<'a>(arguments: &'a PhpArray, parameters: &[&str], name: &str) -> Option<&'a Value> {
+pub fn named<'a>(arguments: &'a PhpArray, parameters: &[&str], name: &str) -> Option<&'a Value> {
     arguments.get(&Key::from(name)).or_else(|| {
         let position = parameters.iter().position(|p| *p == name)?;
         arguments.get(&Key::Int(i64::try_from(position).ok()?))
@@ -576,6 +577,19 @@ fn remove_bodies() -> Vec<(&'static str, Body)> {
     ]
 }
 
+/// `$this->username = $user->getUserIdentifier()` (`WithSecurity`; the
+/// `#[CurrentUser]` argument).
+fn set_username() -> Body {
+    Arc::new(|store, arguments| {
+        let user = arguments
+            .first()
+            .and_then(user_of)
+            .expect("setUsername() gets the current user");
+        store.set("username", Value::from(user.get_user_identifier().as_str()));
+        Ok(Value::Null)
+    })
+}
+
 /// The bodies of the fixture components' methods that change the
 /// component (the others return a constant).
 fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
@@ -618,6 +632,7 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
             ("onNumber1Updated", calculate_total()),
         ],
         "ComponentWithEmit" => emit_bodies(),
+        "WithSecurity" => vec![("setUsername", set_username())],
         _ => download_components::bodies(short_name),
     }
 }

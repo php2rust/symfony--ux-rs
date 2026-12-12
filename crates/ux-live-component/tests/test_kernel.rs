@@ -1,6 +1,7 @@
 //! tests/Fixtures/Kernel.php, reduced to `FrameworkBundle`, `TwigBundle`,
-//! `TwigComponentBundle`, `LiveComponentBundle` and `StimulusBundle`
-//! (Daniel's choice: Doctrine, Security and Foundry are not ported), on
+//! `SecurityBundle`, `TwigComponentBundle`, `LiveComponentBundle` and
+//! `StimulusBundle` (Daniel's choice: Doctrine and Foundry are not
+//! ported), on
 //! the classes PHP declared when `data/kernel.json` was recorded
 //! (`scripts/record.sh live-component-kernel`, whose
 //! `lib/live_component_kernel.php` is the reduced kernel), with the Rust
@@ -49,6 +50,7 @@ use symfony_dependency_injection::{
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
 use symfony_finder::fs::realpath;
+use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::resources::config::php_files as framework_php_files;
 use symfony_framework_bundle::test::{
@@ -68,6 +70,7 @@ use symfony_property_access::dependency_injection as property_access_dependency_
 use symfony_property_info::dependency_injection::register_classes as property_info_classes;
 use symfony_routing::loader::configurator::{AddTrait, RouteTrait, RoutingConfigurator};
 use symfony_routing::loader::php_file_loader::PhpFileLoader as RoutingPhpFileLoader;
+use symfony_security_bundle::SecurityBundle;
 use symfony_stimulus_bundle::dependency_injection::service_objects as stimulus_service_objects;
 use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
 use symfony_twig_bridge::service::{ExtensionObject, register_templates};
@@ -108,6 +111,9 @@ pub const PHP_PROJECT_DIR: &str = "/tmp/ux-live-component";
 /// and `__DIR__.'/Component'`).
 const COMPONENT_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
 const FIXTURES: &str = "tests/Fixtures";
+
+/// `InMemoryUser::class`.
+const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser";
 
 /// `Kernel::class`.
 pub const KERNEL_CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Kernel";
@@ -231,6 +237,8 @@ pub fn classes() -> ClassRegistry {
     // The form, validator, property-info and property-access services.
     validator_files();
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    // The security services.
+    registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     live_service_objects::register_property_info_classes(&mut registry);
     form_extension_file(&mut registry);
     registry
@@ -506,6 +514,20 @@ impl MicroKernelSubclass for TestKernel {
         KERNEL_CLASS
     }
 
+    /// The PHP extensions of the recording (`FrameworkExtension` enables
+    /// sessions only with the session extension).
+    fn platform(&self) -> Platform {
+        Platform {
+            extensions: DATA["extensions"]
+                .as_array()
+                .expect("extensions")
+                .iter()
+                .filter_map(|e| e.as_str().map(str::to_owned))
+                .collect(),
+            ..Platform::default()
+        }
+    }
+
     /// PHP finds the package's root (its `composer.json`) from the
     /// kernel's file.
     fn get_project_dir(&self, _kernel: &MicroAppKernel<Self>) -> Result<String> {
@@ -519,6 +541,7 @@ impl MicroKernelSubclass for TestKernel {
         Ok(vec![
             Arc::new(FrameworkBundle::new(self.platform())),
             Arc::new(TwigBundle::new()),
+            Arc::new(SecurityBundle::new()),
             Arc::new(TwigComponentBundle::new()),
             // The root package of upstream's install.
             Arc::new(LiveComponentBundle::at(PHP_PROJECT_DIR)),
@@ -548,6 +571,12 @@ impl MicroKernelSubclass for TestKernel {
                 ],
                 "php_errors" => php_array!["log" => true],
                 "handle_all_throwables" => true,
+                "session" => php_array![
+                    "storage_factory_id" => "session.storage.factory.mock_file",
+                    "cookie_secure" => "auto",
+                    "cookie_samesite" => "lax",
+                    "handler_id" => Value::Null,
+                ],
             ],
             false,
         )?;
@@ -555,6 +584,27 @@ impl MicroKernelSubclass for TestKernel {
         container.extension(
             "twig",
             php_array!["default_path" => "%kernel.project_dir%/tests/Fixtures/templates"],
+            false,
+        )?;
+
+        container.extension(
+            "security",
+            php_array![
+                "password_hashers" => php_array![IN_MEMORY_USER => "plaintext"],
+                "providers" => php_array![
+                    "users" => php_array![
+                        "memory" => php_array![
+                            "users" => php_array![
+                                "kevin" => php_array![
+                                    "password" => "pass",
+                                    "roles" => php_array![0 => "ROLE_USER"],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+                "firewalls" => php_array!["main" => php_array!["lazy" => true]],
+            ],
             false,
         )?;
 

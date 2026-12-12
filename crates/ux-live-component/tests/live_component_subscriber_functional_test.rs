@@ -1,10 +1,8 @@
 //! tests/Functional/EventListener/LiveComponentSubscriberTest.php: live
 //! component requests to the test kernel: renders, actions, hooks and
 //! embedded templates. The tests whose components use Doctrine entities
-//! (`testCanRenderComponentAsHtml`, `testWithNullableEntity`), Security
-//! (`testCanHaveControllerAttributes`,
-//! `testCanInjectSecurityUserIntoAction`) stay pending: the reduced test
-//! kernel has neither.
+//! (`testCanRenderComponentAsHtml`, `testWithNullableEntity`) stay
+//! pending: the reduced test kernel has no Doctrine.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/LiveComponentSubscriberTest.php
 
@@ -17,8 +15,10 @@ use std::str;
 
 use php_value::{PhpArray, Value};
 use serde_json::{Value as Json, json};
+use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_security_core::user::in_memory_user::InMemoryUser;
 
-use crate::browser::Browser;
+use crate::browser::{Browser, json_encode, urlencode};
 
 const CLASS: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Functional\\EventListener\\LiveComponentSubscriberTest";
@@ -682,4 +682,60 @@ fn testDownloadIsNotCarriedOverToTheNextResponse() {
         .post_props("/_components/download_file/noDownload", &props)
         .assert_status(200)
         .assert_header_equals("X-Live-Html-Length", None);
+}
+
+#[test]
+fn testCanInjectSecurityUserIntoAction() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "with_security", PhpArray::new());
+
+    browser
+        .acting_as(
+            InMemoryUser::new(
+                Some("kevin"),
+                Some("pass"),
+                vec!["ROLE_USER".to_owned()],
+                true,
+            )
+            .expect("user")
+            .into_ref(),
+        )
+        .post_props("/_components/with_security", &props)
+        .assert_successful()
+        .assert_not_see("username: kevin")
+        .throw_exceptions()
+        .post_data(
+            "/_components/with_security/setUsername",
+            &props,
+            Some(&PhpArray::new()),
+        )
+        .assert_successful()
+        .assert_see("username: kevin");
+}
+
+#[test]
+fn testCanHaveControllerAttributes() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "with_security", PhpArray::new());
+    let url = format!(
+        "/_components/with_security?props={}",
+        urlencode(&json_encode(&props))
+    );
+
+    browser
+        .request("POST", &url, RequestOptions::default())
+        .assert_status(401)
+        .acting_as(
+            InMemoryUser::new(
+                Some("kevin"),
+                Some("pass"),
+                vec!["ROLE_USER".to_owned()],
+                true,
+            )
+            .expect("user")
+            .into_ref(),
+        )
+        .assert_authenticated("kevin")
+        .request("POST", &url, RequestOptions::default())
+        .assert_successful();
 }
