@@ -177,7 +177,7 @@ fn visibility(json: &Json) -> Visibility {
 }
 
 /// The class, as reflection sees it, without its parent's members.
-fn class_info(json: &Json) -> ClassInfo {
+pub fn class_info(json: &Json) -> ClassInfo {
     let name = json["name"].as_str().expect("class name");
     let mut info = ClassInfo::new(name);
     for method in json["methods"].as_array().into_iter().flatten() {

@@ -37,14 +37,14 @@ use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 use symfony_framework_bundle::test::test_container::TestContainer;
-use symfony_serializer::php as serializer_php;
+use symfony_serializer::php::{self as serializer_php, attribute as serializer_attribute};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
 };
-use symfony_ux_live_component::exception::is_bad_request;
+use symfony_ux_live_component::exception::{is_bad_request, is_hydration_exception};
 use symfony_ux_live_component::live_component_hydrator::register_instantiator;
 use symfony_ux_live_component::metadata::live_component_metadata::LiveComponentMetadata;
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
@@ -55,6 +55,7 @@ use twig::runtime::escaper::EscaperRuntime;
 use crate::foundry::{ENTITY1, FoundryTest, PRODUCT, USER};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
+use crate::kernel_components::{class_info, recorded};
 use crate::url_bound_props::{ADDRESS, declare_to_serializer, new_address, new_plain};
 
 const CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Integration\\LiveComponentHydratorTest";
@@ -332,7 +333,24 @@ fn anonymous_with_docs(
     let class_name = format!("class@anonymous/{name}");
     // `(new \ReflectionClass($component))->isAnonymous()` for Doctrine.
     register_class(ReflectionClassInfo::anonymous(class_name.clone()));
-    let mut info = ClassInfo::new(&class_name);
+    component_class(&class_name, props, methods, ClassSource {
+        property_doc_comments: docs
+            .iter()
+            .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
+            .collect(),
+        ..ClassSource::default()
+    })
+}
+
+/// A component class of a case: its props, methods and source (doc
+/// comments, use statements).
+fn component_class(
+    class_name: &str,
+    props: Vec<Prop<'_>>,
+    methods: Vec<(&str, Body)>,
+    source: ClassSource,
+) -> FixtureClass {
+    let mut info = ClassInfo::new(class_name);
     for (prop, ty, default, _) in &props {
         let mut property = PropertyInfo::new(prop).typed(ty);
         if let Some(default) = default {
@@ -355,18 +373,8 @@ fn anonymous_with_docs(
         .fold(FixtureClass::declare(class), |class, (method, body)| {
             class.with_body(method, body)
         });
-    if !docs.is_empty() {
-        class_table::declare_with_source(
-            class.info.clone(),
-            ClassKind::Class,
-            ClassSource {
-                property_doc_comments: docs
-                    .iter()
-                    .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
-                    .collect(),
-                ..ClassSource::default()
-            },
-        );
+    if source != ClassSource::default() {
+        class_table::declare_with_source(class.info.clone(), ClassKind::Class, source);
     }
     class
 }
@@ -1194,7 +1202,7 @@ fn object_dehydrates_correctly_array_of_dto() -> HydrationTest {
         };
         collection
             .push(customer_details())
-            .map_err(|e| Thrown::new("Error", &e.to_string(), 0))?;
+            .map_err(|e| Thrown::new("Error", e.to_string(), 0))?;
         store.set("customerDetailsCollection", arr(collection));
         Ok(Value::Null)
     });
@@ -1412,6 +1420,491 @@ fn array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes()
     array_with_dtos_deep_partial_changes("DtosSerializerDeepPartial", true)
 }
 
+const TEMPERATURE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Temperature";
+const MONEY: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Money";
+const PARENT_DTO: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ParentDTO";
+const CHILD_DTO: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ChildDTO";
+const BLOG_POST_WITH_SERIALIZATION_CONTEXT: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\BlogPostWithSerializationContext";
+const GROUPS: &str = "Symfony\\Component\\Serializer\\Attribute\\Groups";
+
+/// A DTO of tests/Fixtures/Dto as the kernel recorded it, with its
+/// promoted constructor; not declared.
+fn recorded_dto(class: &str) -> FixtureClass {
+    let info = class_info(recorded(class));
+    let parameters = info
+        .constructor()
+        .map(|constructor| constructor.parameters.clone())
+        .unwrap_or_default();
+    let construct: Body = Arc::new(move |store, arguments| {
+        for (position, parameter) in parameters.iter().enumerate() {
+            let value = arguments
+                .get(position)
+                .cloned()
+                .or_else(|| parameter.default.clone())
+                .unwrap_or_default();
+            store.set(&parameter.name, value);
+        }
+        Ok(Value::Null)
+    });
+    FixtureClass::plain(info).with_body("__construct", construct)
+}
+
+fn new_temperature() -> Object {
+    recorded_dto(TEMPERATURE).create()
+}
+
+fn new_money() -> Object {
+    recorded_dto(MONEY).create()
+}
+
+fn new_parent_dto() -> Object {
+    recorded_dto(PARENT_DTO).create()
+}
+
+fn new_child_dto() -> Object {
+    recorded_dto(CHILD_DTO).create()
+}
+
+fn new_blog_post_with_serialization_context() -> Object {
+    recorded_dto(BLOG_POST_WITH_SERIALIZATION_CONTEXT).create()
+}
+
+/// Declares a recorded DTO with the doc comments of its properties (the
+/// recording has none): to the class table, `new $class()` for the
+/// hydrator and the serializer.
+fn declare_dto(class: &str, docs: &[(&str, &str)], instantiate: fn() -> Object) {
+    let info = class_info(recorded(class));
+    let promoted_properties = info
+        .constructor()
+        .map(|constructor| {
+            constructor
+                .parameters
+                .iter()
+                .map(|parameter| parameter.name.clone())
+                .collect()
+        })
+        .unwrap_or_default();
+    class_table::declare_with_source(info, ClassKind::Class, ClassSource {
+        property_doc_comments: docs
+            .iter()
+            .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
+            .collect(),
+        promoted_properties,
+        ..ClassSource::default()
+    });
+    register_instantiator(class, instantiate);
+    serializer_php::register_class(class, Arc::new(instantiate));
+}
+
+/// Declares the DTOs of these cases.
+fn declare_more_dtos() {
+    declare_dto(TEMPERATURE, &[], new_temperature);
+    declare_dto(MONEY, &[], new_money);
+    declare_dto(
+        PARENT_DTO,
+        &[
+            ("name", "/**\n     * @var string\n     */"),
+            ("child", "/**\n     * @var ChildDTO|null\n     */"),
+        ],
+        new_parent_dto,
+    );
+    declare_dto(
+        CHILD_DTO,
+        &[("age", "/**\n     * @var int|null\n     */")],
+        new_child_dto,
+    );
+    declare_dto(
+        BLOG_POST_WITH_SERIALIZATION_CONTEXT,
+        &[],
+        new_blog_post_with_serialization_context,
+    );
+    let groups = || {
+        vec![serializer_attribute::Attribute::new(
+            GROUPS,
+            php_array! { "groups" => arr(php_array!["the_serialization_group"]) },
+        )]
+    };
+    serializer_attribute::declare(
+        BLOG_POST_WITH_SERIALIZATION_CONTEXT,
+        serializer_attribute::ClassAttributes {
+            class: Vec::new(),
+            properties: vec![
+                ("title".to_owned(), groups()),
+                ("body".to_owned(), groups()),
+                ("price".to_owned(), Vec::new()),
+            ],
+            methods: Vec::new(),
+        },
+    );
+}
+
+/// `new $class(...)`: a declared DTO with `attributes` set.
+fn dto(class: &str, attributes: Vec<(&str, Value)>) -> Value {
+    declare_more_dtos();
+    let object = recorded_dto(class).create();
+    let store = object.property_store().expect("properties");
+    for (name, value) in attributes {
+        store.set(name, value);
+    }
+    Value::Object(object)
+}
+
+/// `new Temperature($degrees, $uom)`.
+fn temperature(degrees: i64, uom: &str) -> Value {
+    dto(
+        TEMPERATURE,
+        vec![("degrees", Value::Int(degrees)), ("uom", Value::from(uom))],
+    )
+}
+
+/// `#[LiveProp(useSerializerForHydration: true)]`.
+fn using_serializer() -> LiveProp {
+    live_prop(LivePropArgs {
+        use_serializer_for_hydration: true,
+        ..LivePropArgs::default()
+    })
+}
+
+fn array_with_objects_dehydrates_correctly() -> HydrationTest {
+    let prod1 = persist_entity(PRODUCT, php_array! { "name" => "item1" });
+    let prod2 = Value::Object(construct(PRODUCT, &[]).expect("new ProductFixtureEntity()"));
+    let prod3 = persist_entity(PRODUCT, php_array! { "name" => "item3" });
+    let (id1, id3) = (prop(&prod1, "id"), prop(&prod3, "id"));
+    HydrationTest::create(component_class(
+        "Symfony\\UX\\LiveComponent\\Tests\\Integration\\DummyObjectWithObjects",
+        vec![(
+            "products",
+            "array",
+            Some(arr(PhpArray::new())),
+            Some(read_only()),
+        )],
+        Vec::new(),
+        ClassSource {
+            file_name: Some("tests/Integration/LiveComponentHydratorTest.php".to_owned()),
+            uses: vec![("ProductFixtureEntity".to_owned(), PRODUCT.to_owned())],
+            property_doc_comments: vec![(
+                "products".to_owned(),
+                "/**\n     * @var ProductFixtureEntity[]\n     */".to_owned(),
+            )],
+            ..ClassSource::default()
+        },
+    ))
+    .mount_with(php_array! { "products" => arr(php_array![prod1, prod2, prod3]) })
+    .assert_dehydrates_to(php_array! {
+        "products" => arr(php_array![id1, arr(PhpArray::new()), id3]),
+    })
+    .assert_object_after_hydration(|object| {
+        let Value::Array(products) = FixtureClass::get(object, "products") else {
+            panic!("products is not an array");
+        };
+        let product = |i: i64| products.get(&Key::Int(i)).cloned().unwrap_or_default();
+        assert_same(&Value::from("item1"), &prop(&product(0), "name"));
+        // the non-persisted one is simply reinstantiated
+        assert!(
+            product(1)
+                .as_object()
+                .is_some_and(|o| o.class().eq_ignore_ascii_case(PRODUCT)),
+            "a ProductFixtureEntity"
+        );
+        assert_same(&Value::Null, &prop(&product(1), "id"));
+        assert_same(&Value::from("item3"), &prop(&product(2), "name"));
+    })
+}
+
+fn object_dehydrates_nested_objects_with_phpdoc_typehints() -> HydrationTest {
+    declare_more_dtos();
+    let mount: Body = Arc::new(|store, _| {
+        store.set(
+            "parent",
+            dto(PARENT_DTO, vec![("name", Value::from("Mozart"))]),
+        );
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous(
+        "NestedObjectsWithPhpdoc",
+        vec![(
+            "parent",
+            &format!("?\\{PARENT_DTO}"),
+            Some(Value::Null),
+            Some(writable()),
+        )],
+        vec![("mount", mount)],
+    ))
+    .mount_with(PhpArray::new())
+    .assert_dehydrates_to(php_array! {
+        "parent" => arr(php_array! { "name" => "Mozart", "child" => Value::Null }),
+    })
+    .user_updates_props(php_array! {
+        "parent" => arr(php_array! {
+            "name" => "Wolfgang",
+            "child" => arr(php_array! { "age" => 2 }),
+        }),
+    })
+    .assert_object_after_hydration(|object| {
+        let parent = FixtureClass::get(object, "parent");
+        assert_same(&prop(&parent, "name"), &Value::from("Wolfgang"));
+        assert_same(&prop(&prop(&parent, "child"), "age"), &Value::Int(2));
+    })
+    .user_updates_props(php_array! {
+        "parent" => arr(php_array! { "name" => "Wolfgang", "child" => Value::Null }),
+    })
+    .assert_object_after_hydration(|object| {
+        let parent = FixtureClass::get(object, "parent");
+        assert_same(&Value::Null, &prop(&parent, "child"));
+    })
+}
+
+fn object_using_serializer_using_custom_normalizer() -> HydrationTest {
+    let money = dto(
+        MONEY,
+        vec![("amount", Value::Int(500)), ("currency", Value::from("CAD"))],
+    );
+    HydrationTest::create(anonymous(
+        "UsingCustomNormalizer",
+        vec![("money", &class_type(MONEY), None, Some(using_serializer()))],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "money" => money })
+    .assert_dehydrates_to(php_array! { "money" => "500|CAD" })
+    .assert_object_after_hydration(|object| {
+        let money = FixtureClass::get(object, "money");
+        assert_same(&Value::Int(500), &prop(&money, "amount"));
+        assert_same(&Value::from("CAD"), &prop(&money, "currency"));
+    })
+}
+
+fn object_using_serializer_dehydrates_to_array() -> HydrationTest {
+    HydrationTest::create(anonymous(
+        "SerializerDehydratesToArray",
+        vec![(
+            "temperature",
+            &class_type(TEMPERATURE),
+            None,
+            Some(using_serializer()),
+        )],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "temperature" => temperature(30, "C") })
+    .assert_dehydrates_to(php_array! {
+        "temperature" => arr(php_array! { "degrees" => 30, "uom" => "C" }),
+    })
+    .assert_object_after_hydration(|object| {
+        let temperature = FixtureClass::get(object, "temperature");
+        assert_same(&Value::Int(30), &prop(&temperature, "degrees"));
+        assert_same(&Value::from("C"), &prop(&temperature, "uom"));
+    })
+}
+
+/// `self::assertSame($degrees, $object->temperatures[$i]->degrees)` and
+/// the unit.
+fn assert_temperature(temperatures: &Value, i: i64, degrees: i64, uom: &str) {
+    let Value::Array(temperatures) = temperatures else {
+        panic!("temperatures is not an array: {temperatures:?}");
+    };
+    let temperature = temperatures.get(&Key::Int(i)).cloned().unwrap_or_default();
+    assert_same(&Value::Int(degrees), &prop(&temperature, "degrees"));
+    assert_same(&Value::from(uom), &prop(&temperature, "uom"));
+}
+
+const TEMPERATURES_DOC: &str =
+    "/** @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Temperature[] */";
+
+fn collection_using_serializer_dehydrates_correctly() -> HydrationTest {
+    declare_more_dtos();
+    HydrationTest::create(anonymous_with_docs(
+        "CollectionUsingSerializer",
+        vec![
+            (
+                "temperatures",
+                "array",
+                Some(arr(PhpArray::new())),
+                Some(using_serializer()),
+            ),
+            (
+                "tags",
+                "array",
+                Some(arr(PhpArray::new())),
+                Some(using_serializer()),
+            ),
+        ],
+        Vec::new(),
+        &[
+            ("temperatures", TEMPERATURES_DOC),
+            ("tags", "/**\n                 * @var string[]\n                 */"),
+        ],
+    ))
+    .mount_with(php_array! {
+        "temperatures" => arr(php_array![temperature(10, "C"), temperature(20, "C")]),
+        "tags" => arr(php_array!["foo", "bar"]),
+    })
+    .assert_dehydrates_to(php_array! {
+        "temperatures" => arr(php_array![
+            arr(php_array! { "degrees" => 10, "uom" => "C" }),
+            arr(php_array! { "degrees" => 20, "uom" => "C" }),
+        ]),
+        "tags" => arr(php_array!["foo", "bar"]),
+    })
+    .assert_object_after_hydration(|object| {
+        let temperatures = FixtureClass::get(object, "temperatures");
+        assert_temperature(&temperatures, 0, 10, "C");
+        assert_temperature(&temperatures, 1, 20, "C");
+        assert_same(
+            &arr(php_array!["foo", "bar"]),
+            &FixtureClass::get(object, "tags"),
+        );
+    })
+}
+
+fn nullable_collection_using_serializer_dehydrates_correctly() -> HydrationTest {
+    declare_more_dtos();
+    HydrationTest::create(anonymous_with_docs(
+        "NullableCollectionUsingSerializer",
+        vec![
+            (
+                "temperatures",
+                "?array",
+                Some(arr(PhpArray::new())),
+                Some(using_serializer()),
+            ),
+            ("tags", "?array", Some(Value::Null), Some(using_serializer())),
+        ],
+        Vec::new(),
+        &[
+            (
+                "temperatures",
+                "/** @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Temperature[]|null */",
+            ),
+            (
+                "tags",
+                "/**\n                 * @var string[]|null\n                 */",
+            ),
+        ],
+    ))
+    .mount_with(php_array! {
+        "temperatures" => arr(php_array![temperature(10, "C")]),
+        "tags" => Value::Null,
+    })
+    .assert_dehydrates_to(php_array! {
+        "temperatures" => arr(php_array![arr(php_array! { "degrees" => 10, "uom" => "C" })]),
+        "tags" => Value::Null,
+    })
+    .assert_object_after_hydration(|object| {
+        assert_temperature(&FixtureClass::get(object, "temperatures"), 0, 10, "C");
+        assert_same(&Value::Null, &FixtureClass::get(object, "tags"));
+    })
+}
+
+fn updating_non_writable_path_is_rejected() -> HydrationTest {
+    let product = Value::Object(construct(PRODUCT, &[]).expect("new ProductFixtureEntity()"));
+    set_entity_prop(&product, "name", Value::from("original name"));
+    set_entity_prop(&product, "price", Value::Int(333));
+    HydrationTest::create(entity_class(
+        "NonWritablePathRejected",
+        "product",
+        PRODUCT,
+        writable_paths(&["price"]),
+    ))
+    .mount_with(php_array! { "product" => product })
+    .user_updates_props(php_array! { "product.name" => "will cause an explosion" })
+    .expects_exception_during_hydration(
+        is_hydration_exception,
+        Some(
+            "/The model \"product\\.name\" was sent for update, but it is not writable\\. Try adding \"writable\\: \\[\\'name\\'\\]\" to the \\$product property in/",
+        ),
+    )
+}
+
+fn updating_non_writable_property_is_rejected() -> HydrationTest {
+    HydrationTest::create(anonymous(
+        "NonWritablePropertyRejected",
+        vec![("name", "string", None, Some(read_only()))],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "name" => "Ryan" })
+    .user_updates_props(php_array! { "name" => "will cause an explosion" })
+    .expects_exception_during_hydration(
+        is_hydration_exception,
+        Some(
+            "/The model \"name\" was sent for update, but it is not writable\\. Try adding \"writable\\: true\" to the \\$name property in/",
+        ),
+    )
+}
+
+/// `#[LiveProp(useSerializerForHydration: $serializer, serializationContext: ['groups' => $group])]`.
+fn with_groups(serializer: bool, group: &str) -> LiveProp {
+    live_prop(LivePropArgs {
+        use_serializer_for_hydration: serializer,
+        serialization_context: php_array! { "groups" => group },
+        ..LivePropArgs::default()
+    })
+}
+
+fn context_using_serializer_pass_serialization_context() -> HydrationTest {
+    let zone = DateTimeZone::new("America/New_York").expect("zone");
+    let created_at =
+        DateTime::object(DateTimeImmutable::new("2023-03-05 9:23", Some(&zone)).expect("date"));
+    let blog_post = dto(
+        BLOG_POST_WITH_SERIALIZATION_CONTEXT,
+        vec![
+            ("title", Value::from("the_title")),
+            ("body", Value::from("the_body")),
+            ("price", Value::Int(2500)),
+        ],
+    );
+    HydrationTest::create(anonymous(
+        "SerializationContext",
+        vec![
+            ("name", "string", None, Some(with_groups(false, "foo"))),
+            (
+                "createdAt",
+                "\\DateTimeInterface",
+                None,
+                Some(with_groups(true, "foo")),
+            ),
+            (
+                "blogPost",
+                &class_type(BLOG_POST_WITH_SERIALIZATION_CONTEXT),
+                None,
+                Some(with_groups(true, "the_serialization_group")),
+            ),
+        ],
+        Vec::new(),
+    ))
+    .mount_with(php_array! {
+        "name" => "Ryan",
+        "createdAt" => created_at,
+        "blogPost" => blog_post,
+    })
+    .assert_dehydrates_to(php_array! {
+        "name" => "Ryan",
+        "createdAt" => "2023-03-05T09:23:00-05:00",
+        "blogPost" => arr(php_array! {
+            // price is not in the normalization groups
+            "title" => "the_title",
+            "body" => "the_body",
+        }),
+    })
+    .assert_object_after_hydration(|object| {
+        assert_same(&Value::from("Ryan"), &FixtureClass::get(object, "name"));
+        let Value::Object(created_at) = FixtureClass::get(object, "createdAt") else {
+            panic!("createdAt is not an object");
+        };
+        assert_same(
+            &Value::from("2023-03-05 09:23:00"),
+            &created_at
+                .call_method("format", &[Value::from("Y-m-d H:i:s")])
+                .expect("format()")
+                .expect("format()"),
+        );
+        let blog_post = FixtureClass::get(object, "blogPost");
+        assert_same(&Value::from("the_title"), &prop(&blog_post, "title"));
+        assert_same(&Value::from("the_body"), &prop(&blog_post, "body"));
+        // price wasn't even sent, so it's null
+        assert_same(&Value::Int(0), &prop(&blog_post, "price"));
+    })
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -1492,6 +1985,15 @@ fn array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes()
 #[case::array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes(
     array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes
 )]
+#[case::array_with_objects_dehydrates_correctly(array_with_objects_dehydrates_correctly)]
+#[case::object_dehydrates_nested_objects_with_phpdoc_typehints(object_dehydrates_nested_objects_with_phpdoc_typehints)]
+#[case::object_using_serializer_using_custom_normalizer(object_using_serializer_using_custom_normalizer)]
+#[case::object_using_serializer_dehydrates_to_array(object_using_serializer_dehydrates_to_array)]
+#[case::collection_using_serializer_dehydrates_correctly(collection_using_serializer_dehydrates_correctly)]
+#[case::nullable_collection_using_serializer_dehydrates_correctly(nullable_collection_using_serializer_dehydrates_correctly)]
+#[case::updating_non_writable_path_is_rejected(updating_non_writable_path_is_rejected)]
+#[case::updating_non_writable_property_is_rejected(updating_non_writable_property_is_rejected)]
+#[case::context_using_serializer_pass_serialization_context(context_using_serializer_pass_serialization_context)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
