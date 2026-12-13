@@ -19,13 +19,20 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
+use foundry::persistence::functions::persist;
+use foundry::persistence::persistent_object_factory::Attributes;
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_pcre::Pcre;
 use php_value::compare::loose_equals;
 use php_value::json::{decode_assoc, encode};
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
+use php_value::value::same_object;
 use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rust_doctrine_orm::object::{EntityObject, construct};
+use php2rust_doctrine_persistence::php_reflection::{
+    ClassInfo as ReflectionClassInfo, register_class,
+};
 use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
@@ -42,7 +49,7 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use twig::runtime::escaper::EscaperRuntime;
 
-use crate::foundry::FoundryTest;
+use crate::foundry::{ENTITY1, FoundryTest, PRODUCT, USER};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 
@@ -308,6 +315,8 @@ type Prop<'a> = (&'a str, &'a str, Option<Value>, Option<LiveProp>);
 /// An anonymous class of a case, with its methods.
 fn anonymous(name: &str, props: Vec<Prop<'_>>, methods: Vec<(&str, Body)>) -> FixtureClass {
     let class_name = format!("class@anonymous/{name}");
+    // `(new \ReflectionClass($component))->isAnonymous()` for Doctrine.
+    register_class(ReflectionClassInfo::anonymous(class_name.clone()));
     let mut info = ClassInfo::new(&class_name);
     for (prop, ty, default, _) in &props {
         let mut property = PropertyInfo::new(prop).typed(ty);
@@ -715,6 +724,239 @@ fn empty_array_dehydrates_correctly() -> HydrationTest {
         .assert_object_after_hydration(assert_prop_same(PhpArray::new(), "foods"))
 }
 
+/// `$object->$name` of an entity or a fixture object.
+fn prop(value: &Value, name: &str) -> Value {
+    let Value::Object(object) = value else {
+        panic!("not an object: {value:?}");
+    };
+    if let Some(entity) = object.downcast_ref::<EntityObject>() {
+        return entity.read(name).expect("read").unwrap_or_default();
+    }
+    object
+        .properties()
+        .get(&Key::from(name))
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// `$entity->$name = $value`.
+fn set_entity_prop(entity: &Value, name: &str, value: Value) {
+    let Value::Object(object) = entity else {
+        panic!("not an entity: {entity:?}");
+    };
+    object
+        .downcast_ref::<EntityObject>()
+        .expect("an entity")
+        .assign(name, value)
+        .expect("assign");
+}
+
+/// `persist($class, $attributes)`.
+fn persist_entity(class: &str, attributes: PhpArray) -> Value {
+    Value::Object(persist(class, Attributes::Array(attributes)).expect("persist()"))
+}
+
+/// The type of a prop of entity class `class`.
+fn class_type(class: &str) -> String {
+    format!("\\{class}")
+}
+
+/// An anonymous class with one entity live prop.
+fn entity_class(name: &str, prop: &str, class: &str, live_prop: LiveProp) -> FixtureClass {
+    anonymous(
+        name,
+        vec![(prop, &class_type(class), None, Some(live_prop))],
+        Vec::new(),
+    )
+}
+
+/// `self::assertSame($expected->id, $object->$prop->id)`.
+fn assert_same_id(expected: &Value, prop_name: &'static str) -> impl Fn(&Object) + 'static {
+    let id = prop(expected, "id");
+    move |object| {
+        assert_same(&id, &prop(&FixtureClass::get(object, prop_name), "id"));
+    }
+}
+
+fn on_updated_set_to_an_array() -> HydrationTest {
+    let product = persist_entity(PRODUCT, php_array! { "name" => "Chicken" });
+    let on_name_updated: Body = Arc::new(|store, arguments| {
+        let product = store.get("product").unwrap_or_default();
+        if prop(&product, "name") == Value::from("Rabbit") {
+            let old_value = arguments.first().cloned().unwrap_or_default();
+            let old_value = old_value.to_php_string().unwrap_or_default();
+            set_entity_prop(
+                &product,
+                "name",
+                Value::from(format!("Revert to {}", old_value.to_string_lossy())),
+            );
+        }
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous(
+        "OnUpdatedSetToAnArray",
+        vec![(
+            "product",
+            &class_type(PRODUCT),
+            None,
+            Some(live_prop(LivePropArgs {
+                writable: Writable::Paths(vec!["name".to_owned()]),
+                on_updated: arr(php_array! { "name" => "onNameUpdated" }),
+                ..LivePropArgs::default()
+            })),
+        )],
+        vec![("onNameUpdated", on_name_updated)],
+    ))
+    .mount_with(php_array! { "product" => product })
+    .user_updates_props(php_array! { "product.name" => "Rabbit" })
+    .assert_object_after_hydration(|object| {
+        assert_same(
+            &Value::from("Revert to Chicken"),
+            &prop(&FixtureClass::get(object, "product"), "name"),
+        );
+    })
+}
+
+fn on_updated_with_identity() -> HydrationTest {
+    let entity_original = persist_entity(ENTITY1, PhpArray::new());
+    let entity_next = persist_entity(ENTITY1, PhpArray::new());
+    let on_entire_entity_updated: Body = Arc::new(|store, arguments| {
+        let entity1 = store.get("entity1").unwrap_or_default();
+        let old_value = arguments.first().cloned().unwrap_or_default();
+        // Sanity check
+        if let (Value::Object(a), Value::Object(b)) = (&entity1, &old_value)
+            && same_object(a, b)
+        {
+            return Err(Thrown::new(
+                "Exception",
+                "Old value is the same entity?!",
+                0,
+            ));
+        }
+        if prop(&entity1, "id").identical(&Value::Int(2)) {
+            // Revert the value
+            store.set("entity1", old_value);
+        }
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous(
+        "OnUpdatedWithIdentity",
+        vec![(
+            "entity1",
+            &class_type(ENTITY1),
+            None,
+            Some(live_prop(LivePropArgs {
+                writable: Writable::Paths(vec![LiveProp::IDENTITY.to_owned()]),
+                on_updated: arr(php_array! { LiveProp::IDENTITY => "onEntireEntityUpdated" }),
+                ..LivePropArgs::default()
+            })),
+        )],
+        vec![("onEntireEntityUpdated", on_entire_entity_updated)],
+    ))
+    .mount_with(php_array! { "entity1" => entity_original.clone() })
+    .user_updates_props(php_array! { "entity1" => prop(&entity_next, "id") })
+    .assert_object_after_hydration(assert_same_id(&entity_original, "entity1"))
+}
+
+fn persisted_entity_dehydration_works_correctly_to_from_id() -> HydrationTest {
+    let entity1 = persist_entity(ENTITY1, PhpArray::new());
+    HydrationTest::create(entity_class(
+        "PersistedEntity",
+        "entity1",
+        ENTITY1,
+        read_only(),
+    ))
+    .mount_with(php_array! { "entity1" => entity1.clone() })
+    .assert_dehydrates_to(php_array! { "entity1" => prop(&entity1, "id") })
+    .assert_object_after_hydration(assert_same_id(&entity1, "entity1"))
+}
+
+fn persisted_entity_implementing_an_interface() -> HydrationTest {
+    let user = persist_entity(USER, php_array! { "username" => "Fabien" });
+    HydrationTest::create(entity_class("PersistedUser", "user", USER, read_only()))
+        .mount_with(php_array! { "user" => user.clone() })
+        .assert_dehydrates_to(php_array! { "user" => prop(&user, "id") })
+        .assert_object_after_hydration(assert_same_id(&user, "user"))
+}
+
+fn persisted_entity_writable_can_be_changed_via_id() -> HydrationTest {
+    let entity_original = persist_entity(ENTITY1, PhpArray::new());
+    let entity_next = persist_entity(ENTITY1, PhpArray::new());
+    HydrationTest::create(entity_class(
+        "PersistedEntityWritable",
+        "entity1",
+        ENTITY1,
+        writable(),
+    ))
+    .mount_with(php_array! { "entity1" => entity_original })
+    .user_updates_props(php_array! { "entity1" => prop(&entity_next, "id") })
+    .assert_object_after_hydration(assert_same_id(&entity_next, "entity1"))
+}
+
+fn persisted_entity_writable_via_identity_can_be_changed_via_id() -> HydrationTest {
+    let entity_original = persist_entity(ENTITY1, PhpArray::new());
+    let entity_next = persist_entity(ENTITY1, PhpArray::new());
+    HydrationTest::create(entity_class(
+        "PersistedEntityIdentity",
+        "entity1",
+        ENTITY1,
+        writable_paths(&[LiveProp::IDENTITY]),
+    ))
+    .mount_with(php_array! { "entity1" => entity_original })
+    .user_updates_props(php_array! { "entity1" => prop(&entity_next, "id") })
+    .assert_object_after_hydration(assert_same_id(&entity_next, "entity1"))
+}
+
+fn persisted_entity_non_writable_identity_but_with_writable_paths() -> HydrationTest {
+    let product = persist_entity(PRODUCT, php_array! { "name" => "Rubber Chicken" });
+    let id = prop(&product, "id");
+    HydrationTest::create(entity_class(
+        "PersistedEntityWritablePaths",
+        "product",
+        PRODUCT,
+        writable_paths(&["name"]),
+    ))
+    .mount_with(php_array! { "product" => product.clone() })
+    .assert_dehydrates_to(php_array! {
+        "product" => id.clone(),
+        "product.name" => prop(&product, "name"),
+    })
+    .user_updates_props(php_array! { "product.name" => "real chicken" })
+    .assert_object_after_hydration(move |object| {
+        let product = FixtureClass::get(object, "product");
+        assert_same(&id, &prop(&product, "id"));
+        assert_same(&Value::from("real chicken"), &prop(&product, "name"));
+    })
+}
+
+fn non_persisted_entity_non_writable_dehydrates_correctly() -> HydrationTest {
+    let product = Value::Object(construct(PRODUCT, &[]).expect("new ProductFixtureEntity()"));
+    // set props: but these will be lost
+    set_entity_prop(&product, "name", Value::from("original name"));
+    set_entity_prop(&product, "price", Value::Int(333));
+    HydrationTest::create(entity_class(
+        "NonPersistedEntity",
+        "product",
+        PRODUCT,
+        // make a path writable, just to be tricky
+        writable_paths(&["price"]),
+    ))
+    .mount_with(php_array! { "product" => product })
+    .assert_dehydrates_to(php_array! {
+        "product" => arr(PhpArray::new()),
+        "product.price" => 333,
+    })
+    .user_updates_props(php_array! { "product.price" => 1000 })
+    .assert_object_after_hydration(|object| {
+        let product = FixtureClass::get(object, "product");
+        assert_same(&Value::Null, &prop(&product, "id"));
+        // set value is lost: we simply reinstantiate the entity
+        assert_same(&Value::from(""), &prop(&product, "name"));
+        // from the writable path sent by the user
+        assert_same(&Value::Int(1000), &prop(&product, "price"));
+    })
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -754,6 +996,24 @@ fn empty_array_dehydrates_correctly() -> HydrationTest {
     associative_array_a_writable_path_can_itself_be_an_array
 )]
 #[case::empty_array_dehydrates_correctly(empty_array_dehydrates_correctly)]
+#[case::on_updated_set_to_an_array(on_updated_set_to_an_array)]
+#[case::on_updated_with_identity(on_updated_with_identity)]
+#[case::persisted_entity_dehydration_works_correctly_to_from_id(
+    persisted_entity_dehydration_works_correctly_to_from_id
+)]
+#[case::persisted_entity_implementing_an_interface(persisted_entity_implementing_an_interface)]
+#[case::persisted_entity_writable_can_be_changed_via_id(
+    persisted_entity_writable_can_be_changed_via_id
+)]
+#[case::persisted_entity_writable_via_identity_can_be_changed_via_id(
+    persisted_entity_writable_via_identity_can_be_changed_via_id
+)]
+#[case::persisted_entity_non_writable_identity_but_with_writable_paths(
+    persisted_entity_non_writable_identity_but_with_writable_paths
+)]
+#[case::non_persisted_entity_non_writable_dehydrates_correctly(
+    non_persisted_entity_non_writable_dehydrates_correctly
+)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
