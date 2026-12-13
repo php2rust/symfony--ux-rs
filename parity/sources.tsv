@@ -151,6 +151,7 @@ crates/ux-live-component/tests/foundry.rs	symfony/ux-live-component	tests/Fixtur
 crates/ux-live-component/tests/foundry.rs	symfony/ux-live-component	tests/Fixtures/Factory/CompositeIdEntityFactory.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/foundry.rs	symfony/ux-live-component	tests/Fixtures/Factory/ForeignKeyIdEntityFactory.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/foundry.rs	symfony/ux-live-component	tests/Fixtures/Factory/ProductFixtureEntityFactory.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/tests/hydration_provider_test.rs	symfony/ux-live-component	tests/Integration/LiveComponentHydratorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/hydrator_integration_test.rs	symfony/ux-live-component	tests/Integration/LiveComponentHydratorTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/interacts_with_live_components_test.rs	symfony/ux-live-component	tests/Functional/Test/InteractsWithLiveComponentsTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/intercept_child_component_render_subscriber_functional_test.rs	symfony/ux-live-component	tests/Functional/EventListener/InterceptChildComponentRenderSubscriberTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50

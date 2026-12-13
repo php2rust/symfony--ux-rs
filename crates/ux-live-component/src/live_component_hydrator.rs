@@ -468,7 +468,8 @@ impl LiveComponentHydrator {
         let mut taken_frontend_property_names: Vec<(String, String)> = Vec::new();
 
         let mut dehydrated_props = DehydratedProps::new();
-        for prop_metadata in component_metadata.get_all_live_props_metadata(Some(component))? {
+        for prop_metadata in component_metadata.live_props_metadata(Some(component)) {
+            let prop_metadata = prop_metadata?;
             let property_name = prop_metadata.get_name().to_owned();
             let frontend_name = prop_metadata.calculate_field_name(&**component, &property_name)?;
 
@@ -600,7 +601,8 @@ impl LiveComponentHydrator {
         let mut need_process_on_updated_hooks: Vec<(String, LivePropMetadata)> = Vec::new();
         let mut component_value = Value::Object(component.clone());
 
-        for prop_metadata in component_metadata.get_all_live_props_metadata(Some(component))? {
+        for prop_metadata in component_metadata.live_props_metadata(Some(component)) {
+            let prop_metadata = prop_metadata?;
             let frontend_name =
                 prop_metadata.calculate_field_name(&**component, prop_metadata.get_name())?;
 

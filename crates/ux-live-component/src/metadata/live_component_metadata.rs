@@ -49,10 +49,20 @@ impl LiveComponentMetadata {
         &self,
         component: Option<&Object>,
     ) -> Result<Vec<LivePropMetadata>, Thrown> {
+        self.live_props_metadata(component).collect()
+    }
+
+    /// `getAllLivePropsMetadata($component)` as PHP's generator gives it:
+    /// a modifier runs when its prop is reached, so it sees what the
+    /// loop did to the component with the props before it (the props
+    /// without a modifier come first).
+    pub fn live_props_metadata<'a>(
+        &'a self,
+        component: Option<&'a Object>,
+    ) -> impl Iterator<Item = Result<LivePropMetadata, Thrown>> + 'a {
         self.live_props_metadata
             .iter()
-            .map(|metadata| metadata.with_modifier(component))
-            .collect()
+            .map(move |metadata| metadata.with_modifier(component))
     }
 
     /// `getOnlyPropsThatAcceptUpdatesFromParent($inputProps)`: the input

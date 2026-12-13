@@ -37,14 +37,19 @@ use crate::test_kernel::{Hooks, kernel_test_case};
 /// `Zenstruck\Foundry\Configuration`'s service.
 const CONFIGURATION: &str = ".zenstruck_foundry.configuration";
 
-const ENTITY1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1";
-const CATEGORY: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
-const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
-#[expect(
+/// `Entity1::class`.
+pub const ENTITY1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1";
+pub const CATEGORY: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
+/// `User::class`.
+pub const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
+/// `ProductFixtureEntity::class`.
+#[allow(
     dead_code,
-    reason = "for the hydrator provider's product cases, not ported yet"
+    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
 )]
-const PRODUCT: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
+pub const PRODUCT: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
 const FOREIGN_KEY_ID: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ForeignKeyIdEntity";
@@ -167,9 +172,9 @@ pub fn category_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
 }
 
 /// `ProductFixtureEntityFactory`.
-#[expect(
+#[allow(
     dead_code,
-    reason = "for the hydrator provider's product cases, not ported yet"
+    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
 )]
 pub fn product_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
     Arc::new(FixtureFactory {

@@ -24,6 +24,7 @@ mod doctrine_entity_hydration_extension_test;
 mod download_components;
 mod fingerprint_calculator_test;
 mod fixture_components;
+mod fixture_enums;
 mod fixture_normalizers;
 mod form_components;
 mod foundry;

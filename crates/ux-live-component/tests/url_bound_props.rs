@@ -294,7 +294,11 @@ impl PhpObject for Plain {
 
 /// `new Address()`.
 pub fn new_address() -> Object {
-    let info = address_class();
+    new_plain(address_class())
+}
+
+/// `new $class()` for a class with properties only.
+pub fn new_plain(info: ClassInfo) -> Object {
     new_object(Plain {
         store: PropertyStore::new(&info),
         info,

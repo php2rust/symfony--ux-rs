@@ -28,7 +28,7 @@ use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_
 use rstest::{fixture, rstest};
 use symfony_property_access::PropertyAccess;
 use symfony_property_info::extractor::ReflectionExtractor;
-use symfony_serializer::php::{register_enum, register_static_method};
+use symfony_serializer::php::register_static_method;
 use symfony_type_info::class_table;
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_ux_live_component::attribute::LiveComponentClass;
@@ -45,6 +45,7 @@ use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use twig::runtime::escaper::EscaperRuntime;
 
+use crate::fixture_enums::{ENUM_NAMESPACE, enum_case, enum_cases};
 use crate::live_fixtures::{
     FixtureClass, class_with, class_with_plain, live_prop, typed, update_from_parent, writable,
 };
@@ -600,52 +601,6 @@ fn testPassingArrayToWritablePropForHydrationIsNotAllowed(services: Services) {
         "{}",
         error.message.to_string_lossy()
     );
-}
-
-/// The namespace of tests/Fixtures/Enum.
-const ENUM_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Enum\\";
-
-/// The cases of `tests/Fixtures/Enum/{IntEnum, StringEnum, ZeroIntEnum,
-/// EmptyStringEnum}.php`, declared once (enum cases are singletons).
-fn enum_cases(name: &str) -> Vec<Object> {
-    static ENUMS: OnceLock<Vec<(&'static str, Vec<Object>)>> = OnceLock::new();
-    let enums = ENUMS.get_or_init(|| {
-        let declare = |name: &'static str, cases: Vec<(&str, Value)>| {
-            let cases: Vec<(String, Option<Value>)> = cases
-                .into_iter()
-                .map(|(case, value)| (case.to_owned(), Some(value)))
-                .collect();
-            (
-                name,
-                register_enum(&format!("{ENUM_NAMESPACE}{name}"), &cases, &[]),
-            )
-        };
-        vec![
-            declare(
-                "IntEnum",
-                vec![("HIGH", Value::Int(10)), ("LOW", Value::Int(1))],
-            ),
-            declare(
-                "StringEnum",
-                vec![
-                    ("PENDING", Value::from("pending")),
-                    ("ACTIVE", Value::from("active")),
-                ],
-            ),
-            declare("ZeroIntEnum", vec![("ZERO", Value::Int(0))]),
-            declare("EmptyStringEnum", vec![("EMPTY", Value::from(""))]),
-        ]
-    });
-    enums
-        .iter()
-        .find(|(enum_name, _)| *enum_name == name)
-        .map(|(_, cases)| cases.clone())
-        .unwrap()
-}
-
-/// `Enum::CASE` (the case at `index` in the enum's declaration).
-fn enum_case(name: &str, index: usize) -> Value {
-    Value::Object(Arc::clone(&enum_cases(name)[index]))
 }
 
 /// The type of a prop typed with an enum of tests/Fixtures/Enum.

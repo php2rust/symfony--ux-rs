@@ -105,6 +105,20 @@ impl FixtureClass {
         }
     }
 
+    /// A class that is not a component, not declared: `create()` makes
+    /// its objects.
+    #[allow(
+        dead_code,
+        reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
+    )]
+    pub const fn plain(info: ClassInfo) -> Self {
+        Self {
+            info,
+            returns: Vec::new(),
+            bodies: Vec::new(),
+        }
+    }
+
     /// With `method` running `body`.
     #[must_use]
     pub fn with_body(mut self, method: &str, body: Body) -> Self {

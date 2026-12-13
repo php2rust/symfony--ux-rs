@@ -63,7 +63,11 @@
         "symfony/doctrine-bridge": "8.1.9",
         "zenstruck/foundry": "2.17.1",
         "zenstruck/assert": "1.7.1",
-        "fakerphp/faker": "1.24.1"
+        "fakerphp/faker": "1.24.1",
+        "phpdocumentor/reflection-docblock": "6.0.3",
+        "phpdocumentor/type-resolver": "2.1.0",
+        "phpdocumentor/reflection-common": "2.2.1",
+        "phpstan/phpdoc-parser": "2.6.1"
     },
     "config": {
         "allow-plugins": false,
