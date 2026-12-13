@@ -1,9 +1,7 @@
 <?php
-// symfony/ux-live-component's tests/Fixtures/Kernel.php, reduced to the
-// bundles the Rust port has: FrameworkBundle, TwigBundle, SecurityBundle,
-// TwigComponentBundle, LiveComponentBundle and StimulusBundle (Doctrine
-// and Foundry are not ported, so their configuration, the serializer
-// normalizers and the fixture components that need them are left out). Built as upstream's functional tests build it: in the test
+// symfony/ux-live-component's tests/Fixtures/Kernel.php (all its bundles,
+// Doctrine and Foundry included; its DoctrineBundle 2.x branches are left
+// out: the install has 3.4.2). Built as upstream's functional tests build it: in the test
 // environment with debug, on the install upstream's composer.json gives (oracle/live-kernel/composer.json,
 // installed in upstream/live-kernel-vendor by scripts/record.sh), with
 // ux-live-component loaded from upstream/symfony.
@@ -15,11 +13,12 @@
 //
 // Records:
 // - "versions" and "dev" as ux_icons_kernel.php records them;
-// - "excluded": the fixture components the reduced kernel leaves out;
+// - "excluded": the fixture components the kernel leaves out (none);
 // - "extensions": the loaded PHP extensions (FrameworkExtension asks
 //   extension_loaded('session'));
 // - "classes": every class PHP declared once the container was compiled
-//   and the classes of its services were loaded (lib/declared_classes.php);
+//   and the classes of its services, the fixture entities, DTOs and
+//   factories were loaded (lib/declared_classes.php);
 // - "container": the compiled container, as XmlDumper writes it.
 //
 // Paths are written from ROOT: the vendor directory is ROOT/vendor, the
@@ -84,6 +83,10 @@ namespace {
     ksort($versions);
     sort($dev);
 
+    // phpunit.dist.xml's <env>.
+    $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = 'sqlite:///%kernel.project_dir%/var/data.db';
+    putenv('DATABASE_URL='.$_SERVER['DATABASE_URL']);
+
     $kernel = new Kernel('test', true);
     $compile = \Closure::bind(static function (Kernel $kernel): ContainerBuilder {
         $kernel->initializeBundles();
@@ -115,6 +118,15 @@ namespace {
         }
     };
     $load($container->getDefinitions());
+
+    // The fixture entities, DTOs and factories, which Doctrine's mapping
+    // drivers and Foundry load when a test uses them.
+    foreach (['Entity', 'Dto', 'Factory'] as $dir) {
+        foreach (glob($project.'/tests/Fixtures/'.$dir.'/*.php') as $file) {
+            $class = 'Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\'.$dir.'\\'.basename($file, '.php');
+            class_exists($class) || interface_exists($class) || enum_exists($class);
+        }
+    }
 
     echo json_encode([
         'versions' => $versions,

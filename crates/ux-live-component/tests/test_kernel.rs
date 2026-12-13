@@ -1,10 +1,8 @@
-//! tests/Fixtures/Kernel.php, reduced to `FrameworkBundle`, `TwigBundle`,
-//! `SecurityBundle`, `TwigComponentBundle`, `LiveComponentBundle` and
-//! `StimulusBundle` (Daniel's choice: Doctrine and Foundry are not
-//! ported), on
+//! tests/Fixtures/Kernel.php, with all its bundles (Doctrine and Foundry
+//! included), on
 //! the classes PHP declared when `data/kernel.json` was recorded
 //! (`scripts/record.sh live-component-kernel`, whose
-//! `lib/live_component_kernel.php` is the reduced kernel), with the Rust
+//! `lib/live_component_kernel.php` is the kernel), with the Rust
 //! constructors of the classes the kernel's services use.
 //! [`kernel_test_case()`] is a `KernelTestCase` (`KERNEL_CLASS` is
 //! upstream's `Kernel`).
@@ -23,6 +21,8 @@ use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
 use std::{env, fs, iter, process};
 
+use doctrine_bundle::DoctrineBundle;
+use foundry::ZenstruckFoundryBundle;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value, php_array};
 use serde_json::Value as Json;
 use symfony_cache::{
@@ -35,7 +35,9 @@ use symfony_config::{Error as ConfigError, composer};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::argument::rewindable_generator::Generator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::config::run_time as config_run_time;
+use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, BundleInterface, file_locator,
@@ -112,6 +114,15 @@ pub const PHP_PROJECT_DIR: &str = "/tmp/ux-live-component";
 const COMPONENT_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
 const FIXTURES: &str = "tests/Fixtures";
 
+/// phpunit.dist.xml's `DATABASE_URL`.
+const DATABASE_URL: &str = "sqlite:///%kernel.project_dir%/var/data.db";
+
+/// The serializer normalizers the kernel defines as services.
+const MONEY_NORMALIZER: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Serializer\\MoneyNormalizer";
+const ENTITY2_NORMALIZER: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Serializer\\Entity2Normalizer";
+
 /// `InMemoryUser::class`.
 const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser";
 
@@ -133,21 +144,29 @@ pub fn project_dir() {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("templates"),
         &Path::new(PHP_PROJECT_DIR).join("templates"),
     );
-    let components = to.join("Component");
-    fs::create_dir_all(&components).expect("Component");
-    for file in component_files() {
-        fs::write(components.join(file), b"").expect("component file");
+    // The PHP files of the fixture classes (empty: their contents are the
+    // recorded classes), for the service `load()` of `Component/` and the
+    // mapping directory of `Entity/`.
+    for file in fixture_files() {
+        let path = to.join(file);
+        fs::create_dir_all(path.parent().expect("fixture directory")).expect("fixture directory");
+        fs::write(path, b"").expect("fixture file");
     }
+    // The XML mapping of `Dto/` (`tests/Fixtures/config/doctrine`).
+    copy_dir(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/doctrine"),
+        &to.join("config/doctrine"),
+    );
     // The routing `PhpFileLoader` runs the Rust port of the route file.
     let routes = live_routes_file();
     fs::create_dir_all(Path::new(&routes).parent().expect("config")).expect("config");
     fs::write(&routes, b"").expect("routes.php");
 }
 
-/// The names of the PHP files in `tests/Fixtures/Component`: the files of
-/// the classes PHP declared there, and the excluded ones.
-fn component_files() -> Vec<String> {
-    let prefix = format!("ROOT/project/{FIXTURES}/Component/");
+/// The PHP files in `tests/Fixtures`, relative to it: the files of the
+/// classes PHP declared there, and the excluded components.
+fn fixture_files() -> Vec<String> {
+    let prefix = format!("ROOT/project/{FIXTURES}/");
     let mut files: Vec<String> = DATA["classes"]
         .as_array()
         .expect("classes")
@@ -162,7 +181,6 @@ fn component_files() -> Vec<String> {
             .expect("excluded")
             .iter()
             .filter_map(Json::as_str)
-            .filter_map(|file| file.strip_prefix("Component/"))
             .map(str::to_owned),
     );
     files.sort();
@@ -504,6 +522,20 @@ pub fn install() {
     drop(framework_php_files());
 }
 
+/// The anonymous compiler pass of `Kernel::build()`.
+struct RemovePdoSessionHandlerSchemaListenerPass;
+
+impl CompilerPassInterface for RemovePdoSessionHandlerSchemaListenerPass {
+    fn class(&self) -> &str {
+        "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface@anonymous"
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        container.remove_definition("doctrine.orm.listeners.pdo_session_handler_schema_listener");
+        Ok(())
+    }
+}
+
 /// `final class Kernel extends BaseKernel { use MicroKernelTrait; }`.
 pub struct TestKernel {
     pub classes: Arc<ClassRegistry>,
@@ -541,12 +573,28 @@ impl MicroKernelSubclass for TestKernel {
         Ok(vec![
             Arc::new(FrameworkBundle::new(self.platform())),
             Arc::new(TwigBundle::new()),
+            Arc::new(DoctrineBundle::new()),
             Arc::new(SecurityBundle::new()),
             Arc::new(TwigComponentBundle::new()),
             // The root package of upstream's install.
             Arc::new(LiveComponentBundle::at(PHP_PROJECT_DIR)),
             Arc::new(StimulusBundle::new()),
+            Arc::new(ZenstruckFoundryBundle::bundle()),
         ])
+    }
+
+    fn build(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        container: &mut ContainerBuilder,
+    ) -> Result<()> {
+        // workaround https://github.com/symfony/symfony/issues/50322
+        container.add_compiler_pass(
+            Pass::new(RemovePdoSessionHandlerSchemaListenerPass),
+            PassType::BeforeOptimization,
+            1,
+        )?;
+        Ok(())
     }
 
     fn configure_container(
@@ -617,8 +665,44 @@ impl MicroKernelSubclass for TestKernel {
             false,
         )?;
 
+        // zenstruck/foundry 2.17.1 is installed: upstream's version check
+        // sets `$doctrineConfig['persistence']['flush_once']`, which the
+        // configuration below then replaces.
+        container.extension("zenstruck_foundry", PhpArray::new(), false)?;
+
         // Upstream's __DIR__: the package's tests/Fixtures.
         let fixtures = format!("{PHP_PROJECT_DIR}/{FIXTURES}");
+
+        // doctrine/doctrine-bundle 3.4.2 is installed: only the
+        // `enable_native_lazy_objects` branch applies.
+        container.extension(
+            "doctrine",
+            php_array![
+                "dbal" => php_array!["url" => "%env(resolve:DATABASE_URL)%"],
+                "orm" => php_array![
+                    "validate_xml_mapping" => true,
+                    "auto_mapping" => true,
+                    "mappings" => php_array![
+                        "Default" => php_array![
+                            "is_bundle" => false,
+                            "type" => "attribute",
+                            "dir" => "%kernel.project_dir%/tests/Fixtures/Entity",
+                            "prefix" => "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity",
+                            "alias" => "Default",
+                        ],
+                        "XML" => php_array![
+                            "is_bundle" => false,
+                            "type" => "xml",
+                            "dir" => "%kernel.project_dir%/tests/Fixtures/config/doctrine",
+                            "prefix" => "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto",
+                            "alias" => "XML",
+                        ],
+                    ],
+                    "enable_native_lazy_objects" => true,
+                ],
+            ],
+            false,
+        )?;
         let excluded: Vec<String> = DATA["excluded"]
             .as_array()
             .expect("excluded")
@@ -631,6 +715,14 @@ impl MicroKernelSubclass for TestKernel {
         let _ = services.defaults().autowire(true)?.autoconfigure(true)?;
         // disable logging errors to the console
         services.set(Some("logger"), Some("Psr\\Log\\NullLogger"))?;
+        services
+            .set(Some(MONEY_NORMALIZER), None)?
+            .autoconfigure(true)?
+            .autowire(true)?;
+        services
+            .set(Some(ENTITY2_NORMALIZER), None)?
+            .autoconfigure(true)?
+            .autowire(true)?;
         drop(
             services
                 .load(COMPONENT_NAMESPACE, &format!("{fixtures}/Component"))
@@ -773,7 +865,14 @@ impl KernelTestCaseHooks for Hooks {
 /// The `KernelTestCase` of the test class `class`.
 pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
     TEMPLATE_MAP_ADDED.set(false);
-    let globals = Arc::new(Mutex::new(Globals::new()));
+    let mut php_globals = Globals::new();
+    // phpunit.dist.xml's `<env name="DATABASE_URL" .../>`: `$_ENV` and
+    // `putenv()`.
+    php_globals
+        .env
+        .insert("DATABASE_URL", Value::from(DATABASE_URL));
+    php_globals.putenv(format!("DATABASE_URL={DATABASE_URL}").as_bytes());
+    let globals = Arc::new(Mutex::new(php_globals));
     KernelTestCase::with_globals(Hooks(class, Arc::clone(&globals)), globals)
 }
 

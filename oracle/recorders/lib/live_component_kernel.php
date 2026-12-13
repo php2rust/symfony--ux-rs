@@ -4,11 +4,16 @@
 // cannot be declared before.
 
 namespace Symfony\UX\LiveComponent\Tests\Fixtures {
+    use Composer\InstalledVersions;
+    use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
     use Psr\Log\NullLogger;
     use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
     use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
     use Symfony\Bundle\SecurityBundle\SecurityBundle;
     use Symfony\Bundle\TwigBundle\TwigBundle;
+    use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+    use Symfony\Component\DependencyInjection\Compiler\PassConfig;
+    use Symfony\Component\DependencyInjection\ContainerBuilder;
     use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\HttpKernel\Kernel as BaseKernel;
@@ -16,25 +21,25 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
     use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
     use Symfony\UX\LiveComponent\LiveComponentBundle;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component1;
+    use Symfony\UX\LiveComponent\Tests\Fixtures\Serializer\Entity2Normalizer;
+    use Symfony\UX\LiveComponent\Tests\Fixtures\Serializer\MoneyNormalizer;
     use Symfony\UX\StimulusBundle\StimulusBundle;
     use Symfony\UX\TwigComponent\TwigComponentBundle;
     use Twig\Environment;
     use Twig\Loader\FilesystemLoader;
+    use Zenstruck\Foundry\ZenstruckFoundryBundle;
 
     use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
     /**
-     * Upstream's Kernel without DoctrineBundle and ZenstruckFoundryBundle.
+     * Upstream's Kernel, with its project directory in /tmp.
      */
     final class Kernel extends BaseKernel
     {
         use MicroKernelTrait;
 
-        /** The fixture components left out: they need Doctrine, which the reduced kernel's install has not. */
-        public const EXCLUDED = [
-            'Component/FormComponentWithManyDifferentFieldsType.php',
-            'Component/FormWithUserInterfaceComponent.php',
-        ];
+        /** The fixture components left out: none, since the kernel has Doctrine and Foundry. */
+        public const EXCLUDED = [];
 
         public function index(): Response
         {
@@ -64,10 +69,23 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
         {
             yield new FrameworkBundle();
             yield new TwigBundle();
+            yield new DoctrineBundle();
             yield new SecurityBundle();
             yield new TwigComponentBundle();
             yield new LiveComponentBundle();
             yield new StimulusBundle();
+            yield new ZenstruckFoundryBundle();
+        }
+
+        protected function build(ContainerBuilder $container): void
+        {
+            // workaround https://github.com/symfony/symfony/issues/50322
+            $container->addCompilerPass(new class implements CompilerPassInterface {
+                public function process(ContainerBuilder $container): void
+                {
+                    $container->removeDefinition('doctrine.orm.listeners.pdo_session_handler_schema_listener');
+                }
+            }, PassConfig::TYPE_BEFORE_OPTIMIZATION, 1);
         }
 
         protected function configureContainer(ContainerConfigurator $c): void
@@ -112,8 +130,51 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                 'anonymous_template_directory' => 'components/',
             ]);
 
+            $foundryConfig = [];
+            if (null !== $doctrineBundleVersion = InstalledVersions::getVersion('zenstruck/foundry')) {
+                if (version_compare($doctrineBundleVersion, '2.5.0', '>=')) {
+                    $doctrineConfig['persistence']['flush_once'] = true;
+                }
+            }
+
+            $c->extension('zenstruck_foundry', $foundryConfig);
+
             // Upstream's __DIR__: the package's tests/Fixtures.
             $fixtures = $this->getProjectDir().'/tests/Fixtures';
+
+            $doctrineConfig = [
+                'dbal' => [
+                    'url' => '%env(resolve:DATABASE_URL)%',
+                ],
+                'orm' => [
+                    'validate_xml_mapping' => true,
+                    'auto_mapping' => true,
+                    'mappings' => [
+                        'Default' => [
+                            'is_bundle' => false,
+                            'type' => 'attribute',
+                            'dir' => '%kernel.project_dir%/tests/Fixtures/Entity',
+                            'prefix' => 'Symfony\UX\LiveComponent\Tests\Fixtures\Entity',
+                            'alias' => 'Default',
+                        ],
+                        'XML' => [
+                            'is_bundle' => false,
+                            'type' => 'xml',
+                            'dir' => '%kernel.project_dir%/tests/Fixtures/config/doctrine',
+                            'prefix' => 'Symfony\UX\LiveComponent\Tests\Fixtures\Dto',
+                            'alias' => 'XML',
+                        ],
+                    ],
+                ],
+            ];
+
+            if (null !== $doctrineBundleVersion = InstalledVersions::getVersion('doctrine/doctrine-bundle')) {
+                if (version_compare($doctrineBundleVersion, '2.15.0', '>=') && version_compare($doctrineBundleVersion, '4.0.0', '<')) {
+                    $doctrineConfig['orm']['enable_native_lazy_objects'] = true;
+                }
+            }
+
+            $c->extension('doctrine', $doctrineConfig);
 
             $c->services()
                 ->defaults()
@@ -121,8 +182,9 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                 ->autoconfigure()
                 // disable logging errors to the console
                 ->set('logger', NullLogger::class)
+                ->set(MoneyNormalizer::class)->autoconfigure()->autowire()
+                ->set(Entity2Normalizer::class)->autoconfigure()->autowire()
                 ->load(__NAMESPACE__.'\\Component\\', $fixtures.'/Component')
-                ->exclude(array_map(static fn (string $file): string => $fixtures.'/'.$file, self::EXCLUDED))
                 ->set(TestingDeterministicIdTwigExtension::class)
                 ->args([service('ux.live_component.deterministic_id_calculator')])
                 ->set('some_service_id', Component1::class)

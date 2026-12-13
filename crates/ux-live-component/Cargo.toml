@@ -107,6 +107,10 @@ symfony-dom-crawler = { workspace = true }
 symfony-security-bundle = { workspace = true }
 symfony-security-core = { workspace = true }
 symfony-security-http = { workspace = true }
+# DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
+doctrine-bundle = { workspace = true }
+foundry = { workspace = true }
+symfony-doctrine-bridge = { workspace = true }
 
 [lints]
 workspace = true
