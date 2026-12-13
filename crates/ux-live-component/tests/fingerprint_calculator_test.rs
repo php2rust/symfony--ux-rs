@@ -6,6 +6,11 @@
 //!
 //! Upstream: symfony/ux-live-component tests/Unit/Util/FingerprintCalculatorTest.php tests/Integration/Util/FingerprintCalculatorTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the kernel test case is shared as Rc, as PHPUnit shares the test case"
+)]
+
 use std::rc::Rc;
 
 use foundry::persistence::functions::persist;

@@ -10,6 +10,7 @@
     reason = "factory definitions are shared by the factories' clones (Arc)"
 )]
 
+use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::{Arc, Once};
 
@@ -27,7 +28,8 @@ use php2rust_doctrine_orm::object::{
     EntityObject, construct, method, register_method, void_method,
 };
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
+use symfony_dependency_injection::exception::Error as DiError;
+use symfony_framework_bundle::test::kernel_test_case::{KernelTestCase, KernelTestCaseHooks};
 use symfony_framework_bundle::test::test_container::TestContainer;
 
 use crate::test_kernel::{Hooks, kernel_test_case};
@@ -38,6 +40,10 @@ const CONFIGURATION: &str = ".zenstruck_foundry.configuration";
 const ENTITY1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1";
 const CATEGORY: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
 const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
+#[expect(
+    dead_code,
+    reason = "for the hydrator provider's product cases, not ported yet"
+)]
 const PRODUCT: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
 const FOREIGN_KEY_ID: &str =
@@ -52,11 +58,9 @@ fn fail(e: &Thrown) -> String {
 /// when the container has no such service.
 fn configuration_service<H>(case: &KernelTestCase<H>) -> Result<Option<Value>, Thrown>
 where
-    H: symfony_framework_bundle::test::kernel_test_case::KernelTestCaseHooks,
+    H: KernelTestCaseHooks,
 {
-    let to_thrown = |e: symfony_dependency_injection::exception::Error| {
-        Thrown::new(e.class(), e.message(), e.code())
-    };
+    let to_thrown = |e: DiError| Thrown::new(e.class(), e.message(), e.code());
     let container = case.get_container().map_err(to_thrown)?;
     let container = TestContainer::from_value(&container)
         .ok_or_else(|| Thrown::new("TypeError", "test.service_container", 0))?;
@@ -80,7 +84,7 @@ impl FoundryTest {
     /// [`one_at_a_time`](crate::test_kernel::one_at_a_time).
     pub fn new<T>(class: &'static str, case: &Rc<T>) -> Self
     where
-        T: std::ops::Deref<Target = KernelTestCase<Hooks>> + 'static,
+        T: Deref<Target = KernelTestCase<Hooks>> + 'static,
     {
         Self::reset_database(class);
         let case = Rc::clone(case);
@@ -104,7 +108,7 @@ impl FoundryTest {
             || configuration_service(&case),
             || {
                 case.ensure_kernel_shutdown()
-                    .expect("ensureKernelShutdown()")
+                    .expect("ensureKernelShutdown()");
             },
         )
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
@@ -113,7 +117,7 @@ impl FoundryTest {
             || configuration_service(&case),
             || {
                 case.ensure_kernel_shutdown()
-                    .expect("ensureKernelShutdown()")
+                    .expect("ensureKernelShutdown()");
             },
         )
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
@@ -163,6 +167,10 @@ pub fn category_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
 }
 
 /// `ProductFixtureEntityFactory`.
+#[expect(
+    dead_code,
+    reason = "for the hydrator provider's product cases, not ported yet"
+)]
 pub fn product_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
     Arc::new(FixtureFactory {
         factory_class: "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Factory\\ProductFixtureEntityFactory",

@@ -5,6 +5,10 @@
 //! Upstream: symfony/ux-live-component tests/Functional/Test/InteractsWithLiveComponentsTest.php
 
 #![expect(
+    clippy::disallowed_types,
+    reason = "the kernel test case is shared as Rc, as PHPUnit shares the test case"
+)]
+#![expect(
     clippy::significant_drop_tightening,
     reason = "a test case keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
@@ -32,6 +36,7 @@ const CLASS: &str =
 
 /// The test case, with the test kernel's controllers declared on the
 /// thread. Dropping it is the test's `tearDown()`.
+#[expect(clippy::struct_field_names, reason = "PHPUnit's test case")]
 struct Case {
     /// `Factories` and `ResetDatabase`, for a test that uses the database.
     foundry: Option<FoundryTest>,

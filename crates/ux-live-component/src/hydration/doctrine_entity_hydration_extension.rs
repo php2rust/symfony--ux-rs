@@ -12,6 +12,7 @@
     reason = "Doctrine's managers are shared objects (Arc), as PHP shares objects"
 )]
 
+use std::fmt;
 use std::sync::Arc;
 
 use php_value::{Object, PhpArray, Thrown, Value};
@@ -76,8 +77,8 @@ pub struct DoctrineEntityHydrationExtension {
     manager_registries: ManagerRegistries,
 }
 
-impl std::fmt::Debug for DoctrineEntityHydrationExtension {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for DoctrineEntityHydrationExtension {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("DoctrineEntityHydrationExtension")
             .finish_non_exhaustive()
     }
@@ -129,9 +130,12 @@ fn ensure_managed_object(
     };
 
     let metadata = entity_manager.get_class_metadata(class)?;
-    let metadata = metadata.read();
+    let is_not_entity = {
+        let metadata = metadata.read();
+        metadata.is_embedded_class || metadata.is_mapped_superclass
+    };
 
-    if metadata.is_embedded_class || metadata.is_mapped_superclass {
+    if is_not_entity {
         return Ok(None);
     }
 
@@ -198,8 +202,7 @@ impl HydrationExtensionInterface for DoctrineEntityHydrationExtension {
             1 => ids
                 .iter()
                 .next()
-                .map(|(_, id)| id.clone())
-                .unwrap_or_default(),
+                .map_or_else(Value::default, |(_, id)| id.clone()),
             // composite id
             _ => Value::Array(ids),
         })

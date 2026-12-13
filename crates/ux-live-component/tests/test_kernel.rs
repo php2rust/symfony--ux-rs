@@ -49,6 +49,7 @@ use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, S
 use symfony_dependency_injection::{
     Error, ErrorKind, env_var_classes, logger_object, recorded_classes, service_locator,
 };
+use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
 use symfony_finder::fs::realpath;
@@ -87,7 +88,7 @@ use twig::extension::Extension;
 
 use crate::generated::fixtures;
 use crate::testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension;
-use crate::{kernel_components, kernel_services};
+use crate::{fixture_normalizers, kernel_components, kernel_services};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -216,7 +217,7 @@ pub fn classes() -> ClassRegistry {
     let mut registry = recorded_classes::registry(&classes, &ROOT);
     // The entity and DTO classes the ORM reflects, with their mapping
     // attributes.
-    symfony_doctrine_bridge::test::recorded_classes::declare(
+    doctrine_recorded_classes::declare(
         &serde_json::json!({ "classes": DATA["orm_classes"] })
             .to_string()
             .replace("ROOT/project", PHP_PROJECT_DIR),
@@ -259,7 +260,7 @@ pub fn classes() -> ClassRegistry {
     kernel_components::register(&mut registry);
     routing_php_file_loader(&mut registry);
     kernel_services::register(&mut registry);
-    crate::fixture_normalizers::register(&mut registry);
+    fixture_normalizers::register(&mut registry);
     template_cache_warmer(&mut registry);
     // The form, validator, property-info and property-access services.
     validator_files();
@@ -535,7 +536,7 @@ pub fn install() {
 struct RemovePdoSessionHandlerSchemaListenerPass;
 
 impl CompilerPassInterface for RemovePdoSessionHandlerSchemaListenerPass {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface@anonymous"
     }
 
@@ -606,6 +607,10 @@ impl MicroKernelSubclass for TestKernel {
         Ok(())
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "upstream's Kernel::configureContainer()"
+    )]
     fn configure_container(
         &self,
         _kernel: &MicroAppKernel<Self>,

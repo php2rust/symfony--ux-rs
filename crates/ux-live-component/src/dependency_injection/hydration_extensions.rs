@@ -80,6 +80,10 @@ impl PhpObject for HydrationExtensionObject {
 
 /// The values of an iterable argument (an array or a
 /// `RewindableGenerator`).
+#[expect(
+    clippy::option_if_let_else,
+    reason = "two long arms read better as a match"
+)]
 fn iterable_values(iterable: &Value) -> Result<Vec<Value>, Thrown> {
     match iterable {
         Value::Array(array) => Ok(array.iter().map(|(_, value)| value.clone()).collect()),
@@ -116,7 +120,7 @@ pub struct LazyHydrationExtensions {
 impl LazyHydrationExtensions {
     /// The extensions of the iterable `extensions`.
     #[must_use]
-    pub fn new(extensions: Value) -> Self {
+    pub const fn new(extensions: Value) -> Self {
         Self { extensions }
     }
 
@@ -158,17 +162,13 @@ impl HydrationExtensionInterface for LazyHydrationExtensions {
     }
 
     fn hydrate(&self, value: &Value, class_name: &str) -> Result<Option<Object>, Thrown> {
-        match self.supporting(class_name)? {
-            Some(extension) => extension.hydrate(value, class_name),
-            None => Ok(None),
-        }
+        self.supporting(class_name)?
+            .map_or(Ok(None), |extension| extension.hydrate(value, class_name))
     }
 
     fn dehydrate(&self, object: &Object) -> Result<Value, Thrown> {
-        match self.supporting(object.class())? {
-            Some(extension) => extension.dehydrate(object),
-            None => Ok(Value::Null),
-        }
+        self.supporting(object.class())?
+            .map_or(Ok(Value::Null), |extension| extension.dehydrate(object))
     }
 }
 
@@ -183,6 +183,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 }
 
 /// `new DoctrineEntityHydrationExtension($managerRegistries)`.
+#[expect(clippy::unnecessary_wraps, reason = "the DI constructor signature")]
 fn doctrine_extension(arguments: &PhpArray) -> DiResult<Value> {
     let registries = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
     let extension = DoctrineEntityHydrationExtension::new(Box::new(move || {

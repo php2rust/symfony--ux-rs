@@ -7,19 +7,15 @@
 //! Upstream: symfony/ux-live-component tests/Fixtures/Serializer/Entity2Normalizer.php
 
 #![expect(
-    clippy::doc_markdown,
-    reason = "the Upstream line names files as scripts/sources.sh reads them"
-)]
-#![expect(
     clippy::disallowed_types,
     reason = "a service is shared by the container and the serializer (Arc)"
 )]
 
-use std::fmt;
 use std::sync::Arc;
+use std::{fmt, str};
 
 use doctrine_bundle::services::registry::registry_of;
-use php_value::reflection::PropertyStore;
+use php_value::reflection::{ClassInfo, PropertyStore};
 use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use php2rust_doctrine_persistence::ManagerRegistry;
@@ -55,8 +51,7 @@ fn property(object: &Value, name: &str) -> Value {
 fn string(value: &Value) -> Vec<u8> {
     value
         .to_php_string()
-        .map(|s| s.as_bytes().to_vec())
-        .unwrap_or_default()
+        .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
 }
 
 /// `$data instanceof $class`.
@@ -67,7 +62,7 @@ fn is_a(data: &Value, class: &str) -> bool {
 
 /// An object of a fixture class: its declared properties.
 struct Plain {
-    info: php_value::reflection::ClassInfo,
+    info: ClassInfo,
     store: PropertyStore,
 }
 
@@ -88,7 +83,7 @@ impl PhpObject for Plain {
         self.store.to_array()
     }
 
-    fn class_info(&self) -> Option<&php_value::reflection::ClassInfo> {
+    fn class_info(&self) -> Option<&ClassInfo> {
         Some(&self.info)
     }
 }
@@ -99,7 +94,7 @@ fn new_money(amount: &[u8], currency: &[u8]) -> Result<Object> {
         .map(|entry| entry.info.clone())
         .ok_or_else(|| Error::logic(format!("Class \"{MONEY}\" not found")))?;
     // `int $amount` from a string (coercive typing mode).
-    let amount = std::str::from_utf8(amount)
+    let amount = str::from_utf8(amount)
         .ok()
         .and_then(|a| a.trim().parse::<i64>().ok())
         .ok_or_else(|| {

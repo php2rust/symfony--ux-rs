@@ -2,6 +2,11 @@
 //!
 //! Upstream: symfony/ux-live-component tests/Unit/Form/ComponentWithFormTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the kernel test case is shared as Rc, as PHPUnit shares the test case"
+)]
+
 use std::rc::Rc;
 
 use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};

@@ -6,6 +6,11 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the web test case is shared as Rc, as PHPUnit shares the test case"
+)]
+
 use std::fmt::Write as _;
 use std::rc::Rc;
 use std::sync::MutexGuard;

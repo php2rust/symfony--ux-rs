@@ -2,17 +2,25 @@
 //!
 //! Upstream: symfony/ux-live-component tests/Integration/Hydration/DoctrineEntityHydrationExtensionTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the kernel test case is shared as Rc and the extension as Arc, as PHP shares them"
+)]
+
 use std::rc::Rc;
+use std::sync::Arc;
 
 use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_value::value::same_object;
 use php_value::{Key, Value};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 use symfony_framework_bundle::test::test_container::TestContainer;
 use symfony_ux_live_component::dependency_injection::hydration_extensions::HydrationExtensionObject;
+use symfony_ux_live_component::hydration::HydrationExtensionInterface;
 
 use crate::foundry::{FoundryTest, composite_id_entity_factory, foreign_key_id_entity_factory};
-use crate::test_kernel::{kernel_test_case, one_at_a_time};
+use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 
 const CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Integration\\Hydration\\DoctrineEntityHydrationExtensionTest";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
@@ -20,13 +28,7 @@ const FOREIGN_KEY_ID: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ForeignKeyIdEntity";
 
 /// `self::getContainer()->get('ux.live_component.doctrine_entity_hydration_extension')`.
-fn extension(
-    case: &symfony_framework_bundle::test::kernel_test_case::KernelTestCase<
-        crate::test_kernel::Hooks,
-    >,
-) -> std::sync::Arc<
-    dyn symfony_ux_live_component::hydration::HydrationExtensionInterface + Send + Sync,
-> {
+fn extension(case: &KernelTestCase<Hooks>) -> Arc<dyn HydrationExtensionInterface + Send + Sync> {
     let container = case.get_container().expect("container");
     let container = TestContainer::from_value(&container).expect("test container");
     let service = container
