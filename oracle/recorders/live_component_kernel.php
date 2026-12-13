@@ -1,9 +1,7 @@
 <?php
-// symfony/ux-live-component's tests/Fixtures/Kernel.php, reduced to the
-// bundles the Rust port has: FrameworkBundle, TwigBundle, SecurityBundle,
-// TwigComponentBundle, LiveComponentBundle and StimulusBundle (Doctrine
-// and Foundry are not ported, so their configuration, the serializer
-// normalizers and the fixture components that need them are left out). Built as upstream's functional tests build it: in the test
+// symfony/ux-live-component's tests/Fixtures/Kernel.php (all its bundles,
+// Doctrine and Foundry included; its DoctrineBundle 2.x branches are left
+// out: the install has 3.4.2). Built as upstream's functional tests build it: in the test
 // environment with debug, on the install upstream's composer.json gives (oracle/live-kernel/composer.json,
 // installed in upstream/live-kernel-vendor by scripts/record.sh), with
 // ux-live-component loaded from upstream/symfony.
@@ -15,12 +13,16 @@
 //
 // Records:
 // - "versions" and "dev" as ux_icons_kernel.php records them;
-// - "excluded": the fixture components the reduced kernel leaves out;
+// - "excluded": the fixture components the kernel leaves out (none);
 // - "extensions": the loaded PHP extensions (FrameworkExtension asks
 //   extension_loaded('session'));
 // - "classes": every class PHP declared once the container was compiled
-//   and the classes of its services were loaded (lib/declared_classes.php);
-// - "container": the compiled container, as XmlDumper writes it.
+//   and the classes of its services, the fixture entities, DTOs and
+//   factories were loaded (lib/declared_classes.php);
+// - "container": the compiled container, as XmlDumper writes it;
+// - "orm_classes": the fixture entities and DTOs (Entity/, Dto/) in the
+//   format of php2rust-doctrine-orm's model recorder (lib/orm_classes.php),
+//   for the ORM's class and attribute registries.
 //
 // Paths are written from ROOT: the vendor directory is ROOT/vendor, the
 // package ROOT/project.
@@ -34,6 +36,7 @@ namespace {
     error_reporting(E_ALL);
     require '/work/upstream/live-kernel-vendor/vendor/autoload.php';
     require __DIR__.'/lib/declared_classes.php';
+    require __DIR__.'/lib/orm_classes.php';
 
     use Composer\InstalledVersions;
     use Symfony\Component\DependencyInjection\Argument\ArgumentInterface;
@@ -84,6 +87,10 @@ namespace {
     ksort($versions);
     sort($dev);
 
+    // phpunit.dist.xml's <env>.
+    $_SERVER['DATABASE_URL'] = $_ENV['DATABASE_URL'] = 'sqlite:///%kernel.project_dir%/var/data.db';
+    putenv('DATABASE_URL='.$_SERVER['DATABASE_URL']);
+
     $kernel = new Kernel('test', true);
     $compile = \Closure::bind(static function (Kernel $kernel): ContainerBuilder {
         $kernel->initializeBundles();
@@ -116,6 +123,19 @@ namespace {
     };
     $load($container->getDefinitions());
 
+    // The fixture entities, DTOs and factories, which Doctrine's mapping
+    // drivers and Foundry load when a test uses them.
+    $orm = [];
+    foreach (['Entity', 'Dto', 'Factory'] as $dir) {
+        foreach (glob($project.'/tests/Fixtures/'.$dir.'/*.php') as $file) {
+            $class = 'Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\'.$dir.'\\'.basename($file, '.php');
+            class_exists($class) || interface_exists($class) || enum_exists($class);
+            if ('Factory' !== $dir) {
+                $orm[] = $class;
+            }
+        }
+    }
+
     echo json_encode([
         'versions' => $versions,
         'dev' => $dev,
@@ -123,5 +143,11 @@ namespace {
         'extensions' => get_loaded_extensions(),
         'classes' => declared_classes($root),
         'container' => $root($xml),
+        // The file of each class: the ORM's attribute driver finds the
+        // entities of a directory by the files of the declared classes.
+        'orm_classes' => array_map(
+            static fn (array $class): array => $class + ['file' => $root((new ReflectionClass($class['name']))->getFileName())],
+            describe_ordered($orm),
+        ),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";
 }

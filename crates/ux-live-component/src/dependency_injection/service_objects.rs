@@ -80,6 +80,7 @@ use twig::extension::Extension;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
+use super::hydration_extensions::LazyHydrationExtensions;
 use crate::command::live_component_debug_command::{
     self, LiveComponentDebugCommand, MetadataFactoryClosure,
 };
@@ -96,6 +97,7 @@ use crate::event_listener::live_url_subscriber::{self, LiveUrlSubscriber};
 use crate::event_listener::request_initialize_subscriber::RequestInitializeSubscriber;
 use crate::event_listener::reset_deterministic_id_subscriber::ResetDeterministicIdSubscriber;
 use crate::form::types::{LiveCollectionType, live_collection_type};
+use crate::hydration::HydrationExtensionInterface;
 use crate::live_component_hydrator::{LiveComponentHydrator, LiveSerializer};
 use crate::live_responder::LiveResponder;
 use crate::metadata::live_component_metadata_factory::{
@@ -675,26 +677,14 @@ fn metadata_factory(arguments: &PhpArray) -> Result<LiveComponentMetadataFactory
 /// `new LiveComponentHydrator($hydrationExtensions, $propertyAccessor,
 /// $liveComponentMetadataFactory, $serializer, $secret, $twig)`.
 fn hydrator(arguments: &PhpArray) -> Result<LiveComponentHydrator, Error> {
-    // The count, which does not create the extensions' services.
-    let count = match argument(arguments, 0) {
-        Value::Array(extensions) => extensions.len(),
-        Value::Object(object) => match object.downcast_ref::<RewindableGenerator>() {
-            Some(generator) => usize::try_from(
-                generator
-                    .count()
-                    .map_err(|e| Error::exception(e.class(), e.message()))?,
-            )
-            .unwrap_or_default(),
-            None => 0,
-        },
-        _ => 0,
+    // The extensions' services are made when the hydrator first needs
+    // them.
+    let extensions = argument(arguments, 0);
+    let extensions: Vec<Box<dyn HydrationExtensionInterface>> = if extensions.is_null() {
+        Vec::new()
+    } else {
+        vec![Box::new(LazyHydrationExtensions::new(extensions))]
     };
-    if count > 0 {
-        return Err(Error::exception(
-            "LogicException",
-            format!("The Rust LiveComponentHydrator has no hydration extensions, {count} given."),
-        ));
-    }
     let serializer = argument(arguments, 3);
     let serializer: Option<Box<dyn LiveSerializer>> = match serializer {
         Value::Null => None,
@@ -708,7 +698,7 @@ fn hydrator(arguments: &PhpArray) -> Result<LiveComponentHydrator, Error> {
         )?)),
     };
     LiveComponentHydrator::new(
-        Vec::new(),
+        extensions,
         Box::new(property_accessor(&argument(arguments, 1))?),
         metadata_factory_of(&argument(arguments, 2))?,
         serializer,
@@ -981,6 +971,7 @@ fn add(
 /// Declares to `registry` the constructors of the bundle's run-time
 /// services.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    super::hydration_extensions::register_classes(registry);
     for class in [
         METADATA_FACTORY,
         HYDRATOR,

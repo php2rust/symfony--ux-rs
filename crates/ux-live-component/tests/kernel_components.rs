@@ -25,6 +25,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
 use symfony_security_core::user::user_interface::user_of;
+use symfony_type_info::class_table;
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
 use symfony_ux_live_component::attribute::live_listener::LiveListener;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -51,6 +52,7 @@ use crate::validating_component::{self, ValidatingComponent};
 
 /// The fixture components' namespace.
 const NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
+const ENTITY_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\";
 
 const AS_LIVE_COMPONENT: &str = "Symfony\\UX\\LiveComponent\\Attribute\\AsLiveComponent";
 const LIVE_PROP: &str = "Symfony\\UX\\LiveComponent\\Attribute\\LiveProp";
@@ -672,6 +674,7 @@ pub fn methods(name: &str) -> Vec<&'static Json> {
 /// constructor), to twig-component and live-component (its class's
 /// attributes) and to type-info's class table.
 pub fn register(registry: &mut ClassRegistry) {
+    declare_entity_classes();
     form_components::register();
     validating_component::register();
     url_bound_props::declare_to_serializer();
@@ -695,15 +698,40 @@ pub fn register(registry: &mut ClassRegistry) {
         let metadata = registry
             .class(name)
             .map_or_else(|| ClassMetadata::class(name), |c| (*c).clone())
-            .with_constructor(move |_| {
+            .with_constructor(move |arguments| {
                 Ok(Value::Object(
-                    FormComponent::create(&fixture.info)
-                        .or_else(|| ValidatingComponent::create(&fixture.info))
-                        .unwrap_or_else(|| {
-                            behaviour.map_or_else(|| fixture.create(), |create| create())
-                        }),
+                    FormComponent::create(
+                        &fixture.info,
+                        &arguments.values().cloned().collect::<Vec<_>>(),
+                    )
+                    .or_else(|| ValidatingComponent::create(&fixture.info))
+                    .unwrap_or_else(|| {
+                        behaviour.map_or_else(|| fixture.create(), |create| create())
+                    }),
                 ))
             });
         registry.add_class(metadata);
     }
+}
+
+/// Declares the fixture entities to type-info's class table, so that
+/// `class_exists()` (the validator's metadata factory) finds them.
+fn declare_entity_classes() {
+    let names = DATA["classes"]
+        .as_array()
+        .expect("classes")
+        .iter()
+        .filter_map(|class| class["name"].as_str())
+        .filter(|name| name.starts_with(ENTITY_NAMESPACE));
+    for name in names {
+        if class_table::get(name).is_none() {
+            class_table::declare_class(class_info(recorded(name)));
+        }
+    }
+}
+
+/// `new $name(...$arguments)` of a fixture form component, or `None` for
+/// another class.
+pub fn new_form_component(name: &str, arguments: &[Value]) -> Option<Object> {
+    FormComponent::create(&class_info(recorded(name)), arguments)
 }

@@ -3,6 +3,8 @@
 //!
 //! Upstream: symfony/ux-live-component src/Hydration/HydrationExtensionInterface.php
 
+pub mod doctrine_entity_hydration_extension;
+
 use php_value::{Object, Thrown, Value};
 
 /// `HydrationExtensionInterface`.
