@@ -214,6 +214,12 @@ pub fn classes() -> ClassRegistry {
     )
     .expect("classes");
     let mut registry = recorded_classes::registry(&classes, &ROOT);
+    // The entity and DTO classes the ORM reflects, with their mapping
+    // attributes.
+    symfony_doctrine_bridge::test::recorded_classes::declare(
+        &serde_json::json!({ "classes": DATA["orm_classes"] }).to_string(),
+    )
+    .expect("orm classes");
     event_dispatcher_classes(&mut registry);
     symfony_console_dependency_injection::register_classes(&mut registry);
     env_var_classes::register_classes(&mut registry);
@@ -251,6 +257,7 @@ pub fn classes() -> ClassRegistry {
     kernel_components::register(&mut registry);
     routing_php_file_loader(&mut registry);
     kernel_services::register(&mut registry);
+    crate::fixture_normalizers::register(&mut registry);
     template_cache_warmer(&mut registry);
     // The form, validator, property-info and property-access services.
     validator_files();

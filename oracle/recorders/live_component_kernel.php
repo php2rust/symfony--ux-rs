@@ -19,7 +19,10 @@
 // - "classes": every class PHP declared once the container was compiled
 //   and the classes of its services, the fixture entities, DTOs and
 //   factories were loaded (lib/declared_classes.php);
-// - "container": the compiled container, as XmlDumper writes it.
+// - "container": the compiled container, as XmlDumper writes it;
+// - "orm_classes": the fixture entities and DTOs (Entity/, Dto/) in the
+//   format of php2rust-doctrine-orm's model recorder (lib/orm_classes.php),
+//   for the ORM's class and attribute registries.
 //
 // Paths are written from ROOT: the vendor directory is ROOT/vendor, the
 // package ROOT/project.
@@ -33,6 +36,7 @@ namespace {
     error_reporting(E_ALL);
     require '/work/upstream/live-kernel-vendor/vendor/autoload.php';
     require __DIR__.'/lib/declared_classes.php';
+    require __DIR__.'/lib/orm_classes.php';
 
     use Composer\InstalledVersions;
     use Symfony\Component\DependencyInjection\Argument\ArgumentInterface;
@@ -121,10 +125,14 @@ namespace {
 
     // The fixture entities, DTOs and factories, which Doctrine's mapping
     // drivers and Foundry load when a test uses them.
+    $orm = [];
     foreach (['Entity', 'Dto', 'Factory'] as $dir) {
         foreach (glob($project.'/tests/Fixtures/'.$dir.'/*.php') as $file) {
             $class = 'Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\'.$dir.'\\'.basename($file, '.php');
             class_exists($class) || interface_exists($class) || enum_exists($class);
+            if ('Factory' !== $dir) {
+                $orm[] = $class;
+            }
         }
     }
 
@@ -135,5 +143,6 @@ namespace {
         'extensions' => get_loaded_extensions(),
         'classes' => declared_classes($root),
         'container' => $root($xml),
+        'orm_classes' => describe_ordered($orm),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";
 }

@@ -23,6 +23,7 @@ mod deterministic_twig_id_calculator_test;
 mod download_components;
 mod fingerprint_calculator_test;
 mod fixture_components;
+mod fixture_normalizers;
 mod form_components;
 mod hydrator_integration_test;
 mod interacts_with_live_components_test;
