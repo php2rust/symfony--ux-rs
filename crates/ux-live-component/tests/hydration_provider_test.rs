@@ -37,12 +37,15 @@ use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 use symfony_framework_bundle::test::test_container::TestContainer;
+use symfony_serializer::php as serializer_php;
+use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
 };
 use symfony_ux_live_component::exception::is_bad_request;
+use symfony_ux_live_component::live_component_hydrator::register_instantiator;
 use symfony_ux_live_component::metadata::live_component_metadata::LiveComponentMetadata;
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
@@ -52,6 +55,7 @@ use twig::runtime::escaper::EscaperRuntime;
 use crate::foundry::{ENTITY1, FoundryTest, PRODUCT, USER};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
+use crate::url_bound_props::{ADDRESS, declare_to_serializer, new_address, new_plain};
 
 const CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Integration\\LiveComponentHydratorTest";
 
@@ -314,6 +318,17 @@ type Prop<'a> = (&'a str, &'a str, Option<Value>, Option<LiveProp>);
 
 /// An anonymous class of a case, with its methods.
 fn anonymous(name: &str, props: Vec<Prop<'_>>, methods: Vec<(&str, Body)>) -> FixtureClass {
+    anonymous_with_docs(name, props, methods, &[])
+}
+
+/// An anonymous class of a case, with its methods and the doc comments
+/// of its properties.
+fn anonymous_with_docs(
+    name: &str,
+    props: Vec<Prop<'_>>,
+    methods: Vec<(&str, Body)>,
+    docs: &[(&str, &str)],
+) -> FixtureClass {
     let class_name = format!("class@anonymous/{name}");
     // `(new \ReflectionClass($component))->isAnonymous()` for Doctrine.
     register_class(ReflectionClassInfo::anonymous(class_name.clone()));
@@ -335,11 +350,25 @@ fn anonymous(name: &str, props: Vec<Prop<'_>>, methods: Vec<(&str, Body)>) -> Fi
             class = class.live_prop(prop, live_prop);
         }
     }
-    methods
+    let class = methods
         .into_iter()
         .fold(FixtureClass::declare(class), |class, (method, body)| {
             class.with_body(method, body)
-        })
+        });
+    if !docs.is_empty() {
+        class_table::declare_with_source(
+            class.info.clone(),
+            ClassKind::Class,
+            ClassSource {
+                property_doc_comments: docs
+                    .iter()
+                    .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
+                    .collect(),
+                ..ClassSource::default()
+            },
+        );
+    }
+    class
 }
 
 /// `#[LiveProp]`.
@@ -957,6 +986,432 @@ fn non_persisted_entity_non_writable_dehydrates_correctly() -> HydrationTest {
     })
 }
 
+const CUSTOMER_DETAILS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\CustomerDetails";
+const HOLDS_ARRAY_OF_DTOS: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsArrayOfDtos";
+
+/// A DTO class of tests/Fixtures/Dto: its typed public properties.
+fn dto_class(class: &str, props: &[(&str, &str)]) -> ClassInfo {
+    let mut info = ClassInfo::new(class);
+    for (name, ty) in props {
+        let mut property = PropertyInfo::new(name).typed(ty);
+        class.clone_into(&mut property.class);
+        info.properties.push(property);
+    }
+    info
+}
+
+/// tests/Fixtures/Dto/CustomerDetails.php.
+fn customer_details_class() -> ClassInfo {
+    dto_class(
+        CUSTOMER_DETAILS,
+        &[
+            ("firstName", "string"),
+            ("lastName", "string"),
+            (
+                "address",
+                "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Address",
+            ),
+        ],
+    )
+}
+
+/// tests/Fixtures/Dto/HoldsArrayOfDtos.php.
+fn holds_array_of_dtos_class() -> ClassInfo {
+    dto_class(HOLDS_ARRAY_OF_DTOS, &[("addresses", "array")])
+}
+
+fn new_customer_details() -> Object {
+    new_plain(customer_details_class())
+}
+
+fn new_holds_array_of_dtos() -> Object {
+    new_plain(holds_array_of_dtos_class())
+}
+
+/// Declares the DTOs of tests/Fixtures/Dto the cases use: to the class
+/// table (with the doc comments), `new $class()` for the hydrator and
+/// the serializer.
+fn declare_dtos() {
+    declare_to_serializer();
+    class_table::declare_class(customer_details_class());
+    register_instantiator(CUSTOMER_DETAILS, new_customer_details);
+    serializer_php::register_class(CUSTOMER_DETAILS, Arc::new(new_customer_details));
+    class_table::declare_with_source(
+        holds_array_of_dtos_class(),
+        ClassKind::Class,
+        ClassSource {
+            property_doc_comments: vec![(
+                "addresses".to_owned(),
+                "/**\n     * @var Address[]\n     */".to_owned(),
+            )],
+            ..ClassSource::default()
+        },
+    );
+    register_instantiator(HOLDS_ARRAY_OF_DTOS, new_holds_array_of_dtos);
+    serializer_php::register_class(HOLDS_ARRAY_OF_DTOS, Arc::new(new_holds_array_of_dtos));
+}
+
+/// `object($class, $attributes)` (Foundry): `new $class()` with the
+/// properties set.
+fn object(class: &str, attributes: Vec<(&str, Value)>) -> Value {
+    declare_dtos();
+    let object = match class {
+        ADDRESS => new_address(),
+        CUSTOMER_DETAILS => new_customer_details(),
+        HOLDS_ARRAY_OF_DTOS => new_holds_array_of_dtos(),
+        other => panic!("no DTO {other}"),
+    };
+    let store = object.property_store().expect("properties");
+    for (name, value) in attributes {
+        store.set(name, value);
+    }
+    Value::Object(object)
+}
+
+/// `object(Address::class, ['address' => $address, 'city' => $city])`.
+fn address(address: &str, city: &str) -> Value {
+    object(
+        ADDRESS,
+        vec![
+            ("address", Value::from(address)),
+            ("city", Value::from(city)),
+        ],
+    )
+}
+
+/// `self::assertEquals($expected, $actual)`.
+fn assert_equals(expected: &Value, actual: &Value) {
+    assert!(loose_equals(expected, actual), "{expected:?} != {actual:?}");
+}
+
+/// `?Address $address = null`, writable, whose `mount()` sets a new
+/// `Address` with '1 rue du Bac', 'Paris'.
+fn address_component(name: &str) -> FixtureClass {
+    declare_dtos();
+    let mount: Body = Arc::new(|store, _| {
+        store.set("address", address("1 rue du Bac", "Paris"));
+        Ok(Value::Null)
+    });
+    anonymous(
+        name,
+        vec![(
+            "address",
+            &format!("?\\{ADDRESS}"),
+            Some(Value::Null),
+            Some(writable()),
+        )],
+        vec![("mount", mount)],
+    )
+}
+
+fn object_dehydrates_dto_correctly() -> HydrationTest {
+    HydrationTest::create(address_component("ObjectDto"))
+        .mount_with(PhpArray::new())
+        .assert_dehydrates_to(php_array! {
+            "address" => arr(php_array! { "address" => "1 rue du Bac", "city" => "Paris" }),
+        })
+        .user_updates_props(php_array! {
+            "address" => arr(php_array! { "address" => "4 rue des lilas", "city" => "Asnieres" }),
+        })
+        .assert_object_after_hydration(|object| {
+            let address = FixtureClass::get(object, "address");
+            assert_same(&prop(&address, "address"), &Value::from("4 rue des lilas"));
+            assert_same(&prop(&address, "city"), &Value::from("Asnieres"));
+        })
+}
+
+fn object_an_unknown_property_in_an_updated_object_is_ignored() -> HydrationTest {
+    HydrationTest::create(address_component("ObjectUnknownProperty"))
+        .mount_with(PhpArray::new())
+        // a tampered payload sending an unknown property used to trigger a
+        // ReflectionException (500) instead of being ignored
+        .user_updates_props(php_array! {
+            "address" => arr(php_array! { "address" => "4 rue des lilas", "unknownProperty" => "x" }),
+        })
+        .assert_object_after_hydration(|object| {
+            let address = FixtureClass::get(object, "address");
+            assert_same(&Value::from("1 rue du Bac"), &prop(&address, "address"));
+            assert_same(&Value::from("Paris"), &prop(&address, "city"));
+        })
+}
+
+/// The `CustomerDetails` the multidimensional cases mount.
+fn customer_details() -> Value {
+    object(
+        CUSTOMER_DETAILS,
+        vec![
+            ("lastName", Value::from("Matheo")),
+            ("firstName", Value::from("Daninos")),
+            ("address", address("1 rue du Bac", "Paris")),
+        ],
+    )
+}
+
+/// The dehydrated `CustomerDetails` with `$street`.
+fn customer_details_array(street: &str) -> Value {
+    arr(php_array! {
+        "lastName" => "Matheo",
+        "firstName" => "Daninos",
+        "address" => arr(php_array! { "address" => street, "city" => "Paris" }),
+    })
+}
+
+fn object_dehydrates_correctly_multidimensional_dto() -> HydrationTest {
+    declare_dtos();
+    let mount: Body = Arc::new(|store, _| {
+        store.set("customerDetails", customer_details());
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous(
+        "MultidimensionalDto",
+        vec![(
+            "customerDetails",
+            &format!("?\\{CUSTOMER_DETAILS}"),
+            Some(Value::Null),
+            Some(writable()),
+        )],
+        vec![("mount", mount)],
+    ))
+    .mount_with(PhpArray::new())
+    .assert_dehydrates_to(
+        php_array! { "customerDetails" => customer_details_array("1 rue du Bac") },
+    )
+    .user_updates_props(php_array! { "customerDetails" => customer_details_array("3 rue du Bac") })
+    .assert_object_after_hydration(|object| {
+        let address = prop(&FixtureClass::get(object, "customerDetails"), "address");
+        assert_same(&prop(&address, "address"), &Value::from("3 rue du Bac"));
+        assert_same(&prop(&address, "city"), &Value::from("Paris"));
+    })
+}
+
+fn object_dehydrates_correctly_array_of_dto() -> HydrationTest {
+    declare_dtos();
+    let mount: Body = Arc::new(|store, _| {
+        let mut collection = match store.get("customerDetailsCollection") {
+            Some(Value::Array(array)) => array,
+            _ => PhpArray::new(),
+        };
+        collection
+            .push(customer_details())
+            .map_err(|e| Thrown::new("Error", &e.to_string(), 0))?;
+        store.set("customerDetailsCollection", arr(collection));
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous_with_docs(
+        "ArrayOfDto",
+        vec![(
+            "customerDetailsCollection",
+            "array",
+            Some(arr(PhpArray::new())),
+            Some(writable()),
+        )],
+        vec![("mount", mount)],
+        &[(
+            "customerDetailsCollection",
+            "/**\n                 * @var Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\CustomerDetails[] $customerDetailsCollection\n                 */",
+        )],
+    ))
+    .mount_with(PhpArray::new())
+    .assert_dehydrates_to(php_array! {
+        "customerDetailsCollection" => arr(php_array![customer_details_array("1 rue du Bac")]),
+    })
+    .user_updates_props(php_array! {
+        "customerDetailsCollection" => arr(php_array![customer_details_array("3 rue du Bac")]),
+    })
+    .assert_object_after_hydration(|object| {
+        let Value::Array(collection) = FixtureClass::get(object, "customerDetailsCollection")
+        else {
+            panic!("not an array");
+        };
+        let address = prop(collection.get(&Key::Int(0)).expect("[0]"), "address");
+        assert_same(&prop(&address, "address"), &Value::from("3 rue du Bac"));
+        assert_same(&prop(&address, "city"), &Value::from("Paris"));
+    })
+}
+
+/// `@var \...\Address[]` on `$addresses`.
+const ADDRESSES_DOC: &str = "/**\n                 * @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Address[]\n                 */";
+
+/// `array $addresses = []` with `#[LiveProp(writable: true,
+/// useSerializerForHydration: $serializer)]`.
+fn addresses_component(name: &str, serializer: bool) -> FixtureClass {
+    declare_dtos();
+    anonymous_with_docs(
+        name,
+        vec![(
+            "addresses",
+            "array",
+            Some(arr(PhpArray::new())),
+            Some(live_prop(LivePropArgs {
+                writable: Writable::Bool(true),
+                use_serializer_for_hydration: serializer,
+                ..LivePropArgs::default()
+            })),
+        )],
+        Vec::new(),
+        &[("addresses", ADDRESSES_DOC)],
+    )
+}
+
+/// A dehydrated address; `city_key` is `c` through the serializer.
+fn address_array(city_key: &str, street: &str, city: &str) -> Value {
+    let mut array = php_array! { "address" => street };
+    array.insert(Key::from(city_key), Value::from(city));
+    arr(array)
+}
+
+fn array_with_dtos_using_serializer_fully_writable_allows_anything_to_change() -> HydrationTest {
+    HydrationTest::create(addresses_component("DtosSerializerAnything", true))
+        .mount_with(php_array! {
+            "addresses" => arr(php_array![
+                address("17 Arcadia Road", "London"),
+                address("4 Privet Drive", "Little Whinging"),
+            ]),
+        })
+        .assert_dehydrates_to(php_array! {
+            "addresses" => arr(php_array![
+                address_array("c", "17 Arcadia Road", "London"),
+                address_array("c", "4 Privet Drive", "Little Whinging"),
+            ]),
+        })
+        .user_updates_props(php_array! {
+            "addresses" => arr(php_array![
+                address("124 Conch St.", "Bikini Bottom"),
+                address("32 Windsor Gardens", "London"),
+            ]),
+        })
+        .assert_object_after_hydration(|object| {
+            assert_equals(
+                &arr(php_array![
+                    address("124 Conch St.", "Bikini Bottom"),
+                    address("32 Windsor Gardens", "London"),
+                ]),
+                &FixtureClass::get(object, "addresses"),
+            );
+        })
+}
+
+/// The partial-change cases, with or without the serializer.
+fn array_with_dtos_partial_changes(name: &str, serializer: bool) -> HydrationTest {
+    let city_key = if serializer { "c" } else { "city" };
+    HydrationTest::create(addresses_component(name, serializer))
+        .mount_with(php_array! {
+            "addresses" => arr(php_array![
+                address("1600 Pennsylvania Avenue", "Washington DC"),
+                address("221 B Baker St", "Birmingham"),
+            ]),
+        })
+        .assert_dehydrates_to(php_array! {
+            "addresses" => arr(php_array![
+                address_array(city_key, "1600 Pennsylvania Avenue", "Washington DC"),
+                address_array(city_key, "221 B Baker St", "Birmingham"),
+            ]),
+        })
+        .user_updates_props(php_array! { "addresses.1.city" => "London" })
+        .assert_object_after_hydration(|object| {
+            assert_equals(
+                &arr(php_array![
+                    address("1600 Pennsylvania Avenue", "Washington DC"),
+                    address("221 B Baker St", "London"),
+                ]),
+                &FixtureClass::get(object, "addresses"),
+            );
+        })
+}
+
+fn array_with_dtos_fully_writable_allows_partial_changes() -> HydrationTest {
+    array_with_dtos_partial_changes("DtosPartial", false)
+}
+
+fn array_with_dtos_using_serializer_fully_writable_allows_partial_changes() -> HydrationTest {
+    array_with_dtos_partial_changes("DtosSerializerPartial", true)
+}
+
+/// `object(HoldsArrayOfDtos::class, ['addresses' => $addresses])`.
+fn holds(addresses: PhpArray) -> Value {
+    object(HOLDS_ARRAY_OF_DTOS, vec![("addresses", arr(addresses))])
+}
+
+/// The deep partial-change cases, with or without the serializer.
+fn array_with_dtos_deep_partial_changes(name: &str, serializer: bool) -> HydrationTest {
+    declare_dtos();
+    let city_key = if serializer { "c" } else { "city" };
+    HydrationTest::create(anonymous_with_docs(
+        name,
+        vec![(
+            "dtos",
+            "array",
+            Some(arr(PhpArray::new())),
+            Some(live_prop(LivePropArgs {
+                writable: Writable::Bool(true),
+                use_serializer_for_hydration: serializer,
+                ..LivePropArgs::default()
+            })),
+        )],
+        Vec::new(),
+        &[(
+            "dtos",
+            "/**\n                 * @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsArrayOfDtos[] $dtos\n                 */",
+        )],
+    ))
+    .mount_with(php_array! {
+        "dtos" => arr(php_array![
+            holds(php_array![
+                address("742 Evergreen Terrace", "Boston"),
+                address("Apartment 5A, 129 West 81st Street", "New York"),
+                address("52 Festive Road", "London"),
+            ]),
+            holds(php_array![
+                address("698 Sycamore Road", "San Pueblo"),
+                address("Madison Square Garden", "Chicago"),
+            ]),
+        ]),
+    })
+    .assert_dehydrates_to(php_array! {
+        "dtos" => arr(php_array![
+            arr(php_array! { "addresses" => arr(php_array![
+                address_array(city_key, "742 Evergreen Terrace", "Boston"),
+                address_array(city_key, "Apartment 5A, 129 West 81st Street", "New York"),
+                address_array(city_key, "52 Festive Road", "London"),
+            ]) }),
+            arr(php_array! { "addresses" => arr(php_array![
+                address_array(city_key, "698 Sycamore Road", "San Pueblo"),
+                address_array(city_key, "Madison Square Garden", "Chicago"),
+            ]) }),
+        ]),
+    })
+    .user_updates_props(php_array! {
+        "dtos.0.addresses.0.city" => "Springfield",
+        "dtos.1.addresses.1.address" => "1060 West Addison Street",
+        "dtos.1.addresses.1" => address("10 Downing Street", "London"),
+    })
+    .assert_object_after_hydration(|object| {
+        assert_equals(
+            &arr(php_array![
+                holds(php_array![
+                    address("742 Evergreen Terrace", "Springfield"),
+                    address("Apartment 5A, 129 West 81st Street", "New York"),
+                    address("52 Festive Road", "London"),
+                ]),
+                holds(php_array![
+                    address("698 Sycamore Road", "San Pueblo"),
+                    address("10 Downing Street", "London"),
+                ]),
+            ]),
+            &FixtureClass::get(object, "dtos"),
+        );
+    })
+}
+
+fn array_with_dtos_fully_writable_allows_deep_partial_changes() -> HydrationTest {
+    array_with_dtos_deep_partial_changes("DtosDeepPartial", false)
+}
+
+fn array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes() -> HydrationTest {
+    array_with_dtos_deep_partial_changes("DtosSerializerDeepPartial", true)
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -1013,6 +1468,29 @@ fn non_persisted_entity_non_writable_dehydrates_correctly() -> HydrationTest {
 )]
 #[case::non_persisted_entity_non_writable_dehydrates_correctly(
     non_persisted_entity_non_writable_dehydrates_correctly
+)]
+#[case::object_dehydrates_dto_correctly(object_dehydrates_dto_correctly)]
+#[case::object_an_unknown_property_in_an_updated_object_is_ignored(
+    object_an_unknown_property_in_an_updated_object_is_ignored
+)]
+#[case::object_dehydrates_correctly_multidimensional_dto(
+    object_dehydrates_correctly_multidimensional_dto
+)]
+#[case::object_dehydrates_correctly_array_of_dto(object_dehydrates_correctly_array_of_dto)]
+#[case::array_with_dtos_using_serializer_fully_writable_allows_anything_to_change(
+    array_with_dtos_using_serializer_fully_writable_allows_anything_to_change
+)]
+#[case::array_with_dtos_fully_writable_allows_partial_changes(
+    array_with_dtos_fully_writable_allows_partial_changes
+)]
+#[case::array_with_dtos_using_serializer_fully_writable_allows_partial_changes(
+    array_with_dtos_using_serializer_fully_writable_allows_partial_changes
+)]
+#[case::array_with_dtos_fully_writable_allows_deep_partial_changes(
+    array_with_dtos_fully_writable_allows_deep_partial_changes
+)]
+#[case::array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes(
+    array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes
 )]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
