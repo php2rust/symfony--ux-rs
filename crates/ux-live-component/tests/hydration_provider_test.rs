@@ -52,11 +52,13 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use twig::runtime::escaper::EscaperRuntime;
 
-use crate::foundry::{CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, product_fixture_entity_factory};
-use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
-use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
+use crate::foundry::{
+    CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, product_fixture_entity_factory,
+};
 use crate::hydrator_integration_test::enum_case;
 use crate::kernel_components::{class_info, recorded};
+use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
+use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 use crate::url_bound_props::{ADDRESS, declare_to_serializer, new_address, new_plain};
 
 const CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Integration\\LiveComponentHydratorTest";
@@ -65,6 +67,9 @@ const CLASS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Integration\\LiveCompone
 /// (`expectException()`: an instance of the class).
 type ExceptionCheck = fn(&Thrown) -> bool;
 
+/// `assertObjectAfterHydration()`'s callable.
+type ObjectAssertion = Box<dyn Fn(&Object)>;
+
 /// `HydrationTest`: a case of the provider.
 pub struct HydrationTest {
     class: FixtureClass,
@@ -72,7 +77,7 @@ pub struct HydrationTest {
     expected_dehydrated_props: Option<PhpArray>,
     updated_props: PhpArray,
     changed_original_props: Option<PhpArray>,
-    assert_object_after_hydration: Option<Box<dyn Fn(&Object)>>,
+    assert_object_after_hydration: Option<ObjectAssertion>,
     before_hydration: Option<Box<dyn Fn()>>,
     expected_exception: Option<(ExceptionCheck, Option<&'static str>)>,
 }
@@ -172,6 +177,10 @@ fn over_the_wire(props: &PhpArray) -> PhpArray {
 }
 
 /// `executeHydrationTestCase($testFactory)`.
+#[expect(
+    clippy::too_many_lines,
+    reason = "upstream's executeHydrationTestCase() is one method"
+)]
 fn execute_hydration_test_case(test_factory: fn() -> HydrationTest) {
     let _one = one_at_a_time();
     let case = Rc::new(kernel_test_case(CLASS));
@@ -333,13 +342,18 @@ fn anonymous_with_docs(
     let class_name = format!("class@anonymous/{name}");
     // `(new \ReflectionClass($component))->isAnonymous()` for Doctrine.
     register_class(ReflectionClassInfo::anonymous(class_name.clone()));
-    component_class(&class_name, props, methods, ClassSource {
-        property_doc_comments: docs
-            .iter()
-            .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
-            .collect(),
-        ..ClassSource::default()
-    })
+    component_class(
+        &class_name,
+        props,
+        methods,
+        ClassSource {
+            property_doc_comments: docs
+                .iter()
+                .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
+                .collect(),
+            ..ClassSource::default()
+        },
+    )
 }
 
 /// A component class of a case: its props, methods and source (doc
@@ -544,7 +558,7 @@ fn date_time_dehydrates_correctly() -> HydrationTest {
 }
 
 /// An array as a value.
-fn arr(array: PhpArray) -> Value {
+const fn arr(array: PhpArray) -> Value {
     Value::Array(array)
 }
 
@@ -1434,8 +1448,7 @@ fn recorded_dto(class: &str) -> FixtureClass {
     let info = class_info(recorded(class));
     let parameters = info
         .constructor()
-        .map(|constructor| constructor.parameters.clone())
-        .unwrap_or_default();
+        .map_or_else(Vec::new, |constructor| constructor.parameters.clone());
     let construct: Body = Arc::new(move |store, arguments| {
         for (position, parameter) in parameters.iter().enumerate() {
             let value = arguments
@@ -1475,24 +1488,25 @@ fn new_blog_post_with_serialization_context() -> Object {
 /// hydrator and the serializer.
 fn declare_dto(class: &str, docs: &[(&str, &str)], instantiate: fn() -> Object) {
     let info = class_info(recorded(class));
-    let promoted_properties = info
-        .constructor()
-        .map(|constructor| {
-            constructor
-                .parameters
-                .iter()
-                .map(|parameter| parameter.name.clone())
-                .collect()
-        })
-        .unwrap_or_default();
-    class_table::declare_with_source(info, ClassKind::Class, ClassSource {
-        property_doc_comments: docs
+    let promoted_properties = info.constructor().map_or_else(Vec::new, |constructor| {
+        constructor
+            .parameters
             .iter()
-            .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
-            .collect(),
-        promoted_properties,
-        ..ClassSource::default()
+            .map(|parameter| parameter.name.clone())
+            .collect()
     });
+    class_table::declare_with_source(
+        info,
+        ClassKind::Class,
+        ClassSource {
+            property_doc_comments: docs
+                .iter()
+                .map(|(prop, doc)| ((*prop).to_owned(), (*doc).to_owned()))
+                .collect(),
+            promoted_properties,
+            ..ClassSource::default()
+        },
+    );
     register_instantiator(class, instantiate);
     serializer_php::register_class(class, Arc::new(instantiate));
 }
@@ -1658,7 +1672,10 @@ fn object_dehydrates_nested_objects_with_phpdoc_typehints() -> HydrationTest {
 fn object_using_serializer_using_custom_normalizer() -> HydrationTest {
     let money = dto(
         MONEY,
-        vec![("amount", Value::Int(500)), ("currency", Value::from("CAD"))],
+        vec![
+            ("amount", Value::Int(500)),
+            ("currency", Value::from("CAD")),
+        ],
     );
     HydrationTest::create(anonymous(
         "UsingCustomNormalizer",
@@ -1731,7 +1748,10 @@ fn collection_using_serializer_dehydrates_correctly() -> HydrationTest {
         Vec::new(),
         &[
             ("temperatures", TEMPERATURES_DOC),
-            ("tags", "/**\n                 * @var string[]\n                 */"),
+            (
+                "tags",
+                "/**\n                 * @var string[]\n                 */",
+            ),
         ],
     ))
     .mount_with(php_array! {
@@ -2022,11 +2042,10 @@ fn it_is_valid_to_dehydrate_to_a_fully_writable_array() -> HydrationTest {
             };
             data.get(&Key::from(key))
                 .and_then(Value::to_php_string)
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
+                .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
         };
-        let date = format!("{}-{}-{}", part("year"), part("month"), part("day"));
-        Ok(DateTimeImmutable::create_from_format("Y-m-d", &date, None)
+        let ymd = format!("{}-{}-{}", part("year"), part("month"), part("day"));
+        Ok(DateTimeImmutable::create_from_format("Y-m-d", &ymd, None)
             .map_or(Value::Bool(false), DateTime::object))
     });
     HydrationTest::create(anonymous(
@@ -2170,7 +2189,8 @@ fn uses_live_prop_modifiers_on_component_dehydration() -> HydrationTest {
     })
 }
 
-const DUMMY_USING_PHP_DOC: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\DummyUsingPhpDoc";
+const DUMMY_USING_PHP_DOC: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\DummyUsingPhpDoc";
 
 fn new_dummy_using_php_doc() -> Object {
     recorded_dto(DUMMY_USING_PHP_DOC).create()
@@ -2226,8 +2246,11 @@ fn dehydrates_correctly_with_phpdoc_typehint() -> HydrationTest {
 
 fn persisted_entity_deleting_entity_between_dehydration_and_hydration() -> HydrationTest {
     let product = Value::Object(
-        PersistentObjectFactory::create_one(product_fixture_entity_factory(), Attributes::default())
-            .expect("ProductFixtureEntityFactory::createOne()"),
+        PersistentObjectFactory::create_one(
+            product_fixture_entity_factory(),
+            Attributes::default(),
+        )
+        .expect("ProductFixtureEntityFactory::createOne()"),
     );
     let to_delete = product.clone();
     HydrationTest::create(anonymous(
@@ -2260,7 +2283,8 @@ const EMBEDDABLE2: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Emb
 /// `new $class($name)`: both constructors set `$this->name` (the ORM
 /// port creates the object; it does not run a constructor body).
 fn embeddable(class: &str, name: &str) -> Value {
-    let embeddable = Value::Object(construct(class, &[Value::from(name)]).expect("new Embeddable()"));
+    let embeddable =
+        Value::Object(construct(class, &[Value::from(name)]).expect("new Embeddable()"));
     set_entity_prop(&embeddable, "name", Value::from(name));
     embeddable
 }
@@ -2278,7 +2302,12 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
     expected.extend(id.to_php_string().expect("id").as_bytes());
     HydrationTest::create(anonymous(
         "Entity2CustomNormalizer",
-        vec![("entity2", &class_type(ENTITY2), None, Some(using_serializer()))],
+        vec![(
+            "entity2",
+            &class_type(ENTITY2),
+            None,
+            Some(using_serializer()),
+        )],
         Vec::new(),
     ))
     .mount_with(php_array! { "entity2" => entity2 })
@@ -2381,25 +2410,55 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
     array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes
 )]
 #[case::array_with_objects_dehydrates_correctly(array_with_objects_dehydrates_correctly)]
-#[case::object_dehydrates_nested_objects_with_phpdoc_typehints(object_dehydrates_nested_objects_with_phpdoc_typehints)]
-#[case::object_using_serializer_using_custom_normalizer(object_using_serializer_using_custom_normalizer)]
+#[case::object_dehydrates_nested_objects_with_phpdoc_typehints(
+    object_dehydrates_nested_objects_with_phpdoc_typehints
+)]
+#[case::object_using_serializer_using_custom_normalizer(
+    object_using_serializer_using_custom_normalizer
+)]
 #[case::object_using_serializer_dehydrates_to_array(object_using_serializer_dehydrates_to_array)]
-#[case::collection_using_serializer_dehydrates_correctly(collection_using_serializer_dehydrates_correctly)]
-#[case::nullable_collection_using_serializer_dehydrates_correctly(nullable_collection_using_serializer_dehydrates_correctly)]
+#[case::collection_using_serializer_dehydrates_correctly(
+    collection_using_serializer_dehydrates_correctly
+)]
+#[case::nullable_collection_using_serializer_dehydrates_correctly(
+    nullable_collection_using_serializer_dehydrates_correctly
+)]
 #[case::updating_non_writable_path_is_rejected(updating_non_writable_path_is_rejected)]
 #[case::updating_non_writable_property_is_rejected(updating_non_writable_property_is_rejected)]
-#[case::context_using_serializer_pass_serialization_context(context_using_serializer_pass_serialization_context)]
-#[case::format_less_date_prop_accepts_rfc3339_round_trip(format_less_date_prop_accepts_rfc3339_round_trip)]
-#[case::format_less_date_prop_rejects_permissive_relative_date_input(format_less_date_prop_rejects_permissive_relative_date_input)]
-#[case::format_less_date_prop_rejects_tomorrow_relative_keyword(format_less_date_prop_rejects_tomorrow_relative_keyword)]
-#[case::format_less_date_time_immutable_prop_accepts_rfc3339_round_trip(format_less_date_time_immutable_prop_accepts_rfc3339_round_trip)]
-#[case::format_less_date_prop_preserves_non_utc_offset_on_round_trip(format_less_date_prop_preserves_non_utc_offset_on_round_trip)]
-#[case::it_is_valid_to_dehydrate_to_a_fully_writable_array(it_is_valid_to_dehydrate_to_a_fully_writable_array)]
-#[case::use_the_format_option_to_control_the_date_format(use_the_format_option_to_control_the_date_format)]
-#[case::uses_live_prop_modifiers_on_component_dehydration(uses_live_prop_modifiers_on_component_dehydration)]
+#[case::context_using_serializer_pass_serialization_context(
+    context_using_serializer_pass_serialization_context
+)]
+#[case::format_less_date_prop_accepts_rfc3339_round_trip(
+    format_less_date_prop_accepts_rfc3339_round_trip
+)]
+#[case::format_less_date_prop_rejects_permissive_relative_date_input(
+    format_less_date_prop_rejects_permissive_relative_date_input
+)]
+#[case::format_less_date_prop_rejects_tomorrow_relative_keyword(
+    format_less_date_prop_rejects_tomorrow_relative_keyword
+)]
+#[case::format_less_date_time_immutable_prop_accepts_rfc3339_round_trip(
+    format_less_date_time_immutable_prop_accepts_rfc3339_round_trip
+)]
+#[case::format_less_date_prop_preserves_non_utc_offset_on_round_trip(
+    format_less_date_prop_preserves_non_utc_offset_on_round_trip
+)]
+#[case::it_is_valid_to_dehydrate_to_a_fully_writable_array(
+    it_is_valid_to_dehydrate_to_a_fully_writable_array
+)]
+#[case::use_the_format_option_to_control_the_date_format(
+    use_the_format_option_to_control_the_date_format
+)]
+#[case::uses_live_prop_modifiers_on_component_dehydration(
+    uses_live_prop_modifiers_on_component_dehydration
+)]
 #[case::dehydrates_correctly_with_phpdoc_typehint(dehydrates_correctly_with_phpdoc_typehint)]
-#[case::persisted_entity_deleting_entity_between_dehydration_and_hydration(persisted_entity_deleting_entity_between_dehydration_and_hydration)]
-#[case::persisted_entity_using_serializer_with_custom_normalizer_and_embeddable(persisted_entity_using_serializer_with_custom_normalizer_and_embeddable)]
+#[case::persisted_entity_deleting_entity_between_dehydration_and_hydration(
+    persisted_entity_deleting_entity_between_dehydration_and_hydration
+)]
+#[case::persisted_entity_using_serializer_with_custom_normalizer_and_embeddable(
+    persisted_entity_using_serializer_with_custom_normalizer_and_embeddable
+)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
