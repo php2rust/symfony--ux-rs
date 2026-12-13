@@ -1905,6 +1905,271 @@ fn context_using_serializer_pass_serialization_context() -> HydrationTest {
     })
 }
 
+/// `new \DateTime($date, new \DateTimeZone($zone))`.
+fn date_time(date: &str, zone: &str) -> Value {
+    let zone = DateTimeZone::new(zone).expect("zone");
+    DateTime::object(DateTimeImmutable::new(date, Some(&zone)).expect("date"))
+}
+
+/// `$date->format($format)`.
+fn format(date: &Value, format: &str) -> Value {
+    let Value::Object(object) = date else {
+        panic!("not a date: {date:?}");
+    };
+    object
+        .call_method("format", &[Value::from(format)])
+        .expect("format()")
+        .expect("format()")
+}
+
+/// A component with `#[LiveProp(writable: true)] public $ty $createdAt`.
+fn created_at_component(name: &str, ty: &str, live_prop: LiveProp) -> FixtureClass {
+    anonymous(
+        name,
+        vec![("createdAt", ty, None, Some(live_prop))],
+        Vec::new(),
+    )
+}
+
+/// `self::assertSame($expected, $object->createdAt->format(\DateTimeInterface::RFC3339))`.
+fn assert_created_at_rfc3339(expected: &'static str) -> impl Fn(&Object) + 'static {
+    move |object| {
+        assert_same(
+            &Value::from(expected),
+            &format(&FixtureClass::get(object, "createdAt"), "Y-m-d\\TH:i:sP"),
+        );
+    }
+}
+
+fn format_less_date_prop_accepts_rfc3339_round_trip() -> HydrationTest {
+    HydrationTest::create(created_at_component(
+        "FormatLessRfc3339",
+        "\\DateTime",
+        writable(),
+    ))
+    .mount_with(php_array! { "createdAt" => date_time("2024-04-05 10:00:00", "UTC") })
+    .assert_dehydrates_to(php_array! { "createdAt" => "2024-04-05T10:00:00+00:00" })
+    .user_updates_props(php_array! { "createdAt" => "2025-06-15T14:30:00+00:00" })
+    .assert_object_after_hydration(assert_created_at_rfc3339("2025-06-15T14:30:00+00:00"))
+}
+
+fn format_less_date_rejects(name: &str, input: &str) -> HydrationTest {
+    HydrationTest::create(created_at_component(name, "\\DateTime", writable()))
+        .mount_with(php_array! { "createdAt" => date_time("2024-04-05 10:00:00", "UTC") })
+        .user_updates_props(php_array! { "createdAt" => input })
+        .expects_exception_during_hydration(is_bad_request, Some("/invalid date data/i"))
+}
+
+fn format_less_date_prop_rejects_permissive_relative_date_input() -> HydrationTest {
+    format_less_date_rejects("FormatLessRejectsRelative", "+10 years")
+}
+
+fn format_less_date_prop_rejects_tomorrow_relative_keyword() -> HydrationTest {
+    format_less_date_rejects("FormatLessRejectsTomorrow", "tomorrow")
+}
+
+fn format_less_date_time_immutable_prop_accepts_rfc3339_round_trip() -> HydrationTest {
+    let zone = DateTimeZone::new("UTC").expect("zone");
+    let date = Value::new_object(
+        DateTimeImmutable::new("2024-04-05 10:00:00", Some(&zone)).expect("date"),
+    );
+    HydrationTest::create(created_at_component(
+        "FormatLessImmutableRfc3339",
+        "\\DateTimeImmutable",
+        writable(),
+    ))
+    .mount_with(php_array! { "createdAt" => date })
+    .assert_dehydrates_to(php_array! { "createdAt" => "2024-04-05T10:00:00+00:00" })
+    .user_updates_props(php_array! { "createdAt" => "2025-06-15T14:30:00+00:00" })
+    .assert_object_after_hydration(|object| {
+        let created_at = FixtureClass::get(object, "createdAt");
+        assert!(
+            created_at
+                .as_object()
+                .is_some_and(|o| o.class() == "DateTimeImmutable"),
+            "a DateTimeImmutable: {created_at:?}"
+        );
+        assert_created_at_rfc3339("2025-06-15T14:30:00+00:00")(object);
+    })
+}
+
+fn format_less_date_prop_preserves_non_utc_offset_on_round_trip() -> HydrationTest {
+    HydrationTest::create(created_at_component(
+        "FormatLessNonUtcOffset",
+        "\\DateTime",
+        writable(),
+    ))
+    .mount_with(php_array! { "createdAt" => date_time("2024-04-05 12:00:00", "+02:00") })
+    .assert_dehydrates_to(php_array! { "createdAt" => "2024-04-05T12:00:00+02:00" })
+    .user_updates_props(php_array! { "createdAt" => "2025-06-15T09:30:00-05:00" })
+    .assert_object_after_hydration(assert_created_at_rfc3339("2025-06-15T09:30:00-05:00"))
+}
+
+fn it_is_valid_to_dehydrate_to_a_fully_writable_array() -> HydrationTest {
+    let dehydrate_date: Body = Arc::new(|store, _| {
+        let created_at = store.get("createdAt").unwrap_or_default();
+        Ok(arr(php_array! {
+            "year" => format(&created_at, "Y"),
+            "month" => format(&created_at, "m"),
+            "day" => format(&created_at, "d"),
+        }))
+    });
+    let hydrate_date: Body = Arc::new(|_, arguments| {
+        let data = arguments.first().cloned().unwrap_or_default();
+        let part = |key: &str| {
+            let Value::Array(data) = &data else {
+                return String::new();
+            };
+            data.get(&Key::from(key))
+                .and_then(Value::to_php_string)
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        };
+        let date = format!("{}-{}-{}", part("year"), part("month"), part("day"));
+        Ok(DateTimeImmutable::create_from_format("Y-m-d", &date, None)
+            .map_or(Value::Bool(false), DateTime::object))
+    });
+    HydrationTest::create(anonymous(
+        "FullyWritableArrayDate",
+        vec![(
+            "createdAt",
+            "\\DateTime",
+            None,
+            Some(live_prop(LivePropArgs {
+                writable: Writable::Bool(true),
+                hydrate_with: Some("hydrateDate".to_owned()),
+                dehydrate_with: Some("dehydrateDate".to_owned()),
+                ..LivePropArgs::default()
+            })),
+        )],
+        vec![
+            ("dehydrateDate", dehydrate_date),
+            ("hydrateDate", hydrate_date),
+        ],
+    ))
+    .mount_with(php_array! { "createdAt" => date_time("2023-03-05 9:23", "America/New_York") })
+    .assert_dehydrates_to(php_array! {
+        "createdAt" => arr(php_array! { "year" => 2023, "month" => 3, "day" => 5 }),
+    })
+    .user_updates_props(php_array! {
+        "createdAt" => arr(php_array! { "year" => 2024, "month" => 4, "day" => 5 }),
+    })
+    .assert_object_after_hydration(|object| {
+        assert_same(
+            &Value::from("2024-04-05"),
+            &format(&FixtureClass::get(object, "createdAt"), "Y-m-d"),
+        );
+    })
+}
+
+fn use_the_format_option_to_control_the_date_format() -> HydrationTest {
+    HydrationTest::create(created_at_component(
+        "FormatOption",
+        "\\DateTime",
+        live_prop(LivePropArgs {
+            writable: Writable::Bool(true),
+            format: Some("Y. m. d.".to_owned()),
+            ..LivePropArgs::default()
+        }),
+    ))
+    .mount_with(php_array! { "createdAt" => date_time("2023-03-05 9:23", "America/New_York") })
+    .assert_dehydrates_to(php_array! { "createdAt" => "2023. 03. 05." })
+    .user_updates_props(php_array! { "createdAt" => "2024. 04. 06." })
+    .assert_object_after_hydration(|object| {
+        assert_same(
+            &Value::from("2024. 04. 06."),
+            &format(&FixtureClass::get(object, "createdAt"), "Y. m. d."),
+        );
+    })
+}
+
+/// `#[LiveProp(writable: true, modifier: $modifier)]`.
+fn with_modifier(modifier: &str) -> LiveProp {
+    live_prop(LivePropArgs {
+        writable: Writable::Bool(true),
+        modifier: Some(modifier.to_owned()),
+        ..LivePropArgs::default()
+    })
+}
+
+/// The `LiveProp` a modifier gets.
+fn modified_prop(arguments: &[Value]) -> Result<LiveProp, Thrown> {
+    arguments
+        .first()
+        .and_then(Value::as_object)
+        .and_then(|object| object.downcast_ref::<LiveProp>().cloned())
+        .ok_or_else(|| Thrown::new("TypeError", "not a LiveProp", 0))
+}
+
+fn uses_live_prop_modifiers_on_component_dehydration() -> HydrationTest {
+    let modify_search_prop: Body = Arc::new(|store, arguments| {
+        let field_name = store
+            .get("fieldName")
+            .and_then(|v| v.to_php_string())
+            .map(|s| s.to_string_lossy().into_owned());
+        Ok(Value::new_object(
+            modified_prop(arguments)?.with_field_name(field_name.as_deref()),
+        ))
+    });
+    let modify_date_prop: Body = Arc::new(|store, arguments| {
+        let date_format = store
+            .get("dateFormat")
+            .and_then(|v| v.to_php_string())
+            .map(|s| s.to_string_lossy().into_owned());
+        Ok(Value::new_object(
+            modified_prop(arguments)?.with_format(date_format.as_deref()),
+        ))
+    });
+    HydrationTest::create(anonymous(
+        "LivePropModifiers",
+        vec![
+            (
+                "search",
+                "?string",
+                Some(Value::Null),
+                Some(with_modifier("modifySearchProp")),
+            ),
+            ("fieldName", "?string", Some(Value::Null), Some(read_only())),
+            (
+                "date",
+                "?\\DateTimeImmutable",
+                Some(Value::Null),
+                Some(with_modifier("modifyDateProp")),
+            ),
+            (
+                "dateFormat",
+                "string",
+                Some(Value::from("Y-m-d")),
+                Some(read_only()),
+            ),
+        ],
+        vec![
+            ("modifySearchProp", modify_search_prop),
+            ("modifyDateProp", modify_date_prop),
+        ],
+    ))
+    .mount_with(php_array! {
+        "search" => "foo",
+        "fieldName" => "query",
+        "date" => Value::Null,
+        "dateFormat" => "d/m/Y",
+    })
+    .assert_dehydrates_to(php_array! {
+        "query" => "foo",
+        "fieldName" => "query",
+        "date" => Value::Null,
+        "dateFormat" => "d/m/Y",
+    })
+    .user_updates_props(php_array! { "query" => "bar", "date" => "25/02/2024" })
+    .assert_object_after_hydration(|object| {
+        assert_equals(&Value::from("bar"), &FixtureClass::get(object, "search"));
+        assert_equals(
+            &Value::from("2024-02-25"),
+            &format(&FixtureClass::get(object, "date"), "Y-m-d"),
+        );
+    })
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -1994,6 +2259,14 @@ fn context_using_serializer_pass_serialization_context() -> HydrationTest {
 #[case::updating_non_writable_path_is_rejected(updating_non_writable_path_is_rejected)]
 #[case::updating_non_writable_property_is_rejected(updating_non_writable_property_is_rejected)]
 #[case::context_using_serializer_pass_serialization_context(context_using_serializer_pass_serialization_context)]
+#[case::format_less_date_prop_accepts_rfc3339_round_trip(format_less_date_prop_accepts_rfc3339_round_trip)]
+#[case::format_less_date_prop_rejects_permissive_relative_date_input(format_less_date_prop_rejects_permissive_relative_date_input)]
+#[case::format_less_date_prop_rejects_tomorrow_relative_keyword(format_less_date_prop_rejects_tomorrow_relative_keyword)]
+#[case::format_less_date_time_immutable_prop_accepts_rfc3339_round_trip(format_less_date_time_immutable_prop_accepts_rfc3339_round_trip)]
+#[case::format_less_date_prop_preserves_non_utc_offset_on_round_trip(format_less_date_prop_preserves_non_utc_offset_on_round_trip)]
+#[case::it_is_valid_to_dehydrate_to_a_fully_writable_array(it_is_valid_to_dehydrate_to_a_fully_writable_array)]
+#[case::use_the_format_option_to_control_the_date_format(use_the_format_option_to_control_the_date_format)]
+#[case::uses_live_prop_modifiers_on_component_dehydration(uses_live_prop_modifiers_on_component_dehydration)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
