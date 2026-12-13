@@ -606,7 +606,7 @@ fn testPassingArrayToWritablePropForHydrationIsNotAllowed(services: Services) {
 const ENUM_NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Enum\\";
 
 /// The cases of `tests/Fixtures/Enum/{IntEnum, StringEnum, ZeroIntEnum,
-/// EmptyStringEnum}.php`, declared once (enum cases are singletons).
+/// EmptyStringEnum, ColorEnum}.php`, declared once (enum cases are singletons).
 fn enum_cases(name: &str) -> Vec<Object> {
     static ENUMS: OnceLock<Vec<(&'static str, Vec<Object>)>> = OnceLock::new();
     let enums = ENUMS.get_or_init(|| {
@@ -634,6 +634,10 @@ fn enum_cases(name: &str) -> Vec<Object> {
             ),
             declare("ZeroIntEnum", vec![("ZERO", Value::Int(0))]),
             declare("EmptyStringEnum", vec![("EMPTY", Value::from(""))]),
+            declare(
+                "ColorEnum",
+                vec![("Green", Value::from("green")), ("Red", Value::from("red"))],
+            ),
         ]
     });
     enums
@@ -644,7 +648,7 @@ fn enum_cases(name: &str) -> Vec<Object> {
 }
 
 /// `Enum::CASE` (the case at `index` in the enum's declaration).
-fn enum_case(name: &str, index: usize) -> Value {
+pub fn enum_case(name: &str, index: usize) -> Value {
     Value::Object(Arc::clone(&enum_cases(name)[index]))
 }
 

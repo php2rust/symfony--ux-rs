@@ -39,7 +39,7 @@ const CONFIGURATION: &str = ".zenstruck_foundry.configuration";
 
 /// `Entity1::class`.
 pub const ENTITY1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1";
-const CATEGORY: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
+pub const CATEGORY: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
 /// `User::class`.
 pub const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
 /// `ProductFixtureEntity::class`.

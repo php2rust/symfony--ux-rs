@@ -19,8 +19,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use foundry::persistence::functions::persist;
-use foundry::persistence::persistent_object_factory::Attributes;
+use foundry::persistence::functions::{delete, persist};
+use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_pcre::Pcre;
@@ -52,9 +52,10 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use twig::runtime::escaper::EscaperRuntime;
 
-use crate::foundry::{ENTITY1, FoundryTest, PRODUCT, USER};
+use crate::foundry::{CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, product_fixture_entity_factory};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
+use crate::hydrator_integration_test::enum_case;
 use crate::kernel_components::{class_info, recorded};
 use crate::url_bound_props::{ADDRESS, declare_to_serializer, new_address, new_plain};
 
@@ -122,7 +123,6 @@ impl HydrationTest {
     }
 
     /// `beforeHydration($callable)`.
-    #[expect(dead_code, reason = "for the Doctrine cases")]
     fn before_hydration(mut self, before: impl Fn() + 'static) -> Self {
         self.before_hydration = Some(Box::new(before));
         self
@@ -2170,6 +2170,136 @@ fn uses_live_prop_modifiers_on_component_dehydration() -> HydrationTest {
     })
 }
 
+const DUMMY_USING_PHP_DOC: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\DummyUsingPhpDoc";
+
+fn new_dummy_using_php_doc() -> Object {
+    recorded_dto(DUMMY_USING_PHP_DOC).create()
+}
+
+fn dehydrates_correctly_with_phpdoc_typehint() -> HydrationTest {
+    let green = enum_case("ColorEnum", 0);
+    class_table::declare_with_source(
+        class_info(recorded(DUMMY_USING_PHP_DOC)),
+        ClassKind::Class,
+        ClassSource {
+            file_name: Some("tests/Fixtures/Dto/DummyUsingPhpDoc.php".to_owned()),
+            uses: vec![
+                (
+                    "LiveProp".to_owned(),
+                    "Symfony\\UX\\LiveComponent\\Attribute\\LiveProp".to_owned(),
+                ),
+                (
+                    "ColorEnum".to_owned(),
+                    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Enum\\ColorEnum".to_owned(),
+                ),
+            ],
+            property_doc_comments: vec![(
+                "color".to_owned(),
+                "/**\n     * @var ColorEnum|null\n     */".to_owned(),
+            )],
+            ..ClassSource::default()
+        },
+    );
+    register_instantiator(DUMMY_USING_PHP_DOC, new_dummy_using_php_doc);
+    serializer_php::register_class(DUMMY_USING_PHP_DOC, Arc::new(new_dummy_using_php_doc));
+    let input = new_dummy_using_php_doc();
+    input
+        .property_store()
+        .expect("properties")
+        .set("color", green.clone());
+    HydrationTest::create(anonymous(
+        "PhpdocTypehint",
+        vec![(
+            "input",
+            &class_type(DUMMY_USING_PHP_DOC),
+            None,
+            Some(read_only()),
+        )],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "input" => Value::Object(input) })
+    .assert_dehydrates_to(php_array! { "input" => arr(php_array! { "color" => "green" }) })
+    .assert_object_after_hydration(move |object| {
+        assert_equals(&green, &prop(&FixtureClass::get(object, "input"), "color"));
+    })
+}
+
+fn persisted_entity_deleting_entity_between_dehydration_and_hydration() -> HydrationTest {
+    let product = Value::Object(
+        PersistentObjectFactory::create_one(product_fixture_entity_factory(), Attributes::default())
+            .expect("ProductFixtureEntityFactory::createOne()"),
+    );
+    let to_delete = product.clone();
+    HydrationTest::create(anonymous(
+        "DeletingEntity",
+        vec![(
+            "product",
+            &format!("?\\{PRODUCT}"),
+            None,
+            // test that event the writable path doesn't cause problems
+            Some(writable_paths(&["name"])),
+        )],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "product" => product })
+    .before_hydration(move || {
+        let Value::Object(object) = &to_delete else {
+            panic!("not an entity");
+        };
+        delete(object).expect("delete()");
+    })
+    .assert_object_after_hydration(|object| {
+        assert_same(&Value::Null, &FixtureClass::get(object, "product"));
+    })
+}
+
+const ENTITY2: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity2";
+const EMBEDDABLE1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Embeddable1";
+const EMBEDDABLE2: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Embeddable2";
+
+/// `new $class($name)`: both constructors set `$this->name` (the ORM
+/// port creates the object; it does not run a constructor body).
+fn embeddable(class: &str, name: &str) -> Value {
+    let embeddable = Value::Object(construct(class, &[Value::from(name)]).expect("new Embeddable()"));
+    set_entity_prop(&embeddable, "name", Value::from(name));
+    embeddable
+}
+
+fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> HydrationTest {
+    let entity2 = persist_entity(
+        ENTITY2,
+        php_array! {
+            "embedded1" => embeddable(EMBEDDABLE1, "bar"),
+            "embedded2" => embeddable(EMBEDDABLE2, "baz"),
+        },
+    );
+    let id = prop(&entity2, "id");
+    let mut expected = b"entity2:".to_vec();
+    expected.extend(id.to_php_string().expect("id").as_bytes());
+    HydrationTest::create(anonymous(
+        "Entity2CustomNormalizer",
+        vec![("entity2", &class_type(ENTITY2), None, Some(using_serializer()))],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "entity2" => entity2 })
+    .assert_dehydrates_to(php_array! {
+        // Entity2 has a custom normalizer
+        "entity2" => Value::String(expected.into()),
+    })
+    .assert_object_after_hydration(move |object| {
+        let entity2 = FixtureClass::get(object, "entity2");
+        assert_same(&id, &prop(&entity2, "id"));
+        assert_same(
+            &Value::from("bar"),
+            &prop(&prop(&entity2, "embedded1"), "name"),
+        );
+        assert_same(
+            &Value::from("baz"),
+            &prop(&prop(&entity2, "embedded2"), "name"),
+        );
+    })
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -2267,6 +2397,115 @@ fn uses_live_prop_modifiers_on_component_dehydration() -> HydrationTest {
 #[case::it_is_valid_to_dehydrate_to_a_fully_writable_array(it_is_valid_to_dehydrate_to_a_fully_writable_array)]
 #[case::use_the_format_option_to_control_the_date_format(use_the_format_option_to_control_the_date_format)]
 #[case::uses_live_prop_modifiers_on_component_dehydration(uses_live_prop_modifiers_on_component_dehydration)]
+#[case::dehydrates_correctly_with_phpdoc_typehint(dehydrates_correctly_with_phpdoc_typehint)]
+#[case::persisted_entity_deleting_entity_between_dehydration_and_hydration(persisted_entity_deleting_entity_between_dehydration_and_hydration)]
+#[case::persisted_entity_using_serializer_with_custom_normalizer_and_embeddable(persisted_entity_using_serializer_with_custom_normalizer_and_embeddable)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
+    execute_hydration_test_case(test_factory);
+}
+
+fn invalid_types_string_to_number_uses_coerced() -> HydrationTest {
+    HydrationTest::create(anonymous(
+        "InvalidStringToNumber",
+        vec![("count", "int", None, Some(writable()))],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "count" => 1 })
+    .user_updates_props(php_array! { "count" => "pretzels" })
+    .assert_object_after_hydration(|object| {
+        // pretzels is coerced to 0
+        assert_same(&Value::Int(0), &FixtureClass::get(object, "count"));
+    })
+}
+
+fn invalid_types_array_to_string_is_rejected() -> HydrationTest {
+    HydrationTest::create(anonymous(
+        "InvalidArrayToString",
+        vec![("name", "string", None, Some(writable()))],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "name" => "Ryan" })
+    .user_updates_props(php_array! { "name" => arr(php_array!["pretzels", "nonsense"]) })
+    .assert_object_after_hydration(|object| {
+        assert_same(&Value::from("Ryan"), &FixtureClass::get(object, "name"));
+    })
+}
+
+fn invalid_types_writable_path_values_not_accepted() -> HydrationTest {
+    let product = persist_entity(PRODUCT, php_array! { "name" => "oranges", "price" => 199 });
+    HydrationTest::create(entity_class(
+        "InvalidWritablePathValues",
+        "product",
+        PRODUCT,
+        writable_paths(&["name", "price"]),
+    ))
+    .mount_with(php_array! { "product" => product })
+    .user_updates_props(php_array! {
+        "product.name" => arr(php_array!["pretzels", "nonsense"]),
+        "product.price" => "bananas",
+    })
+    .assert_object_after_hydration(|object| {
+        // changes rejected
+        let product = FixtureClass::get(object, "product");
+        assert_same(&Value::from("oranges"), &prop(&product, "name"));
+        assert_same(&Value::Int(199), &prop(&product, "price"));
+    })
+}
+
+fn invalid_types_enum_with_an_invalid_value() -> HydrationTest {
+    let low = enum_case("IntEnum", 1);
+    let int_enum = "?\\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Enum\\IntEnum";
+    HydrationTest::create(anonymous(
+        "InvalidEnumValue",
+        vec![
+            ("nullableInt", int_enum, Some(Value::Null), Some(writable())),
+            ("nonNullableInt", &int_enum[1..], None, Some(writable())),
+        ],
+        Vec::new(),
+    ))
+    .mount_with(php_array! { "nullableInt" => low.clone(), "nonNullableInt" => low })
+    .assert_dehydrates_to(php_array! { "nullableInt" => 1, "nonNullableInt" => 1 })
+    .user_updates_props(php_array! {
+        // not a real option
+        "nullableInt" => 500,
+        "nonNullableInt" => 500,
+    })
+    .assert_object_after_hydration(|object| {
+        // nullable int becomes null
+        assert_same(&Value::Null, &FixtureClass::get(object, "nullableInt"));
+        // non-nullable change is rejected (1=LOW)
+        assert_same(
+            &Value::Int(1),
+            &prop(&FixtureClass::get(object, "nonNullableInt"), "value"),
+        );
+    })
+}
+
+fn writable_path_with_type_problem_ignored() -> HydrationTest {
+    let category = Value::Object(construct(CATEGORY, &[]).expect("new CategoryFixtureEntity()"));
+    HydrationTest::create(entity_class(
+        "WritablePathTypeProblem",
+        "category",
+        CATEGORY,
+        writable_paths(&["name"]),
+    ))
+    .mount_with(php_array! { "category" => category })
+    .assert_object_after_hydration(|object| {
+        // dehydrating category.name=null does not cause issues
+        // even though setName() does not allow null
+        let category = FixtureClass::get(object, "category");
+        assert_same(&Value::Null, &prop(&category, "name"));
+    })
+}
+
+#[rstest]
+#[case::invalid_types_string_to_number_uses_coerced(invalid_types_string_to_number_uses_coerced)]
+#[case::invalid_types_array_to_string_is_rejected(invalid_types_array_to_string_is_rejected)]
+#[case::invalid_types_writable_path_values_not_accepted(
+    invalid_types_writable_path_values_not_accepted
+)]
+#[case::invalid_types_enum_with_an_invalid_value(invalid_types_enum_with_an_invalid_value)]
+#[case::writable_path_with_type_problem_ignored(writable_path_with_type_problem_ignored)]
+fn testInvalidTypeHydration(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
