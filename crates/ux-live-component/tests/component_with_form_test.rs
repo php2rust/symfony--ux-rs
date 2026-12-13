@@ -1,6 +1,6 @@
 //! tests/Functional/Form/ComponentWithFormTest.php: the form components
 //! (`ComponentWithFormTrait`, `LiveCollectionTrait`) through the test
-//! kernel. The tests that need Doctrine or Foundry stay pending.
+//! kernel.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/Form/ComponentWithFormTest.php
 
@@ -9,6 +9,8 @@
     reason = "a browser keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
 
+use foundry::persistence::functions::{persist, refresh};
+use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_value::json::decode_assoc;
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
@@ -16,6 +18,7 @@ use symfony_form::dependency_injection::services::form_factory_of;
 use symfony_form::form_view::view_object;
 
 use crate::browser::Browser;
+use crate::foundry::category_fixture_entity_factory;
 
 /// `BlogPostFormType::class`.
 const BLOG_POST_FORM_TYPE: &str =
@@ -369,4 +372,218 @@ fn testSubmitFormExceptionMessageContainsFieldPathsAndMessages() {
         message.contains("The comment content field should not be blank"),
         "{message}"
     );
+}
+
+/// `CategoryFixtureEntityFactory::createMany(5)`: the id of the first.
+fn create_categories() -> Value {
+    let categories = PersistentObjectFactory::create_many(
+        category_fixture_entity_factory(),
+        5,
+        Attributes::default(),
+    )
+    .expect("createMany()");
+    categories[0]
+        .call_method("getId", &[])
+        .expect("getId()")
+        .expect("getId()")
+}
+
+fn strings(values: &[&str]) -> Value {
+    list(values.iter().map(|&v| Value::from(v)).collect())
+}
+
+#[test]
+fn testHandleCheckboxChanges() {
+    let browser = Browser::with_foundry(CLASS);
+    let id = create_categories();
+
+    let mounted = browser.mount_component(
+        "form_with_many_different_fields_type",
+        php_array! {
+            "initialData" => Value::Array(php_array! {
+                "choice_multiple" => list(vec![Value::Int(2)]),
+                "select_multiple" => list(vec![Value::Int(2)]),
+                "checkbox_checked" => true,
+            }),
+        },
+    );
+
+    let dehydrated_props = browser.dehydrate_component(&mounted);
+    let expected = Value::Array(php_array! {
+        "text" => "",
+        "textarea" => "",
+        "range" => "",
+        "choice" => "",
+        "choice_required_with_placeholder" => "",
+        "choice_required_with_empty_placeholder" => "",
+        "choice_required_without_placeholder" => "2",
+        "choice_required_without_placeholder_and_choice_group" => "ok",
+        "choice_required_with_preferred_choices_array" => "foo_value",
+        "choice_required_with_preferred_choices_callback" => "1",
+        "choice_required_with_empty_preferred_choices" => "ok",
+        "choice_expanded" => "",
+        "choice_multiple" => strings(&["2"]),
+        "select_multiple" => strings(&["2"]),
+        "entity" => Value::from(id.to_php_string().expect("(string) $id")),
+        "checkbox" => Value::Null,
+        "checkbox_checked" => "1",
+        "file" => "",
+        "hidden" => "",
+        "complexType" => Value::Array(php_array! { "sub_field" => "" }),
+    });
+    let form = get(&dehydrated_props, "form");
+    assert!(expected.identical(&form), "{form:?}");
+
+    let url = "/_components/form_with_many_different_fields_type";
+    browser.throw_exceptions();
+    post(&browser, url, &dehydrated_props, None, None);
+    browser
+        .assert_successful()
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_1\" name=\"form[choice_multiple][]\" value=\"2\" checked=\"checked\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_0\" name=\"form[choice_multiple][]\" value=\"1\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_checkbox\" name=\"form[checkbox]\" required=\"required\" value=\"1\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_checkbox_checked\" name=\"form[checkbox_checked]\" required=\"required\" value=\"1\" checked=\"checked\"");
+
+    // check both multiple fields
+    let updated_props = php_array! {
+        "form" => Value::Array(php_array! { "choice_multiple" => strings(&["1", "2"]) }),
+    };
+    post(&browser, url, &dehydrated_props, Some(updated_props), None);
+    browser
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_1\" name=\"form[choice_multiple][]\" value=\"2\" checked=\"checked\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_0\" name=\"form[choice_multiple][]\" value=\"1\" checked=\"checked\"");
+    let dehydrated_props = browser.live_props("div");
+    let updated_props = php_array! {
+        "form" => Value::Array(php_array! {
+            // uncheck multiple, check single checkbox
+            "checkbox" => "1",
+            "choice_multiple" => list(Vec::new()),
+            // uncheck previously checked checkbox
+            "checkbox_checked" => Value::Null,
+        }),
+    };
+
+    post(&browser, url, &dehydrated_props, Some(updated_props), None);
+    browser
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_1\" name=\"form[choice_multiple][]\" value=\"2\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_choice_multiple_0\" name=\"form[choice_multiple][]\" value=\"1\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_checkbox\" name=\"form[checkbox]\" required=\"required\" value=\"1\" checked=\"checked\"")
+        .assert_contains("<input type=\"checkbox\" id=\"form_checkbox_checked\" name=\"form[checkbox_checked]\" required=\"required\" value=\"1\"");
+    let dehydrated_props = browser.live_props("div");
+    let updated_props = php_array! {
+        "form" => Value::Array(php_array! {
+            // check both multiple fields
+            "select_multiple" => strings(&["2", "1"]),
+        }),
+    };
+
+    post(&browser, url, &dehydrated_props, Some(updated_props), None);
+    browser
+        .assert_contains("<option value=\"2\" selected=\"selected\">")
+        .assert_contains("<option value=\"1\" selected=\"selected\">");
+}
+
+#[test]
+fn testResetForm() {
+    let browser = Browser::with_foundry(CLASS);
+    create_categories();
+    let mounted = browser.mount_component("form_with_many_different_fields_type", PhpArray::new());
+
+    let dehydrated_props = browser.dehydrate_component(&mounted);
+
+    post(
+        &browser,
+        "/_components/form_with_many_different_fields_type",
+        &dehydrated_props,
+        Some(php_array! {
+            "form" => Value::Array(php_array! {
+                "text" => "foo",
+                "textarea" => "longer than 5",
+            }),
+            "validatedFields" => strings(&["form.text", "form.textarea"]),
+        }),
+        None,
+    );
+    browser
+        .assert_status(422)
+        .assert_contains("textarea is too long");
+
+    let dehydrated_props = live_props(&browser);
+
+    post(
+        &browser,
+        "/_components/form_with_many_different_fields_type/submitAndResetForm",
+        &dehydrated_props,
+        Some(php_array! { "form.textarea" => "short" }),
+        None,
+    );
+    browser.assert_status(200).assert_contains(
+        "<textarea id=\"form_textarea\" name=\"form[textarea]\" required=\"required\"></textarea>",
+    );
+
+    // try resetting without submitting
+    post(
+        &browser,
+        "/_components/form_with_many_different_fields_type/resetFormWithoutSubmitting",
+        &dehydrated_props,
+        None,
+        None,
+    );
+    browser
+        .assert_status(200)
+        .assert_not_contains("textarea is too long")
+        .assert_contains("<textarea id=\"form_textarea\" name=\"form[textarea]\" required=\"required\"></textarea>");
+}
+
+const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
+
+#[test]
+fn testFormWithLivePropContainingAnEntityImplementingAnInterface() {
+    let mut browser = Browser::with_foundry(CLASS);
+    let user = persist(
+        USER,
+        Attributes::from(php_array! { "username" => "Fabien" }),
+    )
+    .expect("persist()");
+    assert_eq!(USER, user.class());
+    assert!(phpunit_equals(
+        &Value::Int(1),
+        &get(&user.properties(), "id")
+    ));
+    assert!(phpunit_equals(
+        &Value::from("Fabien"),
+        &get(&user.properties(), "username")
+    ));
+
+    let mounted = browser.mount_component(
+        "form_with_user_interface",
+        php_array! { "user" => Value::Object(user.clone()) },
+    );
+
+    let dehydrated = browser.dehydrate_component(&mounted);
+
+    browser.reboot();
+    post(
+        &browser,
+        "/_components/form_with_user_interface",
+        &dehydrated,
+        Some(php_array! {
+            "user_form.username" => "Nicolas",
+            "validatedFields" => strings(&["user_form.username"]),
+        }),
+        None,
+    );
+    browser
+        .assert_status(200)
+        .assert_element_attribute_contains("form", "data-model", "on(change)|*");
+
+    let user = refresh(&user).expect("refresh()");
+    assert!(phpunit_equals(
+        &Value::Int(1),
+        &get(&user.properties(), "id")
+    ));
+    assert!(phpunit_equals(
+        &Value::from("Nicolas"),
+        &get(&user.properties(), "username")
+    ));
 }

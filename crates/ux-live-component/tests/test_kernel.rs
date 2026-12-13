@@ -217,7 +217,9 @@ pub fn classes() -> ClassRegistry {
     // The entity and DTO classes the ORM reflects, with their mapping
     // attributes.
     symfony_doctrine_bridge::test::recorded_classes::declare(
-        &serde_json::json!({ "classes": DATA["orm_classes"] }).to_string(),
+        &serde_json::json!({ "classes": DATA["orm_classes"] })
+            .to_string()
+            .replace("ROOT/project", PHP_PROJECT_DIR),
     )
     .expect("orm classes");
     event_dispatcher_classes(&mut registry);

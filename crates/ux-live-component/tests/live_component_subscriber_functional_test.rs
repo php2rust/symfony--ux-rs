@@ -1,8 +1,6 @@
 //! tests/Functional/EventListener/LiveComponentSubscriberTest.php: live
 //! component requests to the test kernel: renders, actions, hooks and
-//! embedded templates. The tests whose components use Doctrine entities
-//! (`testCanRenderComponentAsHtml`, `testWithNullableEntity`) stay
-//! pending: the reduced test kernel has no Doctrine.
+//! embedded templates.
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/EventListener/LiveComponentSubscriberTest.php
 
@@ -13,7 +11,11 @@
 
 use std::str;
 
-use php_value::{PhpArray, Value};
+use foundry::persistence::functions::persist;
+use foundry::persistence::persistent_object_factory::Attributes;
+use php_date::DateTimeImmutable;
+use php_date::object::DateTime;
+use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::{Value as Json, json};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
@@ -45,6 +47,50 @@ fn embedded(obscured_name: &str, index: i64) -> PhpArray {
     data.insert("data-host-template", Value::from(obscured_name));
     data.insert("data-embedded-template-index", Value::Int(index));
     data
+}
+
+const ENTITY1: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1";
+
+#[test]
+fn testCanRenderComponentAsHtml() {
+    let browser = Browser::with_foundry(CLASS);
+    let entity = persist(ENTITY1, Attributes::default()).expect("persist");
+    let date = DateTimeImmutable::new("2021-03-05 9:23", None).expect("date");
+    let props = dehydrated(
+        &browser,
+        "component1",
+        php_array! {
+            "prop1" => Value::Object(entity.clone()),
+            "prop2" => DateTime::object(date),
+            "prop3" => "value3",
+            "prop4" => "value4",
+        },
+    );
+    let Some(Value::Int(id)) = entity.properties().get(&Key::from("id")).cloned() else {
+        panic!("Entity1::$id is an int after persist()");
+    };
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/component1", &props)
+        .assert_successful()
+        .assert_header_contains("Content-Type", "html")
+        .assert_contains(&format!("Prop1: {id}"))
+        .assert_contains("Prop2: 2021-03-05 9:23")
+        .assert_contains("Prop3: value3")
+        .assert_contains("Prop4: (none)");
+}
+
+#[test]
+fn testWithNullableEntity() {
+    let browser = Browser::with_foundry(CLASS);
+    let props = dehydrated(&browser, "with_nullable_entity", PhpArray::new());
+
+    browser
+        .throw_exceptions()
+        .post_props("/_components/with_nullable_entity", &props)
+        .assert_successful()
+        .assert_contains("Prop1: default");
 }
 
 #[test]

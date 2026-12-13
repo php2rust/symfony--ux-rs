@@ -7,6 +7,7 @@
 //! Upstream: none
 
 use std::fmt::Write as _;
+use std::rc::Rc;
 use std::sync::MutexGuard;
 
 use php_value::json::{decode_assoc, encode};
@@ -26,6 +27,7 @@ use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
 
+use crate::foundry::FoundryTest;
 use crate::kernel_controllers;
 use crate::test_kernel::{Hooks, add_template_map, kernel_test_case, one_at_a_time};
 
@@ -76,7 +78,11 @@ pub fn json_encode(data: &PhpArray) -> String {
 /// `$this->browser()`: one client of one booted kernel. Dropping it is
 /// the test's `tearDown()`.
 pub struct Browser {
-    case: WebTestCase<Hooks>,
+    /// `Factories` and `ResetDatabase`, for a test class that uses them:
+    /// Foundry shuts down before the kernel (`#[After]`, then
+    /// `tearDown()`).
+    foundry: Option<FoundryTest>,
+    case: Rc<WebTestCase<Hooks>>,
     client: SharedClient,
     _one: MutexGuard<'static, ()>,
 }
@@ -84,17 +90,42 @@ pub struct Browser {
 impl Browser {
     /// `$this->browser()` in the test class `class`.
     pub fn new(class: &'static str) -> Self {
+        Self::create(class, false)
+    }
+
+    /// `$this->browser()` in the test class `class`, which uses
+    /// Foundry's `Factories` and `ResetDatabase`.
+    pub fn with_foundry(class: &'static str) -> Self {
+        Self::create(class, true)
+    }
+
+    fn create(class: &'static str, foundry: bool) -> Self {
         let one = one_at_a_time();
         kernel_controllers::declare();
-        let case = WebTestCase::new(kernel_test_case(class));
+        let case = Rc::new(WebTestCase::new(kernel_test_case(class)));
+        let foundry = foundry.then(|| FoundryTest::new(class, &case));
         let client = case
             .create_client(&PhpArray::new(), &PhpArray::new())
             .expect("client");
         Self {
+            foundry,
             case,
             client,
             _one: one,
         }
+    }
+
+    /// `$this->browser()` after the test used the kernel (to persist and
+    /// mount): a `KernelTestCase` reboots the kernel (`static::bootKernel()`)
+    /// before it makes the browser's client.
+    pub fn reboot(&mut self) {
+        self.case
+            .ensure_kernel_shutdown()
+            .expect("ensureKernelShutdown()");
+        self.client = self
+            .case
+            .create_client(&PhpArray::new(), &PhpArray::new())
+            .expect("client");
     }
 
     /// `->actingAs($user)` (zenstruck/browser: `loginUser($user, 'main')`).
@@ -579,6 +610,7 @@ fn see(content: &str, text: &str) -> bool {
 
 impl Drop for Browser {
     fn drop(&mut self) {
+        self.foundry.take();
         let _ = self.case.tear_down();
     }
 }

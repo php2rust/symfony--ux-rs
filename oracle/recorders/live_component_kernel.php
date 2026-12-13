@@ -143,6 +143,11 @@ namespace {
         'extensions' => get_loaded_extensions(),
         'classes' => declared_classes($root),
         'container' => $root($xml),
-        'orm_classes' => describe_ordered($orm),
+        // The file of each class: the ORM's attribute driver finds the
+        // entities of a directory by the files of the declared classes.
+        'orm_classes' => array_map(
+            static fn (array $class): array => $class + ['file' => $root((new ReflectionClass($class['name']))->getFileName())],
+            describe_ordered($orm),
+        ),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";
 }

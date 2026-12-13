@@ -2,9 +2,6 @@
 //! components through `createLiveComponent()` (`TestLiveComponent`) and
 //! the event assertions, on the booted test kernel.
 //!
-//! Pending: `testRenderingIsLazy` and `testCanSubmitForm` (Foundry and
-//! form).
-//!
 //! Upstream: symfony/ux-live-component tests/Functional/Test/InteractsWithLiveComponentsTest.php
 
 #![expect(
@@ -13,8 +10,10 @@
 )]
 
 use std::fmt::Debug;
+use std::rc::Rc;
 use std::sync::MutexGuard;
 
+use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_value::{Key, Object, PhpArray, PhpString, Value, php_array};
 use symfony_framework_bundle::test::KernelTestCase;
 use symfony_http_foundation::response::Response;
@@ -24,6 +23,7 @@ use symfony_ux_live_component::test::interacts_with_live_components::{
 };
 use symfony_ux_live_component::test::test_live_component::TestLiveComponent;
 
+use crate::foundry::{FoundryTest, category_fixture_entity_factory};
 use crate::kernel_controllers;
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 
@@ -33,16 +33,30 @@ const CLASS: &str =
 /// The test case, with the test kernel's controllers declared on the
 /// thread. Dropping it is the test's `tearDown()`.
 struct Case {
-    case: KernelTestCase<Hooks>,
+    /// `Factories` and `ResetDatabase`, for a test that uses the database.
+    foundry: Option<FoundryTest>,
+    case: Rc<KernelTestCase<Hooks>>,
     _one: MutexGuard<'static, ()>,
 }
 
 impl Case {
     fn new() -> Self {
+        Self::start(false)
+    }
+
+    /// A case whose test uses Foundry's `Factories` and `ResetDatabase`.
+    fn with_foundry() -> Self {
+        Self::start(true)
+    }
+
+    fn start(foundry: bool) -> Self {
         let one = one_at_a_time();
         kernel_controllers::declare();
+        let case = Rc::new(kernel_test_case(CLASS));
+        let foundry = foundry.then(|| FoundryTest::kernel(CLASS, &case));
         Self {
-            case: kernel_test_case(CLASS),
+            foundry,
+            case,
             _one: one,
         }
     }
@@ -57,6 +71,8 @@ impl Case {
 
 impl Drop for Case {
     fn drop(&mut self) {
+        // Foundry shuts down first (`#[After]`, then `tearDown()`)
+        self.foundry.take();
         let _ = self.case.tear_down();
     }
 }
@@ -535,4 +551,40 @@ fn testActingAs() {
     call(&mut component, "setUsername");
 
     assert!(render(&mut component).contains("Username: kevin"));
+}
+
+#[test]
+fn testRenderingIsLazy() {
+    let case = Case::new();
+    let mut component = case.create("with_security", PhpArray::new());
+
+    let error = component.render().expect_err("an AccessDeniedException");
+    assert_eq!(
+        "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException", error.class,
+        "{error:?}"
+    );
+}
+
+#[test]
+fn testCanSubmitForm() {
+    let case = Case::with_foundry();
+    PersistentObjectFactory::create_many(
+        category_fixture_entity_factory(),
+        5,
+        Attributes::default(),
+    )
+    .expect("createMany()");
+    let mut component = case.create("form_with_many_different_fields_type", PhpArray::new());
+
+    let response = component
+        .submit_form(
+            &php_array! { "form" => Value::Array(php_array! { "text" => "foobar" }) },
+            None,
+        )
+        .expect("submitForm()")
+        .response()
+        .expect("response()");
+
+    assert_eq!(200, response.with(Response::get_status_code));
+    assert!(render(&mut component).contains("foobar"));
 }

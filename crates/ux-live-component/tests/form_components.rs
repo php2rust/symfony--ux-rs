@@ -1,10 +1,12 @@
 //! The form fixtures of the test kernel: the DTOs `Tests\Fixtures\Dto\BlogPost`
 //! and `Comment`, the form types `Tests\Fixtures\Form\BlogPostFormType`,
-//! `CommentFormType` and `BlogPostFormLiveCollectionType`, and the
-//! components `FormWithCollectionTypeComponent` and
+//! `CommentFormType`, `BlogPostFormLiveCollectionType` and `UserFormType`,
+//! and the
+//! components `FormWithCollectionTypeComponent`,
 //! `FormWithLiveCollectionTypeComponent` (`ComponentWithFormTrait`,
-//! `LiveCollectionTrait`), as hand-written objects over the recorded
-//! classes.
+//! `LiveCollectionTrait`), `FormComponentWithManyDifferentFieldsType` and
+//! `FormWithUserInterfaceComponent` (`ComponentWithFormTrait`), as
+//! hand-written objects over the recorded classes.
 //!
 //! `BlogPost::$comments` is a PHP array here: upstream's constructor makes
 //! it a Doctrine `ArrayCollection` ("makes the class more complex &
@@ -34,7 +36,7 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_registry;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::{FormViewRef, view_object};
-use symfony_form::php::register_class;
+use symfony_form::php::{declare_class, register_class};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::exception::Error as ResolverError;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
@@ -49,6 +51,8 @@ use symfony_ux_live_component::live_collection_trait::{
 use symfony_validator::constraints::arguments::{Arguments, new_constraint};
 use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 use symfony_validator::validator::ConstraintObject;
+
+use crate::many_fields_form::{self, FormWithManyDifferentFieldsType};
 
 const BLOG_POST: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\BlogPost";
 const COMMENT: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Comment";
@@ -65,6 +69,15 @@ pub const FORM_WITH_COLLECTION_TYPE: &str =
 /// `FormWithLiveCollectionTypeComponent::class`.
 pub const FORM_WITH_LIVE_COLLECTION_TYPE: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\FormWithLiveCollectionTypeComponent";
+
+/// `FormWithUserInterfaceComponent::class`.
+pub const FORM_WITH_USER_INTERFACE: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\FormWithUserInterfaceComponent";
+const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
+const USER_FORM_TYPE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Form\\UserFormType";
+
+/// `FormComponentWithManyDifferentFieldsType::class`.
+pub const FORM_WITH_MANY_DIFFERENT_FIELDS_TYPE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\FormComponentWithManyDifferentFieldsType";
 
 const NOT_BLANK: &str = "Symfony\\Component\\Validator\\Constraints\\NotBlank";
 const LENGTH: &str = "Symfony\\Component\\Validator\\Constraints\\Length";
@@ -140,7 +153,7 @@ fn comment() -> Value {
 }
 
 /// `new $class(...$arguments)` of a constraint, as a value.
-fn constraint(class: &str, arguments: &[(&str, Value)]) -> Value {
+pub fn constraint(class: &str, arguments: &[(&str, Value)]) -> Value {
     let arguments = Arguments(
         arguments
             .iter()
@@ -211,6 +224,35 @@ impl FormTypeInterface for BlogPostFormType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), FormError> {
         data_class(resolver, BLOG_POST)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `Tests\Fixtures\Form\UserFormType`.
+struct UserFormType;
+
+impl FormTypeInterface for UserFormType {
+    fn class(&self) -> &'static str {
+        USER_FORM_TYPE
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        _options: &PhpArray,
+    ) -> Result<(), FormError> {
+        builder.add(
+            BuilderChild::from("username"),
+            Some(text_type::CLASS),
+            PhpArray::new(),
+        )
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), FormError> {
+        data_class(resolver, USER)
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -331,9 +373,24 @@ pub fn register() {
     form_registry::register_type(COMMENT_FORM_TYPE, || -> FormTypeRef {
         Arc::new(CommentFormType)
     });
+    // the entity of `UserFormType`'s `data_class`
+    declare_class(USER);
+    form_registry::register_type(USER_FORM_TYPE, || -> FormTypeRef { Arc::new(UserFormType) });
     form_registry::register_type(live_collection_type::CLASS, || -> FormTypeRef {
         Arc::new(LiveCollectionType)
     });
+    many_fields_form::register();
+}
+
+/// How a component makes its form.
+enum Form {
+    /// `$this->createForm($type, $this->$property)` with the form type
+    /// and the property.
+    Create(&'static str, &'static str),
+    /// `$this->formFactory->createNamed('form',
+    /// FormWithManyDifferentFieldsType::class, $this->initialData)`, with
+    /// the `FormFactoryInterface` the constructor got.
+    ManyFields(Value),
 }
 
 /// The private properties of the trait that the object keeps beside its
@@ -345,12 +402,13 @@ struct Private {
     container: Value,
 }
 
-/// `FormWithCollectionTypeComponent` or `FormWithLiveCollectionTypeComponent`.
+/// `FormWithCollectionTypeComponent`, `FormWithLiveCollectionTypeComponent`
+/// or `FormComponentWithManyDifferentFieldsType`.
 pub struct FormComponent {
     info: ClassInfo,
     store: PropertyStore,
     private: Mutex<Private>,
-    form_type: &'static str,
+    form: Form,
 }
 
 impl fmt::Debug for FormComponent {
@@ -360,19 +418,36 @@ impl fmt::Debug for FormComponent {
 }
 
 impl FormComponent {
-    /// `new FormWith...Component()` of the class `info`, or `None` for
-    /// another class.
-    pub fn create(info: &ClassInfo) -> Option<Object> {
+    /// `new FormWith...Component(...$arguments)` of the class `info`, or
+    /// `None` for another class.
+    pub fn create(info: &ClassInfo, arguments: &[Value]) -> Option<Object> {
         let form_type = match info.name.as_str() {
             FORM_WITH_COLLECTION_TYPE => BLOG_POST_FORM_TYPE,
             FORM_WITH_LIVE_COLLECTION_TYPE => BLOG_POST_FORM_LIVE_COLLECTION_TYPE,
+            FORM_WITH_USER_INTERFACE => {
+                return Some(new_object(Self {
+                    store: PropertyStore::new(info),
+                    info: info.clone(),
+                    private: Mutex::default(),
+                    form: Form::Create(USER_FORM_TYPE, "user"),
+                }));
+            }
+            FORM_WITH_MANY_DIFFERENT_FIELDS_TYPE => {
+                let factory = arguments.first().cloned().unwrap_or_default();
+                return Some(new_object(Self {
+                    store: PropertyStore::new(info),
+                    info: info.clone(),
+                    private: Mutex::default(),
+                    form: Form::ManyFields(factory),
+                }));
+            }
             _ => return None,
         };
         let component = Self {
             store: PropertyStore::new(info),
             info: info.clone(),
             private: Mutex::default(),
-            form_type,
+            form: Form::Create(form_type, "post"),
         };
         // $this->post = new BlogPost();
         // start with 1 comment
@@ -438,19 +513,32 @@ impl FormComponent {
         result
     }
 
-    /// `$this->createForm($type, $this->post)`.
+    /// `instantiateForm()`.
     fn create_form(&self) -> Result<FormRef, FormTraitError> {
-        let container = self.private().container.clone();
-        let factory = container
-            .as_object()
-            .and_then(|locator| locator.call_method("get", &[Value::from("form.factory")]))
-            .transpose()
-            .map_err(FormTraitError::Thrown)?
-            .and_then(|factory| form_factory_of(&factory))
-            .ok_or_else(|| {
-                FormTraitError::Thrown(Thrown::new("Error", "No form.factory service", 0))
-            })?;
-        Ok(factory.create(self.form_type, self.get("post"), PhpArray::new())?)
+        let no_factory =
+            || FormTraitError::Thrown(Thrown::new("Error", "No form.factory service", 0));
+        match &self.form {
+            Form::Create(form_type, property) => {
+                let container = self.private().container.clone();
+                let factory = container
+                    .as_object()
+                    .and_then(|locator| locator.call_method("get", &[Value::from("form.factory")]))
+                    .transpose()
+                    .map_err(FormTraitError::Thrown)?
+                    .and_then(|factory| form_factory_of(&factory))
+                    .ok_or_else(no_factory)?;
+                Ok(factory.create(form_type, self.get(property), PhpArray::new())?)
+            }
+            Form::ManyFields(factory) => {
+                let factory = form_factory_of(factory).ok_or_else(no_factory)?;
+                Ok(factory.create_named(
+                    "form",
+                    FormWithManyDifferentFieldsType::CLASS,
+                    self.get("initialData"),
+                    PhpArray::new(),
+                )?)
+            }
+        }
     }
 }
 
@@ -556,6 +644,18 @@ impl PhpObject for FormComponent {
             "getformname" => self
                 .with_trait(|component| component.get_form_name())
                 .map(Value::from)
+                .map_err(thrown),
+            // $this->submitForm(); $this->resetForm();
+            "submitandresetform" => self
+                .with_trait(|component| {
+                    component.submit_form(true)?;
+                    component.reset_form(false)
+                })
+                .map(|()| Value::Null)
+                .map_err(thrown),
+            "resetformwithoutsubmitting" => self
+                .with_trait(|component| component.reset_form(false))
+                .map(|()| Value::Null)
                 .map_err(thrown),
             "save" => self
                 .with_trait(|component| component.submit_form(true))

@@ -376343,7 +376343,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/CategoryFixtureEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity",
@@ -376726,7 +376727,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/CompositeIdEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Embeddable1",
@@ -376904,7 +376906,8 @@
                     "Doctrine\\ORM\\Mapping\\Embeddable",
                     []
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/Embeddable1.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity1",
@@ -377126,7 +377129,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/Entity1.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Entity2",
@@ -377424,7 +377428,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/Entity2.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ForeignKeyIdEntity",
@@ -377555,7 +377560,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/ForeignKeyIdEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity",
@@ -378090,7 +378096,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/ProductFixtureEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\TodoItemFixtureEntity",
@@ -378558,7 +378565,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/TodoItemFixtureEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\TodoListFixtureEntity",
@@ -379041,7 +379049,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/TodoListFixtureEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User",
@@ -379460,7 +379469,8 @@
                         ]
                     ]
                 ]
-            ]
+            ],
+            "file": "ROOT/project/tests/Fixtures/Entity/User.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Address",
@@ -379497,7 +379507,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/Address.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\BlogPost",
@@ -379551,7 +379562,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/BlogPost.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\BlogPostWithSerializationContext",
@@ -379608,7 +379620,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/BlogPostWithSerializationContext.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ChildDTO",
@@ -379632,7 +379645,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/ChildDTO.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Comment",
@@ -379669,7 +379683,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/Comment.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\CustomerDetails",
@@ -379718,7 +379733,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/CustomerDetails.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\DummyUsingPhpDoc",
@@ -379742,7 +379758,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/DummyUsingPhpDoc.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Embeddable2",
@@ -379775,7 +379792,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/Embeddable2.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsArrayOfDtos",
@@ -379800,7 +379818,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/HoldsArrayOfDtos.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsDateAndEntity",
@@ -379845,7 +379864,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/HoldsDateAndEntity.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsStringEnum",
@@ -379878,7 +379898,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/HoldsStringEnum.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Money",
@@ -379923,7 +379944,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/Money.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ParentDTO",
@@ -379958,7 +379980,8 @@
             ],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/ParentDTO.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\SimpleDtoInterface",
@@ -379970,7 +379993,8 @@
             "properties": [],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/SimpleDtoInterface.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\SimpleDto",
@@ -379984,7 +380008,8 @@
             "properties": [],
             "methods": [],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/SimpleDto.php"
         },
         {
             "name": "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Temperature",
@@ -380029,7 +380054,8 @@
                 }
             ],
             "cases": [],
-            "attributes": []
+            "attributes": [],
+            "file": "ROOT/project/tests/Fixtures/Dto/Temperature.php"
         }
     ]
 }

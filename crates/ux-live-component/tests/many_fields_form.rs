@@ -1,12 +1,8 @@
-//! `ComponentWithFormTrait::initializeForm()` over the upstream fixture
-//! form `FormWithManyDifferentFieldsType`, without the kernel: the form
-//! factory has the core extension only. Upstream's
-//! tests/Unit/Form/ComponentWithFormTest.php (testFormValues) also needs
-//! Doctrine (the `entity` field) and `HiddenType`, so this test leaves the
-//! `entity` and `hidden` fields and the `constraints` option out; the
-//! expected values of the other fields are upstream's.
+//! The form fixtures `Tests\Fixtures\Form\FormWithManyDifferentFieldsType`
+//! and `ComplexFieldType`, as hand-written form types.
 //!
 //! Upstream: none
+
 #![expect(
     clippy::disallowed_types,
     reason = "a form type is shared (FormTypeRef is an Arc), as symfony-form's registry needs"
@@ -16,27 +12,29 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
-use rstest::{fixture, rstest};
+use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error as FormError;
 use symfony_form::extension::core::types::{
-    checkbox_type, choice_type, file_type, range_type, text_type, textarea_type,
+    checkbox_type, choice_type, file_type, hidden_type, range_type, text_type, textarea_type,
 };
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::FormRef;
+use symfony_form::form_registry;
 use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
 use symfony_form::form_view::FormViewRef;
-use symfony_form::{form_registry, forms};
-use symfony_ux_live_component::component_with_form_trait::{
-    ComponentWithFormTrait, Error, FormState,
-};
+
+use crate::form_components::constraint;
+
+const CATEGORY_FIXTURE_ENTITY: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CategoryFixtureEntity";
+const LENGTH: &str = "Symfony\\Component\\Validator\\Constraints\\Length";
 
 /// `Tests\Fixtures\Form\ComplexFieldType`.
-struct ComplexFieldType;
+pub struct ComplexFieldType;
 
 impl ComplexFieldType {
-    const CLASS: &'static str =
+    pub const CLASS: &'static str =
         "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Form\\ComplexFieldType";
 }
 
@@ -75,12 +73,11 @@ impl FormTypeInterface for ComplexFieldType {
     }
 }
 
-/// `Tests\Fixtures\Form\FormWithManyDifferentFieldsType`, without
-/// `entity`, `hidden` and the `constraints` option.
-struct FormWithManyDifferentFieldsType;
+/// `Tests\Fixtures\Form\FormWithManyDifferentFieldsType`.
+pub struct FormWithManyDifferentFieldsType;
 
 impl FormWithManyDifferentFieldsType {
-    const CLASS: &'static str =
+    pub const CLASS: &'static str =
         "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Form\\FormWithManyDifferentFieldsType";
 }
 
@@ -110,9 +107,20 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
                 Some(Value::Int(_))
             )))
         });
+        let too_long = constraint(
+            LENGTH,
+            &[
+                ("max", Value::Int(5)),
+                ("maxMessage", Value::from("textarea is too long")),
+            ],
+        );
         let fields: Vec<(&str, &str, PhpArray)> = vec![
             ("text", text_type::CLASS, PhpArray::new()),
-            ("textarea", textarea_type::CLASS, PhpArray::new()),
+            (
+                "textarea",
+                textarea_type::CLASS,
+                php_array! { "constraints" => Value::Array(PhpArray::list([too_long])) },
+            ),
             ("range", range_type::CLASS, PhpArray::new()),
             (
                 "choice",
@@ -172,9 +180,15 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
                 choice_type::CLASS,
                 php_array! { "choices" => foo_bar(), "multiple" => true },
             ),
+            (
+                "entity",
+                entity_type::CLASS,
+                php_array! { "class" => CATEGORY_FIXTURE_ENTITY, "choice_label" => "name" },
+            ),
             ("checkbox", checkbox_type::CLASS, PhpArray::new()),
             ("checkbox_checked", checkbox_type::CLASS, PhpArray::new()),
             ("file", file_type::CLASS, PhpArray::new()),
+            ("hidden", hidden_type::CLASS, PhpArray::new()),
             ("complexType", ComplexFieldType::CLASS, PhpArray::new()),
         ];
         for (name, type_, options) in fields {
@@ -188,97 +202,12 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
     }
 }
 
-/// `Tests\Fixtures\Component\FormComponentWithManyDifferentFieldsType`.
-struct FormComponentWithManyDifferentFieldsType {
-    form_factory: FormFactoryRef,
-    initial_data: PhpArray,
-    state: FormState,
-}
-
-impl ComponentWithFormTrait for FormComponentWithManyDifferentFieldsType {
-    fn form_state(&self) -> &FormState {
-        &self.state
-    }
-
-    fn form_state_mut(&mut self) -> &mut FormState {
-        &mut self.state
-    }
-
-    fn instantiate_form(&mut self) -> Result<FormRef, Error> {
-        Ok(self.form_factory.create_named(
-            "form",
-            FormWithManyDifferentFieldsType::CLASS,
-            Value::Array(self.initial_data.clone()),
-            PhpArray::new(),
-        )?)
-    }
-}
-
-/// `self::getContainer()->get('form.factory')`, with the fixture types.
-#[fixture]
-fn form_factory() -> FormFactoryRef {
+/// Declares the form types to symfony-form's registry.
+pub fn register() {
     form_registry::register_type(ComplexFieldType::CLASS, || -> FormTypeRef {
         Arc::new(ComplexFieldType)
     });
     form_registry::register_type(FormWithManyDifferentFieldsType::CLASS, || -> FormTypeRef {
         Arc::new(FormWithManyDifferentFieldsType)
     });
-    forms::create_form_factory()
-}
-
-fn list(values: &[&str]) -> Value {
-    Value::Array(PhpArray::list(values.iter().map(|&v| Value::from(v))))
-}
-
-#[rstest]
-fn initialize_form_extracts_form_values(form_factory: FormFactoryRef) {
-    let mut component = FormComponentWithManyDifferentFieldsType {
-        form_factory,
-        initial_data: php_array! {
-            "choice_multiple" => Value::Array(PhpArray::list([Value::Int(2)])),
-            "select_multiple" => Value::Array(PhpArray::list([Value::Int(2)])),
-            "checkbox_checked" => true,
-        },
-        state: FormState::default(),
-    };
-    component
-        .initialize_form(PhpArray::new())
-        .expect("initializeForm()");
-
-    let expected = Value::Array(php_array! {
-        "text" => "",
-        "textarea" => "",
-        "range" => "",
-        "choice" => "",
-        "choice_required_with_placeholder" => "",
-        "choice_required_with_empty_placeholder" => "",
-        "choice_required_without_placeholder" => "2",
-        "choice_required_without_placeholder_and_choice_group" => "ok",
-        "choice_required_with_preferred_choices_array" => "foo_value",
-        "choice_required_with_preferred_choices_callback" => "1",
-        "choice_required_with_empty_preferred_choices" => "ok",
-        "choice_expanded" => "",
-        "choice_multiple" => list(&["2"]),
-        "select_multiple" => list(&["2"]),
-        "checkbox" => Value::Null,
-        "checkbox_checked" => "1",
-        "file" => "",
-        "complexType" => Value::Array(php_array! { "sub_field" => "" }),
-    });
-    let actual = Value::Array(component.state.form_values.clone());
-    assert!(expected.identical(&actual), "{actual:?}");
-}
-
-#[rstest]
-fn form_view_gets_the_data_model_attribute(form_factory: FormFactoryRef) {
-    let mut component = FormComponentWithManyDifferentFieldsType {
-        form_factory,
-        initial_data: PhpArray::new(),
-        state: FormState::default(),
-    };
-    let form_view = component.get_form_view().expect("getFormView()");
-
-    let expected = Value::Array(php_array! { "data-model" => "on(change)|*" });
-    assert!(expected.identical(&form_view.var("attr")));
-    assert_eq!("form", component.get_form_name().expect("getFormName()"));
 }
