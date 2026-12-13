@@ -497,6 +497,224 @@ fn date_time_dehydrates_correctly() -> HydrationTest {
     })
 }
 
+/// An array as a value.
+fn arr(array: PhpArray) -> Value {
+    Value::Array(array)
+}
+
+/// `#[LiveProp(writable: [...$paths])]`.
+fn writable_paths(paths: &[&str]) -> LiveProp {
+    live_prop(LivePropArgs {
+        writable: Writable::Paths(paths.iter().map(|path| (*path).to_owned()).collect()),
+        ..LivePropArgs::default()
+    })
+}
+
+/// An anonymous class with one array live prop (default `[]`).
+fn array_class(name: &str, prop: &str, live_prop: LiveProp) -> FixtureClass {
+    anonymous(
+        name,
+        vec![(prop, "array", Some(arr(PhpArray::new())), Some(live_prop))],
+        Vec::new(),
+    )
+}
+
+/// `self::assertSame($expected, $object->$prop)`.
+fn assert_prop_same(expected: PhpArray, prop: &'static str) -> impl Fn(&Object) + 'static {
+    move |object| assert_same(&arr(expected.clone()), &FixtureClass::get(object, prop))
+}
+
+fn index_array_dehydrates_correctly() -> HydrationTest {
+    HydrationTest::create(array_class("IndexArray", "foods", read_only()))
+        .mount_with(php_array! { "foods" => arr(php_array!["banana", "popcorn"]) })
+        .assert_dehydrates_to(php_array! { "foods" => arr(php_array!["banana", "popcorn"]) })
+        .assert_object_after_hydration(assert_prop_same(php_array!["banana", "popcorn"], "foods"))
+}
+
+fn index_array_writable_allows_all_keys_to_change() -> HydrationTest {
+    HydrationTest::create(array_class("IndexArrayWritable", "foods", writable()))
+        .mount_with(php_array! { "foods" => arr(php_array!["banana", "popcorn"]) })
+        .user_updates_props(php_array! { "foods" => arr(php_array!["apple", "chips"]) })
+        .assert_object_after_hydration(assert_prop_same(php_array!["apple", "chips"], "foods"))
+}
+
+/// The show, character and quote of the associative array cases.
+fn bluth(quote: bool) -> PhpArray {
+    let mut options = php_array! {
+        "show" => "Arrested development",
+        "character" => "Michael Bluth",
+    };
+    if quote {
+        options.insert(Key::from("quote"), Value::from("I've made a huge mistake"));
+    }
+    options
+}
+
+fn associative_array_dehydrates_correctly() -> HydrationTest {
+    HydrationTest::create(array_class("AssociativeArray", "options", read_only()))
+        .mount_with(php_array! { "options" => arr(bluth(true)) })
+        .assert_dehydrates_to(php_array! { "options" => arr(bluth(true)) })
+        .assert_object_after_hydration(assert_prop_same(bluth(true), "options"))
+}
+
+fn associative_array_fully_writable_allows_anything_to_change() -> HydrationTest {
+    let simpsons = php_array! { "show" => "Simpsons", "quote" => "I didn't do it" };
+    HydrationTest::create(array_class(
+        "AssociativeArrayWritable",
+        "options",
+        writable(),
+    ))
+    .mount_with(php_array! { "options" => arr(bluth(false)) })
+    .assert_dehydrates_to(php_array! { "options" => arr(bluth(false)) })
+    .user_updates_props(php_array! { "options" => arr(simpsons.clone()) })
+    .assert_object_after_hydration(assert_prop_same(simpsons, "options"))
+}
+
+fn associative_array_fully_writable_allows_partial_changes() -> HydrationTest {
+    HydrationTest::create(array_class(
+        "AssociativeArrayPartial",
+        "options",
+        writable(),
+    ))
+    .mount_with(php_array! { "options" => arr(bluth(false)) })
+    .user_updates_props(php_array! { "options.character" => "Buster Bluth" })
+    .assert_object_after_hydration(assert_prop_same(
+        php_array! { "show" => "Arrested development", "character" => "Buster Bluth" },
+        "options",
+    ))
+}
+
+/// A line item of the invoice case.
+fn line_item(name: &str, quantity: i64, price: i64) -> Value {
+    arr(php_array! { "name" => name, "quantity" => quantity, "price" => price })
+}
+
+fn associative_array_fully_writable_allows_deep_partial_changes() -> HydrationTest {
+    let invoice = php_array! {
+        "number" => "123",
+        "lineItems" => arr(php_array![
+            line_item("item1", 4, 100),
+            line_item("item2", 2, 200),
+            line_item("item3", 1, 1000),
+        ]),
+    };
+    HydrationTest::create(array_class(
+        "AssociativeArrayDeepPartial",
+        "formData",
+        live_prop(LivePropArgs {
+            writable: Writable::Bool(true),
+            field_name: Some("invoice".to_owned()),
+            ..LivePropArgs::default()
+        }),
+    ))
+    .mount_with(php_array! { "formData" => arr(invoice.clone()) })
+    .assert_dehydrates_to(php_array! { "invoice" => arr(invoice) })
+    .user_updates_props(php_array! {
+        "invoice.lineItems.0.quantity" => 5,
+        "invoice.lineItems.1.price" => 300,
+        "invoice.number" => "456",
+        "invoice.lineItems.2" => line_item("item3_updated", 2, 2000),
+    })
+    .assert_object_after_hydration(assert_prop_same(
+        php_array! {
+            "number" => "456",
+            "lineItems" => arr(php_array![
+                line_item("item1", 5, 100),
+                line_item("item2", 2, 300),
+                line_item("item3_updated", 2, 2000),
+            ]),
+        },
+        "formData",
+    ))
+}
+
+fn associative_array_writable_paths_allow_those_to_change() -> HydrationTest {
+    HydrationTest::create(array_class(
+        "AssociativeArrayWritablePaths",
+        "options",
+        writable_paths(&["character"]),
+    ))
+    .mount_with(php_array! { "options" => arr(bluth(false)) })
+    .assert_dehydrates_to(php_array! {
+        "options" => arr(bluth(false)),
+        "options.character" => "Michael Bluth",
+    })
+    .user_updates_props(php_array! { "options.character" => "George Michael Bluth" })
+    .assert_object_after_hydration(assert_prop_same(
+        php_array! { "show" => "Arrested development", "character" => "George Michael Bluth" },
+        "options",
+    ))
+}
+
+fn associative_array_writable_paths_do_not_allow_other_keys_to_change() -> HydrationTest {
+    HydrationTest::create(array_class(
+        "AssociativeArrayOtherKeys",
+        "options",
+        writable_paths(&["character"]),
+    ))
+    .mount_with(php_array! { "options" => arr(bluth(false)) })
+    .assert_dehydrates_to(php_array! {
+        "options" => arr(bluth(false)),
+        "options.character" => "Michael Bluth",
+    })
+    .user_changes_original_props_to(php_array! {
+        "options" => arr(php_array! { "show" => "Simpsons", "character" => "Michael Bluth" }),
+    })
+    .expects_exception_during_hydration(is_bad_request, Some("/checksum/i"))
+}
+
+/// The `details` of the multiple-level cases.
+fn details() -> PhpArray {
+    php_array! { "key1" => "bar", "key2" => "baz" }
+}
+
+fn associative_array_support_for_multiple_levels_of_writable_path() -> HydrationTest {
+    HydrationTest::create(array_class(
+        "AssociativeArrayMultipleLevels",
+        "stuff",
+        writable_paths(&["details.key1"]),
+    ))
+    .mount_with(php_array! { "stuff" => arr(php_array! { "details" => arr(details()) }) })
+    .assert_dehydrates_to(php_array! {
+        "stuff" => arr(php_array! { "details" => arr(details()) }),
+        "stuff.details.key1" => "bar",
+    })
+    .user_updates_props(php_array! { "stuff.details.key1" => "changed key1" })
+    .assert_object_after_hydration(assert_prop_same(
+        php_array! { "details" => arr(php_array! { "key1" => "changed key1", "key2" => "baz" }) },
+        "stuff",
+    ))
+}
+
+fn associative_array_a_writable_path_can_itself_be_an_array() -> HydrationTest {
+    HydrationTest::create(array_class(
+        "AssociativeArrayWritablePathArray",
+        "stuff",
+        writable_paths(&["details"]),
+    ))
+    .mount_with(php_array! { "stuff" => arr(php_array! { "details" => arr(details()) }) })
+    .assert_dehydrates_to(php_array! {
+        "stuff" => arr(php_array! { "details" => arr(details()) }),
+        "stuff.details" => arr(details()),
+    })
+    .user_updates_props(php_array! {
+        "stuff.details" => arr(php_array! { "key1" => "changed key1", "new_key" => "new value" }),
+    })
+    .assert_object_after_hydration(assert_prop_same(
+        php_array! {
+            "details" => arr(php_array! { "key1" => "changed key1", "new_key" => "new value" }),
+        },
+        "stuff",
+    ))
+}
+
+fn empty_array_dehydrates_correctly() -> HydrationTest {
+    HydrationTest::create(array_class("EmptyArray", "foods", read_only()))
+        .mount_with(PhpArray::new())
+        .assert_dehydrates_to(php_array! { "foods" => arr(PhpArray::new()) })
+        .assert_object_after_hydration(assert_prop_same(PhpArray::new(), "foods"))
+}
+
 #[rstest]
 #[case::on_updated_exception_if_method_not_exists(on_updated_exception_if_method_not_exists)]
 #[case::on_updated_with_scalar_value(on_updated_with_scalar_value)]
@@ -509,6 +727,33 @@ fn date_time_dehydrates_correctly() -> HydrationTest {
     float_precision_change_to_the_frontend_works_ok
 )]
 #[case::date_time_dehydrates_correctly(date_time_dehydrates_correctly)]
+#[case::index_array_dehydrates_correctly(index_array_dehydrates_correctly)]
+#[case::index_array_writable_allows_all_keys_to_change(
+    index_array_writable_allows_all_keys_to_change
+)]
+#[case::associative_array_dehydrates_correctly(associative_array_dehydrates_correctly)]
+#[case::associative_array_fully_writable_allows_anything_to_change(
+    associative_array_fully_writable_allows_anything_to_change
+)]
+#[case::associative_array_fully_writable_allows_partial_changes(
+    associative_array_fully_writable_allows_partial_changes
+)]
+#[case::associative_array_fully_writable_allows_deep_partial_changes(
+    associative_array_fully_writable_allows_deep_partial_changes
+)]
+#[case::associative_array_writable_paths_allow_those_to_change(
+    associative_array_writable_paths_allow_those_to_change
+)]
+#[case::associative_array_writable_paths_do_not_allow_other_keys_to_change(
+    associative_array_writable_paths_do_not_allow_other_keys_to_change
+)]
+#[case::associative_array_support_for_multiple_levels_of_writable_path(
+    associative_array_support_for_multiple_levels_of_writable_path
+)]
+#[case::associative_array_a_writable_path_can_itself_be_an_array(
+    associative_array_a_writable_path_can_itself_be_an_array
+)]
+#[case::empty_array_dehydrates_correctly(empty_array_dehydrates_correctly)]
 fn testCanDehydrateAndHydrateComponentWithTestCases(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
 }
