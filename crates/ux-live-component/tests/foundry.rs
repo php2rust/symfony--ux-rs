@@ -44,6 +44,10 @@ pub const CATEGORY: &str =
 /// `User::class`.
 pub const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
 /// `ProductFixtureEntity::class`.
+#[allow(
+    dead_code,
+    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
+)]
 pub const PRODUCT: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
@@ -168,6 +172,10 @@ pub fn category_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
 }
 
 /// `ProductFixtureEntityFactory`.
+#[allow(
+    dead_code,
+    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
+)]
 pub fn product_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
     Arc::new(FixtureFactory {
         factory_class: "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Factory\\ProductFixtureEntityFactory",

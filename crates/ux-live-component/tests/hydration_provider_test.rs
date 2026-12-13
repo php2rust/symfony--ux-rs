@@ -52,10 +52,10 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 use twig::runtime::escaper::EscaperRuntime;
 
+use crate::fixture_enums::enum_case;
 use crate::foundry::{
     CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, product_fixture_entity_factory,
 };
-use crate::hydrator_integration_test::enum_case;
 use crate::kernel_components::{class_info, recorded};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};

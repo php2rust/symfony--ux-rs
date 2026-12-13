@@ -12,6 +12,12 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+# LiveComponentHydratorTest's provider on the booted kernel (memory: see
+# the file's documentation).
+[[test]]
+name = "hydration"
+path = "tests/hydration_main.rs"
+
 [dependencies]
 php-value = { workspace = true }
 psr-cache = { workspace = true }
