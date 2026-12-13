@@ -27,6 +27,7 @@ mod fixture_components;
 mod fixture_normalizers;
 mod form_components;
 mod foundry;
+mod hydration_provider_test;
 mod hydrator_integration_test;
 mod interacts_with_live_components_test;
 mod intercept_child_component_render_subscriber_functional_test;
