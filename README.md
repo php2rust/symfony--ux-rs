@@ -19,7 +19,7 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-An unofficial Rust port of the [Symfony UX](https://github.com/symfony/ux) packages that symfony/demo installs, one crate per package. StimulusBundle's Twig side, TwigComponent and UX Icons are ported, except the UX Icons tests that call the live Iconify API; LiveComponent is ported (its 2 n/a tests fail in PHP itself). The upstream revisions are recorded in `parity/packages.tsv`; the current scope of each is in its crate README: [StimulusBundle](crates/stimulus-bundle/README.md), [TwigComponent](crates/ux-twig-component/README.md), [LiveComponent](crates/ux-live-component/README.md) and [Icons](crates/ux-icons/README.md).
+An unofficial Rust port of the [Symfony UX](https://github.com/symfony/ux) packages, one crate per package: first the ones symfony/demo installs, then the other packages of the symfony/ux monorepo. StimulusBundle's Twig side, TwigComponent and UX Icons are ported, except the UX Icons tests that call the live Iconify API; LiveComponent is ported (its 2 n/a tests fail in PHP itself). The upstream revisions are recorded in `parity/packages.tsv`; the current scope of each is in its crate README: [StimulusBundle](crates/stimulus-bundle/README.md), [TwigComponent](crates/ux-twig-component/README.md), [LiveComponent](crates/ux-live-component/README.md), [Icons](crates/ux-icons/README.md) and [Chart.js](crates/ux-chartjs/README.md) (all of its tests ported).
 
 ## Checks
 

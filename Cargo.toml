@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/stimulus-bundle",
+    "crates/ux-chartjs",
     "crates/ux-icons",
     "crates/ux-live-component",
     "crates/ux-twig-component",
@@ -12,11 +13,11 @@ resolver = "3"
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
 # php2rust-dom's `Dom\XMLDocument` subset (IconFactory).
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
 # that uses the same compatibility-tools rev: the commit symfony-rs pins
@@ -219,9 +220,9 @@ debug = "line-tables-only"
 # GitHub redirects (301) to php2rust/compatibility-tools: it is the same
 # repository, not a copy.
 [patch."https://github.com/php2rust/compatibility-tools"]
-php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
-php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "27d81b4e2438468ce0ca6c771d3206905faf4bab" }
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "463cb48f7604d6d484dc5fa819623f44b8620f9e" }

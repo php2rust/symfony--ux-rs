@@ -9,6 +9,7 @@
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
 #   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
 #   scripts/record.sh live-component-kernel  crates/ux-live-component/tests/data/kernel.json
+#   scripts/record.sh chartjs-kernel  crates/ux-chartjs/tests/data/kernel.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -67,6 +68,7 @@ ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
 live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
 live_component_kernel() { kernel_install upstream/live-kernel-vendor live-kernel; record crates/ux-live-component/tests/data/kernel.json live_component_kernel.php; }
+chartjs_kernel() { kernel_install upstream/chartjs-kernel-vendor chartjs-kernel; record crates/ux-chartjs/tests/data/kernel.json chartjs_kernel.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -78,6 +80,7 @@ case "${1:-}" in
     live-component-hydrator) live_component_hydrator ;;
     live-component-subscriber) live_component_subscriber ;;
     live-component-kernel) live_component_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|all" >&2; exit 2 ;;
+    chartjs-kernel) chartjs_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|all" >&2; exit 2 ;;
 esac
