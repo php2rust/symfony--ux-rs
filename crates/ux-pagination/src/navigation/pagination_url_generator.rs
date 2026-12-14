@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 use php_value::url::http_build_query;
 use php_value::{Key, PhpArray, Value};
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_routing::exception::Class as RoutingClass;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
@@ -350,9 +351,7 @@ impl PaginationUrlGenerator {
     /// exceptions.
     pub fn get_cursor_url(&self, cursor_value: &str) -> Result<String> {
         if cursor_value.is_empty() {
-            return Err(Error::invalid_argument(
-                "Cursor value must not be empty.",
-            ));
+            return Err(Error::invalid_argument("Cursor value must not be empty."));
         }
         self.generate_url(self.build_cursor_params(cursor_value), false)
     }
@@ -439,7 +438,7 @@ impl PaginationUrlGenerator {
         let mut path = match (&self.base_path, &request) {
             (Some(base_path), _) => base_path.clone(),
             (None, Some(request)) => request
-                .with_mut(|request| request.get_path_info())
+                .with_mut(Request::get_path_info)
                 .map_err(|e| Error::Thrown {
                     class: e.class().name().to_owned(),
                     message: e.message().to_string_lossy().into_owned(),
@@ -456,7 +455,7 @@ impl PaginationUrlGenerator {
                 ));
             };
             let host = request
-                .with_mut(|request| request.get_scheme_and_http_host())
+                .with_mut(Request::get_scheme_and_http_host)
                 .map_err(|e| Error::Thrown {
                     class: e.class().name().to_owned(),
                     message: e.message().to_string_lossy().into_owned(),

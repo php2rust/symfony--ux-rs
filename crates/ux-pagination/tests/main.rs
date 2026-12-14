@@ -9,10 +9,22 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod cursor_codec_test;
+mod cursor_pagination_test;
+mod cursor_value_object_test;
 mod navigation_test;
 mod page_link_test;
+mod pagination_info_formatter_test;
+mod pagination_test;
 mod pagination_url_generator_test;
 mod support;
+
+/// tests/Adapter.
+mod adapter {
+    mod array_pagination_adapter_test;
+    mod callable_pagination_adapter_test;
+    mod cursor_values_trait_test;
+}
 
 /// tests/Exception.
 mod exception {

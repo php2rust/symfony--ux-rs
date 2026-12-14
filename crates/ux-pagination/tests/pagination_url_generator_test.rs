@@ -37,7 +37,10 @@ fn testParameterNamesCanBeConfiguredImmutably() {
     assert_eq!("p", configured.get_query_parameter_name());
     assert_eq!("after", configured.get_cursor_parameter_name());
     assert_eq!("/items?p=2", configured.get_url(2).unwrap());
-    assert_eq!("/items?after=opaque", configured.get_cursor_url("opaque").unwrap());
+    assert_eq!(
+        "/items?after=opaque",
+        configured.get_cursor_url("opaque").unwrap()
+    );
 }
 
 #[test]
@@ -132,12 +135,23 @@ fn testWithQueryParametersImmutability() {
     let with_query_parameters = recipe.with_query_parameters(&php_array!["sort" => "name"]);
 
     assert!(!recipe.get_url(2).unwrap().contains("sort="));
-    assert!(with_query_parameters.get_url(2).unwrap().contains("sort=name"));
+    assert!(
+        with_query_parameters
+            .get_url(2)
+            .unwrap()
+            .contains("sort=name")
+    );
 }
 
 #[test]
 fn testWithFragment() {
-    assert!(items().with_fragment("results").get_url(2).unwrap().contains("#results"));
+    assert!(
+        items()
+            .with_fragment("results")
+            .get_url(2)
+            .unwrap()
+            .contains("#results")
+    );
 }
 
 #[test]
@@ -153,7 +167,13 @@ fn testWithFragmentImmutability() {
 fn testWithPath() {
     let recipe = PaginationUrlGenerator::with_base_path("/old-path");
 
-    assert!(recipe.with_path("/new-path").get_url(2).unwrap().contains("/new-path"));
+    assert!(
+        recipe
+            .with_path("/new-path")
+            .get_url(2)
+            .unwrap()
+            .contains("/new-path")
+    );
 }
 
 #[test]
@@ -205,7 +225,9 @@ fn testPreservesQueryStringByDefault() {
 fn testOffsetUrlDropsAnExistingCursorParameter() {
     let url = generator(UrlGeneratorArgs {
         base_path: Some("/items".to_owned()),
-        request_stack: Some(stack(request(php_array!["cursor" => "old", "q" => "phone"]))),
+        request_stack: Some(stack(request(
+            php_array!["cursor" => "old", "q" => "phone"],
+        ))),
         ..UrlGeneratorArgs::default()
     })
     .get_url(2)
@@ -280,7 +302,10 @@ fn testCursorUrlRejectsAnEmptyCursor() {
 
 #[test]
 fn testCursorUrlWithFragment() {
-    let url = items().with_fragment("results").get_cursor_url("abc123").unwrap();
+    let url = items()
+        .with_fragment("results")
+        .get_cursor_url("abc123")
+        .unwrap();
 
     assert!(url.contains("cursor=abc123"));
     assert!(url.contains("#results"));
@@ -349,7 +374,10 @@ fn testChainedModifiers() {
 
 #[test]
 fn testUrlWithNoRequestStackReturnsEmptyPath() {
-    assert_eq!("?page=2", PaginationUrlGenerator::default().get_url(2).unwrap());
+    assert_eq!(
+        "?page=2",
+        PaginationUrlGenerator::default().get_url(2).unwrap()
+    );
 }
 
 #[test]
@@ -397,7 +425,11 @@ fn testExposesTheConfiguredRouteName() {
 
 #[test]
 fn testAutoDetectedRouteReceivesMergedParams() {
-    let request = with_route(request(PhpArray::new()), "app_items", php_array!["category" => "books"]);
+    let request = with_route(
+        request(PhpArray::new()),
+        "app_items",
+        php_array!["category" => "books"],
+    );
     let url_generator = MockUrlGenerator::expecting(
         "app_items",
         php_array!["category" => "books", "page" => 2],
@@ -431,7 +463,10 @@ fn testPreservedQueryParametersCannotOverrideRouteParameters() {
         ..UrlGeneratorArgs::default()
     });
 
-    assert_eq!("/articles/php?filter=recent&page=2", recipe.get_url(2).unwrap());
+    assert_eq!(
+        "/articles/php?filter=recent&page=2",
+        recipe.get_url(2).unwrap()
+    );
     url_generator.assert_called(1);
 }
 
@@ -461,7 +496,10 @@ fn testCursorUrlWithRoute() {
         ..UrlGeneratorArgs::default()
     });
 
-    assert_eq!("/items?cursor=abc123", recipe.get_cursor_url("abc123").unwrap());
+    assert_eq!(
+        "/items?cursor=abc123",
+        recipe.get_cursor_url("abc123").unwrap()
+    );
     url_generator.assert_called(1);
 }
 
@@ -478,7 +516,10 @@ fn testCursorUrlWithRouteAndFragment() {
         ..UrlGeneratorArgs::default()
     });
 
-    let url = recipe.with_fragment("results").get_cursor_url("abc123").unwrap();
+    let url = recipe
+        .with_fragment("results")
+        .get_cursor_url("abc123")
+        .unwrap();
 
     assert_eq!("/items?cursor=abc123#results", url);
     url_generator.assert_called(1);
@@ -500,14 +541,19 @@ fn testCursorUrlWithQueryString() {
 
 #[test]
 fn testWithQueryStringNoRequest() {
-    assert_eq!("/items?page=2", items().with_query_string().get_url(2).unwrap());
+    assert_eq!(
+        "/items?page=2",
+        items().with_query_string().get_url(2).unwrap()
+    );
 }
 
 #[test]
 fn testCursorUrlWithNoPath() {
     assert_eq!(
         "?cursor=abc123",
-        PaginationUrlGenerator::default().get_cursor_url("abc123").unwrap()
+        PaginationUrlGenerator::default()
+            .get_cursor_url("abc123")
+            .unwrap()
     );
 }
 
@@ -521,7 +567,10 @@ fn testUrlWithRouteAndFragment() {
         ..UrlGeneratorArgs::default()
     });
 
-    assert_eq!("/items?page=2#results", recipe.with_fragment("results").get_url(2).unwrap());
+    assert_eq!(
+        "/items?page=2#results",
+        recipe.with_fragment("results").get_url(2).unwrap()
+    );
     url_generator.assert_called(1);
 }
 
@@ -529,8 +578,13 @@ fn testUrlWithRouteAndFragment() {
 
 #[test]
 fn testAutoDetectedRouteWithPageInPath() {
-    let request = with_route(request(PhpArray::new()), "blog_list", php_array!["page" => 2]);
-    let url_generator = MockUrlGenerator::expecting("blog_list", php_array!["page" => 3], "/blog/3");
+    let request = with_route(
+        request(PhpArray::new()),
+        "blog_list",
+        php_array!["page" => 2],
+    );
+    let url_generator =
+        MockUrlGenerator::expecting("blog_list", php_array!["page" => 3], "/blog/3");
     let recipe = generator(UrlGeneratorArgs {
         request_stack: Some(stack(request)),
         url_generator: Some(url_generator.shared()),
@@ -543,7 +597,11 @@ fn testAutoDetectedRouteWithPageInPath() {
 
 #[test]
 fn testAutoDetectedRoutePageOneOmitsPageParam() {
-    let request = with_route(request(PhpArray::new()), "blog_list", php_array!["page" => 3]);
+    let request = with_route(
+        request(PhpArray::new()),
+        "blog_list",
+        php_array!["page" => 3],
+    );
     let url_generator = MockUrlGenerator::expecting("blog_list", PhpArray::new(), "/blog");
     let recipe = generator(UrlGeneratorArgs {
         request_stack: Some(stack(request)),
@@ -580,7 +638,11 @@ fn testAutoDetectedRoutePreservesOtherRouteParams() {
 
 #[test]
 fn testCursorUrlWithAutoDetectedRoute() {
-    let request = with_route(request(PhpArray::new()), "item_list", php_array!["category" => "books"]);
+    let request = with_route(
+        request(PhpArray::new()),
+        "item_list",
+        php_array!["category" => "books"],
+    );
     let url_generator = MockUrlGenerator::expecting(
         "item_list",
         php_array!["category" => "books", "cursor" => "abc123"],
@@ -592,7 +654,10 @@ fn testCursorUrlWithAutoDetectedRoute() {
         ..UrlGeneratorArgs::default()
     });
 
-    assert_eq!("/items/books?cursor=abc123", recipe.get_cursor_url("abc123").unwrap());
+    assert_eq!(
+        "/items/books?cursor=abc123",
+        recipe.get_cursor_url("abc123").unwrap()
+    );
     url_generator.assert_called(1);
 }
 
@@ -603,7 +668,10 @@ fn testAbsoluteUrlUsesRequestSchemeAndHost() {
         ..UrlGeneratorArgs::default()
     });
 
-    assert_eq!("https://example.com/items?page=3", recipe.get_absolute_url(3).unwrap());
+    assert_eq!(
+        "https://example.com/items?page=3",
+        recipe.get_absolute_url(3).unwrap()
+    );
 }
 
 #[test]
@@ -611,7 +679,11 @@ fn testAbsoluteUrlRequiresRequestOrRouterRoute() {
     let error = items().get_absolute_url(3).unwrap_err();
 
     assert!(error.is_instance_of("RuntimeException"));
-    assert!(error.message().contains("Cannot generate an absolute pagination URL"));
+    assert!(
+        error
+            .message()
+            .contains("Cannot generate an absolute pagination URL")
+    );
 }
 
 #[test]
@@ -641,7 +713,10 @@ fn testPageOneFallsBackToExplicitParamWhenRouteRequiresIt() {
 #[test]
 fn testMissingParamOtherThanPageStillThrows() {
     let url_generator = MockUrlGenerator::with_callback(|_, _, _| {
-        Err(RoutingError::missing_mandatory_parameters(b"blog", ["slug"]))
+        Err(RoutingError::missing_mandatory_parameters(
+            b"blog",
+            ["slug"],
+        ))
     });
     let recipe = generator(UrlGeneratorArgs {
         route: Some("blog".to_owned()),
@@ -653,4 +728,3 @@ fn testMissingParamOtherThanPageStillThrows() {
 
     assert!(error.is_instance_of(RoutingClass::MissingMandatoryParameters.name()));
 }
-

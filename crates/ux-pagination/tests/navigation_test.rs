@@ -86,7 +86,9 @@ fn testSlidingSize() {
     let links = to_array(&navigation_with(10, 20, NavigationMode::Sliding, 7));
 
     assert_eq!(
-        vec!["1", "...", "7", "8", "9", "10", "11", "12", "13", "...", "20"],
+        vec![
+            "1", "...", "7", "8", "9", "10", "11", "12", "13", "...", "20"
+        ],
         pages(&links)
     );
 }
@@ -102,11 +104,11 @@ fn testSlidingRejectsEmptySize() {
 fn testFixedMode() {
     let links = to_array(&navigation_with(3, 20, NavigationMode::Fixed, 5));
 
-    assert!(!links.is_empty());
+    assert_ne!(0, links.len());
     // All links should have URLs or be gaps
     for link in &links {
         if !link.is_gap {
-            assert!(!link.url.is_empty());
+            assert_ne!(0, link.url.len());
         }
     }
 }
@@ -160,7 +162,7 @@ fn testZeroTotalPagesYieldsNothing() {
     let nav = empty(Some(0));
 
     assert_eq!(0, nav.count().unwrap());
-    assert!(to_array(&nav).is_empty());
+    assert_eq!(0, to_array(&nav).len());
 }
 
 /// The count of a sliding navigation equals its number of links.
@@ -235,7 +237,7 @@ fn testFixedModeMiddleBlock() {
     // Page 12 of 30 with block size 5: current block is [11-15]
     let links = to_array(&navigation_with(12, 30, NavigationMode::Fixed, 5));
 
-    assert!(!links.is_empty());
+    assert_ne!(0, links.len());
     // First block [1-5] + gap + current block [11-15] + gap + last block [26-30]
     let pages = pages(&links);
     assert!(contains(&pages, "1"));
@@ -249,7 +251,7 @@ fn testFixedModeAdjacentBlocks() {
     // Page 6 of 20 with block size 5: current block is [6-10], adjacent to first block [1-5]
     let links = to_array(&navigation_with(6, 20, NavigationMode::Fixed, 5));
 
-    assert!(!links.is_empty());
+    assert_ne!(0, links.len());
     let pages = pages(&links);
     assert!(contains(&pages, "1"));
     assert!(contains(&pages, "6"));
@@ -260,7 +262,7 @@ fn testFixedModeLastBlock() {
     // Page 19 of 20 with block size 5: current block is [16-20] which IS the last block
     let links = to_array(&navigation_with(19, 20, NavigationMode::Fixed, 5));
 
-    assert!(!links.is_empty());
+    assert_ne!(0, links.len());
     assert_eq!(20, links.last().unwrap().page);
 }
 

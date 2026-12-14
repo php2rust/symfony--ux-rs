@@ -164,12 +164,12 @@ impl Navigation {
         let after = size - 1 - before;
 
         let mut range_start = 1.max(self.current_page - before);
-        let mut range_end = last_page.min(self.current_page + after);
-
         // Expand range if near edges
-        if range_start == 1 {
-            range_end = last_page.min(size);
-        }
+        let range_end = if range_start == 1 {
+            last_page.min(size)
+        } else {
+            last_page.min(self.current_page + after)
+        };
         if range_end == last_page {
             range_start = 1.max(last_page - size + 1);
         }

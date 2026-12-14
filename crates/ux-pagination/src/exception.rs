@@ -7,7 +7,7 @@
 //! Upstream: symfony/ux-pagination src/Exception/ExceptionInterface.php src/Exception/InvalidArgumentException.php src/Exception/InvalidCursorException.php src/Exception/NavigationTooLargeException.php src/Exception/OffsetLimitExceededException.php src/Exception/OutOfRangePageException.php src/Exception/RuntimeException.php src/Exception/UnsupportedDoctrineQueryException.php
 
 use std::error::Error as StdError;
-use std::fmt;
+use std::{fmt, result};
 
 use php_value::Thrown;
 use symfony_routing::exception::Error as RoutingError;
@@ -295,4 +295,4 @@ impl From<Error> for Thrown {
 }
 
 /// What the package's functions return.
-pub type Result<T, E = Error> = std::result::Result<T, E>;
+pub type Result<T, E = Error> = result::Result<T, E>;

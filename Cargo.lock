@@ -4328,10 +4328,13 @@ dependencies = [
 name = "symfony-ux-pagination"
 version = "0.1.0"
 dependencies = [
+ "hmac",
  "php2rust-value",
  "rstest",
+ "sha2 0.11.3",
  "symfony-http-foundation",
  "symfony-routing",
+ "symfony-translation-contracts",
 ]
 
 [[package]]

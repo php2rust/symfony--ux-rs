@@ -13,7 +13,13 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# hash_hmac('sha256', ...) of the cursor codec.
+hmac = { workspace = true }
 php-value = { workspace = true }
+# hash('sha256', ...) of cursor orders and contexts.
+sha2 = { workspace = true }
+# The default info formatter (TranslatorTrait) and custom translators.
+symfony-translation-contracts = { workspace = true }
 # The current request of the page URLs.
 symfony-http-foundation = { workspace = true }
 # The page URLs of a route (UrlGeneratorInterface).

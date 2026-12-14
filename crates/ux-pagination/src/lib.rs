@@ -4,8 +4,21 @@
 //!
 //! Upstream: none
 
+pub mod adapter;
+pub mod cursor;
+pub mod cursor_pagination;
 pub mod exception;
 pub mod navigation;
+pub mod pagination;
+pub mod pagination_info_formatter;
+pub mod pagination_interface;
 pub mod php;
+mod sync;
 
+pub use cursor_pagination::{CursorPagination, CursorPaginationArgs};
 pub use exception::{Error, Result};
+pub use pagination::{Pagination, PaginationArgs, Total};
+pub use pagination_info_formatter::PaginationInfoFormatter;
+pub use pagination_interface::{
+    CursorPaginationInterface, NumberedPaginationInterface, PaginationInterface,
+};

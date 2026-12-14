@@ -6,6 +6,10 @@
 
 /// `final class PageLink`: a page link, or a gap between page links.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's public $isCurrent and $isGap properties"
+)]
 pub struct PageLink {
     /// `$page` (0 for a gap).
     pub page: i64,
@@ -23,6 +27,10 @@ impl PageLink {
 
     /// `new PageLink($page, $url, $isCurrent, $isGap)`.
     #[must_use]
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "upstream's constructor parameters"
+    )]
     pub fn new(page: i64, url: impl Into<String>, is_current: bool, is_gap: bool) -> Self {
         Self {
             page,
