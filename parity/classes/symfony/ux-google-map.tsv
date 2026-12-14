@@ -1,0 +1,11 @@
+# symfony/ux-google-map at 4e83488fa5ce8b4449977fe7c6416894bc004bd1: upstream file	classes	code lines	status	rust files
+src/GoogleOptions.php	GoogleOptions	137	pending	
+src/Option/ControlPosition.php	ControlPosition	16	pending	
+src/Option/FullscreenControlOptions.php	FullscreenControlOptions	20	pending	
+src/Option/GestureHandling.php	GestureHandling	8	pending	
+src/Option/MapTypeControlOptions.php	MapTypeControlOptions	26	pending	
+src/Option/MapTypeControlStyle.php	MapTypeControlStyle	7	pending	
+src/Option/StreetViewControlOptions.php	StreetViewControlOptions	20	pending	
+src/Option/ZoomControlOptions.php	ZoomControlOptions	20	pending	
+src/Renderer/GoogleRenderer.php	GoogleRenderer	73	pending	
+src/Renderer/GoogleRendererFactory.php	GoogleRendererFactory	44	pending	

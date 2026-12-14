@@ -1,0 +1,14 @@
+# symfony/ux-google-map at 4e83488fa5ce8b4449977fe7c6416894bc004bd1: upstream test	method	status	rust test
+tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfiguration	pending	
+tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfigurationAndWithoutControls	pending	
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testCreate	pending	
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testSupports	pending	
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testUnsupportedSchemeException	pending	
+tests/GoogleRendererTest.php	GoogleRendererTest::testRenderMap	pending	
+tests/Option/ControlPositionTest.php	ControlPositionTest::testEnumValues	pending	
+tests/Option/FullscreenControlOptionsTest.php	FullscreenControlOptionsTest::testToArray	pending	
+tests/Option/GestureHandlingTest.php	GestureHandlingTest::testEnumValues	pending	
+tests/Option/MapTypeControlOptionsTest.php	MapTypeControlOptionsTest::testToArray	pending	
+tests/Option/MapTypeControlStyleTest.php	MapTypeControlStyleTest::testEnumValues	pending	
+tests/Option/StreetViewControlOptionsTest.php	StreetViewControlOptionsTest::testToArray	pending	
+tests/Option/ZoomControlOptionsTest.php	ZoomControlOptionsTest::testToArray	pending	

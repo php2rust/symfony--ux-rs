@@ -1,0 +1,61 @@
+# symfony/ux-map at f9808350b0b45f367310de450b798e0ba15694e4: upstream file	classes	code lines	status	rust files
+config/services.php	-	38	pending	
+config/twig_component.php	-	8	pending	
+src/Circle.php	Circle	40	ported	crates/ux-map/src/circle.rs
+src/Circles.php	Circles	12	ported	crates/ux-map/src/elements.rs
+src/Cluster/Cluster.php	Cluster	36	ported	crates/ux-map/src/cluster/cluster.rs
+src/Cluster/ClusteringAlgorithmInterface.php	ClusteringAlgorithmInterface	6	ported	crates/ux-map/src/cluster/clustering_algorithm_interface.rs
+src/Cluster/GridClusteringAlgorithm.php	GridClusteringAlgorithm	25	ported	crates/ux-map/src/cluster/grid_clustering_algorithm.rs
+src/Cluster/MortonClusteringAlgorithm.php	MortonClusteringAlgorithm	33	ported	crates/ux-map/src/cluster/morton_clustering_algorithm.rs
+src/Distance/DistanceCalculator.php	DistanceCalculator	15	ported	crates/ux-map/src/distance/distance_calculator.rs
+src/Distance/DistanceCalculatorInterface.php	DistanceCalculatorInterface	6	ported	crates/ux-map/src/distance/distance_calculator_interface.rs
+src/Distance/DistanceUnit.php	DistanceUnit	25	ported	crates/ux-map/src/distance/distance_unit.rs
+src/Distance/HaversineDistanceCalculator.php	HaversineDistanceCalculator	16	ported	crates/ux-map/src/distance/haversine_distance_calculator.rs
+src/Distance/SphericalCosineDistanceCalculator.php	SphericalCosineDistanceCalculator	17	ported	crates/ux-map/src/distance/spherical_cosine_distance_calculator.rs
+src/Distance/VincentyDistanceCalculator.php	VincentyDistanceCalculator	52	ported	crates/ux-map/src/distance/vincenty_distance_calculator.rs
+src/Element.php	Element	4	ported	crates/ux-map/src/element.rs
+src/Elements.php	Elements	52	ported	crates/ux-map/src/elements.rs
+src/Exception/Exception.php	Exception	4	ported	crates/ux-map/src/error.rs
+src/Exception/IncompleteDsnException.php	IncompleteDsnException	4	ported	crates/ux-map/src/error.rs
+src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/ux-map/src/error.rs
+src/Exception/LogicException.php	LogicException	4	ported	crates/ux-map/src/error.rs
+src/Exception/RuntimeException.php	RuntimeException	4	ported	crates/ux-map/src/error.rs
+src/Exception/UnableToDenormalizeOptionsException.php	UnableToDenormalizeOptionsException	16	ported	crates/ux-map/src/map_options_normalizer.rs
+src/Exception/UnableToNormalizeOptionsException.php	UnableToNormalizeOptionsException	13	ported	crates/ux-map/src/map_options_normalizer.rs
+src/Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	20	ported	crates/ux-map/src/exception/unsupported_scheme_exception.rs
+src/Icon/Icon.php	Icon	50	ported	crates/ux-map/src/icon/icon.rs
+src/Icon/IconType.php	IconType	7	ported	crates/ux-map/src/icon/icon.rs
+src/Icon/SvgIcon.php	SvgIcon	30	ported	crates/ux-map/src/icon/icon.rs
+src/Icon/UrlIcon.php	UrlIcon	26	ported	crates/ux-map/src/icon/icon.rs
+src/Icon/UxIcon.php	UxIcon	26	ported	crates/ux-map/src/icon/icon.rs
+src/Icon/UxIconRenderer.php	UxIconRenderer	20	ported	crates/ux-map/src/icon/ux_icon_renderer.rs
+src/InfoWindow.php	InfoWindow	31	ported	crates/ux-map/src/info_window.rs
+src/Live/ComponentWithMapTrait.php	ComponentWithMapTrait	33	pending	
+src/Map.php	Map	239	ported	crates/ux-map/src/map.rs
+src/MapOptionsInterface.php	MapOptionsInterface	6	ported	crates/ux-map/src/map_options_interface.rs
+src/MapOptionsNormalizer.php	MapOptionsNormalizer	33	ported	crates/ux-map/src/map_options_normalizer.rs
+src/Marker.php	Marker	40	ported	crates/ux-map/src/marker.rs
+src/Markers.php	Markers	12	ported	crates/ux-map/src/elements.rs
+src/Point.php	Point	38	ported	crates/ux-map/src/point.rs
+src/Polygon.php	Polygon	36	ported	crates/ux-map/src/polygon.rs
+src/Polygons.php	Polygons	12	ported	crates/ux-map/src/elements.rs
+src/Polyline.php	Polyline	32	ported	crates/ux-map/src/polyline.rs
+src/Polylines.php	Polylines	12	ported	crates/ux-map/src/elements.rs
+src/Rectangle.php	Rectangle	38	ported	crates/ux-map/src/rectangle.rs
+src/Rectangles.php	Rectangles	12	ported	crates/ux-map/src/elements.rs
+src/Renderer/AbstractRenderer.php	AbstractRenderer	80	ported	crates/ux-map/src/renderer/abstract_renderer.rs
+src/Renderer/AbstractRendererFactory.php	AbstractRendererFactory	21	ported	crates/ux-map/src/renderer/abstract_renderer_factory.rs
+src/Renderer/Dsn.php	Dsn	53	ported	crates/ux-map/src/renderer/dsn.rs
+src/Renderer/NullRenderer.php	NullRenderer	22	ported	crates/ux-map/src/renderer/null_renderer.rs
+src/Renderer/NullRendererFactory.php	NullRendererFactory	20	ported	crates/ux-map/src/renderer/null_renderer_factory.rs
+src/Renderer/Renderer.php	Renderer	30	ported	crates/ux-map/src/renderer/renderer.rs
+src/Renderer/RendererFactoryInterface.php	RendererFactoryInterface	6	ported	crates/ux-map/src/renderer/renderer_factory_interface.rs
+src/Renderer/RendererInterface.php	RendererInterface	6	ported	crates/ux-map/src/renderer/renderer_interface.rs
+src/Renderer/Renderers.php	Renderers	33	ported	crates/ux-map/src/renderer/renderers.rs
+src/Test/RendererFactoryTestCase.php	RendererFactoryTestCase	44	ported	crates/ux-map/src/test/renderer_factory_test_case.rs
+src/Test/RendererTestCase.php	RendererTestCase	60	ported	crates/ux-map/src/test/renderer_test_case.rs
+src/Twig/MapExtension.php	MapExtension	12	pending	
+src/Twig/MapRuntime.php	MapRuntime	80	pending	
+src/Twig/UXMapComponent.php	UXMapComponent	20	pending	
+src/UXMapBundle.php	UXMapBundle	101	pending	
+src/Utils/CoordinateUtils.php	CoordinateUtils	20	ported	crates/ux-map/src/utils/coordinate_utils.rs

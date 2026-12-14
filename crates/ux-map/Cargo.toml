@@ -1,0 +1,30 @@
+[package]
+name = "symfony-ux-map"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-map"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The Stimulus attributes of the rendered <div> (AbstractRenderer).
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# UxIconRenderer renders through ux-icons' IconRendererInterface.
+symfony-ux-icons = { path = "../ux-icons" }
+# The escaper of the Stimulus attributes and (string) conversions.
+twig = { workspace = true }
+# hash('xxh3', ...) of the elements' @id.
+twox-hash = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+# symfony/ux-leaflet-map at d329178c9663a9a51c23870a3c51ba6480fa72ba: upstream test	method	status	rust test
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMaximumConfiguration	pending	
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMinimalConfiguration	pending	
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithTileLayerFalse	pending	
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithoutControls	pending	
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testCreate	pending	
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testSupports	pending	
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testUnsupportedSchemeException	pending	
+tests/LeafletRendererTest.php	LeafletRendererTest::testRenderMap	pending	
+tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArray	pending	
+tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArrayWithDifferentConfiguration	pending	
+tests/Option/TileLayerTest.php	TileLayerTest::testToArray	pending	
+tests/Option/ZoomControlOptionsTest.php	ZoomControlOptionsTest::testToArray	pending	
