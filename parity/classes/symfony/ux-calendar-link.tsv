@@ -1,0 +1,20 @@
+# symfony/ux-calendar-link at e3ec0201d0fe3e6af4bdb86f51c0ea517babdaa9: upstream file	classes	code lines	status	rust files
+config/services.php	-	33	ported	crates/ux-calendar-link/src/config/services.rs
+src/CalendarEvent.php	CalendarEvent	29	ported	crates/ux-calendar-link/src/calendar_event.rs
+src/CalendarLink.php	CalendarLink	14	ported	crates/ux-calendar-link/src/calendar_link.rs
+src/CalendarRecurrence.php	CalendarRecurrence	54	ported	crates/ux-calendar-link/src/calendar_recurrence.rs
+src/CalendarReminder.php	CalendarReminder	23	ported	crates/ux-calendar-link/src/calendar_reminder.rs
+src/Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/ux-calendar-link/src/exception.rs
+src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/ux-calendar-link/src/exception.rs
+src/Exception/UnknownProviderException.php	UnknownProviderException	12	ported	crates/ux-calendar-link/src/exception.rs
+src/Ics/IcsBuilder.php	IcsBuilder	220	ported	crates/ux-calendar-link/src/ics/ics_builder.rs
+src/Provider/AbstractOutlookCalendarLinkProvider.php	AbstractOutlookCalendarLinkProvider	35	ported	crates/ux-calendar-link/src/provider/abstract_outlook_calendar_link_provider.rs
+src/Provider/CalendarLinkProviderInterface.php	CalendarLinkProviderInterface	9	ported	crates/ux-calendar-link/src/provider/calendar_link_provider_interface.rs
+src/Provider/GoogleCalendarLinkProvider.php	GoogleCalendarLinkProvider	45	ported	crates/ux-calendar-link/src/provider/google_calendar_link_provider.rs
+src/Provider/IcsCalendarLinkProvider.php	IcsCalendarLinkProvider	28	ported	crates/ux-calendar-link/src/provider/ics_calendar_link_provider.rs
+src/Provider/Office365CalendarLinkProvider.php	Office365CalendarLinkProvider	16	ported	crates/ux-calendar-link/src/provider/office365_calendar_link_provider.rs
+src/Provider/OutlookCalendarLinkProvider.php	OutlookCalendarLinkProvider	16	ported	crates/ux-calendar-link/src/provider/outlook_calendar_link_provider.rs
+src/Registry/CalendarLinkProviderRegistry.php	CalendarLinkProviderRegistry	42	ported	crates/ux-calendar-link/src/registry/calendar_link_provider_registry.rs
+src/Twig/UXCalendarLinkExtension.php	UXCalendarLinkExtension	13	ported	crates/ux-calendar-link/src/twig/callables.rs crates/ux-calendar-link/src/twig/ux_calendar_link_extension.rs
+src/Twig/UXCalendarLinkRuntime.php	UXCalendarLinkRuntime	20	ported	crates/ux-calendar-link/src/twig/ux_calendar_link_runtime.rs
+src/UXCalendarLinkBundle.php	UXCalendarLinkBundle	16	ported	crates/ux-calendar-link/src/ux_calendar_link_bundle.rs

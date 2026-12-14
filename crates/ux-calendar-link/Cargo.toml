@@ -1,0 +1,45 @@
+[package]
+name = "symfony-ux-calendar-link"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-calendar-link"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-date = { workspace = true }
+php-value = { workspace = true }
+symfony-clock = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-finder = { workspace = true }
+# The `clock` service's object (ClockObject).
+symfony-framework-bundle = { workspace = true }
+symfony-http-kernel = { workspace = true }
+# The run-time services' constructors (ExtensionObject, RuntimeObject).
+symfony-twig-bridge = { workspace = true }
+symfony-uid = { workspace = true }
+twig = { workspace = true }
+
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+
+[lints]
+workspace = true

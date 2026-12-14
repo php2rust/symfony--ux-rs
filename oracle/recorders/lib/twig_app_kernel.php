@@ -5,7 +5,8 @@
 // package, `ux-` left out), $namespace (its PHP namespace), $tmp (the
 // directory under sys_get_temp_dir() where the kernel makes its cache
 // and log directories) and, for more than one kernel, $kernels (their
-// short class names), then includes this file.
+// short class names) and, for kernels outside tests/Kernel,
+// $kernelNamespace, then includes this file.
 // The kernel is built as upstream's tests build it: in the test
 // environment with debug, on the install `composer install` gives in the
 // package (oracle/<name>-kernel/composer.json, installed in
@@ -48,7 +49,11 @@ spl_autoload_register(static function (string $class) use ($project, $namespace)
 });
 
 $root = static fn (string $s): string => preg_replace(
-    '~'.preg_quote(sys_get_temp_dir(), '~').'/'.$tmp.'/(cache|logs)_[0-9a-f]+\.[0-9]+~',
+    [
+        '~'.preg_quote(sys_get_temp_dir(), '~').'/'.$tmp.'/(cache|logs)_[0-9a-f]+\.[0-9]+~',
+        // A kernel whose directories are sys_get_temp_dir().'/'.$tmp.'/'.spl_object_hash($this).'/cache' (and '/log').
+        '~'.preg_quote(sys_get_temp_dir(), '~').'/'.$tmp.'/[0-9a-f]{32}/(cache|log)~',
+    ],
     'ROOT/$1',
     str_replace([$project, "/work/upstream/$name-kernel-vendor/vendor"], ['ROOT/project', 'ROOT/vendor'], $s),
 );
@@ -68,7 +73,7 @@ sort($dev);
 
 $containers = [];
 foreach ($kernels ?? ['TwigAppKernel'] as $kernelName) {
-    $kernelClass = $namespace.'\\Tests\\Kernel\\'.$kernelName;
+    $kernelClass = ($kernelNamespace ?? $namespace.'\\Tests\\Kernel').'\\'.$kernelName;
     $kernel = new $kernelClass('test', true);
     $compile = \Closure::bind(static function ($kernel): ContainerBuilder {
         $kernel->initializeBundles();
