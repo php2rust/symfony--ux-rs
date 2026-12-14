@@ -20,3 +20,4 @@ symfony/ux-inspector	v3.6.0	50b3f3d337ef338bec012d68a1bca98f9703ee73	https://git
 symfony/ux-map	v3.6.0	f9808350b0b45f367310de450b798e0ba15694e4	https://github.com/symfony/ux-map.git
 symfony/ux-google-map	v3.6.0	4e83488fa5ce8b4449977fe7c6416894bc004bd1	https://github.com/symfony/ux-google-map.git
 symfony/ux-leaflet-map	v3.6.0	d329178c9663a9a51c23870a3c51ba6480fa72ba	https://github.com/symfony/ux-leaflet-map.git
+symfony/ux-pagination	v3.6.0	f394daa41995ad55aef6ffd30fc4bee8053b5ff5	https://github.com/symfony/ux-pagination.git

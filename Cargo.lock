@@ -4325,6 +4325,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-pagination"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-http-foundation",
+ "symfony-routing",
+]
+
+[[package]]
 name = "symfony-ux-react"
 version = "0.1.0"
 dependencies = [

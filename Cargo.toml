@@ -9,6 +9,7 @@ members = [
     "crates/ux-inspector",
     "crates/ux-leaflet-map",
     "crates/ux-map",
+    "crates/ux-pagination",
     "crates/ux-live-component",
     "crates/ux-react",
     "crates/ux-router",
