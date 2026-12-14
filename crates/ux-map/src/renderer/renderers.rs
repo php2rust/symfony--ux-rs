@@ -64,6 +64,18 @@ impl Renderers {
         })
     }
 
+    /// `$this->default`: the first renderer.
+    #[must_use]
+    pub fn default_renderer(&self) -> &Arc<dyn RendererInterface> {
+        &self.default
+    }
+
+    /// `$this->renderers`, by name.
+    #[must_use]
+    pub fn renderers(&self) -> &[(PhpString, Arc<dyn RendererInterface>)] {
+        &self.renderers
+    }
+
     fn names(&self) -> Vec<String> {
         self.renderers
             .iter()

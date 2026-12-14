@@ -14,17 +14,46 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+# The bundle's configuration tree.
+symfony-config = { workspace = true }
+# The bundle's services and their constructors.
+symfony-dependency-injection = { workspace = true }
+# The embedded vendor:// files (the bundle and its config files).
+symfony-finder = { workspace = true }
+# AbstractBundle.
+symfony-http-kernel = { workspace = true }
+# The Twig extension and runtime services.
+symfony-twig-bridge = { workspace = true }
 # The Stimulus attributes of the rendered <div> (AbstractRenderer).
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # UxIconRenderer renders through ux-icons' IconRendererInterface.
 symfony-ux-icons = { path = "../ux-icons" }
 # The escaper of the Stimulus attributes and (string) conversions.
 twig = { workspace = true }
+# HtmlExtension::htmlAttrValue() of MapRuntime.
+twig-html-extra = { workspace = true }
 # hash('xxh3', ...) of the elements' @id.
 twox-hash = { workspace = true }
 
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
+
 [dev-dependencies]
 rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bundle = { workspace = true }
+symfony-ux-twig-component = { path = "../ux-twig-component" }
 
 [lints]
 workspace = true

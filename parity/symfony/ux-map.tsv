@@ -78,18 +78,18 @@ tests/Renderer/RenderersTest.php	RenderersTest::testConstructWithoutRenderers	po
 tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithCustomRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithCustomRenderer
 tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithDefaultRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithDefaultRenderer
 tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithUnknownRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithUnknownRenderer
-tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponent	pending	
-tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponentWithAMapInstanceAndTypedAttributes	pending	
-tests/Twig/MapExtensionTest.php	MapExtensionTest::testExtensionIsRegistered	pending	
-tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionResolvesAttributeValues	pending	
-tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionWithArray	pending	
-tests/Twig/MapExtensionTest.php	MapExtensionTest::testRuntimeIsRegistered	pending	
-tests/TwigTest.php	TwigTest::testRenderMap	pending	
-tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testDoesNotPrependWithoutAssetMapper	pending	
-tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithAssetMapperBundle	pending	
-tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	pending	
-tests/UXMapBundleTest.php	UXMapBundleTest::testBootKernel	pending	
-tests/UXMapBundleTest.php	UXMapBundleTest::testNullRendererAsDefault	pending	
+tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponent	ported	crates/ux-map/tests/twig/map_component_test.rs::testRenderMapComponent
+tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponentWithAMapInstanceAndTypedAttributes	ported	crates/ux-map/tests/twig/map_component_test.rs::testRenderMapComponentWithAMapInstanceAndTypedAttributes
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testExtensionIsRegistered	ported	crates/ux-map/tests/twig/map_extension_test.rs::testExtensionIsRegistered
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionResolvesAttributeValues	ported	crates/ux-map/tests/twig/map_extension_test.rs::testMapFunctionResolvesAttributeValues
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionWithArray	ported	crates/ux-map/tests/twig/map_extension_test.rs::testMapFunctionWithArray
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testRuntimeIsRegistered	ported	crates/ux-map/tests/twig/map_extension_test.rs::testRuntimeIsRegistered
+tests/TwigTest.php	TwigTest::testRenderMap	ported	crates/ux-map/tests/twig_test.rs::testRenderMap
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testDoesNotPrependWithoutAssetMapper	ported	crates/ux-map/tests/ux_map_bundle_asset_mapper_test.rs::testDoesNotPrependWithoutAssetMapper
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithAssetMapperBundle	ported	crates/ux-map/tests/ux_map_bundle_asset_mapper_test.rs::testPrependsPathsWithAssetMapperBundle
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	ported	crates/ux-map/tests/ux_map_bundle_asset_mapper_test.rs::testPrependsPathsWithLegacyFrameworkBundle
+tests/UXMapBundleTest.php	UXMapBundleTest::testBootKernel	ported	crates/ux-map/tests/ux_map_bundle_test.rs::testBootKernel
+tests/UXMapBundleTest.php	UXMapBundleTest::testNullRendererAsDefault	ported	crates/ux-map/tests/ux_map_bundle_test.rs::testNullRendererAsDefault
 tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalConvertsCorrectly	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalConvertsCorrectly
 tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalHandlesNegativeValues	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalHandlesNegativeValues
 tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalHandlesZeroValues	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalHandlesZeroValues

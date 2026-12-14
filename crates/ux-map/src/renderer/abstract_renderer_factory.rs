@@ -19,6 +19,9 @@ use super::dsn::Dsn;
 use crate::error::{Error, INCOMPLETE_DSN_EXCEPTION};
 use crate::icon::ux_icon_renderer::UxIconRenderer;
 
+/// `AbstractRendererFactory::class`.
+pub const CLASS: &str = "Symfony\\UX\\Map\\Renderer\\AbstractRendererFactory";
+
 /// `abstract class AbstractRendererFactory`: the protected properties;
 /// a bridge's factory holds one and gives its supported schemes.
 #[derive(Debug, Clone)]

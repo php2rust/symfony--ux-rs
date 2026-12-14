@@ -289,6 +289,8 @@ crates/ux-map/src/cluster/cluster.rs	symfony/ux-map	src/Cluster/Cluster.php	f980
 crates/ux-map/src/cluster/clustering_algorithm_interface.rs	symfony/ux-map	src/Cluster/ClusteringAlgorithmInterface.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/cluster/grid_clustering_algorithm.rs	symfony/ux-map	src/Cluster/GridClusteringAlgorithm.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/cluster/morton_clustering_algorithm.rs	symfony/ux-map	src/Cluster/MortonClusteringAlgorithm.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/config/services.rs	symfony/ux-map	config/services.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/config/twig_component.rs	symfony/ux-map	config/twig_component.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/distance/distance_calculator.rs	symfony/ux-map	src/Distance/DistanceCalculator.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/distance/distance_calculator_interface.rs	symfony/ux-map	src/Distance/DistanceCalculatorInterface.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/distance/distance_unit.rs	symfony/ux-map	src/Distance/DistanceUnit.php	f9808350b0b45f367310de450b798e0ba15694e4
@@ -336,7 +338,12 @@ crates/ux-map/src/renderer/renderer_interface.rs	symfony/ux-map	src/Renderer/Ren
 crates/ux-map/src/renderer/renderers.rs	symfony/ux-map	src/Renderer/Renderers.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/test/renderer_factory_test_case.rs	symfony/ux-map	src/Test/RendererFactoryTestCase.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/test/renderer_test_case.rs	symfony/ux-map	src/Test/RendererTestCase.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/twig/callables.rs	symfony/ux-map	src/Twig/MapExtension.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/twig/map_extension.rs	symfony/ux-map	src/Twig/MapExtension.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/twig/map_runtime.rs	symfony/ux-map	src/Twig/MapRuntime.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/twig/ux_map_component.rs	symfony/ux-map	src/Twig/UXMapComponent.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/src/utils/coordinate_utils.rs	symfony/ux-map	src/Utils/CoordinateUtils.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/src/ux_map_bundle.rs	symfony/ux-map	src/UXMapBundle.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/circle_test.rs	symfony/ux-map	tests/CircleTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/cluster_test.rs	symfony/ux-map	tests/Cluster/ClusterTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/clustering_performance_test.rs	symfony/ux-map	tests/Cluster/ClusteringPerformanceTest.php	f9808350b0b45f367310de450b798e0ba15694e4
@@ -348,6 +355,7 @@ crates/ux-map/tests/dummy_options.rs	symfony/ux-map	tests/DummyOptions.php	f9808
 crates/ux-map/tests/grid_clustering_algorithm_test.rs	symfony/ux-map	tests/Cluster/GridClusteringAlgorithmTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/icon_test.rs	symfony/ux-map	tests/IconTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/info_window_test.rs	symfony/ux-map	tests/InfoWindowTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/kernel_recorded.rs	symfony/ux-map	tests/Kernel/TwigAppKernel.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/map_factory_test.rs	symfony/ux-map	tests/MapFactoryTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/map_options_normalizer_test.rs	symfony/ux-map	tests/MapOptionsNormalizerTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/map_test.rs	symfony/ux-map	tests/MapTest.php	f9808350b0b45f367310de450b798e0ba15694e4
@@ -360,6 +368,15 @@ crates/ux-map/tests/polygon_test.rs	symfony/ux-map	tests/PolygonTest.php	f980835
 crates/ux-map/tests/rectangle_test.rs	symfony/ux-map	tests/RectangleTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/renderer_test.rs	symfony/ux-map	tests/Renderer/RendererTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-map/tests/renderers_test.rs	symfony/ux-map	tests/Renderer/RenderersTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/test_kernel.rs	symfony/ux-map	tests/Kernel/AppKernelTrait.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/test_kernel.rs	symfony/ux-map	tests/Kernel/FrameworkAppKernel.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/test_kernel.rs	symfony/ux-map	tests/Kernel/TwigAppKernel.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/test_kernel.rs	symfony/ux-map	tests/Kernel/TwigComponentKernel.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/twig/map_component_test.rs	symfony/ux-map	tests/Twig/MapComponentTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/twig/map_extension_test.rs	symfony/ux-map	tests/Twig/MapExtensionTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/twig_test.rs	symfony/ux-map	tests/TwigTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/ux_map_bundle_asset_mapper_test.rs	symfony/ux-map	tests/UXMapBundleAssetMapperTest.php	f9808350b0b45f367310de450b798e0ba15694e4
+crates/ux-map/tests/ux_map_bundle_test.rs	symfony/ux-map	tests/UXMapBundleTest.php	f9808350b0b45f367310de450b798e0ba15694e4
 crates/ux-react/src/asset_mapper/react_controller_loader_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactControllerLoaderAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
 crates/ux-react/src/asset_mapper/react_replace_process_env_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactReplaceProcessEnvAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
 crates/ux-react/src/dependency_injection/react_extension.rs	symfony/ux-react	src/DependencyInjection/ReactExtension.php	474e03355cdc53a09c947ccbef858c688f1bbed3

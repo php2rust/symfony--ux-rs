@@ -21,6 +21,7 @@ mod dummy_options;
 mod grid_clustering_algorithm_test;
 mod icon_test;
 mod info_window_test;
+mod kernel_recorded;
 mod map_factory_test;
 mod map_options_normalizer_test;
 mod map_test;
@@ -31,6 +32,29 @@ mod null_renderer_test;
 mod point_test;
 mod polygon_test;
 mod rectangle_test;
+mod renderer_double;
 mod renderer_test;
 mod renderers_test;
 mod support;
+mod test_kernel;
+mod twig_test;
+mod ux_map_bundle_asset_mapper_test;
+mod ux_map_bundle_test;
+
+/// The tests' templates (twig/map_*_test.rs).
+mod twig {
+    mod map_component_test;
+    mod map_extension_test;
+}
+
+/// The strings the tests give `createTemplate()`, compiled by the build
+/// script.
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    clippy::absolute_paths,
+    reason = "build.rs output (compiled Twig templates)"
+)]
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/kernel_templates.rs"));
+}
