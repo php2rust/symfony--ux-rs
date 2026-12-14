@@ -1,6 +1,6 @@
 # Instructions for agents
 
-This repository ports the Symfony UX packages symfony/demo installs (symfony/stimulus-bundle, symfony/ux-twig-component, symfony/ux-live-component, symfony/ux-icons) to Rust, behaviour for behaviour. Its current scope is recorded in each crate README.
+This repository ports the Symfony UX packages symfony/demo installs (symfony/stimulus-bundle, symfony/ux-twig-component, symfony/ux-live-component, symfony/ux-icons), and the other packages of the symfony/ux monorepo, to Rust, behaviour for behaviour. Its current scope is recorded in each crate README.
 
 ## Per-file loop
 

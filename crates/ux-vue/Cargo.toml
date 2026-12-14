@@ -1,0 +1,45 @@
+[package]
+name = "symfony-ux-vue"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-vue"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# VueControllerLoaderAssetCompiler: the asset mapper's compiler API,
+# Finder for the controllers directory and Path::makeRelative().
+symfony-asset-mapper = { workspace = true }
+symfony-filesystem = { workspace = true }
+# The bundle and its extension.
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-http-kernel = { workspace = true }
+# `StimulusHelper` and `StimulusAttributes`, for `vue_component()`.
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# The run-time services' constructors (ExtensionObject).
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+# The test kernel (tests/test_kernel.rs): tests/Kernel/TwigAppKernel.php.
+symfony-cache = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bundle = { workspace = true }
+
+[lints]
+workspace = true

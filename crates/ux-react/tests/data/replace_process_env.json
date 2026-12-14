@@ -1,0 +1,44 @@
+{
+    "supports": {
+        "render_controller.js": true,
+        "loader.js": false
+    },
+    "compile": [
+        [
+            "none",
+            true,
+            "const a = 1;",
+            "const a = 1;"
+        ],
+        [
+            "none",
+            false,
+            "const a = 1;",
+            "const a = 1;"
+        ],
+        [
+            "one",
+            true,
+            "if (process.env.NODE_ENV !== \"production\") {}",
+            "if ('development' !== \"production\") {}"
+        ],
+        [
+            "one",
+            false,
+            "if (process.env.NODE_ENV !== \"production\") {}",
+            "if ('production' !== \"production\") {}"
+        ],
+        [
+            "two",
+            true,
+            "process.env.NODE_ENV; process.env.NODE_ENVx process.env.NODE_EN",
+            "'development'; 'development'x process.env.NODE_EN"
+        ],
+        [
+            "two",
+            false,
+            "process.env.NODE_ENV; process.env.NODE_ENVx process.env.NODE_EN",
+            "'production'; 'production'x process.env.NODE_EN"
+        ]
+    ]
+}

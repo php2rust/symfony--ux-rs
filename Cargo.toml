@@ -1,9 +1,12 @@
 [workspace]
 members = [
     "crates/stimulus-bundle",
+    "crates/ux-chartjs",
     "crates/ux-icons",
     "crates/ux-live-component",
+    "crates/ux-react",
     "crates/ux-twig-component",
+    "crates/ux-vue",
 ]
 resolver = "3"
 

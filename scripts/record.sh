@@ -9,6 +9,10 @@
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
 #   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
 #   scripts/record.sh live-component-kernel  crates/ux-live-component/tests/data/kernel.json
+#   scripts/record.sh chartjs-kernel  crates/ux-chartjs/tests/data/kernel.json
+#   scripts/record.sh vue-kernel  crates/ux-vue/tests/data/kernel.json
+#   scripts/record.sh react-kernel  crates/ux-react/tests/data/kernel.json
+#   scripts/record.sh react-replace-process-env  crates/ux-react/tests/data/replace_process_env.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -17,7 +21,8 @@
 # upstream/kernel-vendor/ with the composer:2 image on first use (set
 # CA_BUNDLE to a CA file for a proxy). The live component kernel has its
 # own install (oracle/live-kernel/composer.json in
-# upstream/live-kernel-vendor). Without Docker, set
+# upstream/live-kernel-vendor), and so has each other package's kernel
+# (oracle/<package>-kernel/composer.json in upstream/<package>-kernel-vendor). Without Docker, set
 # ORACLE=local to run the recorders with the PHP on the PATH (the file
 # records the PHP version it was made with).
 set -euo pipefail
@@ -67,6 +72,10 @@ ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
 live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
 live_component_kernel() { kernel_install upstream/live-kernel-vendor live-kernel; record crates/ux-live-component/tests/data/kernel.json live_component_kernel.php; }
+chartjs_kernel() { kernel_install upstream/chartjs-kernel-vendor chartjs-kernel; record crates/ux-chartjs/tests/data/kernel.json chartjs_kernel.php; }
+vue_kernel() { kernel_install upstream/vue-kernel-vendor vue-kernel; record crates/ux-vue/tests/data/kernel.json vue_kernel.php; }
+react_kernel() { kernel_install upstream/react-kernel-vendor react-kernel; record crates/ux-react/tests/data/kernel.json react_kernel.php; }
+react_replace_process_env() { kernel_install upstream/react-kernel-vendor react-kernel; record crates/ux-react/tests/data/replace_process_env.json react_replace_process_env.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -78,6 +87,10 @@ case "${1:-}" in
     live-component-hydrator) live_component_hydrator ;;
     live-component-subscriber) live_component_subscriber ;;
     live-component-kernel) live_component_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|all" >&2; exit 2 ;;
+    chartjs-kernel) chartjs_kernel ;;
+    vue-kernel) vue_kernel ;;
+    react-kernel) react_kernel ;;
+    react-replace-process-env) react_replace_process_env ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; vue_kernel; react_kernel; react_replace_process_env ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|vue-kernel|react-kernel|react-replace-process-env|all" >&2; exit 2 ;;
 esac

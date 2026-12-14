@@ -1,0 +1,5 @@
+# symfony/ux-vue at f3f8184cb688c06d8d5c0439f93abcb156c5f3f3: upstream file	classes	code lines	status	rust files
+src/AssetMapper/VueControllerLoaderAssetCompiler.php	VueControllerLoaderAssetCompiler	71	pending	
+src/DependencyInjection/VueExtension.php	VueExtension	81	pending	
+src/Twig/VueComponentExtension.php	VueComponentExtension	26	pending	
+src/VueBundle.php	VueBundle	9	pending	

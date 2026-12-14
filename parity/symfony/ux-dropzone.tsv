@@ -1,0 +1,8 @@
+# symfony/ux-dropzone at a2b48732fe6e169d3f0c0f28605e1c8ee8e26315: upstream test	method	status	rust test
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testDoesNotPrependWithoutAssetMapper	pending	
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testPrependsPathsWithAssetMapperBundle	pending	
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	pending	
+tests/DropzoneBundleTest.php	DropzoneBundleTest::testBootKernel	pending	
+tests/DropzoneBundleTest.php	DropzoneBundleTest::testFormThemeMerging	pending	
+tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderForm	pending	
+tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderFormMultiple	pending	
