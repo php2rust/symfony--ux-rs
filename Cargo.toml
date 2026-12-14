@@ -6,6 +6,7 @@ members = [
     "crates/ux-icons",
     "crates/ux-live-component",
     "crates/ux-react",
+    "crates/ux-router",
     "crates/ux-translator",
     "crates/ux-twig-component",
     "crates/ux-vue",

@@ -1,0 +1,55 @@
+//! Port of tests/JavaScriptRegexConverterTest.php.
+//!
+//! Upstream: symfony/ux-router tests/JavaScriptRegexConverterTest.php
+
+use rstest::rstest;
+use symfony_ux_router::javascript_regex_converter::convert;
+
+#[rstest]
+#[case::default_requirement(br"[^/]++", Some(br"[^/]+".as_slice()), false)]
+#[case::default_requirement_with_next_separator(br"[^/\.]++", Some(br"[^/\.]+".as_slice()), false)]
+#[case::greedy_quantifier(br"\d+", Some(br"\d+".as_slice()), false)]
+#[case::possessive_star(br"a*+b", Some(br"a*b".as_slice()), false)]
+#[case::possessive_optional(br"a?+", Some(br"a?".as_slice()), false)]
+#[case::possessive_interval(br"a{2,3}+", Some(br"a{2,3}".as_slice()), false)]
+#[case::lazy_quantifier(br"a+?", Some(br"a+?".as_slice()), false)]
+#[case::possessive_group(br"(?:ab)++", Some(br"(?:ab)+".as_slice()), false)]
+#[case::escaped_plus_then_greedy_plus(br"\++", Some(br"\++".as_slice()), false)]
+#[case::escaped_plus_then_possessive_plus(br"\+++", Some(br"\++".as_slice()), false)]
+#[case::plus_inside_a_character_class(br"[+]+", Some(br"[+]+".as_slice()), false)]
+#[case::alternation(br"en|fr", Some(br"en|fr".as_slice()), false)]
+#[case::negative_lookahead_is_stripped(br"(?!new)\w+", Some(br"\w+".as_slice()), false)]
+#[case::lookbehind_is_stripped(br"(?<=a)b", Some(br"b".as_slice()), false)]
+#[case::lookahead_with_a_nested_group_is_stripped(br"(?=(a|b))\w+", Some(br"\w+".as_slice()), false)]
+#[case::named_group(br"(?<year>\d{4})", Some(br"(?<year>\d{4})".as_slice()), false)]
+#[case::leading_bracket_in_a_class(br"[]a]+", Some(br"[\]a]+".as_slice()), false)]
+#[case::leading_bracket_in_a_negated_class(br"[^]a]", Some(br"[^\]a]".as_slice()), false)]
+#[case::escapes_in_a_class(br"[\w\-]+", Some(br"[\w\-]+".as_slice()), false)]
+#[case::hex_escape(br"\x41", Some(br"\x41".as_slice()), false)]
+#[case::word_class_without_utf8(br"\w+", Some(br"\w+".as_slice()), false)]
+#[case::word_class_with_utf8(br"\w+", Some(br"[\p{L}\p{N}\p{Mn}\p{Pc}]+".as_slice()), true)]
+#[case::word_class_in_a_class_with_utf8(br"[\w-]+", Some(br"[\p{L}\p{N}\p{Mn}\p{Pc}-]+".as_slice()), true)]
+#[case::non_word_class_with_utf8(br"\W", Some(br"[^\p{L}\p{N}\p{Mn}\p{Pc}]".as_slice()), true)]
+#[case::non_word_class_in_a_class_with_utf8(br"[\W]", None, true)]
+#[case::digit_with_utf8(br"\d+", Some(br"\p{Nd}+".as_slice()), true)]
+#[case::non_digit_with_utf8(br"\D", Some(br"\P{Nd}".as_slice()), true)]
+#[case::non_digit_in_a_class_with_utf8(br"[\D]", Some(br"[\P{Nd}]".as_slice()), true)]
+#[case::word_boundary_with_utf8(br"\b\w+\b", None, true)]
+#[case::non_word_boundary_with_utf8(br"a\Bb", None, true)]
+#[case::unicode_property_with_utf8(br"\p{L}+", Some(br"\p{L}+".as_slice()), true)]
+#[case::unicode_property_without_utf8(br"\p{L}+", None, false)]
+#[case::short_unicode_property(br"\pL+", None, true)]
+#[case::start_of_subject_anchor(br"\Aabc", None, false)]
+#[case::end_of_subject_anchor(br"abc\z", None, false)]
+#[case::horizontal_whitespace(br"\h+", None, false)]
+#[case::vertical_whitespace(br"\v+", None, false)]
+#[case::braced_hex_escape(br"\x{263A}", None, false)]
+#[case::posix_class(br"[[:alpha:]]+", None, false)]
+#[case::inline_flag(br"(?i)abc", None, false)]
+#[case::atomic_group(br"(?>ab)", None, false)]
+#[case::python_named_group(br"(?P<id>\d+)", None, false)]
+#[case::unterminated_class(br"[abc", None, false)]
+#[case::trailing_backslash(br"abc\", None, false)]
+fn testConvert(#[case] regex: &[u8], #[case] expected: Option<&[u8]>, #[case] utf8: bool) {
+    assert_eq!(expected, convert(regex, utf8).as_deref());
+}

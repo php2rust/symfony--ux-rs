@@ -18,6 +18,7 @@
 #   scripts/record.sh translator-intl  crates/ux-translator/tests/data/intl_message_parser.json
 #   scripts/record.sh translator-message-parameters  crates/ux-translator/tests/data/message_parameters.json
 #   scripts/record.sh translator-dumper  crates/ux-translator/tests/data/translations_dumper.json
+#   scripts/record.sh router-kernel  crates/ux-router/tests/data/kernel.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -87,6 +88,7 @@ translator_kernel() { kernel_install upstream/translator-kernel-vendor translato
 translator_intl() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/intl_message_parser.json translator_intl.php; }
 translator_message_parameters() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/message_parameters.json translator_message_parameters.php; }
 translator_dumper() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/translations_dumper.json translator_dumper.php; }
+router_kernel() { kernel_install upstream/router-kernel-vendor router-kernel; record crates/ux-router/tests/data/kernel.json router_kernel.php; }
 dropzone_form() { kernel_install upstream/dropzone-kernel-vendor dropzone-kernel; record crates/ux-dropzone/tests/data/dropzone_form.json dropzone_form.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
@@ -108,6 +110,7 @@ case "${1:-}" in
     translator-intl) translator_intl ;;
     translator-message-parameters) translator_message_parameters; translator_dumper ;;
     translator-dumper) translator_dumper ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|all" >&2; exit 2 ;;
+    router-kernel) router_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|all" >&2; exit 2 ;;
 esac
