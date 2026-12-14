@@ -16,8 +16,10 @@ pub mod pagination_info_formatter;
 pub mod pagination_interface;
 pub mod paginator;
 pub mod php;
+pub mod php_object;
 mod sync;
 pub mod test;
+pub mod twig;
 
 pub use cursor_pagination::{CursorPagination, CursorPaginationArgs};
 pub use cursor_pagination_builder::{CursorPaginationBuilder, CursorPaginationBuilderArgs};

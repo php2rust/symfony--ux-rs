@@ -10,9 +10,33 @@ use php_value::{PhpArray, Value};
 use crate::Result;
 use crate::navigation::Navigation;
 
+/// `PaginationInterface::class`.
+pub const PAGINATION_INTERFACE: &str = "Symfony\\UX\\Pagination\\PaginationInterface";
+
+/// `NumberedPaginationInterface::class`.
+pub const NUMBERED_PAGINATION_INTERFACE: &str =
+    "Symfony\\UX\\Pagination\\NumberedPaginationInterface";
+
+/// `CursorPaginationInterface::class`.
+pub const CURSOR_PAGINATION_INTERFACE: &str = "Symfony\\UX\\Pagination\\CursorPaginationInterface";
+
 /// `PaginationInterface` (`\Countable`, `\IteratorAggregate`,
 /// `\JsonSerializable`).
+///
+/// [`Self::as_numbered`] and [`Self::as_cursor`] stand for PHP's
+/// `instanceof NumberedPaginationInterface` and `instanceof
+/// CursorPaginationInterface`.
 pub trait PaginationInterface {
+    /// `$this instanceof NumberedPaginationInterface`.
+    fn as_numbered(&self) -> Option<&dyn NumberedPaginationInterface> {
+        None
+    }
+
+    /// `$this instanceof CursorPaginationInterface`.
+    fn as_cursor(&self) -> Option<&dyn CursorPaginationInterface> {
+        None
+    }
+
     /// `getItems()`.
     fn get_items(&self) -> Result<Vec<Value>>;
 

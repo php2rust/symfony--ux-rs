@@ -22,6 +22,18 @@ mod pagination_url_generator_test;
 mod paginator_interface_test;
 mod paginator_test;
 mod support;
+mod twig;
+
+/// The template sets of build.rs.
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    clippy::absolute_paths,
+    reason = "build.rs output (compiled Twig templates)"
+)]
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}
 
 /// tests/Adapter.
 mod adapter {

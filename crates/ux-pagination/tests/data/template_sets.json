@@ -1,0 +1,464 @@
+{
+ "comment": "The template sets of the Twig tests: each is the ArrayLoader/FilesystemLoader of one test environment. \"@file:\" names a file of the crate.",
+ "sets": {
+  "empty": {
+   "strict": true,
+   "trans": false,
+   "templates": []
+  },
+  "info": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme:{{ pagination.info }}"
+    ]
+   ]
+  },
+  "bootstrap_arguments": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "bootstrap-theme:{{ show_info ? \"info-on\" : \"info-off\" }}:{{ attributes.class|default(\"no-class\") }}"
+    ]
+   ]
+  },
+  "tailwind_leak": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "tailwind-theme:{{ attributes.theme is defined ? 'leaked-theme' : 'no-theme' }}"
+    ]
+   ]
+  },
+  "attribute_groups": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "{{ attributes.id }}:{{ attributes.class }}:{{ navigation_attributes.class }}:{{ link_attributes.pages[2]['data-page'] }}"
+    ]
+   ]
+  },
+  "bootstrap_info": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "bootstrap-theme:{{ pagination.info }}"
+    ]
+   ]
+  },
+  "tailwind_info": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "tailwind-theme:{{ pagination.info }}"
+    ]
+   ]
+  },
+  "custom_info": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "custom/pagination.html.twig",
+     "custom-theme:{{ pagination.info }}"
+    ]
+   ]
+  },
+  "root_info": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "pagination.html.twig",
+     "root-theme:{{ pagination.info }}"
+    ]
+   ]
+  },
+  "theme_variables": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "{{ show_info ? \"info-on\" : \"info-off\" }}:{{ attributes.class|default(\"no-class\") }}:{{ showInfo is defined ? \"camel-case\" : \"snake-case\" }}"
+    ]
+   ]
+  },
+  "link_counts": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "{{ link_attributes.previous|length }}:{{ link_attributes.pages|length }}:{{ link_attributes.next|length }}"
+    ]
+   ]
+  },
+  "default_bootstrap": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "bootstrap-theme"
+    ]
+   ]
+  },
+  "bootstrap_tailwind": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "bootstrap-theme"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "tailwind-theme"
+    ]
+   ]
+  },
+  "numbered": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme:{{ numbered ? \"numbered\" : \"plain\" }}"
+    ]
+   ]
+  },
+  "bootstrap_numbered": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "bootstrap-theme:{{ numbered ? \"numbered\" : \"plain\" }}"
+    ]
+   ]
+  },
+  "tailwind_numbered": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "tailwind-theme:{{ numbered ? \"numbered\" : \"plain\" }}"
+    ]
+   ]
+  },
+  "app_custom": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "default-theme"
+    ],
+    [
+     "app/pagination.html.twig",
+     "custom-cursor-theme"
+    ]
+   ]
+  },
+  "blocks": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "block.html.twig",
+     "{% block pagination %}probe-block{% endblock %}{% block leak %}LEAK{% endblock %}"
+    ],
+    [
+     "standalone.html.twig",
+     "standalone-body"
+    ]
+   ]
+  },
+  "link_pages": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "{{ link_attributes.previous['data-page'] }}:{{ link_attributes.pages[3]['data-page'] }}:{{ link_attributes.next['data-page'] }}"
+    ]
+   ]
+  },
+  "cursor_context": {
+   "strict": true,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "{{ link_attributes.next['data-cursor'] is null ? 'missing-cursor' : 'opaque-cursor' }}"
+    ]
+   ]
+  },
+  "themes": {
+   "strict": true,
+   "trans": true,
+   "templates": [
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ],
+   "strings": [
+    "{% if pagination.hasPrevious %}\n    <a href=\"{{ pagination.previousUrl }}\" rel=\"prev\">Previous</a>\n{% endif %}\n{% if pagination.hasNext %}\n    <a href=\"{{ pagination.nextUrl }}\" rel=\"next\">Next</a>\n{% endif %}"
+   ],
+   "comment": "setUp(): the bundle themes with a |trans stub"
+  },
+  "fixture_bundle": {
+   "strict": false,
+   "trans": false,
+   "templates": [
+    [
+     "@UXPagination/theme/custom.html.twig",
+     "@file:tests/data/templates/theme/custom.html.twig"
+    ]
+   ]
+  },
+  "fixture_app": {
+   "strict": false,
+   "trans": false,
+   "templates": [
+    [
+     "@App/explicit.html.twig",
+     "@file:tests/data/templates/explicit.html.twig"
+    ]
+   ]
+  },
+  "compose": {
+   "strict": false,
+   "trans": false,
+   "templates": [
+    [
+     "pagination/product.html.twig",
+     "{% include 'pagination/_summary.html.twig' %}\n<nav aria-label=\"Product pages\">\n    {% for link in pagination.pages %}\n        {% include 'pagination/_page.html.twig' with {link: link} only %}\n    {% endfor %}\n    {% if pagination.hasNext() %}\n        <a rel=\"next\" href=\"{{ pagination.nextUrl }}\">Next</a>\n    {% endif %}\n</nav>"
+    ],
+    [
+     "pagination/_summary.html.twig",
+     "<p class=\"product-summary\">{{ pagination.info }}</p>"
+    ],
+    [
+     "pagination/_page.html.twig",
+     "{% if link.isGap %}\n    <span aria-hidden=\"true\">…</span>\n{% elseif link.isCurrent %}\n    <span aria-current=\"page\">{{ link.page }}</span>\n{% else %}\n    <a class=\"product-page\" href=\"{{ link.url }}\">{{ link.page }}</a>\n{% endif %}"
+    ]
+   ]
+  },
+  "extend_info": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/product.html.twig",
+     "{% extends '@UXPagination/theme/default.html.twig' %}\n\n{% block info %}\n    <p class=\"product-summary\">Product catalogue</p>\n{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  },
+  "label_blocks": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/application.html.twig",
+     "{% extends '@!UXPagination/theme/default.html.twig' %}\n\n{% block previous_label %}&lsaquo; {{ 'Previous'|trans({}, 'UXPaginationBundle') }}{% endblock %}\n{% block next_label %}{{ 'Next'|trans({}, 'UXPaginationBundle') }} &rsaquo;{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  },
+  "page_label": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/application.html.twig",
+     "{% extends '@!UXPagination/theme/default.html.twig' %}\n\n{% block page_label %}p{{ link.page }}{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@!UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  },
+  "documented_blocks_default": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/application.html.twig",
+     "{% extends '@UXPagination/theme/default.html.twig' %}\n\n{% block pagination %}\n    <div data-block=\"pagination\">{{ parent() }}</div>\n{% endblock %}\n{% block info %}<span data-block=\"info\"></span>{% endblock %}\n{% block navigation %}\n    <div data-block=\"navigation\">{{ parent() }}</div>\n{% endblock %}\n{% block previous %}<span data-block=\"previous\"></span>{% endblock %}\n{% block pages %}<span data-block=\"pages\"></span>{% endblock %}\n{% block next %}<span data-block=\"next\"></span>{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  },
+  "documented_blocks_bootstrap": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/application.html.twig",
+     "{% extends '@UXPagination/theme/bootstrap.html.twig' %}\n\n{% block pagination %}\n    <div data-block=\"pagination\">{{ parent() }}</div>\n{% endblock %}\n{% block info %}<span data-block=\"info\"></span>{% endblock %}\n{% block navigation %}\n    <div data-block=\"navigation\">{{ parent() }}</div>\n{% endblock %}\n{% block previous %}<span data-block=\"previous\"></span>{% endblock %}\n{% block pages %}<span data-block=\"pages\"></span>{% endblock %}\n{% block next %}<span data-block=\"next\"></span>{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  },
+  "documented_blocks_tailwind": {
+   "strict": false,
+   "trans": true,
+   "templates": [
+    [
+     "pagination/application.html.twig",
+     "{% extends '@UXPagination/theme/tailwind.html.twig' %}\n\n{% block pagination %}\n    <div data-block=\"pagination\">{{ parent() }}</div>\n{% endblock %}\n{% block info %}<span data-block=\"info\"></span>{% endblock %}\n{% block navigation %}\n    <div data-block=\"navigation\">{{ parent() }}</div>\n{% endblock %}\n{% block previous %}<span data-block=\"previous\"></span>{% endblock %}\n{% block pages %}<span data-block=\"pages\"></span>{% endblock %}\n{% block next %}<span data-block=\"next\"></span>{% endblock %}"
+    ],
+    [
+     "@UXPagination/theme/default.html.twig",
+     "@file:templates/theme/default.html.twig"
+    ],
+    [
+     "@UXPagination/theme/bootstrap.html.twig",
+     "@file:templates/theme/bootstrap.html.twig"
+    ],
+    [
+     "@UXPagination/theme/tailwind.html.twig",
+     "@file:templates/theme/tailwind.html.twig"
+    ]
+   ]
+  }
+ }
+}

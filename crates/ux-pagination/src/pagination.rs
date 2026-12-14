@@ -301,6 +301,10 @@ impl Pagination {
 }
 
 impl PaginationInterface for Pagination {
+    fn as_numbered(&self) -> Option<&dyn NumberedPaginationInterface> {
+        Some(self)
+    }
+
     fn get_items(&self) -> Result<Vec<Value>> {
         if let Some(items) = &lock(&self.cache).items {
             return Ok(items.clone());

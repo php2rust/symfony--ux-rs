@@ -247,6 +247,10 @@ impl CursorPagination {
 }
 
 impl PaginationInterface for CursorPagination {
+    fn as_cursor(&self) -> Option<&dyn CursorPaginationInterface> {
+        Some(self)
+    }
+
     fn get_items(&self) -> Result<Vec<Value>> {
         Ok(self.ensure_fetched()?.items.unwrap_or_default())
     }

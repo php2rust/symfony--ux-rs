@@ -24,9 +24,19 @@ symfony-translation-contracts = { workspace = true }
 symfony-http-foundation = { workspace = true }
 # The page URLs of a route (UrlGeneratorInterface).
 symfony-routing = { workspace = true }
+# The themes and the `ux_pagination` function (PaginationRenderer,
+# PaginationExtension).
+twig = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
+# The tests' Twig environments.
+twig = { workspace = true }
+
+# Compiles the templates of the Twig tests (build.rs).
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
 
 [lints]
 workspace = true

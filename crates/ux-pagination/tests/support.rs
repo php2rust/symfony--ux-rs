@@ -24,6 +24,7 @@ use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::{ReferenceType, UrlGenerator, UrlGeneratorInterface};
 use symfony_ux_pagination::navigation::pagination_url_generator::SharedUrlGenerator;
+use twig::runtime::{Call, R};
 
 /// What the mock's `generate()` does with its arguments.
 type Generate =
@@ -432,4 +433,11 @@ pub fn url_generator(name: &str, path: &str) -> SharedUrlGenerator {
         None,
         None,
     ))
+}
+
+/// The `|trans` stub filter of `TemplateIntegrationTest`:
+/// `static fn (string $key) => $key`.
+#[expect(clippy::unnecessary_wraps, reason = "a Twig filter returns a result")]
+pub fn trans_stub(_call: &Call<'_>, arguments: Vec<Value>) -> R {
+    Ok(arguments.into_iter().next().unwrap_or(Value::Null))
 }
