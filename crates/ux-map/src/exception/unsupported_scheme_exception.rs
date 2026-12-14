@@ -6,16 +6,15 @@
 //!
 //! Upstream: symfony/ux-map src/Exception/UnsupportedSchemeException.php
 
+use crate::bridges;
 use crate::error::{Error, UNSUPPORTED_SCHEME_EXCEPTION};
 use crate::renderer::dsn::Dsn;
-use crate::bridges;
 
 /// `new UnsupportedSchemeException($dsn)`.
 #[must_use]
 pub fn new(dsn: &Dsn) -> Error {
     let provider = dsn.get_scheme().to_string_lossy();
-    if bridges::bridge(&provider).is_some() && !bridges::is_bridge_installed(&provider)
-    {
+    if bridges::bridge(&provider).is_some() && !bridges::is_bridge_installed(&provider) {
         return Error::new(
             UNSUPPORTED_SCHEME_EXCEPTION,
             format!(

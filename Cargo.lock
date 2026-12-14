@@ -4095,6 +4095,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-google-map"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-stimulus-bundle",
+ "symfony-ux-icons",
+ "symfony-ux-map",
+]
+
+[[package]]
 name = "symfony-ux-icons"
 version = "0.1.0"
 dependencies = [
@@ -4151,6 +4162,17 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+]
+
+[[package]]
+name = "symfony-ux-leaflet-map"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-stimulus-bundle",
+ "symfony-ux-icons",
+ "symfony-ux-map",
 ]
 
 [[package]]

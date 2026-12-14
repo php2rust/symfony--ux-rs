@@ -10,6 +10,7 @@
     reason = "options are an object that the map and the caller share (Arc), as PHP shares objects"
 )]
 
+use std::any::Any;
 use std::fmt::Debug;
 use std::sync::Arc;
 
@@ -17,8 +18,9 @@ use php_value::PhpArray;
 
 use crate::error::Error;
 
-/// `interface MapOptionsInterface`.
-pub trait MapOptionsInterface: Debug + Send + Sync {
+/// `interface MapOptionsInterface`. It is `Any`, so that a bridge can
+/// check for its own options class (`instanceof`) by downcasting.
+pub trait MapOptionsInterface: Any + Debug + Send + Sync {
     /// `$options::class`.
     fn class(&self) -> &str;
 

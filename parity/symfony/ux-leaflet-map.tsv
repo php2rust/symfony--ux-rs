@@ -1,13 +1,13 @@
 # symfony/ux-leaflet-map at d329178c9663a9a51c23870a3c51ba6480fa72ba: upstream test	method	status	rust test
-tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMaximumConfiguration	pending	
-tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMinimalConfiguration	pending	
-tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithTileLayerFalse	pending	
-tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithoutControls	pending	
-tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testCreate	pending	
-tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testSupports	pending	
-tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testUnsupportedSchemeException	pending	
-tests/LeafletRendererTest.php	LeafletRendererTest::testRenderMap	pending	
-tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArray	pending	
-tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArrayWithDifferentConfiguration	pending	
-tests/Option/TileLayerTest.php	TileLayerTest::testToArray	pending	
-tests/Option/ZoomControlOptionsTest.php	ZoomControlOptionsTest::testToArray	pending	
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMaximumConfiguration	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithMaximumConfiguration
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMinimalConfiguration	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithMinimalConfiguration
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithTileLayerFalse	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithTileLayerFalse
+tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithoutControls	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithoutControls
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testCreate	ported	crates/ux-leaflet-map/tests/leaflet_renderer_factory_test.rs::testCreate
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testSupports	ported	crates/ux-leaflet-map/tests/leaflet_renderer_factory_test.rs::testSupports
+tests/LeafletRendererFactoryTest.php	LeafletRendererFactoryTest::testUnsupportedSchemeException	ported	crates/ux-leaflet-map/tests/leaflet_renderer_factory_test.rs::testUnsupportedSchemeException
+tests/LeafletRendererTest.php	LeafletRendererTest::testRenderMap	ported	crates/ux-leaflet-map/tests/leaflet_renderer_test.rs::testRenderMap
+tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArray	ported	crates/ux-leaflet-map/tests/attribution_control_options_test.rs::testToArray
+tests/Option/AttributionControlOptionsTest.php	AttributionControlOptionsTest::testToArrayWithDifferentConfiguration	ported	crates/ux-leaflet-map/tests/attribution_control_options_test.rs::testToArrayWithDifferentConfiguration
+tests/Option/TileLayerTest.php	TileLayerTest::testToArray	ported	crates/ux-leaflet-map/tests/tile_layer_test.rs::testToArray
+tests/Option/ZoomControlOptionsTest.php	ZoomControlOptionsTest::testToArray	ported	crates/ux-leaflet-map/tests/zoom_control_options_test.rs::testToArray

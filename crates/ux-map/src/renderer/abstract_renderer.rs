@@ -47,8 +47,15 @@ pub trait MapRenderer {
     fn get_default_map_options(&self) -> Arc<dyn MapOptionsInterface>;
 
     /// `tapOptions($options)`: by default the options as they are.
-    fn tap_options(&self, options: Arc<dyn MapOptionsInterface>) -> Arc<dyn MapOptionsInterface> {
-        options
+    ///
+    /// # Errors
+    ///
+    /// What the bridge's `tapOptions()` throws.
+    fn tap_options(
+        &self,
+        options: Arc<dyn MapOptionsInterface>,
+    ) -> Result<Arc<dyn MapOptionsInterface>, Error> {
+        Ok(options)
     }
 }
 
@@ -94,7 +101,7 @@ impl AbstractRenderer {
         }
 
         if let Some(options) = map.get_options().cloned() {
-            map.options(renderer.tap_options(options));
+            map.options(renderer.tap_options(options)?);
         }
 
         let mut controllers: Vec<(PhpString, PhpArray)> = Vec::new();
