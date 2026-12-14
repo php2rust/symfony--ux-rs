@@ -1,0 +1,9 @@
+{
+    "description": "The templates the tests give to createTemplate() (TwigTest's ArrayLoader template is given to createTemplate() too: see tests/twig_test.rs).",
+    "templates": [
+        [null, "{{ ux_map(map, attributes) }}"],
+        [null, "{{ ux_map(center={lat: 5, lng: 10}, zoom=4, attributes=attributes) }}"],
+        [null, "<twig:ux:map center=\"{{ {lat: 5, lng: 10} }}\" zoom=\"4\" data-foo=\"bar\" />"],
+        [null, "<twig:ux:map :map=\"map\" {{ ...attributes }} />"]
+    ]
+}

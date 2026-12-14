@@ -1,6 +1,6 @@
 # symfony/ux-map at f9808350b0b45f367310de450b798e0ba15694e4: upstream file	classes	code lines	status	rust files
-config/services.php	-	38	pending	
-config/twig_component.php	-	8	pending	
+config/services.php	-	38	ported	crates/ux-map/src/config/services.rs
+config/twig_component.php	-	8	ported	crates/ux-map/src/config/twig_component.rs
 src/Circle.php	Circle	40	ported	crates/ux-map/src/circle.rs
 src/Circles.php	Circles	12	ported	crates/ux-map/src/elements.rs
 src/Cluster/Cluster.php	Cluster	36	ported	crates/ux-map/src/cluster/cluster.rs
@@ -54,8 +54,8 @@ src/Renderer/RendererInterface.php	RendererInterface	6	ported	crates/ux-map/src/
 src/Renderer/Renderers.php	Renderers	33	ported	crates/ux-map/src/renderer/renderers.rs
 src/Test/RendererFactoryTestCase.php	RendererFactoryTestCase	44	ported	crates/ux-map/src/test/renderer_factory_test_case.rs
 src/Test/RendererTestCase.php	RendererTestCase	60	ported	crates/ux-map/src/test/renderer_test_case.rs
-src/Twig/MapExtension.php	MapExtension	12	pending	
-src/Twig/MapRuntime.php	MapRuntime	80	pending	
-src/Twig/UXMapComponent.php	UXMapComponent	20	pending	
-src/UXMapBundle.php	UXMapBundle	101	pending	
+src/Twig/MapExtension.php	MapExtension	12	ported	crates/ux-map/src/twig/callables.rs crates/ux-map/src/twig/map_extension.rs
+src/Twig/MapRuntime.php	MapRuntime	80	ported	crates/ux-map/src/twig/map_runtime.rs
+src/Twig/UXMapComponent.php	UXMapComponent	20	ported	crates/ux-map/src/twig/ux_map_component.rs
+src/UXMapBundle.php	UXMapBundle	101	ported	crates/ux-map/src/ux_map_bundle.rs
 src/Utils/CoordinateUtils.php	CoordinateUtils	20	ported	crates/ux-map/src/utils/coordinate_utils.rs

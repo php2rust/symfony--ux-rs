@@ -1,0 +1,46 @@
+{
+    "name": "@symfony/ux-map",
+    "description": "Easily embed interactive maps in your Symfony application.",
+    "private": true,
+    "license": "MIT",
+    "version": "3.6.0",
+    "keywords": [
+        "symfony-ux",
+        "map",
+        "markers",
+        "maps"
+    ],
+    "homepage": "https://ux.symfony.com/map",
+    "repository": "https://github.com/symfony/ux",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "main": "dist/abstract_map_controller.js",
+    "types": "dist/abstract_map_controller.d.ts",
+    "scripts": {
+        "build": "node ../../../bin/build_package.ts .",
+        "watch": "node ../../../bin/build_package.ts . --watch",
+        "test": "pnpm run test:unit",
+        "test:unit": "../../../bin/unit_test_package.sh ."
+    },
+    "symfony": {
+        "needsPackageAsADependency": false,
+        "importmap": {
+            "@hotwired/stimulus": "^3.0.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    },
+    "devDependencies": {
+        "@hotwired/stimulus": "^3.0.0",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^6.10.0",
+        "@testing-library/user-event": "^14.6.7",
+        "jsdom": "^29.1.1",
+        "tslib": "^2.8.1",
+        "typescript": "^6.0.3",
+        "vitest": "^5.0.3"
+    }
+}

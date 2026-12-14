@@ -86,6 +86,7 @@ chartjs_kernel() { twig_app_kernel chartjs; }
 react_kernel() { twig_app_kernel react; }
 vue_kernel() { twig_app_kernel vue; }
 dropzone_kernel() { twig_app_kernel dropzone; }
+map_kernel() { twig_app_kernel map; }
 translator_kernel() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/kernel.json translator_kernel.php; }
 translator_intl() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/intl_message_parser.json translator_intl.php; }
 translator_message_parameters() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/message_parameters.json translator_message_parameters.php; }
@@ -117,6 +118,7 @@ case "${1:-}" in
     router-kernel) router_kernel ;;
     calendar-link-kernel) calendar_link_kernel ;;
     inspector-kernel) inspector_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|all" >&2; exit 2 ;;
+    map-kernel) map_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; map_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|map-kernel|all" >&2; exit 2 ;;
 esac
