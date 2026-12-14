@@ -1,5 +1,7 @@
 //! What the ported PHP code throws: the class and the message of the
 //! exception or error.
+//!
+//! Upstream: none
 
 use std::error::Error as StdError;
 use std::fmt;

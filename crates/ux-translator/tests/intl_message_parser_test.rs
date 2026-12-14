@@ -5,6 +5,8 @@
 //! translator-intl`): upstream's cases (where the recording also checks
 //! that PHP's result equals upstream's expected array) and more messages
 //! that take the other paths of the parser.
+//!
+//! Upstream: symfony/ux-translator tests/Intl/IntlMessageParserTest.php
 
 use std::sync::LazyLock;
 

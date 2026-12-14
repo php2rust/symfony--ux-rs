@@ -1,4 +1,6 @@
 //! Tests of symfony/ux-translator, in one binary: each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
 
 #![allow(
     clippy::expect_used,

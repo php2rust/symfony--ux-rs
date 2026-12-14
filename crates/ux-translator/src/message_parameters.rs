@@ -1,5 +1,7 @@
 //! The `Symfony\UX\Translator\MessageParameters` namespace: what
 //! parameters a message takes, and their TypeScript type.
+//!
+//! Upstream: none
 
 pub mod extractor;
 pub mod printer;

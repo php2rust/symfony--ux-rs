@@ -6,6 +6,8 @@
 //! that PHP writes, byte for byte, or throws what PHP throws. That covers
 //! upstream's assertions on the files (the recording ran upstream's
 //! `TranslationsDumper` on upstream's data sets).
+//!
+//! Upstream: symfony/ux-translator tests/TranslationsDumperTest.php
 
 use std::fs;
 use std::sync::{Arc, LazyLock};
