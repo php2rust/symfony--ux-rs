@@ -1,0 +1,6 @@
+# symfony/ux-inspector at 50b3f3d337ef338bec012d68a1bca98f9703ee73: upstream file	classes	code lines	status	rust files
+config/routes.php	-	5	ported	crates/ux-inspector/src/config/routes.rs
+src/Controller/InspectorController.php	InspectorController	18	ported	crates/ux-inspector/src/controller/inspector_controller.rs
+src/EventListener/InjectInspectorListener.php	InjectInspectorListener	113	ported	crates/ux-inspector/src/event_listener/inject_inspector_listener.rs
+src/Routing/InspectorRouteLoader.php	InspectorRouteLoader	21	ported	crates/ux-inspector/src/routing/inspector_route_loader.rs
+src/UXInspectorBundle.php	UXInspectorBundle	80	ported	crates/ux-inspector/src/ux_inspector_bundle.rs

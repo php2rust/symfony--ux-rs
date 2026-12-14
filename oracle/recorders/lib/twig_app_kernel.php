@@ -6,7 +6,9 @@
 // directory under sys_get_temp_dir() where the kernel makes its cache
 // and log directories) and, for more than one kernel, $kernels (their
 // short class names) and, for kernels outside tests/Kernel,
-// $kernelNamespace, then includes this file.
+// $kernelNamespace, then includes this file. A kernel whose constructor
+// takes more than ($environment, $debug) is made by $newKernel, a closure
+// given the kernel's class.
 // The kernel is built as upstream's tests build it: in the test
 // environment with debug, on the install `composer install` gives in the
 // package (oracle/<name>-kernel/composer.json, installed in
@@ -74,7 +76,7 @@ sort($dev);
 $containers = [];
 foreach ($kernels ?? ['TwigAppKernel'] as $kernelName) {
     $kernelClass = ($kernelNamespace ?? $namespace.'\\Tests\\Kernel').'\\'.$kernelName;
-    $kernel = new $kernelClass('test', true);
+    $kernel = isset($newKernel) ? $newKernel($kernelClass) : new $kernelClass('test', true);
     $compile = \Closure::bind(static function ($kernel): ContainerBuilder {
         $kernel->initializeBundles();
         $container = $kernel->buildContainer();

@@ -5,6 +5,7 @@ members = [
     "crates/ux-chartjs",
     "crates/ux-dropzone",
     "crates/ux-icons",
+    "crates/ux-inspector",
     "crates/ux-live-component",
     "crates/ux-react",
     "crates/ux-router",
@@ -92,6 +93,8 @@ php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", 
 php2rust-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", rev = "cdceca844af7dedcb99f1a24b6c4234cb2c38b9e" }
 foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/php2rust/zenstruck--foundry-rs", rev = "7668edcdab641bca355148959dd00a360b018a79" }
 # Test crates.
+# Dom\HTMLDocument (HTML5 parsing and querySelectorAll()) in ux-inspector's tests.
+scraper = { version = "0.29.0", default-features = false }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = "1.0.154"
 tempfile = "3.27.0"
