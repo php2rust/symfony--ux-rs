@@ -1,0 +1,14 @@
+# symfony/ux-google-map at 4e83488fa5ce8b4449977fe7c6416894bc004bd1: upstream test	method	status	rust test
+tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfiguration	ported	crates/ux-google-map/tests/google_options_test.rs::testWithMinimalConfiguration
+tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfigurationAndWithoutControls	ported	crates/ux-google-map/tests/google_options_test.rs::testWithMinimalConfigurationAndWithoutControls
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testCreate	ported	crates/ux-google-map/tests/google_renderer_factory_test.rs::testCreate
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testSupports	ported	crates/ux-google-map/tests/google_renderer_factory_test.rs::testSupports
+tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testUnsupportedSchemeException	ported	crates/ux-google-map/tests/google_renderer_factory_test.rs::testUnsupportedSchemeException
+tests/GoogleRendererTest.php	GoogleRendererTest::testRenderMap	ported	crates/ux-google-map/tests/google_renderer_test.rs::testRenderMap
+tests/Option/ControlPositionTest.php	ControlPositionTest::testEnumValues	ported	crates/ux-google-map/tests/option_control_position_test.rs::testEnumValues
+tests/Option/FullscreenControlOptionsTest.php	FullscreenControlOptionsTest::testToArray	ported	crates/ux-google-map/tests/option_fullscreen_control_options_test.rs::testToArray
+tests/Option/GestureHandlingTest.php	GestureHandlingTest::testEnumValues	ported	crates/ux-google-map/tests/option_gesture_handling_test.rs::testEnumValues
+tests/Option/MapTypeControlOptionsTest.php	MapTypeControlOptionsTest::testToArray	ported	crates/ux-google-map/tests/option_map_type_control_options_test.rs::testToArray
+tests/Option/MapTypeControlStyleTest.php	MapTypeControlStyleTest::testEnumValues	ported	crates/ux-google-map/tests/option_map_type_control_style_test.rs::testEnumValues
+tests/Option/StreetViewControlOptionsTest.php	StreetViewControlOptionsTest::testToArray	ported	crates/ux-google-map/tests/option_street_view_control_options_test.rs::testToArray
+tests/Option/ZoomControlOptionsTest.php	ZoomControlOptionsTest::testToArray	ported	crates/ux-google-map/tests/option_zoom_control_options_test.rs::testToArray

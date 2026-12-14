@@ -1,0 +1,28 @@
+[package]
+name = "symfony-ux-leaflet-map"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-leaflet-map"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The Stimulus helper the renderer factory passes on.
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# Map, its options interface and the renderer base.
+symfony-ux-map = { path = "../ux-map" }
+
+[dev-dependencies]
+rstest = { workspace = true }
+# The icon renderer double of LeafletRendererTest.
+symfony-ux-icons = { path = "../ux-icons" }
+
+[lints]
+workspace = true

@@ -1,0 +1,97 @@
+# symfony/ux-map at f9808350b0b45f367310de450b798e0ba15694e4: upstream test	method	status	rust test
+tests/CircleTest.php	CircleTest::testConstructorThrowsExceptionIfRadiusNotPositive	ported	crates/ux-map/tests/circle_test.rs::testConstructorThrowsExceptionIfRadiusNotPositive
+tests/CircleTest.php	CircleTest::testFromArray	ported	crates/ux-map/tests/circle_test.rs::testFromArray
+tests/CircleTest.php	CircleTest::testFromArrayThrowsExceptionIfCenterMissing	ported	crates/ux-map/tests/circle_test.rs::testFromArrayThrowsExceptionIfCenterMissing
+tests/CircleTest.php	CircleTest::testFromArrayThrowsExceptionIfRadiusMissing	ported	crates/ux-map/tests/circle_test.rs::testFromArrayThrowsExceptionIfRadiusMissing
+tests/CircleTest.php	CircleTest::testToArray	ported	crates/ux-map/tests/circle_test.rs::testToArray
+tests/Cluster/ClusterTest.php	ClusterTest::testAddPointAndGetCenter	ported	crates/ux-map/tests/cluster_test.rs::testAddPointAndGetCenter
+tests/Cluster/ClusterTest.php	ClusterTest::testCount	ported	crates/ux-map/tests/cluster_test.rs::testCount
+tests/Cluster/ClusterTest.php	ClusterTest::testCreateCluster	ported	crates/ux-map/tests/cluster_test.rs::testCreateCluster
+tests/Cluster/ClusterTest.php	ClusterTest::testGetPoints	ported	crates/ux-map/tests/cluster_test.rs::testGetPoints
+tests/Cluster/ClusterTest.php	ClusterTest::testIterator	ported	crates/ux-map/tests/cluster_test.rs::testIterator
+tests/Cluster/ClusteringPerformanceTest.php	ClusteringPerformanceTest::testScenarioCountry5000	ported	crates/ux-map/tests/clustering_performance_test.rs::testScenarioCountry5000
+tests/Cluster/ClusteringPerformanceTest.php	ClusteringPerformanceTest::testScenarioRegion50000	ported	crates/ux-map/tests/clustering_performance_test.rs::testScenarioRegion50000
+tests/Cluster/ClusteringPerformanceTest.php	ClusteringPerformanceTest::testScenarioWorld100000	ported	crates/ux-map/tests/clustering_performance_test.rs::testScenarioWorld100000
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testEmptyPointsArray	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testEmptyPointsArray
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testLargeCoordinates	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testLargeCoordinates
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testPointsInDifferentGridsAreNotClustered	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testPointsInDifferentGridsAreNotClustered
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testPointsInSameGridAreClusteredTogether	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testPointsInSameGridAreClusteredTogether
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testSinglePointCreatesSingleCluster	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testSinglePointCreatesSingleCluster
+tests/Cluster/GridClusteringAlgorithmTest.php	GridClusteringAlgorithmTest::testZeroZoomLevel	ported	crates/ux-map/tests/grid_clustering_algorithm_test.rs::testZeroZoomLevel
+tests/Cluster/MortonClusteringAlgorithmTest.php	MortonClusteringAlgorithmTest::testEmptyPointsArray	ported	crates/ux-map/tests/morton_clustering_algorithm_test.rs::testEmptyPointsArray
+tests/Cluster/MortonClusteringAlgorithmTest.php	MortonClusteringAlgorithmTest::testPointsWithDifferentMortonCodeAreNotClustered	ported	crates/ux-map/tests/morton_clustering_algorithm_test.rs::testPointsWithDifferentMortonCodeAreNotClustered
+tests/Cluster/MortonClusteringAlgorithmTest.php	MortonClusteringAlgorithmTest::testPointsWithSameMortonCodeAreClustered	ported	crates/ux-map/tests/morton_clustering_algorithm_test.rs::testPointsWithSameMortonCodeAreClustered
+tests/Cluster/MortonClusteringAlgorithmTest.php	MortonClusteringAlgorithmTest::testSinglePointCreatesSingleCluster	ported	crates/ux-map/tests/morton_clustering_algorithm_test.rs::testSinglePointCreatesSingleCluster
+tests/Cluster/MortonClusteringAlgorithmTest.php	MortonClusteringAlgorithmTest::testZeroZoomLevel	ported	crates/ux-map/tests/morton_clustering_algorithm_test.rs::testZeroZoomLevel
+tests/Distance/DistanceCalculatorTest.php	DistanceCalculatorTest::testAccuracyAgainstVincenty	ported	crates/ux-map/tests/distance_calculator_test.rs::testAccuracyAgainstVincenty
+tests/Distance/DistanceCalculatorTest.php	DistanceCalculatorTest::testCalculateDistanceUseCalculator	ported	crates/ux-map/tests/distance_calculator_test.rs::testCalculateDistanceUseCalculator
+tests/Distance/DistanceUnitTest.php	DistanceUnitTest::testConversionFactorFrom	ported	crates/ux-map/tests/distance_unit_test.rs::testConversionFactorFrom
+tests/Distance/DistanceUnitTest.php	DistanceUnitTest::testConversionFactorIsPositive	ported	crates/ux-map/tests/distance_unit_test.rs::testConversionFactorIsPositive
+tests/Distance/DistanceUnitTest.php	DistanceUnitTest::testConversionFactorToMeterIsSameAsConversionFactor	ported	crates/ux-map/tests/distance_unit_test.rs::testConversionFactorToMeterIsSameAsConversionFactor
+tests/IconTest.php	IconTest::testFromArray	ported	crates/ux-map/tests/icon_test.rs::testFromArray
+tests/IconTest.php	IconTest::testIconConstruction	ported	crates/ux-map/tests/icon_test.rs::testIconConstruction
+tests/IconTest.php	IconTest::testSvgIconCustomizationMethodsCanNotBeCalled	ported	crates/ux-map/tests/icon_test.rs::testSvgIconCustomizationMethodsCanNotBeCalled
+tests/IconTest.php	IconTest::testToArray	ported	crates/ux-map/tests/icon_test.rs::testToArray
+tests/InfoWindowTest.php	InfoWindowTest::testToArray	ported	crates/ux-map/tests/info_window_test.rs::testToArray
+tests/MapFactoryTest.php	MapFactoryTest::testFromArray	ported	crates/ux-map/tests/map_factory_test.rs::testFromArray
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidCenter	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidCenter
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidMarker	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidMarker
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidMarkers	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidMarkers
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidPolygon	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidPolygon
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidPolygons	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidPolygons
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidPolyline	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidPolyline
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidPolylines	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidPolylines
+tests/MapFactoryTest.php	MapFactoryTest::testFromArrayWithInvalidZoom	ported	crates/ux-map/tests/map_factory_test.rs::testFromArrayWithInvalidZoom
+tests/MapFactoryTest.php	MapFactoryTest::testToArrayFromArray	ported	crates/ux-map/tests/map_factory_test.rs::testToArrayFromArray
+tests/MapOptionsNormalizerTest.php	MapOptionsNormalizerTest::testDenormalizingAndNormalizing	ported	crates/ux-map/tests/map_options_normalizer_test.rs::testDenormalizingAndNormalizing
+tests/MapOptionsNormalizerTest.php	MapOptionsNormalizerTest::testDenormalizingWhenProviderIsNotSupported	ported	crates/ux-map/tests/map_options_normalizer_test.rs::testDenormalizingWhenProviderIsNotSupported
+tests/MapOptionsNormalizerTest.php	MapOptionsNormalizerTest::testDenormalizingWhenProviderKeyIsMissing	ported	crates/ux-map/tests/map_options_normalizer_test.rs::testDenormalizingWhenProviderKeyIsMissing
+tests/MapTest.php	MapTest::testCenterValidation	ported	crates/ux-map/tests/map_test.rs::testCenterValidation
+tests/MapTest.php	MapTest::testWithMaximumConfiguration	ported	crates/ux-map/tests/map_test.rs::testWithMaximumConfiguration
+tests/MapTest.php	MapTest::testWithMinimumConfiguration	ported	crates/ux-map/tests/map_test.rs::testWithMinimumConfiguration
+tests/MapTest.php	MapTest::testZoomAndCenterCanBeOmittedIfFitBoundsToMarkers	ported	crates/ux-map/tests/map_test.rs::testZoomAndCenterCanBeOmittedIfFitBoundsToMarkers
+tests/MapTest.php	MapTest::testZoomValidation	ported	crates/ux-map/tests/map_test.rs::testZoomValidation
+tests/MapTest.php	MapTest::testZoomsValidation	ported	crates/ux-map/tests/map_test.rs::testZoomsValidation
+tests/MarkerTest.php	MarkerTest::testToArray	ported	crates/ux-map/tests/marker_test.rs::testToArray
+tests/PointTest.php	PointTest::testGetLatitude	ported	crates/ux-map/tests/point_test.rs::testGetLatitude
+tests/PointTest.php	PointTest::testGetLongitude	ported	crates/ux-map/tests/point_test.rs::testGetLongitude
+tests/PointTest.php	PointTest::testInvalidPoint	ported	crates/ux-map/tests/point_test.rs::testInvalidPoint
+tests/PointTest.php	PointTest::testToArray	ported	crates/ux-map/tests/point_test.rs::testToArray
+tests/PolygonTest.php	PolygonTest::testFromArray	ported	crates/ux-map/tests/polygon_test.rs::testFromArray
+tests/PolygonTest.php	PolygonTest::testFromArrayMultidimensional	ported	crates/ux-map/tests/polygon_test.rs::testFromArrayMultidimensional
+tests/PolygonTest.php	PolygonTest::testFromArrayThrowsExceptionIfPointsMissing	ported	crates/ux-map/tests/polygon_test.rs::testFromArrayThrowsExceptionIfPointsMissing
+tests/PolygonTest.php	PolygonTest::testToArray	ported	crates/ux-map/tests/polygon_test.rs::testToArray
+tests/PolygonTest.php	PolygonTest::testToArrayMultidimensional	ported	crates/ux-map/tests/polygon_test.rs::testToArrayMultidimensional
+tests/RectangleTest.php	RectangleTest::testFromArray	ported	crates/ux-map/tests/rectangle_test.rs::testFromArray
+tests/RectangleTest.php	RectangleTest::testFromArrayThrowsExceptionIfNorthEastMissing	ported	crates/ux-map/tests/rectangle_test.rs::testFromArrayThrowsExceptionIfNorthEastMissing
+tests/RectangleTest.php	RectangleTest::testFromArrayThrowsExceptionIfSouthWestMissing	ported	crates/ux-map/tests/rectangle_test.rs::testFromArrayThrowsExceptionIfSouthWestMissing
+tests/RectangleTest.php	RectangleTest::testToArray	ported	crates/ux-map/tests/rectangle_test.rs::testToArray
+tests/Renderer/DsnTest.php	DsnTest::testConstruct	ported	crates/ux-map/tests/dsn_test.rs::testConstruct
+tests/Renderer/DsnTest.php	DsnTest::testInvalidDsn	ported	crates/ux-map/tests/dsn_test.rs::testInvalidDsn
+tests/Renderer/NullRendererFactoryTest.php	NullRendererFactoryTest::testCreate	ported	crates/ux-map/tests/null_renderer_factory_test.rs::testCreate
+tests/Renderer/NullRendererFactoryTest.php	NullRendererFactoryTest::testSupports	ported	crates/ux-map/tests/null_renderer_factory_test.rs::testSupports
+tests/Renderer/NullRendererFactoryTest.php	NullRendererFactoryTest::testUnsupportedSchemeException	ported	crates/ux-map/tests/null_renderer_factory_test.rs::testUnsupportedSchemeException
+tests/Renderer/NullRendererTest.php	NullRendererTest::testRenderMap	ported	crates/ux-map/tests/null_renderer_test.rs::testRenderMap
+tests/Renderer/RendererTest.php	RendererTest::testSupportedFactory	ported	crates/ux-map/tests/renderer_test.rs::testSupportedFactory
+tests/Renderer/RendererTest.php	RendererTest::testUnsupportedSchemeException	ported	crates/ux-map/tests/renderer_test.rs::testUnsupportedSchemeException
+tests/Renderer/RenderersTest.php	RenderersTest::testConstructWithoutRenderers	ported	crates/ux-map/tests/renderers_test.rs::testConstructWithoutRenderers
+tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithCustomRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithCustomRenderer
+tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithDefaultRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithDefaultRenderer
+tests/Renderer/RenderersTest.php	RenderersTest::testRenderMapWithUnknownRenderer	ported	crates/ux-map/tests/renderers_test.rs::testRenderMapWithUnknownRenderer
+tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponent	pending	
+tests/Twig/MapComponentTest.php	MapComponentTest::testRenderMapComponentWithAMapInstanceAndTypedAttributes	pending	
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testExtensionIsRegistered	pending	
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionResolvesAttributeValues	pending	
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testMapFunctionWithArray	pending	
+tests/Twig/MapExtensionTest.php	MapExtensionTest::testRuntimeIsRegistered	pending	
+tests/TwigTest.php	TwigTest::testRenderMap	pending	
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testDoesNotPrependWithoutAssetMapper	pending	
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithAssetMapperBundle	pending	
+tests/UXMapBundleAssetMapperTest.php	UXMapBundleAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	pending	
+tests/UXMapBundleTest.php	UXMapBundleTest::testBootKernel	pending	
+tests/UXMapBundleTest.php	UXMapBundleTest::testNullRendererAsDefault	pending	
+tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalConvertsCorrectly	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalConvertsCorrectly
+tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalHandlesNegativeValues	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalHandlesNegativeValues
+tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDMSToDecimalHandlesZeroValues	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDMSToDecimalHandlesZeroValues
+tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDecimalToDMSConvertsCorrectly	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDecimalToDMSConvertsCorrectly
+tests/Utils/CoordinateUtilsTest.php	CoordinateUtilsTest::testDecimalToDMSHandlesNegativeValues	ported	crates/ux-map/tests/coordinate_utils_test.rs::testDecimalToDMSHandlesNegativeValues

@@ -4,8 +4,11 @@ members = [
     "crates/ux-calendar-link",
     "crates/ux-chartjs",
     "crates/ux-dropzone",
+    "crates/ux-google-map",
     "crates/ux-icons",
     "crates/ux-inspector",
+    "crates/ux-leaflet-map",
+    "crates/ux-map",
     "crates/ux-live-component",
     "crates/ux-react",
     "crates/ux-router",
@@ -97,6 +100,8 @@ foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/ph
 scraper = { version = "0.29.0", default-features = false }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = "1.0.154"
+# xxHash: hash('xxh3', ...) in ux-map (the crate symfony-config uses for xxh128).
+twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_64"] }
 tempfile = "3.27.0"
 
 # Lints for every member (`[lints] workspace = true`), the same rule set as
