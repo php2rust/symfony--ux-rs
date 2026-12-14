@@ -14,8 +14,13 @@ use crate::message_parameters::extractor::ExtractorInterface;
 use crate::message_parameters::{Parameter, Parameters};
 
 /// `RE_PARAMETER`: `%name%` and `{{ name }}`.
+#[expect(clippy::expect_used, reason = "the pattern is a constant, valid regex")]
 static RE_PARAMETER: LazyLock<Pcre> =
     LazyLock::new(|| Pcre::new(br"/(%\w+%)|({{ \w+ }})/").expect("a valid pattern"));
+
+/// `MessageParametersExtractor::class`.
+pub const CLASS: &str =
+    "Symfony\\UX\\Translator\\MessageParameters\\Extractor\\MessageParametersExtractor";
 
 /// `final class MessageParametersExtractor`: the `%name%` and
 /// `{{ name }}` parameters of a message.

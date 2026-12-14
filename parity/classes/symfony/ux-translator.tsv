@@ -1,0 +1,19 @@
+# symfony/ux-translator at a4447d4d2e9c37ee22b31491cf28acfba8d8925f: upstream file	classes	code lines	status	rust files
+config/services.php	-	38	ported	crates/ux-translator/src/config/services.rs
+src/CacheWarmer/TranslationsCacheWarmer.php	TranslationsCacheWarmer	37	ported	crates/ux-translator/src/cache_warmer/translations_cache_warmer.rs
+src/Command/WarmCacheCommand.php	WarmCacheCommand	28	ported	crates/ux-translator/src/command/warm_cache_command.rs
+src/DependencyInjection/Configuration.php	Configuration	84	ported	crates/ux-translator/src/dependency_injection/configuration.rs
+src/DependencyInjection/UxTranslatorExtension.php	UxTranslatorExtension	60	ported	crates/ux-translator/src/dependency_injection/ux_translator_extension.rs
+src/Intl/ErrorKind.php	ErrorKind	33	ported	crates/ux-translator/src/intl/error_kind.rs
+src/Intl/IntlMessageParser.php	IntlMessageParser	745	ported	crates/ux-translator/src/intl/intl_message_parser.rs
+src/Intl/Location.php	Location	11	ported	crates/ux-translator/src/intl/location.rs
+src/Intl/Position.php	Position	13	ported	crates/ux-translator/src/intl/position.rs
+src/Intl/SkeletonType.php	SkeletonType	9	ported	crates/ux-translator/src/intl/skeleton_type.rs
+src/Intl/Type.php	Type	16	ported	crates/ux-translator/src/intl/types.rs
+src/Intl/Utils.php	Utils	338	ported	crates/ux-translator/src/intl/utils.rs
+src/MessageParameters/Extractor/ExtractorInterface.php	ExtractorInterface	5	ported	crates/ux-translator/src/message_parameters/extractor.rs
+src/MessageParameters/Extractor/IntlMessageParametersExtractor.php	IntlMessageParametersExtractor	58	ported	crates/ux-translator/src/message_parameters/extractor/intl_message_parameters_extractor.rs
+src/MessageParameters/Extractor/MessageParametersExtractor.php	MessageParametersExtractor	17	ported	crates/ux-translator/src/message_parameters/extractor/message_parameters_extractor.rs
+src/MessageParameters/Printer/TypeScriptMessageParametersPrinter.php	TypeScriptMessageParametersPrinter	40	ported	crates/ux-translator/src/message_parameters/printer/type_script_message_parameters_printer.rs
+src/TranslationsDumper.php	TranslationsDumper	182	ported	crates/ux-translator/src/translations_dumper.rs
+src/UxTranslatorBundle.php	UxTranslatorBundle	9	ported	crates/ux-translator/src/ux_translator_bundle.rs

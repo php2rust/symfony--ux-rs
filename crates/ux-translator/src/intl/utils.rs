@@ -113,17 +113,16 @@ pub fn from_code_point(code_points: &[u32]) -> String {
 
 /// `matchIdentifierAtIndex($s, $index)`: the first code points of the
 /// grapheme clusters from `index` up to a white space or pattern syntax
-/// one. As upstream, the index moves by 2 after a code point above
+/// one.
+///
+/// As upstream, the index moves by 2 after a code point above
 /// U+FFFF (a UTF-16 surrogate pair in the JavaScript original), which
 /// skips the next cluster.
 #[must_use]
 pub fn match_identifier_at_index(s: &UnicodeString, mut index: i64) -> String {
     let mut matched = Vec::new();
 
-    loop {
-        let Some(&c) = s.code_points_at(index).first() else {
-            break;
-        };
+    while let Some(&c) = s.code_points_at(index).first() {
         if is_white_space(c) || is_pattern_syntax(c) {
             break;
         }

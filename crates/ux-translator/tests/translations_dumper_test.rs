@@ -1,12 +1,13 @@
 //! Port of symfony/ux-translator tests/TranslationsDumperTest.php.
 //!
 //! Each case dumps the catalogues of the recording
-//! (tests/data/translations_dumper.json, `scripts/record.sh
+//! (`tests/data/translations_dumper.json`, `scripts/record.sh
 //! translator-dumper`) with its options, and the port writes the files
 //! that PHP writes, byte for byte, or throws what PHP throws. That covers
 //! upstream's assertions on the files (the recording ran upstream's
 //! `TranslationsDumper` on upstream's data sets).
 
+use std::fs;
 use std::sync::{Arc, LazyLock};
 
 use php_value::{Key, PhpArray, Value};
@@ -77,13 +78,12 @@ fn options(case: &Json) -> DumpOptions {
     let strings = |name: &str| {
         case["options"][name]
             .as_array()
-            .map(|values| {
+            .map_or_else(Vec::new, |values| {
                 values
                     .iter()
                     .map(|v| v.as_str().expect("a string").to_owned())
                     .collect()
             })
-            .unwrap_or_default()
     };
     DumpOptions {
         dump_type_script: case["options"]["dumpTypeScript"].as_bool().unwrap_or(true),
@@ -101,7 +101,7 @@ fn dump(catalogues: &[MessageCatalogue], options: &DumpOptions, dir: &tempfile::
     match TranslationsDumper::default().dump(catalogues, dump_dir, options) {
         Ok(()) => {
             let file = |name: &str| {
-                std::fs::read(format!("{dump_dir}/{name}"))
+                fs::read(format!("{dump_dir}/{name}"))
                     .ok()
                     .map(|bytes| String::from_utf8(bytes).expect("UTF-8 files"))
             };
@@ -195,6 +195,10 @@ fn test_dump_parent_locale_fallback(dump_dir: tempfile::TempDir) {
     let case = recorded("testDumpParentLocaleFallback");
     let translator =
         Translator::new("de_AT", None, None, false, PhpArray::new()).expect("a translator");
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the translator's loaders are shared (Arc)"
+    )]
     translator.add_loader("array", Arc::new(ArrayLoader));
     let resource = |message: &str| {
         let mut array = PhpArray::new();

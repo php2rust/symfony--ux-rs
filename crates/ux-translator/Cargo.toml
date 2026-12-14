@@ -15,14 +15,25 @@ path = "tests/main.rs"
 [dependencies]
 php-pcre = { workspace = true }
 php-value = { workspace = true }
+symfony-config = { workspace = true }
+symfony-console = { workspace = true }
+symfony-dependency-injection = { workspace = true }
 symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-http-kernel = { workspace = true }
 symfony-string = { workspace = true }
-symfony-translation = { workspace = true }
+symfony-translation = { workspace = true, features = ["dependency-injection"] }
 
 [dev-dependencies]
 rstest = { workspace = true }
 serde_json = { workspace = true }
-symfony-translation = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-event-dispatcher = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-translation-contracts = { workspace = true }
 tempfile = { workspace = true }
 
 [lints]

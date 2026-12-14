@@ -1,5 +1,5 @@
 //! Port of `Symfony\UX\Translator\Intl\IntlMessageParser`: the ICU
-//! MessageFormat parser upstream adapted from FormatJS's
+//! `MessageFormat` parser upstream adapted from `FormatJS`'s
 //! `icu-messageformat-parser`.
 //!
 //! The parser walks the message's grapheme clusters (`s($message)`, a
@@ -17,7 +17,7 @@
 //! Upstream: symfony/ux-translator src/Intl/IntlMessageParser.php
 
 use symfony_string::UnicodeString;
-use symfony_string::abstract_string::AbstractString as _;
+use symfony_string::abstract_string::AbstractString;
 
 use crate::error::Error;
 use crate::intl::location::Location;
@@ -185,7 +185,7 @@ fn exception(message: String) -> Error {
 }
 
 /// `$a ?? $b` on a code point list's first entry.
-fn first(code_points: &[u32]) -> Option<u32> {
+const fn first(code_points: &[u32]) -> Option<u32> {
     code_points.first().copied()
 }
 
@@ -198,7 +198,9 @@ impl IntlMessageParser {
             .as_ref()
             .map_or_else(|| message.to_vec(), |s| s.as_bytes().to_vec());
         // ByteString::length() is strlen()
-        let message_length = unicode.as_ref().map_or(message.len(), |s| s.length());
+        let message_length = unicode
+            .as_ref()
+            .map_or(message.len(), AbstractString::length);
         Self {
             message: unicode,
             text,
@@ -521,9 +523,7 @@ impl IntlMessageParser {
                 // {name, number, style}
                 //              ^-------^
                 self.bump_space()?;
-                let mut style_and_location: Option<(String, Location)> = None;
-
-                if self.bump_if(",")? {
+                let style_and_location: Option<(String, Location)> = if self.bump_if(",")? {
                     self.bump_space()?;
 
                     let style_start_position = self.position;
@@ -543,8 +543,10 @@ impl IntlMessageParser {
                     }
 
                     let style_location = Location::new(style_start_position, self.position);
-                    style_and_location = Some((style.as_str().to_owned(), style_location));
-                }
+                    Some((style.as_str().to_owned(), style_location))
+                } else {
+                    None
+                };
 
                 if let Err(error) = self.try_parse_argument_close(opening_brace_position)? {
                     return Ok(Err(error));
@@ -646,8 +648,8 @@ impl IntlMessageParser {
                 //                ^--^
                 let mut identifier_and_location = self.parse_identifier_if_possible()?;
 
-                let mut plural_offset = 0;
-                if "select" != arg_type && "offset" == identifier_and_location.0 {
+                let plural_offset = if "select" != arg_type && "offset" == identifier_and_location.0
+                {
                     if !self.bump_if(":")? {
                         return Ok(Err(self.error(
                             error_kind::EXPECT_PLURAL_ARGUMENT_OFFSET_VALUE,
@@ -667,8 +669,10 @@ impl IntlMessageParser {
                     self.bump_space()?;
                     identifier_and_location = self.parse_identifier_if_possible()?;
 
-                    plural_offset = result;
-                }
+                    result
+                } else {
+                    0
+                };
 
                 let options = match self.try_parse_plural_or_select_options(
                     nesting_level,
@@ -997,11 +1001,10 @@ impl IntlMessageParser {
         {
             self.position.line += 1;
             self.position.column = 1;
-            self.position.offset += 1;
         } else {
             self.position.column += 1;
-            self.position.offset += 1;
         }
+        self.position.offset += 1;
         Ok(())
     }
 

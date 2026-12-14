@@ -8,6 +8,10 @@ use std::fmt::Write as _;
 
 use crate::message_parameters::{Parameter, Parameters};
 
+/// `TypeScriptMessageParametersPrinter::class`.
+pub const CLASS: &str =
+    "Symfony\\UX\\Translator\\MessageParameters\\Printer\\TypeScriptMessageParametersPrinter";
+
 /// `final class TypeScriptMessageParametersPrinter`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TypeScriptMessageParametersPrinter;
@@ -17,6 +21,11 @@ impl TypeScriptMessageParametersPrinter {
     /// `Unknown type` exception of upstream cannot happen: a
     /// [`Parameter`] has one of the three types.)
     #[must_use]
+    #[expect(
+        clippy::unused_self,
+        clippy::trivially_copy_pass_by_ref,
+        reason = "upstream's print() is an instance method"
+    )]
     pub fn print(&self, parameters: &Parameters) -> String {
         if parameters.is_empty() {
             return "NoParametersType".to_owned();

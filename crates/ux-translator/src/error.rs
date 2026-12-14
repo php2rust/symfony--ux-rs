@@ -1,6 +1,7 @@
 //! What the ported PHP code throws: the class and the message of the
 //! exception or error.
 
+use std::error::Error as StdError;
 use std::fmt;
 
 use php_value::Thrown;
@@ -13,7 +14,7 @@ pub struct Error {
     /// The message.
     pub message: String,
     /// `$e->getPrevious()`.
-    pub previous: Option<Box<Error>>,
+    pub previous: Option<Box<Self>>,
 }
 
 impl Error {
@@ -43,7 +44,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl std::error::Error for Error {}
+impl StdError for Error {}
 
 impl From<Error> for Thrown {
     fn from(error: Error) -> Self {

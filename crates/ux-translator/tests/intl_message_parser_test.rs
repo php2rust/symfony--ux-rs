@@ -1,7 +1,7 @@
 //! Port of symfony/ux-translator tests/Intl/IntlMessageParserTest.php.
 //!
 //! The expected ASTs are what PHP's `IntlMessageParser::parse()` gives
-//! (tests/data/intl_message_parser.json, `scripts/record.sh
+//! (`tests/data/intl_message_parser.json`, `scripts/record.sh
 //! translator-intl`): upstream's cases (where the recording also checks
 //! that PHP's result equals upstream's expected array) and more messages
 //! that take the other paths of the parser.
@@ -15,6 +15,7 @@ use symfony_ux_translator::intl::intl_message_parser::{
     Element, IntlMessageParser, ParseError, PluralOrSelectOption, Style,
 };
 use symfony_ux_translator::intl::location::Location;
+use symfony_ux_translator::intl::position::Position;
 use symfony_ux_translator::intl::{skeleton_type, types};
 
 /// The recording, by case name.
@@ -35,7 +36,7 @@ fn recorded(#[default("")] name: &str) -> &'static Value {
 
 /// `json_encode()` of a Location.
 fn location(location: &Location) -> Value {
-    let position = |p: &symfony_ux_translator::intl::position::Position| json!({"offset": p.offset, "line": p.line, "column": p.column});
+    let position = |p: &Position| json!({"offset": p.offset, "line": p.line, "column": p.column});
     json!({"start": position(&location.start), "end": position(&location.end)})
 }
 
@@ -156,10 +157,9 @@ fn recorded_outcome(case: &Value) -> Value {
     if let Some(message) = map
         .get_mut("thrown")
         .and_then(|thrown| thrown.get_mut("message"))
+        && let Some((head, _)) = message.as_str().and_then(|m| m.split_once(", called in "))
     {
-        if let Some((head, _)) = message.as_str().and_then(|m| m.split_once(", called in ")) {
-            *message = json!(head);
-        }
+        *message = json!(head);
     }
     case
 }

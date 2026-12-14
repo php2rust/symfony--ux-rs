@@ -13,6 +13,10 @@ use crate::intl::intl_message_parser::{Element, IntlMessageParser};
 use crate::message_parameters::extractor::ExtractorInterface;
 use crate::message_parameters::{Parameter, Parameters};
 
+/// `IntlMessageParametersExtractor::class`.
+pub const CLASS: &str =
+    "Symfony\\UX\\Translator\\MessageParameters\\Extractor\\IntlMessageParametersExtractor";
+
 /// `final class IntlMessageParametersExtractor`: the parameters of an
 /// ICU message (the `+intl-icu` domains).
 #[derive(Debug, Clone, Copy, Default)]

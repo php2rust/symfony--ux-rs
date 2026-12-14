@@ -3,7 +3,7 @@
 //! tests/MessageParameters/Extractor/MessageParametersExtractorTest.php and
 //! tests/MessageParameters/Printer/TypeScriptMessageParametersPrinterTest.php.
 //!
-//! The expected values are what PHP gives (tests/data/message_parameters.json,
+//! The expected values are what PHP gives (`tests/data/message_parameters.json`,
 //! `scripts/record.sh translator-message-parameters`): upstream's data sets
 //! (the recording also checks upstream's assertion) and more inputs.
 

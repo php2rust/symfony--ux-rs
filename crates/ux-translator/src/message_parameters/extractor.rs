@@ -1,4 +1,7 @@
-//! The `Symfony\UX\Translator\MessageParameters\Extractor` namespace.
+//! The `Symfony\UX\Translator\MessageParameters\Extractor` namespace, and
+//! its `ExtractorInterface`.
+//!
+//! Upstream: symfony/ux-translator src/MessageParameters/Extractor/ExtractorInterface.php
 
 pub mod intl_message_parameters_extractor;
 pub mod message_parameters_extractor;

@@ -6,6 +6,7 @@
 
 use std::fs::OpenOptions;
 use std::io::Write as _;
+use std::mem;
 use std::path::Path;
 
 use php_pcre::{Pcre, preg_quote};
@@ -15,6 +16,7 @@ use php_value::json::{
 };
 use php_value::{Key, PhpArray, Value};
 use symfony_filesystem::Filesystem;
+use symfony_filesystem::exception::Error as FilesystemError;
 use symfony_translation::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 
 use crate::error::Error;
@@ -81,7 +83,7 @@ fn json_encode(value: &Value, flags: i64) -> Result<String, Error> {
 }
 
 /// A filesystem error as what `Filesystem` throws.
-fn filesystem_error(error: &symfony_filesystem::exception::Error) -> Error {
+fn filesystem_error(error: &FilesystemError) -> Error {
     Error::new(
         error.class().name(),
         String::from_utf8_lossy(error.message()).into_owned(),
@@ -223,12 +225,13 @@ impl TranslationsDumper {
     /// `Filesystem::appendToFile($filename, $content)`: makes the
     /// directory, then appends (`FILE_APPEND | LOCK_EX`).
     fn append_to_file(&self, filename: &str, content: &[u8]) -> Result<(), Error> {
-        if let Some(dir) = Path::new(filename).parent().and_then(Path::to_str) {
-            if !dir.is_empty() && !Path::new(dir).is_dir() {
-                self.filesystem
-                    .mkdir(dir.as_bytes(), 0o777)
-                    .map_err(|e| filesystem_error(&e))?;
-            }
+        if let Some(dir) = Path::new(filename).parent().and_then(Path::to_str)
+            && !dir.is_empty()
+            && !Path::new(dir).is_dir()
+        {
+            self.filesystem
+                .mkdir(dir.as_bytes(), 0o777)
+                .map_err(|e| filesystem_error(&e))?;
         }
         OpenOptions::new()
             .create(true)
@@ -289,15 +292,13 @@ impl TranslationsDumper {
                         domain.to_vec()
                     };
 
-                    let by_domain = translations
+                    let mut by_domain = translations
                         .get_mut(id)
                         .and_then(|value| match value {
                             Value::Array(array) => Some(array),
                             _ => None,
                         })
-                        .map(std::mem::take)
-                        .unwrap_or_default();
-                    let mut by_domain = by_domain;
+                        .map_or_else(PhpArray::new, mem::take);
                     let domain_key = Key::from_bytes(&real_domain);
                     let mut by_locale = match by_domain.get(&domain_key) {
                         Some(Value::Array(array)) => array.clone(),
@@ -332,8 +333,7 @@ impl TranslationsDumper {
                     Value::String(string) => string.as_bytes().to_vec(),
                     other => other
                         .to_php_string()
-                        .map(|s| s.as_bytes().to_vec())
-                        .unwrap_or_default(),
+                        .map_or_else(Vec::new, |s| s.as_bytes().to_vec()),
                 };
                 let extractor: &dyn ExtractorInterface =
                     if domain.ends_with(INTL_DOMAIN_SUFFIX.as_bytes()) {
