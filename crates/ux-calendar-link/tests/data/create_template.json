@@ -1,0 +1,6 @@
+{
+  "templates": [
+    [null, "{{- ux_calendar_link(event, 'google').url }}"],
+    [null, "{{- ux_calendar_links(event)|keys|join(',') }}"]
+  ]
+}
