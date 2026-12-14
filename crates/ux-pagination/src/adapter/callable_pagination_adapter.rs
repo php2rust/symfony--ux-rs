@@ -48,6 +48,9 @@ fn items(result: Value) -> Result<Vec<Value>> {
 }
 
 impl CallablePaginationAdapter {
+    /// The class.
+    pub const CLASS: &'static str = "Symfony\\UX\\Pagination\\Adapter\\CallablePaginationAdapter";
+
     /// `new CallablePaginationAdapter($slicer, $counter)`.
     pub fn new(
         slicer: impl Fn(i64, i64) -> Result<Value> + Send + Sync + 'static,
@@ -64,6 +67,10 @@ impl PaginationAdapterInterface for CallablePaginationAdapter {
     /// Never auto-discovered: the Paginator service makes it directly.
     fn supports(&self, _source: &Value) -> bool {
         false
+    }
+
+    fn class(&self) -> &'static str {
+        Self::CLASS
     }
 
     fn as_offset(&self) -> Option<&dyn OffsetAdapterInterface> {

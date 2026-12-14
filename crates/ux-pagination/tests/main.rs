@@ -10,17 +10,22 @@
 )]
 
 mod cursor_codec_test;
+mod cursor_pagination_builder_test;
 mod cursor_pagination_test;
 mod cursor_value_object_test;
 mod navigation_test;
 mod page_link_test;
+mod pagination_builder_test;
 mod pagination_info_formatter_test;
 mod pagination_test;
 mod pagination_url_generator_test;
+mod paginator_interface_test;
+mod paginator_test;
 mod support;
 
 /// tests/Adapter.
 mod adapter {
+    mod array_cursor_invariant_test;
     mod array_pagination_adapter_test;
     mod callable_pagination_adapter_test;
     mod cursor_values_trait_test;
@@ -31,4 +36,9 @@ mod exception {
     mod exception_interface_test;
     mod exception_value_test;
     mod out_of_range_page_exception_test;
+}
+
+/// tests/Test.
+mod test {
+    mod paginator_factory_test;
 }

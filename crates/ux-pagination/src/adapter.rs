@@ -53,6 +53,11 @@ pub trait PaginationAdapterInterface: fmt::Debug + Send + Sync {
     /// `supports($source)`.
     fn supports(&self, source: &Value) -> bool;
 
+    /// `$adapter::class`.
+    fn class(&self) -> &'static str {
+        "class@anonymous"
+    }
+
     /// `$this` when it implements `OffsetAdapterInterface`.
     fn as_offset(&self) -> Option<&dyn OffsetAdapterInterface> {
         None

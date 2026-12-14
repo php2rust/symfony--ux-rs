@@ -96,6 +96,14 @@ pub enum Error {
     },
     /// `UnsupportedDoctrineQueryException`.
     UnsupportedDoctrineQuery(String),
+    /// The HTTP kernel's `BadRequestHttpException` (HTTP 400), for a page
+    /// parameter that is not a positive integer.
+    BadRequestHttp {
+        /// The message.
+        message: String,
+        /// `$previous`: http-foundation's exception, as class and message.
+        previous: Option<Box<Self>>,
+    },
     /// An exception of the router, passed on.
     Routing(RoutingError),
     /// What a PHP callable (or another object) threw, passed on.
@@ -194,6 +202,14 @@ impl Error {
                 "Exception",
                 "Throwable",
             ],
+            Self::BadRequestHttp { .. } => vec![
+                BAD_REQUEST_HTTP_EXCEPTION,
+                HTTP_EXCEPTION,
+                HTTP_EXCEPTION_INTERFACE,
+                "RuntimeException",
+                "Exception",
+                "Throwable",
+            ],
             Self::Routing(error) => error.class().ancestry().to_vec(),
             Self::Thrown { class, .. } => vec![class.as_str()],
         }
@@ -223,6 +239,7 @@ impl Error {
             | Self::Runtime(message)
             | Self::UnsupportedDoctrineQuery(message)
             | Self::InvalidCursor { message, .. }
+            | Self::BadRequestHttp { message, .. }
             | Self::Thrown { message, .. } => message.clone(),
             Self::NavigationTooLarge {
                 requested_pages,
@@ -249,7 +266,9 @@ impl Error {
     #[must_use]
     pub const fn status_code(&self) -> Option<u16> {
         match self {
-            Self::InvalidCursor { .. } | Self::OffsetLimitExceeded { .. } => Some(400),
+            Self::InvalidCursor { .. }
+            | Self::OffsetLimitExceeded { .. }
+            | Self::BadRequestHttp { .. } => Some(400),
             Self::OutOfRangePage { .. } => Some(404),
             _ => None,
         }
@@ -259,7 +278,9 @@ impl Error {
     #[must_use]
     pub fn previous(&self) -> Option<&Self> {
         match self {
-            Self::InvalidCursor { previous, .. } => previous.as_deref(),
+            Self::InvalidCursor { previous, .. } | Self::BadRequestHttp { previous, .. } => {
+                previous.as_deref()
+            }
             _ => None,
         }
     }

@@ -7,18 +7,25 @@
 pub mod adapter;
 pub mod cursor;
 pub mod cursor_pagination;
+pub mod cursor_pagination_builder;
 pub mod exception;
 pub mod navigation;
 pub mod pagination;
+pub mod pagination_builder;
 pub mod pagination_info_formatter;
 pub mod pagination_interface;
+pub mod paginator;
 pub mod php;
 mod sync;
+pub mod test;
 
 pub use cursor_pagination::{CursorPagination, CursorPaginationArgs};
+pub use cursor_pagination_builder::{CursorPaginationBuilder, CursorPaginationBuilderArgs};
 pub use exception::{Error, Result};
 pub use pagination::{Pagination, PaginationArgs, Total};
+pub use pagination_builder::{PaginationBuilder, PaginationBuilderArgs};
 pub use pagination_info_formatter::PaginationInfoFormatter;
 pub use pagination_interface::{
     CursorPaginationInterface, NumberedPaginationInterface, PaginationInterface,
 };
+pub use paginator::{Paginator, PaginatorArgs, PaginatorInterface};

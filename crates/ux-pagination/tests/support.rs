@@ -16,11 +16,13 @@ use std::sync::{Arc, Mutex};
 
 use php_value::compare::loose_equals;
 use php_value::{Handle, PhpArray, PhpString, Value, date_create};
-use symfony_http_foundation::request::{Parameters, Request};
+use symfony_http_foundation::request::{Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_routing::exception::Error as RoutingError;
 use symfony_routing::request_context::RequestContext;
-use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{ReferenceType, UrlGenerator, UrlGeneratorInterface};
 use symfony_ux_pagination::navigation::pagination_url_generator::SharedUrlGenerator;
 
 /// What the mock's `generate()` does with its arguments.
@@ -397,4 +399,37 @@ impl symfony_translation_contracts::TranslatorInterface for MockTranslator {
     fn get_locale(&self) -> String {
         "en".to_owned()
     }
+}
+
+/// `array_column($items, $key)`.
+pub fn column(items: &[Value], key: &str) -> Vec<Value> {
+    items.iter().map(|item| field(item, key)).collect()
+}
+
+/// `Request::create($uri, 'GET', $parameters)`.
+pub fn create_with(uri: &str, parameters: &[(&str, &str)]) -> Request {
+    let mut array = PhpArray::new();
+    for (key, value) in parameters {
+        array.insert(*key, Value::from(*value));
+    }
+    Request::create_with(
+        uri,
+        Create {
+            parameters: array,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+/// `new UrlGenerator($routes, new RequestContext())` for one route.
+pub fn url_generator(name: &str, path: &str) -> SharedUrlGenerator {
+    let mut routes = RouteCollection::new();
+    routes.add(name, Route::new(path).unwrap(), 0);
+    Arc::new(UrlGenerator::new(
+        routes,
+        RequestContext::default(),
+        None,
+        None,
+    ))
 }

@@ -87,6 +87,10 @@ impl PaginationAdapterInterface for ArrayPaginationAdapter {
         matches!(source, Value::Array(_))
     }
 
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
     fn as_offset(&self) -> Option<&dyn OffsetAdapterInterface> {
         Some(self)
     }
