@@ -1,9 +1,11 @@
 <?php
 // The kernel recorder of a UX package whose tests boot
-// tests/Kernel/TwigAppKernel.php (ux-chartjs, ux-react, ux-vue): the
-// recorder sets $name (the package, `ux-` left out), $namespace (its PHP
-// namespace) and $tmp (the directory under sys_get_temp_dir() where the
-// kernel makes its cache and log directories), then includes this file.
+// tests/Kernel/TwigAppKernel.php (ux-chartjs, ux-react, ux-vue) or more
+// kernels of tests/Kernel (ux-dropzone): the recorder sets $name (the
+// package, `ux-` left out), $namespace (its PHP namespace), $tmp (the
+// directory under sys_get_temp_dir() where the kernel makes its cache
+// and log directories) and, for more than one kernel, $kernels (their
+// short class names), then includes this file.
 // The kernel is built as upstream's tests build it: in the test
 // environment with debug, on the install `composer install` gives in the
 // package (oracle/<name>-kernel/composer.json, installed in
@@ -15,7 +17,8 @@
 //   and "dev": the packages only the root's require-dev reaches;
 // - "classes": every class PHP declared once the container was compiled
 //   (declared_classes.php);
-// - "container": the compiled container, as XmlDumper writes it.
+// - "container": the compiled container, as XmlDumper writes it; with
+//   $kernels, "containers": each kernel's, by short class name.
 //
 // Paths are written from ROOT: the vendor directory is ROOT/vendor, the
 // package ROOT/project, the kernel's cache and log directories (a new
@@ -63,20 +66,23 @@ foreach (InstalledVersions::getAllRawData() as $data) {
 ksort($versions);
 sort($dev);
 
-$kernelClass = $namespace.'\\Tests\\Kernel\\TwigAppKernel';
-$kernel = new $kernelClass('test', true);
-$compile = \Closure::bind(static function ($kernel): ContainerBuilder {
-    $kernel->initializeBundles();
-    $container = $kernel->buildContainer();
-    $container->compile();
+$containers = [];
+foreach ($kernels ?? ['TwigAppKernel'] as $kernelName) {
+    $kernelClass = $namespace.'\\Tests\\Kernel\\'.$kernelName;
+    $kernel = new $kernelClass('test', true);
+    $compile = \Closure::bind(static function ($kernel): ContainerBuilder {
+        $kernel->initializeBundles();
+        $container = $kernel->buildContainer();
+        $container->compile();
 
-    return $container;
-}, null, $kernelClass);
-$xml = (new XmlDumper($compile($kernel)))->dump();
+        return $container;
+    }, null, $kernelClass);
+    $containers[$kernelName] = $root((new XmlDumper($compile($kernel)))->dump());
+}
 
 echo json_encode([
     'versions' => $versions,
     'dev' => $dev,
     'classes' => declared_classes($root),
-    'container' => $root($xml),
+    ...(isset($kernels) ? ['containers' => $containers] : ['container' => $containers['TwigAppKernel']]),
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

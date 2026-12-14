@@ -1,0 +1,36 @@
+# Symfony UX Dropzone
+
+Private workspace crate: a port of `symfony/ux-dropzone` v3.6.0 (`a1a4a1c1`).
+MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+The PHP side of the package is ported: the `DropzoneType` form type, the
+bundle and its extension. The package's form theme
+(`templates/form_theme.html.twig`), its built JavaScript and CSS
+(`assets/dist`) and `assets/package.json` are copied unchanged; the
+bundle embeds the form theme under `vendor://symfony/ux-dropzone`. A
+Twig environment renders the theme from its compiled form (`build.rs`
+shows how, with twig-bridge's form and translation definitions).
+
+```rust
+use symfony_form::form_type_interface::FormTypeInterface;
+use symfony_ux_dropzone::form::dropzone_type::DropzoneType;
+
+assert_eq!("dropzone", DropzoneType.get_block_prefix());
+```
+
+## Contract
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `DropzoneType`: a `FileType` (`getParent()`) with the `dropzone` block prefix; the `attr` placeholder (`Drag and drop or browse`) and `remove_label` (`Remove`, a string) defaults; the `multiple` and `remove_label` view variables; its form theme, rendered by twig-bridge's `FormExtension` | `src/Form/DropzoneType.php`, `templates/form_theme.html.twig` | DropzoneTypeTest `testRenderFormMultiple`; the rendering of both of DropzoneTypeTest's forms equals PHP's (`dropzone_form.json`) |
+| `DropzoneExtension`: `load()` (`form.dropzone`, tagged `form.type`), `prepend()` (the `@Dropzone/form_theme.html.twig` form theme with `TwigBundle`; the package's `assets/dist` as `@symfony/ux-dropzone`, with `AssetMapperBundle` or FrameworkBundle's `Resources/config/asset_mapper.php`); `DropzoneBundle`; the run-time service of a booted container (`dependency_injection::service_objects`) | `src/DependencyInjection/DropzoneExtension.php`, `src/DropzoneBundle.php` | DropzoneExtensionAssetMapperTest (3; 4 cases); DropzoneBundleTest `testBootKernel` (3 kernels), `testFormThemeMerging`; `kernel_recorded` (the compiled containers of upstream's `EmptyAppKernel`, `FrameworkAppKernel` and `TwigAppKernel` equal PHP's) |
+
+Nothing outside this table is claimed.
+
+## Known differences from PHP
+
+| Area | PHP | This port | Why |
+|---|---|---|---|
+| DropzoneTypeTest `testRenderForm` | fails in PHP 8.4 with Twig 3.30: the expected string has no blank lines, PHP renders those of the form theme | n/a; the rendering equals PHP's recorded one | the upstream test is out of date |
+| The bundle's path | `dirname(__DIR__)` of the installed package | `vendor://symfony/ux-dropzone`, with the embedded form theme | the port has no package directory on disk |

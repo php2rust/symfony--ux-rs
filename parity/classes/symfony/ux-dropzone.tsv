@@ -1,0 +1,4 @@
+# symfony/ux-dropzone at a1a4a1c126f1a84a38fb4a5e075fe361ad57f963: upstream file	classes	code lines	status	rust files
+src/DependencyInjection/DropzoneExtension.php	DropzoneExtension	46	ported	crates/ux-dropzone/src/dependency_injection/dropzone_extension.rs
+src/DropzoneBundle.php	DropzoneBundle	9	ported	crates/ux-dropzone/src/dropzone_bundle.rs
+src/Form/DropzoneType.php	DropzoneType	32	ported	crates/ux-dropzone/src/form/dropzone_type.rs

@@ -33,6 +33,14 @@ crates/ux-chartjs/tests/chartjs_bundle_test.rs	symfony/ux-chartjs	tests/ChartjsB
 crates/ux-chartjs/tests/chartjs_extension_asset_mapper_test.rs	symfony/ux-chartjs	tests/DependencyInjection/ChartjsExtensionAssetMapperTest.php	723fac2957c9d8274cc8d0bedcf4d8ae47df9324
 crates/ux-chartjs/tests/kernel_recorded.rs	symfony/ux-chartjs	tests/Kernel/TwigAppKernel.php	723fac2957c9d8274cc8d0bedcf4d8ae47df9324
 crates/ux-chartjs/tests/test_kernel.rs	symfony/ux-chartjs	tests/Kernel/TwigAppKernel.php	723fac2957c9d8274cc8d0bedcf4d8ae47df9324
+crates/ux-dropzone/src/dependency_injection/dropzone_extension.rs	symfony/ux-dropzone	src/DependencyInjection/DropzoneExtension.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/src/dropzone_bundle.rs	symfony/ux-dropzone	src/DropzoneBundle.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/src/form/dropzone_type.rs	symfony/ux-dropzone	src/Form/DropzoneType.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/tests/dropzone_bundle_test.rs	symfony/ux-dropzone	tests/DropzoneBundleTest.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/tests/dropzone_extension_asset_mapper_test.rs	symfony/ux-dropzone	tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/tests/dropzone_type_test.rs	symfony/ux-dropzone	tests/Form/DropzoneTypeTest.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/tests/kernel_recorded.rs	symfony/ux-dropzone	tests/Kernel/TwigAppKernel.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
+crates/ux-dropzone/tests/test_kernel.rs	symfony/ux-dropzone	tests/Kernel/TwigAppKernel.php	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963
 crates/ux-icons/src/command/import_icon_command.rs	symfony/ux-icons	src/Command/ImportIconCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/command/lock_icons_command.rs	symfony/ux-icons	src/Command/LockIconsCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/command/search_icon_command.rs	symfony/ux-icons	src/Command/SearchIconCommand.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4

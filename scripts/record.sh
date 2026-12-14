@@ -12,6 +12,8 @@
 #   scripts/record.sh chartjs-kernel  crates/ux-chartjs/tests/data/kernel.json
 #   scripts/record.sh react-kernel  crates/ux-react/tests/data/kernel.json
 #   scripts/record.sh vue-kernel  crates/ux-vue/tests/data/kernel.json
+#   scripts/record.sh dropzone-kernel  crates/ux-dropzone/tests/data/kernel.json
+#   scripts/record.sh dropzone-form  crates/ux-dropzone/tests/data/dropzone_form.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -76,6 +78,8 @@ twig_app_kernel() { kernel_install "upstream/$1-kernel-vendor" "$1-kernel"; reco
 chartjs_kernel() { twig_app_kernel chartjs; }
 react_kernel() { twig_app_kernel react; }
 vue_kernel() { twig_app_kernel vue; }
+dropzone_kernel() { twig_app_kernel dropzone; }
+dropzone_form() { kernel_install upstream/dropzone-kernel-vendor dropzone-kernel; record crates/ux-dropzone/tests/data/dropzone_form.json dropzone_form.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -90,6 +94,8 @@ case "${1:-}" in
     chartjs-kernel) chartjs_kernel ;;
     react-kernel) react_kernel ;;
     vue-kernel) vue_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|all" >&2; exit 2 ;;
+    dropzone-kernel) dropzone_kernel ;;
+    dropzone-form) dropzone_form ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|all" >&2; exit 2 ;;
 esac
