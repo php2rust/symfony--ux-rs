@@ -278,3 +278,13 @@ crates/ux-twig-component/tests/twig_component_debug_command_test.rs	symfony/ux-t
 crates/ux-twig-component/tests/twig_component_extension_test.rs	symfony/ux-twig-component	tests/Unit/DependencyInjection/TwigComponentExtensionTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_component_logger_listener_test.rs	symfony/ux-twig-component	tests/Unit/EventListener/TwigComponentLoggerListenerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/tests/twig_pre_lexer_test.rs	symfony/ux-twig-component	tests/Unit/TwigPreLexerTest.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
+crates/ux-vue/src/asset_mapper/vue_controller_loader_asset_compiler.rs	symfony/ux-vue	src/AssetMapper/VueControllerLoaderAssetCompiler.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/src/dependency_injection/vue_extension.rs	symfony/ux-vue	src/DependencyInjection/VueExtension.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/src/twig/vue_component_extension.rs	symfony/ux-vue	src/Twig/VueComponentExtension.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/src/vue_bundle.rs	symfony/ux-vue	src/VueBundle.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/kernel_recorded.rs	symfony/ux-vue	tests/Kernel/TwigAppKernel.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/test_kernel.rs	symfony/ux-vue	tests/Kernel/TwigAppKernel.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/vue_bundle_test.rs	symfony/ux-vue	tests/VueBundleTest.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/vue_component_extension_test.rs	symfony/ux-vue	tests/Twig/VueComponentExtensionTest.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/vue_controller_loader_asset_compiler_test.rs	symfony/ux-vue	tests/AssetMapper/VueControllerLoaderAssetCompilerTest.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318
+crates/ux-vue/tests/vue_extension_asset_mapper_test.rs	symfony/ux-vue	tests/DependencyInjection/VueExtensionAssetMapperTest.php	4736e0f77e919e65e1bec22fafe3e5d76e4db318

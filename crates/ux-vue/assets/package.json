@@ -1,0 +1,60 @@
+{
+    "name": "@symfony/ux-vue",
+    "description": "Integration of Vue.js in Symfony",
+    "license": "MIT",
+    "version": "3.6.0",
+    "keywords": [
+        "symfony-ux"
+    ],
+    "homepage": "https://ux.symfony.com/vue",
+    "repository": "https://github.com/symfony/ux",
+    "type": "module",
+    "files": [
+        "dist"
+    ],
+    "main": "dist/register_controller.js",
+    "types": "dist/register_controller.d.ts",
+    "scripts": {
+        "build": "node ../../../bin/build_package.ts .",
+        "watch": "node ../../../bin/build_package.ts . --watch",
+        "test": "pnpm run test:unit && pnpm run test:browser",
+        "test:unit": "../../../bin/unit_test_package.sh .",
+        "test:browser": "playwright test",
+        "test:browser:ui": "playwright test --ui"
+    },
+    "symfony": {
+        "controllers": {
+            "vue": {
+                "main": "dist/render_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0.0",
+            "vue": {
+                "package": "vue/dist/vue.esm-bundler.js",
+                "version": "^3.0"
+            },
+            "@symfony/ux-vue": "path:%PACKAGE%/dist/loader.js"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0",
+        "vue": "^3.0"
+    },
+    "devDependencies": {
+        "@hotwired/stimulus": "^3.0.0",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^6.10.0",
+        "@testing-library/user-event": "^14.6.7",
+        "@types/webpack-env": "^1.18.8",
+        "@vitejs/plugin-vue": "^6.0.10",
+        "jsdom": "^29.1.1",
+        "tslib": "^2.8.1",
+        "typescript": "^6.0.3",
+        "vitest": "^5.0.3",
+        "vue": "^3.0"
+    }
+}
