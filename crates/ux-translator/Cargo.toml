@@ -1,0 +1,29 @@
+[package]
+name = "symfony-ux-translator"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-translator"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-string = { workspace = true }
+symfony-translation = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-translation = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

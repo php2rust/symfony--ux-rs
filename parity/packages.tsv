@@ -13,3 +13,4 @@ symfony/ux-chartjs	v3.6.0	723fac2957c9d8274cc8d0bedcf4d8ae47df9324	https://githu
 symfony/ux-react	v3.6.0	474e03355cdc53a09c947ccbef858c688f1bbed3	https://github.com/symfony/ux-react.git
 symfony/ux-vue	v3.6.0	4736e0f77e919e65e1bec22fafe3e5d76e4db318	https://github.com/symfony/ux-vue.git
 symfony/ux-dropzone	v3.6.0	a1a4a1c126f1a84a38fb4a5e075fe361ad57f963	https://github.com/symfony/ux-dropzone.git
+symfony/ux-translator	v3.6.0	a4447d4d2e9c37ee22b31491cf28acfba8d8925f	https://github.com/symfony/ux-translator.git
