@@ -1,0 +1,46 @@
+[package]
+name = "symfony-ux-dropzone"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-dropzone"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-form = { workspace = true, features = ["dependency-injection"] }
+symfony-http-kernel = { workspace = true }
+symfony-options-resolver = { workspace = true }
+
+[build-dependencies]
+# The compile-time part of FormExtension and TranslationExtension (the
+# form functions and `trans` in the templates).
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-config = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+twig = { workspace = true }
+
+[lints]
+workspace = true

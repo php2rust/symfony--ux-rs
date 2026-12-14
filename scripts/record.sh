@@ -9,6 +9,16 @@
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
 #   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
 #   scripts/record.sh live-component-kernel  crates/ux-live-component/tests/data/kernel.json
+#   scripts/record.sh chartjs-kernel  crates/ux-chartjs/tests/data/kernel.json
+#   scripts/record.sh react-kernel  crates/ux-react/tests/data/kernel.json
+#   scripts/record.sh vue-kernel  crates/ux-vue/tests/data/kernel.json
+#   scripts/record.sh dropzone-kernel  crates/ux-dropzone/tests/data/kernel.json
+#   scripts/record.sh dropzone-form  crates/ux-dropzone/tests/data/dropzone_form.json
+#   scripts/record.sh translator-kernel  crates/ux-translator/tests/data/kernel.json
+#   scripts/record.sh translator-intl  crates/ux-translator/tests/data/intl_message_parser.json
+#   scripts/record.sh translator-message-parameters  crates/ux-translator/tests/data/message_parameters.json
+#   scripts/record.sh translator-dumper  crates/ux-translator/tests/data/translations_dumper.json
+#   scripts/record.sh router-kernel  crates/ux-router/tests/data/kernel.json
 #   scripts/record.sh all
 #
 # Each target runs oracle/recorders/<recorder>.php in the oracle (Docker)
@@ -67,6 +77,19 @@ ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
 live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
 live_component_kernel() { kernel_install upstream/live-kernel-vendor live-kernel; record crates/ux-live-component/tests/data/kernel.json live_component_kernel.php; }
+# The kernels of tests/Kernel/TwigAppKernel.php (lib/twig_app_kernel.php),
+# each on its package's own install.
+twig_app_kernel() { kernel_install "upstream/$1-kernel-vendor" "$1-kernel"; record "crates/ux-$1/tests/data/kernel.json" "$1_kernel.php"; }
+chartjs_kernel() { twig_app_kernel chartjs; }
+react_kernel() { twig_app_kernel react; }
+vue_kernel() { twig_app_kernel vue; }
+dropzone_kernel() { twig_app_kernel dropzone; }
+translator_kernel() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/kernel.json translator_kernel.php; }
+translator_intl() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/intl_message_parser.json translator_intl.php; }
+translator_message_parameters() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/message_parameters.json translator_message_parameters.php; }
+translator_dumper() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/translations_dumper.json translator_dumper.php; }
+router_kernel() { kernel_install upstream/router-kernel-vendor router-kernel; record crates/ux-router/tests/data/kernel.json router_kernel.php; }
+dropzone_form() { kernel_install upstream/dropzone-kernel-vendor dropzone-kernel; record crates/ux-dropzone/tests/data/dropzone_form.json dropzone_form.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -78,6 +101,16 @@ case "${1:-}" in
     live-component-hydrator) live_component_hydrator ;;
     live-component-subscriber) live_component_subscriber ;;
     live-component-kernel) live_component_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|all" >&2; exit 2 ;;
+    chartjs-kernel) chartjs_kernel ;;
+    react-kernel) react_kernel ;;
+    vue-kernel) vue_kernel ;;
+    dropzone-kernel) dropzone_kernel ;;
+    dropzone-form) dropzone_form ;;
+    translator-kernel) translator_kernel ;;
+    translator-intl) translator_intl ;;
+    translator-message-parameters) translator_message_parameters; translator_dumper ;;
+    translator-dumper) translator_dumper ;;
+    router-kernel) router_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|all" >&2; exit 2 ;;
 esac

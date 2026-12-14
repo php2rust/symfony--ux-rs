@@ -1,0 +1,6 @@
+# symfony/ux-react at 474e03355cdc53a09c947ccbef858c688f1bbed3: upstream file	classes	code lines	status	rust files
+src/AssetMapper/ReactControllerLoaderAssetCompiler.php	ReactControllerLoaderAssetCompiler	71	ported	crates/ux-react/src/asset_mapper/react_controller_loader_asset_compiler.rs
+src/AssetMapper/ReactReplaceProcessEnvAssetCompiler.php	ReactReplaceProcessEnvAssetCompiler	23	ported	crates/ux-react/src/asset_mapper/react_replace_process_env_asset_compiler.rs
+src/DependencyInjection/ReactExtension.php	ReactExtension	86	ported	crates/ux-react/src/dependency_injection/react_extension.rs
+src/ReactBundle.php	ReactBundle	9	ported	crates/ux-react/src/react_bundle.rs
+src/Twig/ReactComponentExtension.php	ReactComponentExtension	31	ported	crates/ux-react/src/twig/react_component_extension.rs

@@ -1,0 +1,690 @@
+{
+    "intl": [
+        {
+            "name": "data set #0",
+            "message": "Symfony is great!",
+            "equals_expected": true,
+            "parameters": []
+        },
+        {
+            "name": "data set #1",
+            "message": "Symfony is {what}!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "what",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #2",
+            "message": "{framework} is {what}!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "framework",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "what",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #3",
+            "message": "I have {numCats, number} cats.",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "numCats",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #4",
+            "message": "Almost {pctBlack, number, ::percent} of my cats are black.",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "pctBlack",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #5",
+            "message": "The price of this bagel is {num, number, ::sign-always compact-short currency/GBP}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "num",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #6",
+            "message": "Coupon expires at {expires, time, short}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "expires",
+                    {
+                        "type": "date"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #7",
+            "message": "{gender, select,\n    male {He}\n    female {She}\n    other {They}\n} will respond shortly.",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "gender",
+                    {
+                        "type": "string",
+                        "values": [
+                            "male",
+                            "female",
+                            "other"
+                        ]
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #8",
+            "message": "{taxableArea, select,\n    yes {An additional {taxRate, number, percent} tax will be collected.}\n    other {No taxes apply.}\n}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "taxableArea",
+                    {
+                        "type": "string",
+                        "values": [
+                            "yes",
+                            "other"
+                        ]
+                    }
+                ],
+                [
+                    "taxRate",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #9",
+            "message": "{gender_of_host, select,\n    female {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to her party.}\n        =2    {{host} invites {guest} and one other person to her party.}\n        other {{host} invites {guest} and # other people to her party.}\n    }}\n    male {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to his party.}\n        =2    {{host} invites {guest} and one other person to his party.}\n        other {{host} invites {guest} and # other people to his party.}\n    }}\n    other {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to their party.}\n        =2    {{host} invites {guest} and one other person to their party.}\n        other {{host} invites {guest} and # other people to their party.}\n    }}\n}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "gender_of_host",
+                    {
+                        "type": "string",
+                        "values": [
+                            "female",
+                            "male",
+                            "other"
+                        ]
+                    }
+                ],
+                [
+                    "num_guests",
+                    {
+                        "type": "number"
+                    }
+                ],
+                [
+                    "host",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "guest",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "numeric names",
+            "message": "{1} {2, number} {3, select, 1 {a} 2 {b} other {c}}",
+            "parameters": [
+                [
+                    1,
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    2,
+                    {
+                        "type": "number"
+                    }
+                ],
+                [
+                    3,
+                    {
+                        "type": "string",
+                        "values": [
+                            1,
+                            2,
+                            "other"
+                        ]
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "same name twice",
+            "message": "{a} {b, number} {a, date}",
+            "parameters": [
+                [
+                    "a",
+                    {
+                        "type": "date"
+                    }
+                ],
+                [
+                    "b",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "time",
+            "message": "{t, time, short}",
+            "parameters": [
+                [
+                    "t",
+                    {
+                        "type": "date"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "nested in plural",
+            "message": "{n, plural, one {{who} has one} other {{who, select, me {I} other {They}} have #}}",
+            "parameters": [
+                [
+                    "n",
+                    {
+                        "type": "number"
+                    }
+                ],
+                [
+                    "who",
+                    {
+                        "type": "string",
+                        "values": [
+                            "me",
+                            "other"
+                        ]
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "no brace",
+            "message": "Hello world",
+            "parameters": []
+        },
+        {
+            "name": "invalid",
+            "message": "Hello {name",
+            "thrown": {
+                "class": "InvalidArgumentException",
+                "message": "The message \"Hello {name\" is not a valid Intl message."
+            }
+        },
+        {
+            "name": "invalid utf8",
+            "message": "a�{b}",
+            "thrown": {
+                "class": "Error",
+                "message": "Call to undefined method Symfony\\Component\\String\\ByteString::codePointsAt()"
+            }
+        }
+    ],
+    "message": [
+        {
+            "name": "data set #0",
+            "message": "Symfony is great!",
+            "equals_expected": true,
+            "parameters": []
+        },
+        {
+            "name": "data set #1",
+            "message": "Symfony is %what%!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "%what%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #2",
+            "message": "%framework% is %what%!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "%framework%",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "%what%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #3",
+            "message": "%framework% have more than %years% years!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "%framework%",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "%years%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #4",
+            "message": "{0} There are no apples|{1} There is one apple|]1,Inf] There are %count% apples",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "%count%",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #5",
+            "message": "There is 1 apple|There are %count% apples",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "%count%",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #6",
+            "message": "You must select at least {{ limit }} choice.|You must select at least {{ limit }} choices.",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "{{ limit }}",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "twice",
+            "message": "%a% %a% {{ b }}",
+            "parameters": [
+                [
+                    "%a%",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "{{ b }}",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "not a word",
+            "message": "%a b% {{b}} {{ b c }} %é%",
+            "parameters": []
+        },
+        {
+            "name": "count in braces",
+            "message": "{{ count }} %count%",
+            "parameters": [
+                [
+                    "{{ count }}",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "%count%",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        }
+    ],
+    "printer": [
+        {
+            "name": "data set #0",
+            "parameters": [],
+            "printed": "NoParametersType",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #1",
+            "parameters": [
+                [
+                    "%what%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ '%what%': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #2",
+            "parameters": [
+                [
+                    "what",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ 'what': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #3",
+            "parameters": [
+                [
+                    "framework",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "what",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ 'framework': string, 'what': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #4",
+            "parameters": [
+                [
+                    "%framework%",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "%what%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ '%framework%': string, '%what%': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #5",
+            "parameters": [
+                [
+                    "%framework%",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "%years%",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ '%framework%': string, '%years%': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #6",
+            "parameters": [
+                [
+                    "%count%",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ],
+            "printed": "{ '%count%': number }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #7",
+            "parameters": [
+                [
+                    "{{ limit }}",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ '{{ limit }}': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #8",
+            "parameters": [
+                [
+                    "numCats",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ],
+            "printed": "{ 'numCats': number }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #9",
+            "parameters": [
+                [
+                    "num",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ],
+            "printed": "{ 'num': number }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #10",
+            "parameters": [
+                [
+                    "expires",
+                    {
+                        "type": "date"
+                    }
+                ]
+            ],
+            "printed": "{ 'expires': Date }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #11",
+            "parameters": [
+                [
+                    "gender",
+                    {
+                        "type": "string",
+                        "values": [
+                            "male",
+                            "female",
+                            "other"
+                        ]
+                    }
+                ]
+            ],
+            "printed": "{ 'gender': 'male'|'female'|string }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #12",
+            "parameters": [
+                [
+                    "taxableArea",
+                    {
+                        "type": "string",
+                        "values": [
+                            "yes",
+                            "other"
+                        ]
+                    }
+                ],
+                [
+                    "taxRate",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ],
+            "printed": "{ 'taxableArea': 'yes'|string, 'taxRate': number }",
+            "equals_expected": true
+        },
+        {
+            "name": "data set #13",
+            "parameters": [
+                [
+                    "gender_of_host",
+                    {
+                        "type": "string",
+                        "values": [
+                            "female",
+                            "male",
+                            "other"
+                        ]
+                    }
+                ],
+                [
+                    "num_guests",
+                    {
+                        "type": "number"
+                    }
+                ],
+                [
+                    "host",
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    "guest",
+                    {
+                        "type": "string"
+                    }
+                ]
+            ],
+            "printed": "{ 'gender_of_host': 'female'|'male'|string, 'num_guests': number, 'host': string, 'guest': string }",
+            "equals_expected": true
+        },
+        {
+            "name": "numeric values",
+            "parameters": [
+                [
+                    7,
+                    {
+                        "type": "string",
+                        "values": [
+                            1,
+                            "x",
+                            "other"
+                        ]
+                    }
+                ]
+            ],
+            "printed": "{ '7': '1'|'x'|string }"
+        },
+        {
+            "name": "only other",
+            "parameters": [
+                [
+                    "a",
+                    {
+                        "type": "string",
+                        "values": [
+                            "other"
+                        ]
+                    }
+                ]
+            ],
+            "printed": "{ 'a': string }"
+        },
+        {
+            "name": "empty values",
+            "parameters": [
+                [
+                    "a",
+                    {
+                        "type": "string",
+                        "values": []
+                    }
+                ]
+            ],
+            "printed": "{ 'a': }"
+        }
+    ]
+}

@@ -1,0 +1,8 @@
+# symfony/ux-dropzone at a1a4a1c126f1a84a38fb4a5e075fe361ad57f963: upstream test	method	status	rust test
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testDoesNotPrependWithoutAssetMapper	ported	crates/ux-dropzone/tests/dropzone_extension_asset_mapper_test.rs::testDoesNotPrependWithoutAssetMapper
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testPrependsPathsWithAssetMapperBundle	ported	crates/ux-dropzone/tests/dropzone_extension_asset_mapper_test.rs::testPrependsPathsWithAssetMapperBundle
+tests/DependencyInjection/DropzoneExtensionAssetMapperTest.php	DropzoneExtensionAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	ported	crates/ux-dropzone/tests/dropzone_extension_asset_mapper_test.rs::testPrependsPathsWithLegacyFrameworkBundle
+tests/DropzoneBundleTest.php	DropzoneBundleTest::testBootKernel	ported	crates/ux-dropzone/tests/dropzone_bundle_test.rs::testBootKernel
+tests/DropzoneBundleTest.php	DropzoneBundleTest::testFormThemeMerging	ported	crates/ux-dropzone/tests/dropzone_bundle_test.rs::testFormThemeMerging
+tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderForm	n/a: fails in PHP itself: its expected string has no blank lines, but PHP 8.4 with Twig 3.30 renders the blank lines of templates/form_theme.html.twig; crates/ux-dropzone/tests/dropzone_type_test.rs::the_rendered_form_is_the_one_php_renders compares the form with PHP's recorded rendering	
+tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderFormMultiple	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderFormMultiple

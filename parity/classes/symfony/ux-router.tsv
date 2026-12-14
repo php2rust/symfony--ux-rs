@@ -1,0 +1,11 @@
+# symfony/ux-router at 99df8988b46074d3c12e07425bbd739a7aea6ef3: upstream file	classes	code lines	status	rust files
+config/services.php	-	34	ported	crates/ux-router/src/config/services.rs
+src/CacheWarmer/RoutesCacheWarmer.php	RoutesCacheWarmer	31	ported	crates/ux-router/src/cache_warmer/routes_cache_warmer.rs
+src/Command/WarmCacheCommand.php	WarmCacheCommand	28	ported	crates/ux-router/src/command/warm_cache_command.rs
+src/EventListener/RefreshRoutesListener.php	RefreshRoutesListener	53	ported	crates/ux-router/src/event_listener/refresh_routes_listener.rs
+src/JavaScriptRegexConverter.php	JavaScriptRegexConverter	113	ported	crates/ux-router/src/javascript_regex_converter.rs
+src/RouteFilter.php	RouteFilter	51	ported	crates/ux-router/src/route_filter.rs
+src/RouteNormalizer.php	RouteNormalizer	42	ported	crates/ux-router/src/route_normalizer.rs
+src/RoutesDumper.php	RoutesDumper	48	ported	crates/ux-router/src/routes_dumper.rs
+src/TypeScriptRoutePrinter.php	TypeScriptRoutePrinter	42	ported	crates/ux-router/src/type_script_route_printer.rs
+src/UXRouterBundle.php	UXRouterBundle	96	ported	crates/ux-router/src/ux_router_bundle.rs

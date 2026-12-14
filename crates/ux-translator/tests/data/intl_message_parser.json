@@ -1,0 +1,2828 @@
+[
+    {
+        "name": "no parameters",
+        "message": "Hello world!",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Hello world!",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 12,
+                            "line": 1,
+                            "column": 13
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "with emoji",
+        "message": "We hope we've met your expectations 😊",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "We hope we've met your expectations 😊",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 37,
+                            "line": 1,
+                            "column": 38
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "with HTML",
+        "message": "Hello <b>world</b>!",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Hello <b>world</b>!",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 19,
+                            "line": 1,
+                            "column": 20
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "one parameter",
+        "message": "Hello {name}!",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Hello ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "name",
+                    "location": {
+                        "start": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        },
+                        "end": {
+                            "offset": 12,
+                            "line": 1,
+                            "column": 13
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": "!",
+                    "location": {
+                        "start": {
+                            "offset": 12,
+                            "line": 1,
+                            "column": 13
+                        },
+                        "end": {
+                            "offset": 13,
+                            "line": 1,
+                            "column": 14
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "multiples parameters",
+        "message": "Hello {firstName}, welcome to {hotelName}",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Hello ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "firstName",
+                    "location": {
+                        "start": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        },
+                        "end": {
+                            "offset": 17,
+                            "line": 1,
+                            "column": 18
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": ", welcome to ",
+                    "location": {
+                        "start": {
+                            "offset": 17,
+                            "line": 1,
+                            "column": 18
+                        },
+                        "end": {
+                            "offset": 30,
+                            "line": 1,
+                            "column": 31
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "hotelName",
+                    "location": {
+                        "start": {
+                            "offset": 30,
+                            "line": 1,
+                            "column": 31
+                        },
+                        "end": {
+                            "offset": 41,
+                            "line": 1,
+                            "column": 42
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "plural",
+        "message": "You have {itemCount, plural,\n    =0 {no items}\n    one {1 item}\n    other {{itemCount} items}\n}.",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "You have ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        }
+                    }
+                },
+                {
+                    "type": "plural",
+                    "value": "itemCount",
+                    "offset": 0,
+                    "options": {
+                        "=0": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "no items",
+                                    "location": {
+                                        "start": {
+                                            "offset": 37,
+                                            "line": 2,
+                                            "column": 9
+                                        },
+                                        "end": {
+                                            "offset": 45,
+                                            "line": 2,
+                                            "column": 17
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 36,
+                                    "line": 2,
+                                    "column": 8
+                                },
+                                "end": {
+                                    "offset": 46,
+                                    "line": 2,
+                                    "column": 18
+                                }
+                            }
+                        },
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "1 item",
+                                    "location": {
+                                        "start": {
+                                            "offset": 56,
+                                            "line": 3,
+                                            "column": 10
+                                        },
+                                        "end": {
+                                            "offset": 62,
+                                            "line": 3,
+                                            "column": 16
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 55,
+                                    "line": 3,
+                                    "column": 9
+                                },
+                                "end": {
+                                    "offset": 63,
+                                    "line": 3,
+                                    "column": 17
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "argument",
+                                    "value": "itemCount",
+                                    "location": {
+                                        "start": {
+                                            "offset": 75,
+                                            "line": 4,
+                                            "column": 12
+                                        },
+                                        "end": {
+                                            "offset": 86,
+                                            "line": 4,
+                                            "column": 23
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " items",
+                                    "location": {
+                                        "start": {
+                                            "offset": 86,
+                                            "line": 4,
+                                            "column": 23
+                                        },
+                                        "end": {
+                                            "offset": 92,
+                                            "line": 4,
+                                            "column": 29
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 74,
+                                    "line": 4,
+                                    "column": 11
+                                },
+                                "end": {
+                                    "offset": 93,
+                                    "line": 4,
+                                    "column": 30
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        },
+                        "end": {
+                            "offset": 95,
+                            "line": 5,
+                            "column": 2
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": ".",
+                    "location": {
+                        "start": {
+                            "offset": 95,
+                            "line": 5,
+                            "column": 2
+                        },
+                        "end": {
+                            "offset": 96,
+                            "line": 5,
+                            "column": 3
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "many parameters, plural, select, with HTML",
+        "message": "I have {count, plural,\n    one{a {\n        gender, select,\n            male{male}\n            female{female}\n            other{male}\n        } <b>dog</b>\n    }\n    other{many dogs}} and {count, plural,\n        one{a {\n            gender, select,\n                male{male}\n                female{female}\n                other{male}\n            } <strong>cat</strong>\n        }\n        other{many cats}}",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "I have ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 7,
+                            "line": 1,
+                            "column": 8
+                        }
+                    }
+                },
+                {
+                    "type": "plural",
+                    "value": "count",
+                    "offset": 0,
+                    "options": {
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "a ",
+                                    "location": {
+                                        "start": {
+                                            "offset": 31,
+                                            "line": 2,
+                                            "column": 9
+                                        },
+                                        "end": {
+                                            "offset": 33,
+                                            "line": 2,
+                                            "column": 11
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "select",
+                                    "value": "gender",
+                                    "options": {
+                                        "male": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "male",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 76,
+                                                            "line": 4,
+                                                            "column": 18
+                                                        },
+                                                        "end": {
+                                                            "offset": 80,
+                                                            "line": 4,
+                                                            "column": 22
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 75,
+                                                    "line": 4,
+                                                    "column": 17
+                                                },
+                                                "end": {
+                                                    "offset": 81,
+                                                    "line": 4,
+                                                    "column": 23
+                                                }
+                                            }
+                                        },
+                                        "female": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "female",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 101,
+                                                            "line": 5,
+                                                            "column": 20
+                                                        },
+                                                        "end": {
+                                                            "offset": 107,
+                                                            "line": 5,
+                                                            "column": 26
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 100,
+                                                    "line": 5,
+                                                    "column": 19
+                                                },
+                                                "end": {
+                                                    "offset": 108,
+                                                    "line": 5,
+                                                    "column": 27
+                                                }
+                                            }
+                                        },
+                                        "other": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "male",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 127,
+                                                            "line": 6,
+                                                            "column": 19
+                                                        },
+                                                        "end": {
+                                                            "offset": 131,
+                                                            "line": 6,
+                                                            "column": 23
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 126,
+                                                    "line": 6,
+                                                    "column": 18
+                                                },
+                                                "end": {
+                                                    "offset": 132,
+                                                    "line": 6,
+                                                    "column": 24
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "location": {
+                                        "start": {
+                                            "offset": 33,
+                                            "line": 2,
+                                            "column": 11
+                                        },
+                                        "end": {
+                                            "offset": 142,
+                                            "line": 7,
+                                            "column": 10
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " <b>dog</b>\n    ",
+                                    "location": {
+                                        "start": {
+                                            "offset": 142,
+                                            "line": 7,
+                                            "column": 10
+                                        },
+                                        "end": {
+                                            "offset": 158,
+                                            "line": 8,
+                                            "column": 5
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 30,
+                                    "line": 2,
+                                    "column": 8
+                                },
+                                "end": {
+                                    "offset": 159,
+                                    "line": 8,
+                                    "column": 6
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "many dogs",
+                                    "location": {
+                                        "start": {
+                                            "offset": 170,
+                                            "line": 9,
+                                            "column": 11
+                                        },
+                                        "end": {
+                                            "offset": 179,
+                                            "line": 9,
+                                            "column": 20
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 169,
+                                    "line": 9,
+                                    "column": 10
+                                },
+                                "end": {
+                                    "offset": 180,
+                                    "line": 9,
+                                    "column": 21
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 7,
+                            "line": 1,
+                            "column": 8
+                        },
+                        "end": {
+                            "offset": 181,
+                            "line": 9,
+                            "column": 22
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": " and ",
+                    "location": {
+                        "start": {
+                            "offset": 181,
+                            "line": 9,
+                            "column": 22
+                        },
+                        "end": {
+                            "offset": 186,
+                            "line": 9,
+                            "column": 27
+                        }
+                    }
+                },
+                {
+                    "type": "plural",
+                    "value": "count",
+                    "offset": 0,
+                    "options": {
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "a ",
+                                    "location": {
+                                        "start": {
+                                            "offset": 214,
+                                            "line": 10,
+                                            "column": 13
+                                        },
+                                        "end": {
+                                            "offset": 216,
+                                            "line": 10,
+                                            "column": 15
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "select",
+                                    "value": "gender",
+                                    "options": {
+                                        "male": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "male",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 267,
+                                                            "line": 12,
+                                                            "column": 22
+                                                        },
+                                                        "end": {
+                                                            "offset": 271,
+                                                            "line": 12,
+                                                            "column": 26
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 266,
+                                                    "line": 12,
+                                                    "column": 21
+                                                },
+                                                "end": {
+                                                    "offset": 272,
+                                                    "line": 12,
+                                                    "column": 27
+                                                }
+                                            }
+                                        },
+                                        "female": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "female",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 296,
+                                                            "line": 13,
+                                                            "column": 24
+                                                        },
+                                                        "end": {
+                                                            "offset": 302,
+                                                            "line": 13,
+                                                            "column": 30
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 295,
+                                                    "line": 13,
+                                                    "column": 23
+                                                },
+                                                "end": {
+                                                    "offset": 303,
+                                                    "line": 13,
+                                                    "column": 31
+                                                }
+                                            }
+                                        },
+                                        "other": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "male",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 326,
+                                                            "line": 14,
+                                                            "column": 23
+                                                        },
+                                                        "end": {
+                                                            "offset": 330,
+                                                            "line": 14,
+                                                            "column": 27
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 325,
+                                                    "line": 14,
+                                                    "column": 22
+                                                },
+                                                "end": {
+                                                    "offset": 331,
+                                                    "line": 14,
+                                                    "column": 28
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "location": {
+                                        "start": {
+                                            "offset": 216,
+                                            "line": 10,
+                                            "column": 15
+                                        },
+                                        "end": {
+                                            "offset": 345,
+                                            "line": 15,
+                                            "column": 14
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " <strong>cat</strong>\n        ",
+                                    "location": {
+                                        "start": {
+                                            "offset": 345,
+                                            "line": 15,
+                                            "column": 14
+                                        },
+                                        "end": {
+                                            "offset": 375,
+                                            "line": 16,
+                                            "column": 9
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 213,
+                                    "line": 10,
+                                    "column": 12
+                                },
+                                "end": {
+                                    "offset": 376,
+                                    "line": 16,
+                                    "column": 10
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "many cats",
+                                    "location": {
+                                        "start": {
+                                            "offset": 391,
+                                            "line": 17,
+                                            "column": 15
+                                        },
+                                        "end": {
+                                            "offset": 400,
+                                            "line": 17,
+                                            "column": 24
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 390,
+                                    "line": 17,
+                                    "column": 14
+                                },
+                                "end": {
+                                    "offset": 401,
+                                    "line": 17,
+                                    "column": 25
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 186,
+                            "line": 9,
+                            "column": 27
+                        },
+                        "end": {
+                            "offset": 402,
+                            "line": 17,
+                            "column": 26
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "unclosed bracket",
+        "message": "Hello {name!",
+        "equals_expected": true,
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "MALFORMED_ARGUMENT",
+                "location": {
+                    "start": {
+                        "offset": 6,
+                        "line": 1,
+                        "column": 7
+                    },
+                    "end": {
+                        "offset": 11,
+                        "line": 1,
+                        "column": 12
+                    }
+                },
+                "message": "Hello {name!"
+            }
+        }
+    },
+    {
+        "name": "number",
+        "message": "{n, number}",
+        "result": {
+            "val": [
+                {
+                    "type": "number",
+                    "value": "n",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 11,
+                            "line": 1,
+                            "column": 12
+                        }
+                    },
+                    "style": null
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "number style",
+        "message": "{n, number, percent}",
+        "result": {
+            "val": [
+                {
+                    "type": "number",
+                    "value": "n",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 20,
+                            "line": 1,
+                            "column": 21
+                        }
+                    },
+                    "style": "percent"
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "number skeleton",
+        "message": "{n, number, ::currency/EUR}",
+        "result": {
+            "val": [
+                {
+                    "type": "number",
+                    "value": "n",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 27,
+                            "line": 1,
+                            "column": 28
+                        }
+                    },
+                    "style": {
+                        "type": "number",
+                        "tokens": [],
+                        "location": {
+                            "start": {
+                                "offset": 12,
+                                "line": 1,
+                                "column": 13
+                            },
+                            "end": {
+                                "offset": 26,
+                                "line": 1,
+                                "column": 27
+                            }
+                        },
+                        "parsedOptions": []
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "date",
+        "message": "{d, date}",
+        "result": {
+            "val": [
+                {
+                    "type": "date",
+                    "value": "d",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        }
+                    },
+                    "style": null
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "date style",
+        "message": "{d, date, short}",
+        "result": {
+            "val": [
+                {
+                    "type": "date",
+                    "value": "d",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 16,
+                            "line": 1,
+                            "column": 17
+                        }
+                    },
+                    "style": "short"
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "date skeleton",
+        "message": "{d, date, ::yyyyMMdd}",
+        "result": {
+            "val": [
+                {
+                    "type": "date",
+                    "value": "d",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 21,
+                            "line": 1,
+                            "column": 22
+                        }
+                    },
+                    "style": {
+                        "type": "dateTime",
+                        "pattern": "yyyyMMdd",
+                        "location": {
+                            "start": {
+                                "offset": 10,
+                                "line": 1,
+                                "column": 11
+                            },
+                            "end": {
+                                "offset": 20,
+                                "line": 1,
+                                "column": 21
+                            }
+                        },
+                        "parsedOptions": []
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "time skeleton",
+        "message": "{t, time, ::jmm}",
+        "result": {
+            "val": [
+                {
+                    "type": "time",
+                    "value": "t",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 16,
+                            "line": 1,
+                            "column": 17
+                        }
+                    },
+                    "style": {
+                        "type": "dateTime",
+                        "pattern": "jmm",
+                        "location": {
+                            "start": {
+                                "offset": 10,
+                                "line": 1,
+                                "column": 11
+                            },
+                            "end": {
+                                "offset": 15,
+                                "line": 1,
+                                "column": 16
+                            }
+                        },
+                        "parsedOptions": []
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "empty style",
+        "message": "{n, number, }",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_ARGUMENT_STYLE",
+                "location": {
+                    "start": {
+                        "offset": 12,
+                        "line": 1,
+                        "column": 13
+                    },
+                    "end": {
+                        "offset": 12,
+                        "line": 1,
+                        "column": 13
+                    }
+                },
+                "message": "{n, number, }"
+            }
+        }
+    },
+    {
+        "name": "select",
+        "message": "{g, select, male {He} female {She} other {They}}",
+        "result": {
+            "val": [
+                {
+                    "type": "select",
+                    "value": "g",
+                    "options": {
+                        "male": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "He",
+                                    "location": {
+                                        "start": {
+                                            "offset": 18,
+                                            "line": 1,
+                                            "column": 19
+                                        },
+                                        "end": {
+                                            "offset": 20,
+                                            "line": 1,
+                                            "column": 21
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 17,
+                                    "line": 1,
+                                    "column": 18
+                                },
+                                "end": {
+                                    "offset": 21,
+                                    "line": 1,
+                                    "column": 22
+                                }
+                            }
+                        },
+                        "female": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "She",
+                                    "location": {
+                                        "start": {
+                                            "offset": 30,
+                                            "line": 1,
+                                            "column": 31
+                                        },
+                                        "end": {
+                                            "offset": 33,
+                                            "line": 1,
+                                            "column": 34
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 29,
+                                    "line": 1,
+                                    "column": 30
+                                },
+                                "end": {
+                                    "offset": 34,
+                                    "line": 1,
+                                    "column": 35
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "They",
+                                    "location": {
+                                        "start": {
+                                            "offset": 42,
+                                            "line": 1,
+                                            "column": 43
+                                        },
+                                        "end": {
+                                            "offset": 46,
+                                            "line": 1,
+                                            "column": 47
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 41,
+                                    "line": 1,
+                                    "column": 42
+                                },
+                                "end": {
+                                    "offset": 47,
+                                    "line": 1,
+                                    "column": 48
+                                }
+                            }
+                        }
+                    },
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 48,
+                            "line": 1,
+                            "column": 49
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "select numeric keys",
+        "message": "{g, select, 1 {one} 2 {two} other {many}}",
+        "result": {
+            "val": [
+                {
+                    "type": "select",
+                    "value": "g",
+                    "options": {
+                        "1": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "one",
+                                    "location": {
+                                        "start": {
+                                            "offset": 15,
+                                            "line": 1,
+                                            "column": 16
+                                        },
+                                        "end": {
+                                            "offset": 18,
+                                            "line": 1,
+                                            "column": 19
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 14,
+                                    "line": 1,
+                                    "column": 15
+                                },
+                                "end": {
+                                    "offset": 19,
+                                    "line": 1,
+                                    "column": 20
+                                }
+                            }
+                        },
+                        "2": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "two",
+                                    "location": {
+                                        "start": {
+                                            "offset": 23,
+                                            "line": 1,
+                                            "column": 24
+                                        },
+                                        "end": {
+                                            "offset": 26,
+                                            "line": 1,
+                                            "column": 27
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 22,
+                                    "line": 1,
+                                    "column": 23
+                                },
+                                "end": {
+                                    "offset": 27,
+                                    "line": 1,
+                                    "column": 28
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "many",
+                                    "location": {
+                                        "start": {
+                                            "offset": 35,
+                                            "line": 1,
+                                            "column": 36
+                                        },
+                                        "end": {
+                                            "offset": 39,
+                                            "line": 1,
+                                            "column": 40
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 34,
+                                    "line": 1,
+                                    "column": 35
+                                },
+                                "end": {
+                                    "offset": 40,
+                                    "line": 1,
+                                    "column": 41
+                                }
+                            }
+                        }
+                    },
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 41,
+                            "line": 1,
+                            "column": 42
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "plural offset",
+        "message": "{n, plural, offset:1 =0 {none} one {# item} other {# items}}",
+        "result": {
+            "val": [
+                {
+                    "type": "plural",
+                    "value": "n",
+                    "offset": 1,
+                    "options": {
+                        "=0": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "none",
+                                    "location": {
+                                        "start": {
+                                            "offset": 25,
+                                            "line": 1,
+                                            "column": 26
+                                        },
+                                        "end": {
+                                            "offset": 29,
+                                            "line": 1,
+                                            "column": 30
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 24,
+                                    "line": 1,
+                                    "column": 25
+                                },
+                                "end": {
+                                    "offset": 30,
+                                    "line": 1,
+                                    "column": 31
+                                }
+                            }
+                        },
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 36,
+                                            "line": 1,
+                                            "column": 37
+                                        },
+                                        "end": {
+                                            "offset": 37,
+                                            "line": 1,
+                                            "column": 38
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " item",
+                                    "location": {
+                                        "start": {
+                                            "offset": 37,
+                                            "line": 1,
+                                            "column": 38
+                                        },
+                                        "end": {
+                                            "offset": 42,
+                                            "line": 1,
+                                            "column": 43
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 35,
+                                    "line": 1,
+                                    "column": 36
+                                },
+                                "end": {
+                                    "offset": 43,
+                                    "line": 1,
+                                    "column": 44
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 51,
+                                            "line": 1,
+                                            "column": 52
+                                        },
+                                        "end": {
+                                            "offset": 52,
+                                            "line": 1,
+                                            "column": 53
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " items",
+                                    "location": {
+                                        "start": {
+                                            "offset": 52,
+                                            "line": 1,
+                                            "column": 53
+                                        },
+                                        "end": {
+                                            "offset": 58,
+                                            "line": 1,
+                                            "column": 59
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 50,
+                                    "line": 1,
+                                    "column": 51
+                                },
+                                "end": {
+                                    "offset": 59,
+                                    "line": 1,
+                                    "column": 60
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 60,
+                            "line": 1,
+                            "column": 61
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "selectordinal",
+        "message": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+        "result": {
+            "val": [
+                {
+                    "type": "plural",
+                    "value": "n",
+                    "offset": 0,
+                    "options": {
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 24,
+                                            "line": 1,
+                                            "column": 25
+                                        },
+                                        "end": {
+                                            "offset": 25,
+                                            "line": 1,
+                                            "column": 26
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": "st",
+                                    "location": {
+                                        "start": {
+                                            "offset": 25,
+                                            "line": 1,
+                                            "column": 26
+                                        },
+                                        "end": {
+                                            "offset": 27,
+                                            "line": 1,
+                                            "column": 28
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 23,
+                                    "line": 1,
+                                    "column": 24
+                                },
+                                "end": {
+                                    "offset": 28,
+                                    "line": 1,
+                                    "column": 29
+                                }
+                            }
+                        },
+                        "two": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 34,
+                                            "line": 1,
+                                            "column": 35
+                                        },
+                                        "end": {
+                                            "offset": 35,
+                                            "line": 1,
+                                            "column": 36
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": "nd",
+                                    "location": {
+                                        "start": {
+                                            "offset": 35,
+                                            "line": 1,
+                                            "column": 36
+                                        },
+                                        "end": {
+                                            "offset": 37,
+                                            "line": 1,
+                                            "column": 38
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 33,
+                                    "line": 1,
+                                    "column": 34
+                                },
+                                "end": {
+                                    "offset": 38,
+                                    "line": 1,
+                                    "column": 39
+                                }
+                            }
+                        },
+                        "few": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 44,
+                                            "line": 1,
+                                            "column": 45
+                                        },
+                                        "end": {
+                                            "offset": 45,
+                                            "line": 1,
+                                            "column": 46
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": "rd",
+                                    "location": {
+                                        "start": {
+                                            "offset": 45,
+                                            "line": 1,
+                                            "column": 46
+                                        },
+                                        "end": {
+                                            "offset": 47,
+                                            "line": 1,
+                                            "column": 48
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 43,
+                                    "line": 1,
+                                    "column": 44
+                                },
+                                "end": {
+                                    "offset": 48,
+                                    "line": 1,
+                                    "column": 49
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 56,
+                                            "line": 1,
+                                            "column": 57
+                                        },
+                                        "end": {
+                                            "offset": 57,
+                                            "line": 1,
+                                            "column": 58
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": "th",
+                                    "location": {
+                                        "start": {
+                                            "offset": 57,
+                                            "line": 1,
+                                            "column": 58
+                                        },
+                                        "end": {
+                                            "offset": 59,
+                                            "line": 1,
+                                            "column": 60
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 55,
+                                    "line": 1,
+                                    "column": 56
+                                },
+                                "end": {
+                                    "offset": 60,
+                                    "line": 1,
+                                    "column": 61
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "ordinal",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 61,
+                            "line": 1,
+                            "column": 62
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "nested",
+        "message": "{a, plural, one {{b, select, x {X} other {Y}}} other {Z}}",
+        "result": {
+            "val": [
+                {
+                    "type": "plural",
+                    "value": "a",
+                    "offset": 0,
+                    "options": {
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "select",
+                                    "value": "b",
+                                    "options": {
+                                        "x": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "X",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 32,
+                                                            "line": 1,
+                                                            "column": 33
+                                                        },
+                                                        "end": {
+                                                            "offset": 33,
+                                                            "line": 1,
+                                                            "column": 34
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 31,
+                                                    "line": 1,
+                                                    "column": 32
+                                                },
+                                                "end": {
+                                                    "offset": 34,
+                                                    "line": 1,
+                                                    "column": 35
+                                                }
+                                            }
+                                        },
+                                        "other": {
+                                            "value": [
+                                                {
+                                                    "type": "literal",
+                                                    "value": "Y",
+                                                    "location": {
+                                                        "start": {
+                                                            "offset": 42,
+                                                            "line": 1,
+                                                            "column": 43
+                                                        },
+                                                        "end": {
+                                                            "offset": 43,
+                                                            "line": 1,
+                                                            "column": 44
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "location": {
+                                                "start": {
+                                                    "offset": 41,
+                                                    "line": 1,
+                                                    "column": 42
+                                                },
+                                                "end": {
+                                                    "offset": 44,
+                                                    "line": 1,
+                                                    "column": 45
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "location": {
+                                        "start": {
+                                            "offset": 17,
+                                            "line": 1,
+                                            "column": 18
+                                        },
+                                        "end": {
+                                            "offset": 45,
+                                            "line": 1,
+                                            "column": 46
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 16,
+                                    "line": 1,
+                                    "column": 17
+                                },
+                                "end": {
+                                    "offset": 46,
+                                    "line": 1,
+                                    "column": 47
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "Z",
+                                    "location": {
+                                        "start": {
+                                            "offset": 54,
+                                            "line": 1,
+                                            "column": 55
+                                        },
+                                        "end": {
+                                            "offset": 55,
+                                            "line": 1,
+                                            "column": 56
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 53,
+                                    "line": 1,
+                                    "column": 54
+                                },
+                                "end": {
+                                    "offset": 56,
+                                    "line": 1,
+                                    "column": 57
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 57,
+                            "line": 1,
+                            "column": 58
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "escaped braces",
+        "message": "It''s '{'literal'}' text",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "It's {literal} text",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 24,
+                            "line": 1,
+                            "column": 25
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "quote in plural",
+        "message": "{n, plural, one {'#' is #} other {# '#'}}",
+        "result": {
+            "val": [
+                {
+                    "type": "plural",
+                    "value": "n",
+                    "offset": 0,
+                    "options": {
+                        "one": {
+                            "value": [
+                                {
+                                    "type": "literal",
+                                    "value": "# is ",
+                                    "location": {
+                                        "start": {
+                                            "offset": 17,
+                                            "line": 1,
+                                            "column": 18
+                                        },
+                                        "end": {
+                                            "offset": 24,
+                                            "line": 1,
+                                            "column": 25
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 24,
+                                            "line": 1,
+                                            "column": 25
+                                        },
+                                        "end": {
+                                            "offset": 25,
+                                            "line": 1,
+                                            "column": 26
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 16,
+                                    "line": 1,
+                                    "column": 17
+                                },
+                                "end": {
+                                    "offset": 26,
+                                    "line": 1,
+                                    "column": 27
+                                }
+                            }
+                        },
+                        "other": {
+                            "value": [
+                                {
+                                    "type": "pound",
+                                    "location": {
+                                        "start": {
+                                            "offset": 34,
+                                            "line": 1,
+                                            "column": 35
+                                        },
+                                        "end": {
+                                            "offset": 35,
+                                            "line": 1,
+                                            "column": 36
+                                        }
+                                    }
+                                },
+                                {
+                                    "type": "literal",
+                                    "value": " #",
+                                    "location": {
+                                        "start": {
+                                            "offset": 35,
+                                            "line": 1,
+                                            "column": 36
+                                        },
+                                        "end": {
+                                            "offset": 39,
+                                            "line": 1,
+                                            "column": 40
+                                        }
+                                    }
+                                }
+                            ],
+                            "location": {
+                                "start": {
+                                    "offset": 33,
+                                    "line": 1,
+                                    "column": 34
+                                },
+                                "end": {
+                                    "offset": 40,
+                                    "line": 1,
+                                    "column": 41
+                                }
+                            }
+                        }
+                    },
+                    "pluralType": "cardinal",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 41,
+                            "line": 1,
+                            "column": 42
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "apostrophe alone",
+        "message": "I'm here",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "I'm here",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "tags",
+        "message": "Hello <b>{name}</b>!",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Hello <b>",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "name",
+                    "location": {
+                        "start": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        },
+                        "end": {
+                            "offset": 15,
+                            "line": 1,
+                            "column": 16
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": "</b>!",
+                    "location": {
+                        "start": {
+                            "offset": 15,
+                            "line": 1,
+                            "column": 16
+                        },
+                        "end": {
+                            "offset": 20,
+                            "line": 1,
+                            "column": 21
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "left angle",
+        "message": "a < b {x}",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "a < b ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "x",
+                    "location": {
+                        "start": {
+                            "offset": 6,
+                            "line": 1,
+                            "column": 7
+                        },
+                        "end": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "multi line",
+        "message": "line one\nline {two}\nthree",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "line one\nline ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 14,
+                            "line": 2,
+                            "column": 6
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "two",
+                    "location": {
+                        "start": {
+                            "offset": 14,
+                            "line": 2,
+                            "column": 6
+                        },
+                        "end": {
+                            "offset": 19,
+                            "line": 2,
+                            "column": 11
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": "\nthree",
+                    "location": {
+                        "start": {
+                            "offset": 19,
+                            "line": 2,
+                            "column": 11
+                        },
+                        "end": {
+                            "offset": 25,
+                            "line": 3,
+                            "column": 6
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "emoji argument",
+        "message": "😊 {name} 😊",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "😊 ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 2,
+                            "line": 1,
+                            "column": 3
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "name",
+                    "location": {
+                        "start": {
+                            "offset": 2,
+                            "line": 1,
+                            "column": 3
+                        },
+                        "end": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": " 😊",
+                    "location": {
+                        "start": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        },
+                        "end": {
+                            "offset": 10,
+                            "line": 1,
+                            "column": 11
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "combining marks",
+        "message": "é {x}",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "é ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 2,
+                            "line": 1,
+                            "column": 3
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "x",
+                    "location": {
+                        "start": {
+                            "offset": 2,
+                            "line": 1,
+                            "column": 3
+                        },
+                        "end": {
+                            "offset": 5,
+                            "line": 1,
+                            "column": 6
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "zero identifier",
+        "message": "{0}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "MALFORMED_ARGUMENT",
+                "location": {
+                    "start": {
+                        "offset": 0,
+                        "line": 1,
+                        "column": 1
+                    },
+                    "end": {
+                        "offset": 2,
+                        "line": 1,
+                        "column": 3
+                    }
+                },
+                "message": "{0}"
+            }
+        }
+    },
+    {
+        "name": "numeric identifier",
+        "message": "{1}",
+        "result": {
+            "val": [
+                {
+                    "type": "argument",
+                    "value": "1",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 3,
+                            "line": 1,
+                            "column": 4
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "empty argument",
+        "message": "{}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EMPTY_ARGUMENT",
+                "location": {
+                    "start": {
+                        "offset": 0,
+                        "line": 1,
+                        "column": 1
+                    },
+                    "end": {
+                        "offset": 2,
+                        "line": 1,
+                        "column": 3
+                    }
+                },
+                "message": "{}"
+            }
+        }
+    },
+    {
+        "name": "space argument",
+        "message": "{ }",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EMPTY_ARGUMENT",
+                "location": {
+                    "start": {
+                        "offset": 0,
+                        "line": 1,
+                        "column": 1
+                    },
+                    "end": {
+                        "offset": 3,
+                        "line": 1,
+                        "column": 4
+                    }
+                },
+                "message": "{ }"
+            }
+        }
+    },
+    {
+        "name": "unclosed argument",
+        "message": "{name",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_ARGUMENT_CLOSING_BRACE",
+                "location": {
+                    "start": {
+                        "offset": 0,
+                        "line": 1,
+                        "column": 1
+                    },
+                    "end": {
+                        "offset": 5,
+                        "line": 1,
+                        "column": 6
+                    }
+                },
+                "message": "{name"
+            }
+        }
+    },
+    {
+        "name": "unclosed argument space",
+        "message": "{name ",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_ARGUMENT_CLOSING_BRACE",
+                "location": {
+                    "start": {
+                        "offset": 0,
+                        "line": 1,
+                        "column": 1
+                    },
+                    "end": {
+                        "offset": 6,
+                        "line": 1,
+                        "column": 7
+                    }
+                },
+                "message": "{name "
+            }
+        }
+    },
+    {
+        "name": "bad type",
+        "message": "{n, foo}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "INVALID_ARGUMENT_TYPE",
+                "location": {
+                    "start": {
+                        "offset": 4,
+                        "line": 1,
+                        "column": 5
+                    },
+                    "end": {
+                        "offset": 7,
+                        "line": 1,
+                        "column": 8
+                    }
+                },
+                "message": "{n, foo}"
+            }
+        }
+    },
+    {
+        "name": "missing type",
+        "message": "{n, }",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_ARGUMENT_TYPE",
+                "location": {
+                    "start": {
+                        "offset": 4,
+                        "line": 1,
+                        "column": 5
+                    },
+                    "end": {
+                        "offset": 4,
+                        "line": 1,
+                        "column": 5
+                    }
+                },
+                "message": "{n, }"
+            }
+        }
+    },
+    {
+        "name": "missing other",
+        "message": "{n, plural, one {x}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "MISSING_OTHER_CLAUSE",
+                "location": {
+                    "start": {
+                        "offset": 19,
+                        "line": 1,
+                        "column": 20
+                    },
+                    "end": {
+                        "offset": 19,
+                        "line": 1,
+                        "column": 20
+                    }
+                },
+                "message": "{n, plural, one {x}}"
+            }
+        }
+    },
+    {
+        "name": "missing other select",
+        "message": "{g, select, a {x}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "MISSING_OTHER_CLAUSE",
+                "location": {
+                    "start": {
+                        "offset": 17,
+                        "line": 1,
+                        "column": 18
+                    },
+                    "end": {
+                        "offset": 17,
+                        "line": 1,
+                        "column": 18
+                    }
+                },
+                "message": "{g, select, a {x}}"
+            }
+        }
+    },
+    {
+        "name": "duplicate selector",
+        "message": "{n, plural, one {x} one {y} other {z}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "DUPLICATE_PLURAL_ARGUMENT_SELECTOR",
+                "location": {
+                    "start": {
+                        "offset": 20,
+                        "line": 1,
+                        "column": 21
+                    },
+                    "end": {
+                        "offset": 23,
+                        "line": 1,
+                        "column": 24
+                    }
+                },
+                "message": "{n, plural, one {x} one {y} other {z}}"
+            }
+        }
+    },
+    {
+        "name": "bad offset",
+        "message": "{n, plural, offset:x other {y}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_PLURAL_ARGUMENT_OFFSET_VALUE",
+                "location": {
+                    "start": {
+                        "offset": 19,
+                        "line": 1,
+                        "column": 20
+                    },
+                    "end": {
+                        "offset": 19,
+                        "line": 1,
+                        "column": 20
+                    }
+                },
+                "message": "{n, plural, offset:x other {y}}"
+            }
+        }
+    },
+    {
+        "name": "offset no colon",
+        "message": "{n, plural, offset 1 other {y}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_PLURAL_ARGUMENT_OFFSET_VALUE",
+                "location": {
+                    "start": {
+                        "offset": 18,
+                        "line": 1,
+                        "column": 19
+                    },
+                    "end": {
+                        "offset": 18,
+                        "line": 1,
+                        "column": 19
+                    }
+                },
+                "message": "{n, plural, offset 1 other {y}}"
+            }
+        }
+    },
+    {
+        "name": "offset overflow",
+        "message": "{n, plural, offset:99999999999999999999 other {y}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "INVALID_PLURAL_ARGUMENT_OFFSET_VALUE",
+                "location": {
+                    "start": {
+                        "offset": 19,
+                        "line": 1,
+                        "column": 20
+                    },
+                    "end": {
+                        "offset": 39,
+                        "line": 1,
+                        "column": 40
+                    }
+                },
+                "message": "{n, plural, offset:99999999999999999999 other {y}}"
+            }
+        }
+    },
+    {
+        "name": "plural no options",
+        "message": "{n, plural}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_SELECT_ARGUMENT_OPTIONS",
+                "location": {
+                    "start": {
+                        "offset": 10,
+                        "line": 1,
+                        "column": 11
+                    },
+                    "end": {
+                        "offset": 10,
+                        "line": 1,
+                        "column": 11
+                    }
+                },
+                "message": "{n, plural}"
+            }
+        }
+    },
+    {
+        "name": "plural option no brace",
+        "message": "{n, plural, one x other {y}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "EXPECT_PLURAL_ARGUMENT_SELECTOR_FRAGMENT",
+                "location": {
+                    "start": {
+                        "offset": 16,
+                        "line": 1,
+                        "column": 17
+                    },
+                    "end": {
+                        "offset": 16,
+                        "line": 1,
+                        "column": 17
+                    }
+                },
+                "message": "{n, plural, one x other {y}}"
+            }
+        }
+    },
+    {
+        "name": "plural unclosed option",
+        "message": "{n, plural, one {x other {y}}",
+        "result": {
+            "val": null,
+            "err": {
+                "kind": "MISSING_OTHER_CLAUSE",
+                "location": {
+                    "start": {
+                        "offset": 29,
+                        "line": 1,
+                        "column": 30
+                    },
+                    "end": {
+                        "offset": 29,
+                        "line": 1,
+                        "column": 30
+                    }
+                },
+                "message": "{n, plural, one {x other {y}}"
+            }
+        }
+    },
+    {
+        "name": "unclosed style quote",
+        "message": "{n, number, 'abc}",
+        "thrown": {
+            "class": "TypeError",
+            "message": "Symfony\\UX\\Translator\\Intl\\IntlMessageParser::bumpTo(): Argument #1 ($targetOffset) must be of type int, null given, called in /work/upstream/symfony/ux-translator/src/Intl/IntlMessageParser.php on line 961"
+        }
+    },
+    {
+        "name": "unmatched closing brace",
+        "message": "a } b",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "a } b",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 5,
+                            "line": 1,
+                            "column": 6
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "pound outside plural",
+        "message": "a # b",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "a # b",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 5,
+                            "line": 1,
+                            "column": 6
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "invalid utf8",
+        "message": "a�{b}",
+        "thrown": {
+            "class": "Error",
+            "message": "Call to undefined method Symfony\\Component\\String\\ByteString::codePointsAt()"
+        }
+    },
+    {
+        "name": "empty",
+        "message": "",
+        "result": {
+            "val": [],
+            "err": null
+        }
+    },
+    {
+        "name": "only spaces",
+        "message": "   ",
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "   ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 3,
+                            "line": 1,
+                            "column": 4
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    }
+]
