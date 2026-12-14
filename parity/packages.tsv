@@ -10,3 +10,5 @@ symfony/ux-twig-component	v3.6.0	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4	https:
 # not install: their split repositories at the v3.6.0 tag, the release of
 # the packages above.
 symfony/ux-chartjs	v3.6.0	723fac2957c9d8274cc8d0bedcf4d8ae47df9324	https://github.com/symfony/ux-chartjs.git
+symfony/ux-react	v3.6.0	474e03355cdc53a09c947ccbef858c688f1bbed3	https://github.com/symfony/ux-react.git
+symfony/ux-vue	v3.6.0	4736e0f77e919e65e1bec22fafe3e5d76e4db318	https://github.com/symfony/ux-vue.git

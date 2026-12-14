@@ -1,0 +1,82 @@
+<?php
+// The kernel recorder of a UX package whose tests boot
+// tests/Kernel/TwigAppKernel.php (ux-chartjs, ux-react, ux-vue): the
+// recorder sets $name (the package, `ux-` left out), $namespace (its PHP
+// namespace) and $tmp (the directory under sys_get_temp_dir() where the
+// kernel makes its cache and log directories), then includes this file.
+// The kernel is built as upstream's tests build it: in the test
+// environment with debug, on the install `composer install` gives in the
+// package (oracle/<name>-kernel/composer.json, installed in
+// upstream/<name>-kernel-vendor by scripts/record.sh).
+//
+// Records:
+// - "versions": vendor/composer/installed.php's versions (package name to
+//   normalized version, null for a package only provided or replaced)
+//   and "dev": the packages only the root's require-dev reaches;
+// - "classes": every class PHP declared once the container was compiled
+//   (declared_classes.php);
+// - "container": the compiled container, as XmlDumper writes it.
+//
+// Paths are written from ROOT: the vendor directory is ROOT/vendor, the
+// package ROOT/project, the kernel's cache and log directories (a new
+// one per kernel) ROOT/cache and ROOT/logs.
+
+ini_set('display_errors', 'stderr');
+error_reporting(E_ALL);
+require "/work/upstream/$name-kernel-vendor/vendor/autoload.php";
+require __DIR__.'/declared_classes.php';
+
+use Composer\InstalledVersions;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Dumper\XmlDumper;
+
+$project = "/work/upstream/symfony/ux-$name";
+spl_autoload_register(static function (string $class) use ($project, $namespace): void {
+    foreach ([$namespace.'\\Tests\\' => $project.'/tests/', $namespace.'\\' => $project.'/src/'] as $prefix => $dir) {
+        if (str_starts_with($class, $prefix)) {
+            $file = $dir.str_replace('\\', '/', substr($class, strlen($prefix))).'.php';
+            if (is_file($file)) {
+                require $file;
+            }
+
+            return;
+        }
+    }
+});
+
+$root = static fn (string $s): string => preg_replace(
+    '~'.preg_quote(sys_get_temp_dir(), '~').'/'.$tmp.'/(cache|logs)_[0-9a-f]+\.[0-9]+~',
+    'ROOT/$1',
+    str_replace([$project, "/work/upstream/$name-kernel-vendor/vendor"], ['ROOT/project', 'ROOT/vendor'], $s),
+);
+
+$versions = [];
+$dev = [];
+foreach (InstalledVersions::getAllRawData() as $data) {
+    foreach ($data['versions'] as $packageName => $package) {
+        $versions[$packageName] = $package['version'] ?? null;
+        if ($package['dev_requirement'] ?? false) {
+            $dev[] = $packageName;
+        }
+    }
+}
+ksort($versions);
+sort($dev);
+
+$kernelClass = $namespace.'\\Tests\\Kernel\\TwigAppKernel';
+$kernel = new $kernelClass('test', true);
+$compile = \Closure::bind(static function ($kernel): ContainerBuilder {
+    $kernel->initializeBundles();
+    $container = $kernel->buildContainer();
+    $container->compile();
+
+    return $container;
+}, null, $kernelClass);
+$xml = (new XmlDumper($compile($kernel)))->dump();
+
+echo json_encode([
+    'versions' => $versions,
+    'dev' => $dev,
+    'classes' => declared_classes($root),
+    'container' => $root($xml),
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

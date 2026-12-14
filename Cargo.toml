@@ -2,6 +2,7 @@
 members = [
     "crates/stimulus-bundle",
     "crates/ux-chartjs",
+    "crates/ux-react",
     "crates/ux-icons",
     "crates/ux-live-component",
     "crates/ux-twig-component",

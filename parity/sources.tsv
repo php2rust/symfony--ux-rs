@@ -199,6 +199,17 @@ crates/ux-live-component/tests/request_props_extractor_test.rs	symfony/ux-live-c
 crates/ux-live-component/tests/template_cache_warmer_test.rs	symfony/ux-live-component	tests/Unit/Twig/TemplateCacheWarmerTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/test_kernel.rs	symfony/ux-live-component	tests/Fixtures/Kernel.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/tests/validatable_component_trait_test.rs	symfony/ux-live-component	tests/Functional/ValidatableComponentTraitTest.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-react/src/asset_mapper/react_controller_loader_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactControllerLoaderAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/src/asset_mapper/react_replace_process_env_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactReplaceProcessEnvAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/src/dependency_injection/react_extension.rs	symfony/ux-react	src/DependencyInjection/ReactExtension.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/src/react_bundle.rs	symfony/ux-react	src/ReactBundle.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/src/twig/react_component_extension.rs	symfony/ux-react	src/Twig/ReactComponentExtension.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/kernel_recorded.rs	symfony/ux-react	tests/Kernel/TwigAppKernel.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/react_bundle_test.rs	symfony/ux-react	tests/ReactBundleTest.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/react_component_extension_test.rs	symfony/ux-react	tests/Twig/ReactComponentExtensionTest.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/react_controller_loader_asset_compiler_test.rs	symfony/ux-react	tests/AssetMapper/ReactControllerLoaderAssetCompilerTest.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/react_extension_asset_mapper_test.rs	symfony/ux-react	tests/DependencyInjection/ReactExtensionAssetMapperTest.php	474e03355cdc53a09c947ccbef858c688f1bbed3
+crates/ux-react/tests/test_kernel.rs	symfony/ux-react	tests/Kernel/TwigAppKernel.php	474e03355cdc53a09c947ccbef858c688f1bbed3
 crates/ux-twig-component/src/anonymous_component.rs	symfony/ux-twig-component	src/AnonymousComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/attribute/as_twig_component.rs	symfony/ux-twig-component	src/Attribute/AsTwigComponent.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
 crates/ux-twig-component/src/attribute/expose_in_template.rs	symfony/ux-twig-component	src/Attribute/ExposeInTemplate.php	2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4
