@@ -1,0 +1,55 @@
+# Symfony UX Pagination
+
+Private workspace crate: a port of `symfony/ux-pagination` v3.6.0 (`f394daa4`).
+MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+Offset, lookahead and cursor pagination of arrays and callables, with
+page navigation, page URLs (query parameter, route, request query
+string), signed cursors, an info line, and Twig themes (`default`,
+`bootstrap`, `tailwind`) with the `ux_pagination()` function.
+
+```rust
+use symfony_ux_pagination::test::{PaginatorFactory, PaginatorFactoryArgs};
+use symfony_ux_pagination::{NumberedPaginationInterface as _, PaginationInterface as _};
+use php_value::{PhpArray, Value};
+
+let paginator = PaginatorFactory::create(PaginatorFactoryArgs {
+    default_per_page: 2,
+    ..PaginatorFactoryArgs::default()
+})
+.unwrap();
+let source = Value::Array(PhpArray::list((1..=5).map(Value::Int)));
+let pagination = paginator.paginate(source, Some(2), None).unwrap();
+assert_eq!(vec![Value::Int(3), Value::Int(4)], pagination.get_items().unwrap());
+assert_eq!(Some("/?page=3".to_owned()), pagination.get_next_url().unwrap());
+```
+
+## Contract
+
+| Contract | Source | Evidence |
+|---|---|---|
+| The exceptions (classes, messages, HTTP status codes) | `src/Exception/*.php` | ExceptionInterfaceTest, ExceptionValueTest, OutOfRangePageExceptionTest |
+| `Navigation` (sliding, fixed and full modes, gaps, the page limit), `PageLink`, `PaginationUrlGenerator` (query parameter, route, base path, query string policies, cursor URLs, absolute URLs) | `src/Navigation/*.php` | NavigationTest, PageLinkTest, PaginationUrlGeneratorTest |
+| The array and callable adapters (offset, lookahead, cursor slices; cursor values of arrays, objects, getters and dates) | `src/Adapter/ArrayPaginationAdapter.php`, `src/Adapter/CallablePaginationAdapter.php`, `src/Adapter/CursorValuesTrait.php` | ArrayPaginationAdapterTest, CallablePaginationAdapterTest, CursorValuesTraitTest, ArrayCursorInvariantTest |
+| `CursorCodec` (HMAC-SHA256 signed base64url tokens), `CursorOrder`, `CursorBoundary`, `CursorSlice` | `src/Cursor/*.php` | CursorCodecTest, CursorValueObjectTest |
+| `Pagination`, `CursorPagination`, `PaginationInfoFormatter` | `src/Pagination.php`, `src/CursorPagination.php`, `src/PaginationInfoFormatter.php` | PaginationTest, CursorPaginationTest, PaginationInfoFormatterTest |
+| `PaginationBuilder`, `CursorPaginationBuilder`, `Paginator`, `PaginatorInterface`, `Test\PaginatorFactory` (the page and cursor of the request, `BadRequestHttpException` for an invalid page) | `src/PaginationBuilder.php`, `src/CursorPaginationBuilder.php`, `src/Paginator.php`, `src/PaginatorInterface.php`, `src/Test/PaginatorFactory.php` | PaginationBuilderTest, CursorPaginationBuilderTest (all but the DBAL row), PaginatorTest, PaginatorInterfaceTest, PaginatorFactoryTest |
+| `PaginationRenderer`, `PaginationExtension` (`ux_pagination()`, `render()`), the themes; the result classes as objects in templates | `src/Twig/*.php`, `templates/theme/*.html.twig` | PaginationRendererTest, PaginationExtensionTest, TemplateIntegrationTest |
+
+Nothing outside this table is claimed. Pending: the Doctrine DBAL and
+ORM adapters, the bundle (configuration, extension, kernel), and
+`ComponentWithPaginationTrait`.
+
+## Known differences from PHP
+
+| Area | PHP | This port | Why |
+|---|---|---|---|
+| Items and sources | `mixed` | `php_value::Value` | the port keeps PHP's values |
+| `instanceof` on adapters and results | `instanceof OffsetAdapterInterface` ... | `as_offset()`, `as_lookahead()`, `as_cursor()`, `as_numbered()` | Rust has no `instanceof` on trait objects |
+| Named arguments of constructors and `PaginatorFactory::create()` | named arguments | `*Args` structs with `Default` or `new(required...)` | Rust has no named arguments |
+| `fromCallbacks()` | `fromCallbacks` | `call_from_callbacks` | the `from_` prefix is for constructors in Rust |
+| Templates | compiled at run time by Twig | compiled ahead of time by `twig::compiler` (the tests' build.rs) | the Twig port has no run-time compiler |
+| `map()`, `throwOnOutOfRange()` from templates | callable | not callable | one takes a PHP callable, the other returns the object itself |
+| A third-party `PaginationInterface` in the renderer | any object | an object whose class is registered with `register_pagination_class()` | a PHP object value cannot be cast to a Rust trait |
+| Reflection tests (`#[\SensitiveParameter]`, return types, absent methods) | reflection | `Debug` hides the secret; the compiler checks the signatures | Rust has no reflection |

@@ -4329,8 +4329,10 @@ name = "symfony-ux-pagination"
 version = "0.1.0"
 dependencies = [
  "hmac",
+ "php2rust-twig",
  "php2rust-value",
  "rstest",
+ "serde_json",
  "sha2 0.11.3",
  "symfony-http-foundation",
  "symfony-routing",
