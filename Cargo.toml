@@ -9,6 +9,7 @@ members = [
     "crates/ux-inspector",
     "crates/ux-leaflet-map",
     "crates/ux-map",
+    "crates/ux-pagination",
     "crates/ux-live-component",
     "crates/ux-react",
     "crates/ux-router",
@@ -95,6 +96,10 @@ doctrine-bundle = { package = "php2rust-doctrine-bundle", git = "https://github.
 php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", rev = "b0e9b02efa6b2ce9bf1b0c830867720ab014895f" }
 php2rust-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", rev = "cdceca844af7dedcb99f1a24b6c4234cb2c38b9e" }
 foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/php2rust/zenstruck--foundry-rs", rev = "4a4ee8aecdb2232f6b499bac42949d5305204e02" }
+# SHA-256 and HMAC-SHA256: hash() and hash_hmac() in ux-pagination's
+# cursor codec (the versions symfony-rs already locks).
+sha2 = { version = "0.11.3", default-features = false }
+hmac = { version = "0.13.0", default-features = false }
 # Test crates.
 # Dom\HTMLDocument (HTML5 parsing and querySelectorAll()) in ux-inspector's tests.
 scraper = { version = "0.29.0", default-features = false }

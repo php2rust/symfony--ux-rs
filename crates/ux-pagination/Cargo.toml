@@ -1,0 +1,42 @@
+[package]
+name = "symfony-ux-pagination"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-pagination"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# hash_hmac('sha256', ...) of the cursor codec.
+hmac = { workspace = true }
+php-value = { workspace = true }
+# hash('sha256', ...) of cursor orders and contexts.
+sha2 = { workspace = true }
+# The default info formatter (TranslatorTrait) and custom translators.
+symfony-translation-contracts = { workspace = true }
+# The current request of the page URLs.
+symfony-http-foundation = { workspace = true }
+# The page URLs of a route (UrlGeneratorInterface).
+symfony-routing = { workspace = true }
+# The themes and the `ux_pagination` function (PaginationRenderer,
+# PaginationExtension).
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+# The tests' Twig environments.
+twig = { workspace = true }
+
+# Compiles the templates of the Twig tests (build.rs).
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,56 @@
+//! The tests, built as one binary: each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code; a panic is a test failure, and test names are PHPUnit's"
+)]
+
+mod cursor_codec_test;
+mod cursor_pagination_builder_test;
+mod cursor_pagination_test;
+mod cursor_value_object_test;
+mod navigation_test;
+mod page_link_test;
+mod pagination_builder_test;
+mod pagination_info_formatter_test;
+mod pagination_test;
+mod pagination_url_generator_test;
+mod paginator_interface_test;
+mod paginator_test;
+mod support;
+mod twig;
+
+/// The template sets of build.rs.
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    clippy::absolute_paths,
+    reason = "build.rs output (compiled Twig templates)"
+)]
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}
+
+/// tests/Adapter.
+mod adapter {
+    mod array_cursor_invariant_test;
+    mod array_pagination_adapter_test;
+    mod callable_pagination_adapter_test;
+    mod cursor_values_trait_test;
+}
+
+/// tests/Exception.
+mod exception {
+    mod exception_interface_test;
+    mod exception_value_test;
+    mod out_of_range_page_exception_test;
+}
+
+/// tests/Test.
+mod test {
+    mod paginator_factory_test;
+}
