@@ -46,6 +46,9 @@ impl Default for PaginationInfoFormatter {
 }
 
 impl PaginationInfoFormatter {
+    /// The class.
+    pub const CLASS: &'static str = "Symfony\\UX\\Pagination\\PaginationInfoFormatter";
+
     /// `new PaginationInfoFormatter($translator)`.
     pub fn new(translator: Option<Arc<dyn TranslatorInterface>>) -> Self {
         Self {

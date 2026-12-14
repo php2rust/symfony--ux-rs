@@ -28,6 +28,9 @@ pub struct DecodedCursor {
     pub forward: bool,
 }
 
+/// `CursorCodecInterface::class`.
+pub const CURSOR_CODEC_INTERFACE: &str = "Symfony\\UX\\Pagination\\Cursor\\CursorCodecInterface";
+
 /// `CursorCodecInterface`.
 pub trait CursorCodecInterface: fmt::Debug + Send + Sync {
     /// `encode($values, $pointsForward, $orderFingerprint, $context)`.

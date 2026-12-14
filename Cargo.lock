@@ -4329,14 +4329,21 @@ name = "symfony-ux-pagination"
 version = "0.1.0"
 dependencies = [
  "hmac",
+ "php2rust-symfony-deprecation-contracts 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=e5f3a5f72a2ed3b853ea11bc8d7a477b8e769de9)",
  "php2rust-twig",
  "php2rust-value",
  "rstest",
  "serde_json",
  "sha2 0.11.3",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-filesystem",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=e5f3a5f72a2ed3b853ea11bc8d7a477b8e769de9)",
  "symfony-http-foundation",
+ "symfony-http-kernel",
  "symfony-routing",
  "symfony-translation-contracts",
+ "symfony-twig-bridge",
 ]
 
 [[package]]
