@@ -19,6 +19,7 @@ pub mod layout;
 mod php;
 pub mod provider;
 pub mod renderer;
+pub mod test;
 pub mod twig;
 pub mod ux_image_bundle;
 

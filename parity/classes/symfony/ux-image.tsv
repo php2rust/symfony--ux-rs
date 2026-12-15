@@ -4,10 +4,10 @@ config/twig.php	-	16	ported	crates/ux-image/src/config/twig.rs
 config/twig_component.php	-	17	ported	crates/ux-image/src/config/twig_component.rs
 src/DependencyInjection/ProviderNamesPass.php	ProviderNamesPass	27	ported	crates/ux-image/src/dependency_injection/provider_names_pass.rs
 src/Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/ux-image/src/exception.rs
-src/Exception/IncompleteDsnException.php	IncompleteDsnException	4	pending	
-src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	pending	
-src/Exception/LogicException.php	LogicException	4	pending	
-src/Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	20	pending	
+src/Exception/IncompleteDsnException.php	IncompleteDsnException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/LogicException.php	LogicException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	20	ported	crates/ux-image/src/exception.rs
 src/Fit.php	Fit	6	ported	crates/ux-image/src/fit.rs
 src/ImagePresets.php	ImagePresets	64	ported	crates/ux-image/src/image_presets.rs
 src/ImageTransformation.php	ImageTransformation	32	ported	crates/ux-image/src/image_transformation.rs
@@ -26,7 +26,7 @@ src/Renderer/ImageRendererInterface.php	ImageRendererInterface	6	ported	crates/u
 src/Renderer/LayoutResolver.php	LayoutResolver	89	ported	crates/ux-image/src/renderer/layout_resolver.rs
 src/Renderer/RenderOptions.php	RenderOptions	49	ported	crates/ux-image/src/renderer/render_options.rs
 src/Renderer/RenderedImage.php	RenderedImage	9	ported	crates/ux-image/src/renderer/rendered_image.rs
-src/Test/RendererSnapshotTestCase.php	RendererSnapshotTestCase	42	pending	
+src/Test/RendererSnapshotTestCase.php	RendererSnapshotTestCase	42	ported	crates/ux-image/src/test/renderer_snapshot_test_case.rs
 src/Twig/Components/Image.php	Image	18	ported	crates/ux-image/src/twig/components/image.rs
 src/Twig/Components/ImageProps.php	ImageProps	42	ported	crates/ux-image/src/twig/components/image_props.rs
 src/Twig/Components/Picture.php	Picture	18	ported	crates/ux-image/src/twig/components/picture.rs

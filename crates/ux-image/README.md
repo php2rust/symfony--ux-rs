@@ -30,6 +30,7 @@ assert_eq!("/hero.jpg", generator.generate("/hero.jpg", GenerateOptions::default
 | Renderer: `LayoutResolver` (breakpoints, `sizes`, style), `RenderOptions`, `ImageRenderer::render()` and `renderPicture()`, `RenderedImage` | `src/Renderer/*.php` | LayoutResolverTest (15), RenderOptionsTest (8), ImageRendererTest (36) |
 | Twig: `RenderOptionsFactory`, `ImageMarkup`, `ImageRuntime` (`ux_image`, `ux_picture`, `ux_image_url`), `ImageExtension`, the `Image` and `Picture` components (`ImageProps`, the `#[PostMount]` style normalisation) and their templates | `src/Twig/*.php`, `src/Twig/Components/*.php`, `templates/components/*.html.twig` | RenderOptionsFactoryTest (9), ImageRuntimeTest (23), ImageComponentTest (11) |
 | `UXImageBundle` (configuration tree, `loadExtension()`: the Twig and component services only with TwigBundle and ux-twig-component, one tagged factory per installed bridge), `ProviderNamesPass`, the config files, the run-time services of a booted container (`dependency_injection::service_objects`) | `src/UXImageBundle.php`, `src/DependencyInjection/ProviderNamesPass.php`, `config/*.php` | UXImageExtensionTest (27), UXImageBundleTest (1), BundleInitializationTest (8, on upstream's `TestKernel` recorded by `scripts/record.sh image-kernel`) |
+| `RendererSnapshotTestCase` (the provider snapshot test case of the bridges: `test::RendererSnapshotTestCase::test_rendered_urls()` and `test_rendered_picture_urls()` take the provider, the options and the snapshot text) | `src/Test/RendererSnapshotTestCase.php` | the snapshot tests of the four bridge crates (`ux-cloudflare-image`, `ux-cloudinary-image`, `ux-imgix-image`, `ux-keycdn-image`) |
 
 Nothing outside this table is claimed.
 
@@ -38,6 +39,6 @@ Nothing outside this table is claimed.
 | Area | PHP | This port | Why |
 |---|---|---|---|
 | `ux_image.provider` | `fromString()` resolves the DSN when the container makes the service, so an unsupported DSN fails then | the provider resolves its DSN on first use; `generateUrl()` returns the error, and the other methods answer as an empty provider | the container cannot make the factories of the resolver's `tagged_iterator` while it makes the provider |
-| Installed bridges | `class_exists()` of each bridge's factory class | a bridge crate calls `provider::bridges::install()`; tests can set the list per thread (`bridges::set_for_thread()`) | Rust has no autoloader |
+| Installed bridges | `class_exists()` of each bridge's factory class | a bridge crate's `register()` calls `dependency_injection::service_objects::register_bridge()` (which calls `provider::bridges::install()` and adds the factory's constructor); tests can set the list per thread (`bridges::set_for_thread()`) | Rust has no autoloader |
 | `TypeError` messages | end with `, called in <file> on line <n>` | the message stops before it | no PHP files or lines |
 | The bundle's path | `dirname(__DIR__)` of the installed package | `vendor://symfony/ux-image`, or the path given to `UxImageBundle::at()` | the port has no package directory on disk |

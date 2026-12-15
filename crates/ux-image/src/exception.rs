@@ -2,11 +2,7 @@
 //! `IncompleteDsnException` and `UnsupportedSchemeException` subclasses,
 //! and `LogicException`. All implement `ExceptionInterface`.
 //!
-//! Upstream: symfony/ux-image src/Exception/ExceptionInterface.php
-//! src/Exception/IncompleteDsnException.php
-//! src/Exception/InvalidArgumentException.php
-//! src/Exception/LogicException.php
-//! src/Exception/UnsupportedSchemeException.php
+//! Upstream: symfony/ux-image src/Exception/ExceptionInterface.php src/Exception/IncompleteDsnException.php src/Exception/InvalidArgumentException.php src/Exception/LogicException.php src/Exception/UnsupportedSchemeException.php
 
 #![expect(
     clippy::disallowed_types,

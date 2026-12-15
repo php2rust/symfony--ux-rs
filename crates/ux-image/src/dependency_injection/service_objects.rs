@@ -37,6 +37,7 @@ use crate::exception::{Error, ErrorClass};
 use crate::image_presets::ImagePresets;
 use crate::image_transformation::ImageTransformation;
 use crate::image_url_generator::ImageUrlGenerator;
+use crate::provider::bridges;
 use crate::provider::null_provider_factory::NullProviderFactory;
 use crate::provider::provider_factory_interface::{
     PROVIDER_FACTORY_INTERFACE, SharedProviderFactory,
@@ -629,4 +630,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(constructor);
         registry.add_class(metadata);
     }
+}
+
+/// What installing a provider bridge package does in PHP: its factory
+/// class `class` exists (see [`bridges::install`]), and the container can
+/// make it (`new $class()` gives `factory`).
+pub fn register_bridge(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    factory: SharedProviderFactory,
+) {
+    bridges::install(class);
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(move |_| Ok(ProviderFactoryObject::value(class, Arc::clone(&factory))));
+    registry.add_class(metadata);
 }
