@@ -138,7 +138,7 @@ tests/Installer/PoolTest.php	PoolTest::testCantAddSameFileTwice	ported	crates/ux
 tests/Installer/PoolTest.php	PoolTest::testCantAddSameImportmapPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSameImportmapPackageDependencyTwice
 tests/Installer/PoolTest.php	PoolTest::testCantAddSameNpmPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSameNpmPackageDependencyTwice
 tests/Installer/PoolTest.php	PoolTest::testCantAddSamePhpPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSamePhpPackageDependencyTwice
-tests/Kit/KitContextRunnerTest.php	KitContextRunnerTest::testRunForKitShouldConfigureThenResetServices	pending	
+tests/Kit/KitContextRunnerTest.php	KitContextRunnerTest::testRunForKitShouldConfigureThenResetServices	ported	crates/ux-toolkit/tests/kit/kit_context_runner_test.rs::testRunForKitShouldConfigureThenResetServices
 tests/Kit/KitFactoryTest.php	KitFactoryTest::testCanCreateShadcnKit	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testCanCreateShadcnKit
 tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfKitDoesNotExist	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldFailIfKitDoesNotExist
 tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfPathIsNotAbsolute	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldFailIfPathIsNotAbsolute
@@ -276,7 +276,7 @@ tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testExists	ported	crates
 tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testGetAvailableKits	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testGetAvailableKits
 tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testCanCreateRegistry	ported	crates/ux-toolkit/tests/registry/registry_factory_test.rs::testCanCreateRegistry
 tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testShouldFailIfRegistryIsNotFound	ported	crates/ux-toolkit/tests/registry/registry_factory_test.rs::testShouldFailIfRegistryIsNotFound
-tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testBundleBuildsSuccessfully	pending	
-tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testComponentDocParserIsRegisteredAsAPublicService	pending	
-tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testTheLastConfiguredPreviewKitsReplaceThePreviousOnes	pending	
-tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testToolkitTemplateNamespaceResolves	pending	
+tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testBundleBuildsSuccessfully	ported	crates/ux-toolkit/tests/ux_toolkit_bundle_test.rs::testBundleBuildsSuccessfully
+tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testComponentDocParserIsRegisteredAsAPublicService	ported	crates/ux-toolkit/tests/ux_toolkit_bundle_test.rs::testComponentDocParserIsRegisteredAsAPublicService
+tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testTheLastConfiguredPreviewKitsReplaceThePreviousOnes	ported	crates/ux-toolkit/tests/ux_toolkit_bundle_test.rs::testTheLastConfiguredPreviewKitsReplaceThePreviousOnes
+tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testToolkitTemplateNamespaceResolves	ported	crates/ux-toolkit/tests/ux_toolkit_bundle_test.rs::testToolkitTemplateNamespaceResolves

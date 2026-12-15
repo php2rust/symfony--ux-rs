@@ -621,6 +621,7 @@ crates/ux-toolkit/src/component/stimulus_controller_doc.rs	symfony/ux-toolkit	sr
 crates/ux-toolkit/src/component/stimulus_controller_doc.rs	symfony/ux-toolkit	src/Component/StimulusControllerAction.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/component/stimulus_controller_doc_parser.rs	symfony/ux-toolkit	src/Component/StimulusControllerDocParser.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/component/stimulus_controller_source.rs	symfony/ux-toolkit	src/Component/StimulusControllerSource.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/config/services.rs	symfony/ux-toolkit	config/services.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/dependency/constraint_version.rs	symfony/ux-toolkit	src/Dependency/ConstraintVersion.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/dependency/dependency_interface.rs	symfony/ux-toolkit	src/Dependency/DependencyInterface.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/dependency/dependency_parser.rs	symfony/ux-toolkit	src/Dependency/DependencyParser.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -639,6 +640,7 @@ crates/ux-toolkit/src/installer/installer.rs	symfony/ux-toolkit	src/Installer/In
 crates/ux-toolkit/src/installer/pool.rs	symfony/ux-toolkit	src/Installer/Pool.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/installer/pool_resolver.rs	symfony/ux-toolkit	src/Installer/PoolResolver.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/kit/kit.rs	symfony/ux-toolkit	src/Kit/Kit.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/kit/kit_context_runner.rs	symfony/ux-toolkit	src/Kit/KitContextRunner.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/kit/kit_factory.rs	symfony/ux-toolkit	src/Kit/KitFactory.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/kit/kit_manifest.rs	symfony/ux-toolkit	src/Kit/KitManifest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/kit/kit_synchronizer.rs	symfony/ux-toolkit	src/Kit/KitSynchronizer.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -695,6 +697,7 @@ crates/ux-toolkit/src/registry/local_registry.rs	symfony/ux-toolkit	src/Registry
 crates/ux-toolkit/src/registry/registry_factory.rs	symfony/ux-toolkit	src/Registry/RegistryFactory.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/registry_interface.rs	symfony/ux-toolkit	src/Registry/RegistryInterface.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/type.rs	symfony/ux-toolkit	src/Registry/Type.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/ux_toolkit_bundle.rs	symfony/ux-toolkit	src/UXToolkitBundle.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/assert_test.rs	symfony/ux-toolkit	tests/AssertTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/command/create_kit_command_test.rs	symfony/ux-toolkit	tests/Command/CreateKitCommandTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/command/debug_kit_command_test.rs	symfony/ux-toolkit	tests/Command/DebugKitCommandTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -717,10 +720,13 @@ crates/ux-toolkit/tests/doc/inline_examples_converter_test.rs	symfony/ux-toolkit
 crates/ux-toolkit/tests/doc/md_twig_converter_test.rs	symfony/ux-toolkit	tests/Doc/MdTwigConverterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/doc/recipe_doc_renderer_test.rs	symfony/ux-toolkit	tests/Doc/RecipeDocRendererTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/file_test.rs	symfony/ux-toolkit	tests/FileTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/fixtures/security_twig_stub_callables.rs	symfony/ux-toolkit	tests/Fixtures/SecurityTwigStubExtension.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/fixtures/security_twig_stub_extension.rs	symfony/ux-toolkit	tests/Fixtures/SecurityTwigStubExtension.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/diff_highlighter_test.rs	symfony/ux-toolkit	tests/Installer/DiffHighlighterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/installer_test.rs	symfony/ux-toolkit	tests/Installer/InstallerTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/pool_resolver_test.rs	symfony/ux-toolkit	tests/Installer/PoolResolverTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/pool_test.rs	symfony/ux-toolkit	tests/Installer/PoolTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/kit/kit_context_runner_test.rs	symfony/ux-toolkit	tests/Kit/KitContextRunnerTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/kit/kit_factory_test.rs	symfony/ux-toolkit	tests/Kit/KitFactoryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/kit/kit_manifest_test.rs	symfony/ux-toolkit	tests/Kit/KitManifestTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/kit/kit_preview_assets_test.rs	symfony/ux-toolkit	tests/Kit/KitPreviewAssetsTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -748,6 +754,8 @@ crates/ux-toolkit/tests/registry/git_hub_registry_test.rs	symfony/ux-toolkit	tes
 crates/ux-toolkit/tests/registry/local_registry_test.rs	symfony/ux-toolkit	tests/Registry/LocalRegistryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/registry/registry_factory_test.rs	symfony/ux-toolkit	tests/Registry/RegistryFactoryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/support.rs	symfony/ux-toolkit	tests/TestHelperTrait.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/test_kernel.rs	symfony/ux-toolkit	tests/Fixtures/Kernel.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/ux_toolkit_bundle_test.rs	symfony/ux-toolkit	tests/UXToolkitBundleTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-translator/src/cache_warmer/translations_cache_warmer.rs	symfony/ux-translator	src/CacheWarmer/TranslationsCacheWarmer.php	a4447d4d2e9c37ee22b31491cf28acfba8d8925f
 crates/ux-translator/src/command/warm_cache_command.rs	symfony/ux-translator	src/Command/WarmCacheCommand.php	a4447d4d2e9c37ee22b31491cf28acfba8d8925f
 crates/ux-translator/src/config/services.rs	symfony/ux-translator	config/services.php	a4447d4d2e9c37ee22b31491cf28acfba8d8925f

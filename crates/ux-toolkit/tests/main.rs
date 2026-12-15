@@ -11,8 +11,17 @@
 
 mod assert_test;
 mod file_test;
+mod kernel_case;
 mod php_test;
 mod support;
+mod test_kernel;
+mod ux_toolkit_bundle_test;
+
+/// tests/Fixtures.
+mod fixtures {
+    mod security_twig_stub_callables;
+    pub mod security_twig_stub_extension;
+}
 
 /// tests/Command.
 mod command {
@@ -110,6 +119,7 @@ mod installer {
 
 /// tests/Kit.
 mod kit {
+    mod kit_context_runner_test;
     mod kit_factory_test;
     mod kit_manifest_test;
     mod kit_preview_assets_test;

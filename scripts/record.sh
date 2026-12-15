@@ -100,6 +100,8 @@ dropzone_form() { kernel_install upstream/dropzone-kernel-vendor dropzone-kernel
 pagination_kernel() { kernel_install upstream/pagination-kernel-vendor pagination-kernel; record crates/ux-pagination/tests/data/kernel.json pagination_kernel.php; }
 pagination_orm_classes() { kernel_install upstream/pagination-orm-vendor pagination-orm; record crates/ux-pagination/tests/data/orm_classes.json pagination_orm_classes.php; }
 image_kernel() { kernel_install upstream/image-kernel-vendor image-kernel; record crates/ux-image/tests/data/kernel.json image_kernel.php; }
+toolkit_kernel() { kernel_install upstream/toolkit-kernel-vendor toolkit-kernel; record crates/ux-toolkit/tests/data/kernel.json toolkit_kernel.php; }
+toolkit_examples() { kernel_install upstream/toolkit-kernel-vendor toolkit-kernel; record crates/ux-toolkit/tests/data/component_examples.json toolkit_examples.php; }
 template_icon_finder() { kernel_install; record crates/ux-icons/tests/data/template_icon_finder.json template_icon_finder.php; }
 
 case "${1:-}" in
@@ -128,6 +130,8 @@ case "${1:-}" in
     pagination-orm-classes) pagination_orm_classes ;;
     cropperjs-kernel) cropperjs_kernel ;;
     image-kernel) image_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|all" >&2; exit 2 ;;
+    toolkit-kernel) toolkit_kernel ;;
+    toolkit-examples) toolkit_examples ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|toolkit-kernel|toolkit-examples|all" >&2; exit 2 ;;
 esac
