@@ -3,4 +3,7 @@
 //!
 //! Upstream: none
 
+pub mod components;
+pub mod image_extension;
+pub mod image_runtime;
 pub mod render_options_factory;

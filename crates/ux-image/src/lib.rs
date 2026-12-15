@@ -8,6 +8,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod config;
+pub mod dependency_injection;
 pub mod exception;
 pub mod fit;
 pub mod image_presets;
@@ -18,6 +20,7 @@ mod php;
 pub mod provider;
 pub mod renderer;
 pub mod twig;
+pub mod ux_image_bundle;
 
 pub use exception::{Error, ErrorClass};
 pub use fit::Fit;

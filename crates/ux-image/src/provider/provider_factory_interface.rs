@@ -14,6 +14,10 @@ use crate::exception::Error;
 use crate::provider::dsn::Dsn;
 use crate::provider::provider_interface::SharedProvider;
 
+/// `ProviderFactoryInterface::class`.
+pub const PROVIDER_FACTORY_INTERFACE: &str =
+    "Symfony\\UX\\Image\\Provider\\ProviderFactoryInterface";
+
 /// `interface ProviderFactoryInterface`.
 pub trait ProviderFactoryInterface: fmt::Debug + Send + Sync {
     /// `create()`.

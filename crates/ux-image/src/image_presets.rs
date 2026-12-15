@@ -49,6 +49,9 @@ pub struct ImagePresets {
 }
 
 impl ImagePresets {
+    /// The PHP class name.
+    pub const CLASS: &'static str = "Symfony\\UX\\Image\\ImagePresets";
+
     /// `new ImagePresets($presets)`: preset names to option arrays. A
     /// `fit` is a string or a [`Fit`] case ([`Fit::to_value`]).
     pub fn new(presets: &PhpArray) -> Result<Self, Error> {

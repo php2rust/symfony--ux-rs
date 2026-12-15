@@ -15,6 +15,9 @@ use std::sync::Arc;
 use crate::exception::Error;
 use crate::image_transformation::ImageTransformation;
 
+/// `ProviderInterface::class`.
+pub const PROVIDER_INTERFACE: &str = "Symfony\\UX\\Image\\Provider\\ProviderInterface";
+
 /// `interface ProviderInterface`.
 pub trait ProviderInterface: fmt::Debug + Send + Sync + Any {
     /// The DSN scheme this provider answers to, also the key used in the

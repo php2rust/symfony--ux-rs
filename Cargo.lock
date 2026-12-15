@@ -4350,6 +4350,10 @@ version = "0.1.0"
 dependencies = [
  "php2rust-value",
  "rstest",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=e5f3a5f72a2ed3b853ea11bc8d7a477b8e769de9)",
+ "symfony-http-kernel",
  "symfony-options-resolver",
 ]
 

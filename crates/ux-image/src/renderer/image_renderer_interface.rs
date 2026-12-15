@@ -14,6 +14,9 @@ use crate::exception::Error;
 use crate::renderer::render_options::RenderOptions;
 use crate::renderer::rendered_image::RenderedImage;
 
+/// `ImageRendererInterface::class`.
+pub const IMAGE_RENDERER_INTERFACE: &str = "Symfony\\UX\\Image\\Renderer\\ImageRendererInterface";
+
 /// `interface ImageRendererInterface`.
 pub trait ImageRendererInterface: fmt::Debug + Send + Sync {
     /// Renders a single `<img>`, in the format the provider negotiates, or

@@ -13,11 +13,17 @@ mod image_presets_test;
 mod image_transformation_test;
 mod image_url_generator_test;
 mod support;
+mod ux_image_bundle_test;
 
 /// tests/Fixtures.
 mod fixtures {
     pub mod fake_provider;
     pub mod fake_provider_factory;
+}
+
+/// tests/DependencyInjection.
+mod dependency_injection {
+    mod ux_image_extension_test;
 }
 
 /// tests/Exception.

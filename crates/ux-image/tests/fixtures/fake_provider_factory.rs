@@ -24,6 +24,11 @@ use crate::fixtures::fake_provider::FakeProvider;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FakeProviderFactory;
 
+impl FakeProviderFactory {
+    /// The PHP class name.
+    pub const CLASS: &'static str = "Symfony\\UX\\Image\\Tests\\Fixtures\\FakeProviderFactory";
+}
+
 impl AbstractProviderFactory for FakeProviderFactory {
     fn get_supported_schemes(&self) -> Vec<String> {
         vec!["fake".to_owned()]
