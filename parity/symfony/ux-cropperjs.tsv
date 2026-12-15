@@ -1,0 +1,27 @@
+# symfony/ux-cropperjs at 215a6cd75c52ff5f862bea453ec0d749e0fff3f8: upstream test	method	status	rust test
+tests/CropperjsBundleTest.php	CropperjsBundleTest::testBootKernel	ported	crates/ux-cropperjs/tests/cropperjs_bundle_test.rs::testBootKernel
+tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testDefaultConfiguration	ported	crates/ux-cropperjs/tests/configuration_test.rs::testDefaultConfiguration
+tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testInvalidDriverIsRejected	ported	crates/ux-cropperjs/tests/configuration_test.rs::testInvalidDriverIsRejected
+tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testValidDriversAreAccepted	ported	crates/ux-cropperjs/tests/configuration_test.rs::testValidDriversAreAccepted
+tests/DependencyInjection/CropperjsExtensionAssetMapperTest.php	CropperjsExtensionAssetMapperTest::testDoesNotPrependWithoutAssetMapper	ported	crates/ux-cropperjs/tests/cropperjs_extension_asset_mapper_test.rs::testDoesNotPrependWithoutAssetMapper
+tests/DependencyInjection/CropperjsExtensionAssetMapperTest.php	CropperjsExtensionAssetMapperTest::testPrependsPathsWithAssetMapperBundle	ported	crates/ux-cropperjs/tests/cropperjs_extension_asset_mapper_test.rs::testPrependsPathsWithAssetMapperBundle
+tests/DependencyInjection/CropperjsExtensionAssetMapperTest.php	CropperjsExtensionAssetMapperTest::testPrependsPathsWithLegacyFrameworkBundle	ported	crates/ux-cropperjs/tests/cropperjs_extension_asset_mapper_test.rs::testPrependsPathsWithLegacyFrameworkBundle
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testConfiguredImageManagerCanBeInstantiated	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testConfiguredImageManagerCanBeInstantiated
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testCustomDriverServiceTakesPrecedenceOverDriver	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testCustomDriverServiceTakesPrecedenceOverDriver
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testImageManagerUsesGdDriverByDefault	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testImageManagerUsesGdDriverByDefault
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testImageManagerUsesImagickDriver	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testImageManagerUsesImagickDriver
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testLegacyImageManagerIsBuiltFromTheDriverName	n/a: intervention/image 2 only; upstream skips it on intervention/image 4, the version the port follows	
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testLegacyRejectsACustomDriverService	n/a: intervention/image 2 only; upstream skips it on intervention/image 4, the version the port follows	
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testLegacyRejectsTheVipsDriver	n/a: intervention/image 2 only; upstream skips it on intervention/image 4, the version the port follows	
+tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testVipsDriverThrowsWhenDriverPackageNotInstalled	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testVipsDriverThrowsWhenDriverPackageNotInstalled
+tests/Form/CropperTypeTest.php	CropperTypeTest::testRenderFull	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testRenderFull
+tests/Form/CropperTypeTest.php	CropperTypeTest::testRenderNoOptions	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testRenderNoOptions
+tests/Model/CropTest.php	CropTest::testGetCroppedImageCropsTheRequestedRegion	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageCropsTheRequestedRegion
+tests/Model/CropTest.php	CropTest::testGetCroppedImageEncodesTheRequestedFormat	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageEncodesTheRequestedFormat
+tests/Model/CropTest.php	CropTest::testGetCroppedImageRespectsMaxSize	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageRespectsMaxSize
+tests/Model/CropTest.php	CropTest::testGetCroppedImageRotatesClockwise	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageRotatesClockwise
+tests/Model/CropTest.php	CropTest::testGetCroppedImageWithRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageWithRotation
+tests/Model/CropTest.php	CropTest::testGetCroppedImageWithoutRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageWithoutRotation
+tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailDownscales	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailDownscales
+tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailWithRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailWithRotation
+tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailWithoutRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailWithoutRotation
