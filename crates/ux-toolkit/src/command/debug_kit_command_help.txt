@@ -1,0 +1,6 @@
+To debug a Kit in the current directory:
+    <info>php %command.full_name%</info>
+
+Or in another directory:
+    <info>php %command.full_name% ./kits/shadcn</info>
+    <info>php %command.full_name% /path/to/my-kit</info>

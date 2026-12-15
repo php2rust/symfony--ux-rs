@@ -33,8 +33,8 @@ src/Dependency/NpmPackageDependency.php	NpmPackageDependency	33	ported	crates/ux
 src/Dependency/PhpPackageDependency.php	PhpPackageDependency	33	ported	crates/ux-toolkit/src/dependency/php_package_dependency.rs
 src/Dependency/RecipeDependency.php	RecipeDependency	23	ported	crates/ux-toolkit/src/dependency/recipe_dependency.rs
 src/DependencyInjection/PreviewPass.php	PreviewPass	71	pending	
-src/Doc/InlineExamplesConverter.php	InlineExamplesConverter	26	pending	
-src/Doc/MdTwigConverter.php	MdTwigConverter	63	pending	
+src/Doc/InlineExamplesConverter.php	InlineExamplesConverter	26	ported	crates/ux-toolkit/src/doc/inline_examples_converter.rs
+src/Doc/MdTwigConverter.php	MdTwigConverter	63	ported	crates/ux-toolkit/src/doc/md_twig_converter.rs
 src/Doc/RecipeDocRenderer.php	RecipeDocRenderer	165	pending	
 src/Doc/RenderedRecipeDoc.php	RenderedRecipeDoc	9	pending	
 src/File.php	File	22	ported	crates/ux-toolkit/src/file.rs

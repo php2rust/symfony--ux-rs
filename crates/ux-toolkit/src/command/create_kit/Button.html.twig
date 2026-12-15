@@ -1,0 +1,25 @@
+{% props
+    ## 'button'|'submit'|'reset' The button type.
+    type = 'button',
+    ## 'default'|'secondary' The visual style variant.
+    variant = 'default'
+%}
+{%- set style = html_cva(
+    base: 'inline-flex items-center',
+    variants: {
+        variant: {
+            default: "bg-primary text-primary-foreground hover:bg-primary/90",
+            secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        },
+    },
+) -%}
+
+<button
+    {{ attributes.defaults({
+        class: style.apply({ variant })|tailwind_classes,
+        type: 'submit',
+    }) }}
+>
+    {## The button label. #}
+    {%- block content %}{% endblock -%}
+</button>

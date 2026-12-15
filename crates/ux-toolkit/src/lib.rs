@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod assert;
+pub mod command;
 pub mod component;
 pub mod dependency;
 pub mod doc;

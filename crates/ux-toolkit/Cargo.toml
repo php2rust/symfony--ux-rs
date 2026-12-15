@@ -40,6 +40,7 @@ twig = { workspace = true }
 zip = { workspace = true }
 
 [dev-dependencies]
+symfony-console = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }

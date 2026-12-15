@@ -599,6 +599,9 @@ crates/ux-router/tests/ux_router_bundle_asset_mapper_test.rs	symfony/ux-router	t
 crates/ux-router/tests/ux_router_bundle_test.rs	symfony/ux-router	tests/UXRouterBundleTest.php	99df8988b46074d3c12e07425bbd739a7aea6ef3
 crates/ux-router/tests/warm_cache_command_test.rs	symfony/ux-router	tests/Command/WarmCacheCommandTest.php	99df8988b46074d3c12e07425bbd739a7aea6ef3
 crates/ux-toolkit/src/assert.rs	symfony/ux-toolkit	src/Assert.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/command/create_kit_command.rs	symfony/ux-toolkit	src/Command/CreateKitCommand.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/command/debug_kit_command.rs	symfony/ux-toolkit	src/Command/DebugKitCommand.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/command/lint_kit_command.rs	symfony/ux-toolkit	src/Command/LintKitCommand.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/component/block.rs	symfony/ux-toolkit	src/Component/Block.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/component/component_doc.rs	symfony/ux-toolkit	src/Component/ComponentDoc.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/component/component_doc_parser.rs	symfony/ux-toolkit	src/Component/ComponentDocParser.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -669,6 +672,9 @@ crates/ux-toolkit/src/registry/registry_factory.rs	symfony/ux-toolkit	src/Regist
 crates/ux-toolkit/src/registry/registry_interface.rs	symfony/ux-toolkit	src/Registry/RegistryInterface.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/type.rs	symfony/ux-toolkit	src/Registry/Type.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/assert_test.rs	symfony/ux-toolkit	tests/AssertTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/command/create_kit_command_test.rs	symfony/ux-toolkit	tests/Command/CreateKitCommandTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/command/debug_kit_command_test.rs	symfony/ux-toolkit	tests/Command/DebugKitCommandTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/command/lint_kit_command_test.rs	symfony/ux-toolkit	tests/Command/LintKitCommandTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/component/component_doc_parser_test.rs	symfony/ux-toolkit	tests/Component/ComponentDocParserTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/component/php_stan_type_validator_test.rs	symfony/ux-toolkit	tests/Component/PhpStanTypeValidatorTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/component/props_declaration_parser_test.rs	symfony/ux-toolkit	tests/Component/PropsDeclarationParserTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41

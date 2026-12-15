@@ -14,6 +14,13 @@ mod file_test;
 mod php_test;
 mod support;
 
+/// tests/Command.
+mod command {
+    mod create_kit_command_test;
+    mod debug_kit_command_test;
+    mod lint_kit_command_test;
+}
+
 /// tests/Component.
 mod component {
     mod component_doc_parser_test;
