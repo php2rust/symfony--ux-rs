@@ -34,13 +34,14 @@ assert_eq!(Some("/?page=3".to_owned()), pagination.get_next_url().unwrap());
 | The array and callable adapters (offset, lookahead, cursor slices; cursor values of arrays, objects, getters and dates) | `src/Adapter/ArrayPaginationAdapter.php`, `src/Adapter/CallablePaginationAdapter.php`, `src/Adapter/CursorValuesTrait.php` | ArrayPaginationAdapterTest, CallablePaginationAdapterTest, CursorValuesTraitTest, ArrayCursorInvariantTest |
 | `CursorCodec` (HMAC-SHA256 signed base64url tokens), `CursorOrder`, `CursorBoundary`, `CursorSlice` | `src/Cursor/*.php` | CursorCodecTest, CursorValueObjectTest |
 | `Pagination`, `CursorPagination`, `PaginationInfoFormatter` | `src/Pagination.php`, `src/CursorPagination.php`, `src/PaginationInfoFormatter.php` | PaginationTest, CursorPaginationTest, PaginationInfoFormatterTest |
-| `PaginationBuilder`, `CursorPaginationBuilder`, `Paginator`, `PaginatorInterface`, `Test\PaginatorFactory` (the page and cursor of the request, `BadRequestHttpException` for an invalid page) | `src/PaginationBuilder.php`, `src/CursorPaginationBuilder.php`, `src/Paginator.php`, `src/PaginatorInterface.php`, `src/Test/PaginatorFactory.php` | PaginationBuilderTest, CursorPaginationBuilderTest (all but the DBAL row), PaginatorTest, PaginatorInterfaceTest, PaginatorFactoryTest |
+| `PaginationBuilder`, `CursorPaginationBuilder`, `Paginator`, `PaginatorInterface`, `Test\PaginatorFactory` (the page and cursor of the request, `BadRequestHttpException` for an invalid page) | `src/PaginationBuilder.php`, `src/CursorPaginationBuilder.php`, `src/Paginator.php`, `src/PaginatorInterface.php`, `src/Test/PaginatorFactory.php` | PaginationBuilderTest, CursorPaginationBuilderTest, PaginatorTest, PaginatorInterfaceTest, PaginatorFactoryTest |
 | `PaginationRenderer`, `PaginationExtension` (`ux_pagination()`, `render()`), the themes; the result classes as objects in templates | `src/Twig/*.php`, `templates/theme/*.html.twig` | PaginationRendererTest, PaginationExtensionTest, TemplateIntegrationTest |
-| `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest (all but the 2 Doctrine rows), CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
+| `DoctrineDbalAdapter` (offset, lookahead and cursor slices of a DBAL `QueryBuilder`, its count query, the cursor context of the SQL and its parameters, cursor parameter names that keep the application's), with the `doctrine-dbal` feature | `src/Adapter/DoctrineDbalAdapter.php` | DoctrineDbalAdapterTest, DoctrineDbalCursorInvariantTest, CursorPaginationBuilderTest (DBAL row), UXPaginationExtensionTest (DBAL row) |
+| `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest (all but the ORM row), CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
 
-Nothing outside this table is claimed. Pending: the Doctrine DBAL and
-ORM adapters (and their service registration), the kernel integration
-test, and `ComponentWithPaginationTrait`.
+Nothing outside this table is claimed. Pending: the Doctrine ORM
+adapter (and its service registration), the kernel integration test,
+and `ComponentWithPaginationTrait`.
 
 ## Known differences from PHP
 
@@ -54,4 +55,7 @@ test, and `ComponentWithPaginationTrait`.
 | `map()`, `throwOnOutOfRange()` from templates | callable | not callable | one takes a PHP callable, the other returns the object itself |
 | A third-party `PaginationInterface` in the renderer | any object | an object whose class is registered with `register_pagination_class()` | a PHP object value cannot be cast to a Rust trait |
 | Service classes in the container | PHP objects | `register_classes()` adds their constructors to the DI class registry | the DI port builds services from registered Rust constructors |
+| A DBAL `QueryBuilder` source | the builder object, cloned by each call | `DbalQueryBuilderObject`: the connection and a closure that sets up a new builder for each call | DBAL's Rust builder borrows its connection |
+| Database calls of the adapters | synchronous | the async DBAL calls run to the end at their first poll; a driver that suspends gives a `LogicException` | the adapter API is synchronous, as PHP's is; `pdo_sqlite`, `pdo_mysql` and `pdo_pgsql` finish at the first poll |
+| `class_exists(Doctrine\DBAL\Query\QueryBuilder::class)` | the installed packages | the `doctrine-dbal` cargo feature | Rust has no run-time class lookup |
 | Reflection tests (`#[\SensitiveParameter]`, return types, absent methods) | reflection | `Debug` hides the secret; the compiler checks the signatures | Rust has no reflection |
