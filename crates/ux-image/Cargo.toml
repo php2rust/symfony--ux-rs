@@ -24,12 +24,43 @@ symfony-finder = { workspace = true }
 symfony-http-kernel = { workspace = true }
 # The DSN options of the provider factories.
 symfony-options-resolver = { workspace = true }
+# The Twig extension and runtime services.
+symfony-twig-bridge = { workspace = true }
+# ComponentAttributes and the component registry of ux:image/ux:picture.
+symfony-ux-twig-component = { path = "../ux-twig-component" }
+# The Twig functions, Markup and the escaper.
+twig = { workspace = true }
+# InlineStyle, for the style attribute.
+twig-html-extra = { workspace = true }
+
+# Compiles the templates of the kernel tests (build.rs).
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
 
 [dev-dependencies]
 php-value = { workspace = true }
-symfony-dependency-injection = { workspace = true }
 rstest = { workspace = true }
 symfony-options-resolver = { workspace = true }
+# The kernel tests' TestKernel (tests/test_kernel.rs): its bundles, the
+# run-time classes of its services and the recorded kernel
+# (tests/data/kernel.json).
+serde_json = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-config = { workspace = true }
+# recorded_classes: the classes of the recorded kernel.
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-ux-twig-component = { path = "../ux-twig-component" }
+twig = { workspace = true }
 
 [lints]
 workspace = true

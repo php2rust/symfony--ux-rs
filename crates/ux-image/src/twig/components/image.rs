@@ -1,12 +1,43 @@
-//! `Image`: backs the `<twig:ux:image>` component.
+//! `Image` (internal): backs the `<twig:ux:image>` component.
+//!
+//! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/ux-image src/Twig/Components/Image.php
 
-/// `final class Image`.
-#[derive(Debug, Clone)]
+use php_value::Value;
+use symfony_ux_twig_component::component_attributes::ComponentAttributes;
+use twig::Error;
+
+use super::image_props::{ImageProps, Kind};
+use crate::renderer::image_renderer_interface::SharedImageRenderer;
+use crate::twig::image_markup;
+use crate::twig::image_runtime::twig_error;
+
+/// `final class Image { use ImageProps; }`.
+#[derive(Debug)]
 pub struct Image;
 
 impl Image {
     /// The PHP class name.
     pub const CLASS: &'static str = "Symfony\\UX\\Image\\Twig\\Components\\Image";
+
+    /// `new Image($renderer)`, as the PHP object twig-component mounts.
+    #[must_use]
+    pub fn value(renderer: SharedImageRenderer) -> Value {
+        ImageProps::value(Kind::Image, renderer)
+    }
+
+    /// `html($attributes)`: the `<img>` of the component's props.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the props, of the renderer and of the markup.
+    pub fn html(props: &ImageProps, attributes: &ComponentAttributes) -> Result<String, Error> {
+        let (src, alt) = props.src_alt()?;
+        let rendered = props
+            .renderer()
+            .render(&src, &alt, &props.render_options()?)
+            .map_err(|e| twig_error(&e))?;
+        image_markup::img(&rendered, attributes)
+    }
 }

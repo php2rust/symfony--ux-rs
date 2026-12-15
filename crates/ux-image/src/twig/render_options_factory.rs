@@ -144,7 +144,11 @@ fn args_from_array(
     parameters: &[&str],
 ) -> Result<CreateArgs, Error> {
     let mut args = CreateArgs::default();
-    let argument = Argument { method, parameters };
+    let argument = Argument {
+        class: CLASS,
+        method,
+        parameters,
+    };
     for (key, value) in options.iter() {
         let name = key_string(key);
         match name.as_str() {
@@ -178,6 +182,7 @@ fn args_from_array(
 
 /// Coerces named arguments of one method as PHP's coercive mode does.
 pub(crate) struct Argument<'a> {
+    pub(crate) class: &'a str,
     pub(crate) method: &'a str,
     pub(crate) parameters: &'a [&'a str],
 }
@@ -192,7 +197,8 @@ impl Argument<'_> {
         Error::new(
             ErrorClass::Type,
             format!(
-                "{CLASS}::{}(): Argument #{position} (${name}) must be of type {wanted}, {} given",
+                "{}::{}(): Argument #{position} (${name}) must be of type {wanted}, {} given",
+                self.class,
                 self.method,
                 given.debug_type()
             ),

@@ -28,3 +28,10 @@ pub use image_presets::{ImagePresets, TransformationOptions};
 pub use image_transformation::ImageTransformation;
 pub use image_url_generator::{GenerateOptions, ImageUrlGenerator};
 pub use layout::Layout;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+
+/// Declares to `registry` the constructors of the bundle's run-time
+/// services (see [`dependency_injection::service_objects`]).
+pub fn register_classes(registry: &mut ClassRegistry) {
+    dependency_injection::service_objects::register_classes(registry);
+}

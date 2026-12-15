@@ -3,4 +3,5 @@
 //! Upstream: none
 
 pub mod image;
+pub mod image_props;
 pub mod picture;

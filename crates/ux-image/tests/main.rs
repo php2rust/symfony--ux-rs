@@ -12,7 +12,9 @@
 mod image_presets_test;
 mod image_transformation_test;
 mod image_url_generator_test;
+mod kernel_case;
 mod support;
+mod test_kernel;
 mod ux_image_bundle_test;
 
 /// tests/Fixtures.
@@ -47,7 +49,25 @@ mod renderer {
     mod render_options_test;
 }
 
+/// tests/Integration.
+mod integration {
+    mod bundle_initialization_test;
+}
+
 /// tests/Twig.
 mod twig {
+    mod image_component_test;
+    mod image_runtime_test;
     mod render_options_factory_test;
+}
+
+/// The compiled templates of `TestKernel` (`build.rs`).
+#[allow(
+    clippy::all,
+    clippy::pedantic,
+    clippy::absolute_paths,
+    reason = "build.rs output (compiled Twig templates)"
+)]
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/kernel_templates.rs"));
 }

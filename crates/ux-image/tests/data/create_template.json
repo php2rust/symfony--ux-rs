@@ -1,0 +1,9 @@
+{
+    "description": "The strings that tests/Twig/ImageRuntimeTest.php and ImageComponentTest.php give createTemplate(); build.rs compiles them (an application compiles the templates its container loads).",
+    "templates": [
+        [null, "{{ ux_picture(src, alt, options, attributes) }}"],
+        [null, "{{ ux_image_url(src, options) }}"],
+        [null, "{{ ux_image(src, alt, options, attributes) }}"],
+        [null, "{{ component(name, props) }}"]
+    ]
+}
