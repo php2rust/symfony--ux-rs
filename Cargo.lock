@@ -2448,7 +2448,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 dependencies = [
  "jiff 1.1.0",
  "php2rust-value",
@@ -2559,12 +2559,12 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 
 [[package]]
 name = "php2rust-fakerphp-faker"
@@ -2592,7 +2592,7 @@ dependencies = [
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -2600,9 +2600,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rust-league-commonmark"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/league--commonmark-rs?rev=88f3c56c9a0dbc223b528c62d2d29f663c739389#88f3c56c9a0dbc223b528c62d2d29f663c739389"
+dependencies = [
+ "icu_casemap",
+ "icu_locale_core",
+ "icu_properties",
+ "php2rust-regex",
+ "php2rust-value",
+]
+
+[[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 dependencies = [
  "fancy-regex",
 ]
@@ -2677,7 +2689,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=9563d6bde58c90443d0209cf49a0dee28b4f7786#9563d6bde58c90443d0209cf49a0dee28b4f7786"
+source = "git+https://github.com/php2rust/compatibility-tools-rs?rev=1298ebdf0a7263ee1a794abbfe71075344ec344f#1298ebdf0a7263ee1a794abbfe71075344ec344f"
 dependencies = [
  "jiff 1.1.0",
  "serde_json",
@@ -5036,6 +5048,7 @@ dependencies = [
 name = "symfony-ux-toolkit"
 version = "0.1.0"
 dependencies = [
+ "php2rust-league-commonmark",
  "php2rust-regex",
  "php2rust-symfony-console",
  "php2rust-twig",
@@ -5051,6 +5064,7 @@ dependencies = [
  "symfony-string",
  "symfony-ux-twig-component",
  "tempfile",
+ "twox-hash",
  "zip",
 ]
 

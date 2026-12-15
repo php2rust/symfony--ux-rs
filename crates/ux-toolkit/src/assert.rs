@@ -129,4 +129,19 @@ impl Assert {
         }
         Ok(())
     }
+
+    /// `commonMarkAvailable()`: league/commonmark is linked into this
+    /// crate, so `class_exists(Environment::class)` is always true.
+    ///
+    /// # Errors
+    ///
+    /// Never; PHP's `\RuntimeException` is for an install without
+    /// league/commonmark.
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "PHP's method throws when league/commonmark is missing"
+    )]
+    pub const fn common_mark_available() -> Result<()> {
+        Ok(())
+    }
 }

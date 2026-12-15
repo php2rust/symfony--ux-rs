@@ -31,11 +31,11 @@ resolver = "3"
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
 # php2rust-dom's `Dom\XMLDocument` subset (IconFactory).
-php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
+php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
 # twig/twig (`Environment`, `EscaperRuntime`, the extension API and the
 # build-time compiler), pinned to a commit of php2rust/twigphp--Twig-rs
 # that uses the same compatibility-tools rev: the commit symfony-rs pins
@@ -131,6 +131,9 @@ scraper = { version = "0.29.0", default-features = false }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = "1.0.154"
 # xxHash: hash('xxh3', ...) in ux-map (the crate symfony-config uses for xxh128).
+# league/commonmark (php2rust/league--commonmark-rs): the Toolkit's
+# Markdown extensions and recipe documentation renderer.
+league-commonmark = { package = "php2rust-league-commonmark", git = "https://github.com/php2rust/league--commonmark-rs", rev = "88f3c56c9a0dbc223b528c62d2d29f663c739389" }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_64"] }
 tempfile = "3.27.0"
 
@@ -271,9 +274,9 @@ debug = "line-tables-only"
 # GitHub redirects (301) to php2rust/compatibility-tools: it is the same
 # repository, not a copy.
 [patch."https://github.com/php2rust/compatibility-tools"]
-php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
-php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "9563d6bde58c90443d0209cf49a0dee28b4f7786" }
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php2rust-regex = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php2rust-dom = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php2rust-dom-html = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php2rust-date = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }
+php2rust-intl = { git = "https://github.com/php2rust/compatibility-tools-rs", rev = "1298ebdf0a7263ee1a794abbfe71075344ec344f" }

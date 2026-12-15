@@ -216,3 +216,8 @@ fn testInvalidBlockName(#[case] name: &str) {
         &format!("Invalid block name \"{name}\"."),
     );
 }
+
+#[test]
+fn testCommonMarkAvailableDoesNotThrowWhenInstalled() {
+    Assert::common_mark_available().unwrap();
+}

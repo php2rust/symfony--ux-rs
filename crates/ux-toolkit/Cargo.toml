@@ -13,6 +13,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# The Markdown extensions and the recipe documentation renderer.
+league-commonmark = { workspace = true }
 # preg_match() of the name checks.
 php-pcre = { workspace = true }
 php-value = { workspace = true }
@@ -38,10 +40,18 @@ symfony-string = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 # The template tokenizer and parser.
 twig = { workspace = true }
+# hash('xxh3') of the Markdown tab ids.
+twox-hash = { workspace = true }
 # ZipArchive of the GitHub registry.
 zip = { workspace = true }
 
+[build-dependencies]
+twig = { workspace = true }
+
 [dev-dependencies]
+league-commonmark = { workspace = true }
+twig = { workspace = true }
+twox-hash = { workspace = true }
 symfony-console = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 symfony-filesystem = { workspace = true }

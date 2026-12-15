@@ -5,7 +5,7 @@ config/services.php	-	73	pending
 src/Assert.php	Assert	52	ported	crates/ux-toolkit/src/assert.rs
 src/Command/CreateKitCommand.php	CreateKitCommand	150	ported	crates/ux-toolkit/src/command/create_kit_command.rs
 src/Command/DebugKitCommand.php	DebugKitCommand	73	ported	crates/ux-toolkit/src/command/debug_kit_command.rs
-src/Command/InstallCommand.php	InstallCommand	223	pending	
+src/Command/InstallCommand.php	InstallCommand	223	ported	crates/ux-toolkit/src/command/install_command.rs
 src/Command/LintKitCommand.php	LintKitCommand	105	ported	crates/ux-toolkit/src/command/lint_kit_command.rs
 src/Component/Block.php	Block	11	ported	crates/ux-toolkit/src/component/block.rs
 src/Component/ComponentDoc.php	ComponentDoc	9	ported	crates/ux-toolkit/src/component/component_doc.rs
@@ -65,27 +65,27 @@ src/Kit/Lint/LintIssue.php	LintIssue	14	ported	crates/ux-toolkit/src/kit/lint/li
 src/Kit/Lint/LintReport.php	LintReport	33	ported	crates/ux-toolkit/src/kit/lint/lint_report.rs
 src/Kit/Lint/LintSeverity.php	LintSeverity	6	ported	crates/ux-toolkit/src/kit/lint/lint_severity.rs
 src/Markdown/CodeOptions.php	CodeOptions	32	ported	crates/ux-toolkit/src/markdown/code_options.rs
-src/Markdown/Extension/Alert/AlertExtension.php	AlertExtension	22	pending	
-src/Markdown/Extension/Alert/Node/Alert.php	Alert	14	pending	
-src/Markdown/Extension/Alert/Parser/AlertParser.php	AlertParser	61	pending	
-src/Markdown/Extension/Alert/Renderer/AlertRenderer.php	AlertRenderer	22	pending	
-src/Markdown/Extension/CodePreview/CodePreviewExtension.php	CodePreviewExtension	20	pending	
-src/Markdown/Extension/CodePreview/Node/CodePreview.php	CodePreview	20	pending	
-src/Markdown/Extension/CodePreview/Renderer/CodePreviewRenderer.php	CodePreviewRenderer	25	pending	
-src/Markdown/Extension/FencedCodePreview/FencedCodePreviewExtension.php	FencedCodePreviewExtension	45	pending	
-src/Markdown/Extension/Popover/Node/Popover.php	Popover	14	pending	
-src/Markdown/Extension/Popover/Parser/PopoverParser.php	PopoverParser	30	pending	
-src/Markdown/Extension/Popover/PopoverExtension.php	PopoverExtension	22	pending	
-src/Markdown/Extension/Popover/Renderer/PopoverRenderer.php	PopoverRenderer	31	pending	
-src/Markdown/Extension/Tabs/Node/Tab.php	Tab	14	pending	
-src/Markdown/Extension/Tabs/Node/Tabs.php	Tabs	5	pending	
-src/Markdown/Extension/Tabs/Parser/TabParser.php	TabParser	58	pending	
-src/Markdown/Extension/Tabs/Parser/TabsParser.php	TabsParser	59	pending	
-src/Markdown/Extension/Tabs/Renderer/TabRenderer.php	TabRenderer	15	pending	
-src/Markdown/Extension/Tabs/Renderer/TabsRenderer.php	TabsRenderer	37	pending	
-src/Markdown/Extension/Tabs/TabsExtension.php	TabsExtension	27	pending	
-src/Markdown/PreviewTabsBuilder.php	PreviewTabsBuilder	23	pending	
-src/Markdown/PreviewUrlGenerator.php	PreviewUrlGenerator	5	pending	
+src/Markdown/Extension/Alert/AlertExtension.php	AlertExtension	22	ported	crates/ux-toolkit/src/markdown/extension/alert.rs
+src/Markdown/Extension/Alert/Node/Alert.php	Alert	14	ported	crates/ux-toolkit/src/markdown/extension/alert.rs
+src/Markdown/Extension/Alert/Parser/AlertParser.php	AlertParser	61	ported	crates/ux-toolkit/src/markdown/extension/alert.rs
+src/Markdown/Extension/Alert/Renderer/AlertRenderer.php	AlertRenderer	22	ported	crates/ux-toolkit/src/markdown/extension/alert.rs
+src/Markdown/Extension/CodePreview/CodePreviewExtension.php	CodePreviewExtension	20	ported	crates/ux-toolkit/src/markdown/extension/code_preview.rs
+src/Markdown/Extension/CodePreview/Node/CodePreview.php	CodePreview	20	ported	crates/ux-toolkit/src/markdown/extension/code_preview.rs
+src/Markdown/Extension/CodePreview/Renderer/CodePreviewRenderer.php	CodePreviewRenderer	25	ported	crates/ux-toolkit/src/markdown/extension/code_preview.rs
+src/Markdown/Extension/FencedCodePreview/FencedCodePreviewExtension.php	FencedCodePreviewExtension	45	ported	crates/ux-toolkit/src/markdown/extension/fenced_code_preview.rs
+src/Markdown/Extension/Popover/Node/Popover.php	Popover	14	ported	crates/ux-toolkit/src/markdown/extension/popover.rs
+src/Markdown/Extension/Popover/Parser/PopoverParser.php	PopoverParser	30	ported	crates/ux-toolkit/src/markdown/extension/popover.rs
+src/Markdown/Extension/Popover/PopoverExtension.php	PopoverExtension	22	ported	crates/ux-toolkit/src/markdown/extension/popover.rs
+src/Markdown/Extension/Popover/Renderer/PopoverRenderer.php	PopoverRenderer	31	ported	crates/ux-toolkit/src/markdown/extension/popover.rs
+src/Markdown/Extension/Tabs/Node/Tab.php	Tab	14	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/Node/Tabs.php	Tabs	5	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/Parser/TabParser.php	TabParser	58	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/Parser/TabsParser.php	TabsParser	59	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/Renderer/TabRenderer.php	TabRenderer	15	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/Renderer/TabsRenderer.php	TabsRenderer	37	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/Extension/Tabs/TabsExtension.php	TabsExtension	27	ported	crates/ux-toolkit/src/markdown/extension/tabs.rs
+src/Markdown/PreviewTabsBuilder.php	PreviewTabsBuilder	23	ported	crates/ux-toolkit/src/markdown/preview_tabs_builder.rs
+src/Markdown/PreviewUrlGenerator.php	PreviewUrlGenerator	5	ported	crates/ux-toolkit/src/markdown/preview_url_generator.rs
 src/Preview/PreviewAssetsCacheWarmer.php	PreviewAssetsCacheWarmer	28	ported	crates/ux-toolkit/src/preview/preview_assets_cache_warmer.rs
 src/Preview/PreviewAssetsGenerator.php	PreviewAssetsGenerator	130	ported	crates/ux-toolkit/src/preview/preview_assets_generator.rs
 src/Preview/PreviewFilesResource.php	PreviewFilesResource	22	ported	crates/ux-toolkit/src/preview/preview_files_resource.rs
