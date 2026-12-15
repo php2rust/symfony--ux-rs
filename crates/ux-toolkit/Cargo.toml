@@ -72,6 +72,12 @@ php-value = { workspace = true }
 rstest = { workspace = true }
 tempfile = { workspace = true }
 zip = { workspace = true }
+# Dom\\HTMLDocument of the snapshot tests (the WHATWG HTML parser and serializer).
+scraper = { workspace = true, features = ["deterministic"] }
+ego-tree = { workspace = true }
+# Locale::setDefault() of the functional tests.
+php-intl = { workspace = true }
+php-pcre = { workspace = true }
 # The test kernel (tests/Fixtures/Kernel.php) and the crates whose Rust
 # functions the kits' compiled templates call.
 serde_json = { workspace = true }
@@ -83,6 +89,7 @@ symfony-dotenv = { workspace = true }
 symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
 symfony-framework-bundle = { workspace = true }
 symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-http-foundation = { workspace = true }
 symfony-http-kernel = { workspace = true }
 symfony-mime = { workspace = true, features = ["dependency-injection"] }
 symfony-property-access = { workspace = true, features = ["dependency-injection"] }

@@ -722,6 +722,8 @@ crates/ux-toolkit/tests/doc/recipe_doc_renderer_test.rs	symfony/ux-toolkit	tests
 crates/ux-toolkit/tests/file_test.rs	symfony/ux-toolkit	tests/FileTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/fixtures/security_twig_stub_callables.rs	symfony/ux-toolkit	tests/Fixtures/SecurityTwigStubExtension.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/fixtures/security_twig_stub_extension.rs	symfony/ux-toolkit	tests/Fixtures/SecurityTwigStubExtension.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/functional/calendar_locale_rendering_test.rs	symfony/ux-toolkit	tests/Functional/CalendarLocaleRenderingTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/functional/components_rendering_test.rs	symfony/ux-toolkit	tests/Functional/ComponentsRenderingTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/diff_highlighter_test.rs	symfony/ux-toolkit	tests/Installer/DiffHighlighterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/installer_test.rs	symfony/ux-toolkit	tests/Installer/InstallerTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/pool_resolver_test.rs	symfony/ux-toolkit	tests/Installer/PoolResolverTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41

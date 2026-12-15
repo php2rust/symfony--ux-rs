@@ -109,6 +109,12 @@ mod doc {
     }
 }
 
+/// tests/Functional.
+mod functional {
+    mod calendar_locale_rendering_test;
+    mod components_rendering_test;
+}
+
 /// tests/Installer.
 mod installer {
     mod diff_highlighter_test;
