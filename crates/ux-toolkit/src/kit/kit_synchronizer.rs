@@ -41,7 +41,7 @@ impl KitSynchronizer {
         if self
             .filesystem
             .exists(&[install_md.as_bytes()])
-            .map_err(|e| Error::runtime(e.to_string()))?
+            .map_err(|e| Error::filesystem(&e))?
         {
             kit.install_as_markdown =
                 Some(fs::read_to_string(&install_md).map_err(|e| Error::runtime(e.to_string()))?);

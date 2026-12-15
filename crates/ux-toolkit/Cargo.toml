@@ -18,6 +18,8 @@ php-pcre = { workspace = true }
 php-value = { workspace = true }
 # PhpStanTypeValidator.
 phpstan-phpdoc-parser = { workspace = true }
+# OutputFormatter::escape() of DiffHighlighter.
+symfony-console = { workspace = true }
 # Recipe files and kit recipes.
 symfony-finder = { workspace = true }
 # Path::isRelative(), Path::join(), Filesystem::exists().
@@ -34,6 +36,7 @@ symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }
 php-value = { workspace = true }
 rstest = { workspace = true }
+tempfile = { workspace = true }
 
 [lints]
 workspace = true

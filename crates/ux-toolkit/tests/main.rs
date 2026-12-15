@@ -34,6 +34,14 @@ mod dependency {
     mod recipe_dependency_test;
 }
 
+/// tests/Installer.
+mod installer {
+    mod diff_highlighter_test;
+    mod installer_test;
+    mod pool_resolver_test;
+    mod pool_test;
+}
+
 /// tests/Kit.
 mod kit {
     mod kit_factory_test;
@@ -47,4 +55,10 @@ mod recipe {
     mod recipe_manifest_test;
     mod recipe_synchronizer_test;
     mod recipe_test;
+}
+
+/// tests/Registry.
+mod registry {
+    mod local_registry_test;
+    mod registry_factory_test;
 }

@@ -43,11 +43,11 @@ src/Installer/InstallationReport.php	InstallationReport	15	pending
 src/Installer/Installer.php	Installer	55	pending	
 src/Installer/Pool.php	Pool	51	pending	
 src/Installer/PoolResolver.php	PoolResolver	53	pending	
-src/Kit/Kit.php	Kit	41	pending	
+src/Kit/Kit.php	Kit	41	ported	crates/ux-toolkit/src/kit/kit.rs
 src/Kit/KitContextRunner.php	KitContextRunner	90	pending	
-src/Kit/KitFactory.php	KitFactory	31	pending	
-src/Kit/KitManifest.php	KitManifest	35	pending	
-src/Kit/KitSynchronizer.php	KitSynchronizer	35	pending	
+src/Kit/KitFactory.php	KitFactory	31	ported	crates/ux-toolkit/src/kit/kit_factory.rs
+src/Kit/KitManifest.php	KitManifest	35	ported	crates/ux-toolkit/src/kit/kit_manifest.rs
+src/Kit/KitSynchronizer.php	KitSynchronizer	35	ported	crates/ux-toolkit/src/kit/kit_synchronizer.rs
 src/Kit/Lint/Checker/AttributesDefaultsChecker.php	AttributesDefaultsChecker	96	pending	
 src/Kit/Lint/Checker/ComponentDocChecker.php	ComponentDocChecker	109	pending	
 src/Kit/Lint/Checker/ComposerSymbolChecker.php	ComposerSymbolChecker	141	pending	
@@ -64,7 +64,7 @@ src/Kit/Lint/KitLinter.php	KitLinter	41	pending
 src/Kit/Lint/LintIssue.php	LintIssue	14	pending	
 src/Kit/Lint/LintReport.php	LintReport	33	pending	
 src/Kit/Lint/LintSeverity.php	LintSeverity	6	pending	
-src/Markdown/CodeOptions.php	CodeOptions	32	pending	
+src/Markdown/CodeOptions.php	CodeOptions	32	ported	crates/ux-toolkit/src/markdown/code_options.rs
 src/Markdown/Extension/Alert/AlertExtension.php	AlertExtension	22	pending	
 src/Markdown/Extension/Alert/Node/Alert.php	Alert	14	pending	
 src/Markdown/Extension/Alert/Parser/AlertParser.php	AlertParser	61	pending	
@@ -91,10 +91,10 @@ src/Preview/PreviewAssetsGenerator.php	PreviewAssetsGenerator	130	pending
 src/Preview/PreviewFilesResource.php	PreviewFilesResource	22	pending	
 src/Preview/PreviewImportMapConfigReader.php	PreviewImportMapConfigReader	54	pending	
 src/Preview/PreviewKitRegistry.php	PreviewKitRegistry	27	pending	
-src/Recipe/Recipe.php	Recipe	94	pending	
-src/Recipe/RecipeManifest.php	RecipeManifest	46	pending	
-src/Recipe/RecipeSynchronizer.php	RecipeSynchronizer	23	pending	
-src/Recipe/RecipeType.php	RecipeType	6	pending	
+src/Recipe/Recipe.php	Recipe	94	ported	crates/ux-toolkit/src/recipe/recipe.rs
+src/Recipe/RecipeManifest.php	RecipeManifest	46	ported	crates/ux-toolkit/src/recipe/recipe_manifest.rs
+src/Recipe/RecipeSynchronizer.php	RecipeSynchronizer	23	ported	crates/ux-toolkit/src/recipe/recipe_synchronizer.rs
+src/Recipe/RecipeType.php	RecipeType	6	ported	crates/ux-toolkit/src/recipe/recipe_type.rs
 src/Registry/GitHubRegistry.php	GitHubRegistry	73	pending	
 src/Registry/GitHubRegistryIdentity.php	GitHubRegistryIdentity	22	pending	
 src/Registry/LocalRegistry.php	LocalRegistry	55	pending	

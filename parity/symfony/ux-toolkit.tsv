@@ -112,32 +112,32 @@ tests/FileTest.php	FileTest::testShouldFailIfSourcePathIsNotRelative	ported	crat
 tests/Functional/CalendarLocaleRenderingTest.php	CalendarLocaleRenderingTest::testItFormatsWithTheRequestLocaleAndExposesItToTheController	pending	
 tests/Functional/CalendarLocaleRenderingTest.php	CalendarLocaleRenderingTest::testTheLocalePropWinsOverTheRequestLocale	pending	
 tests/Functional/ComponentsRenderingTest.php	ComponentsRenderingTest::testComponentRendering	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldHighlightEachBlockOfAHunkSeparately	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldHighlightTheChangedPartOfModifiedLines	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightBlocksWithDifferentLineCounts	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightLinesWithNothingInCommon	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightTheSideWithoutChangedPart	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotSplitMultibyteCharacters	pending	
-tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldSkipTheHeaderAndEscapeTheContent	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponent	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponentAndItsComponentDependencies	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponentIfForced	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testShouldAskIfFileAlreadyExists	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testShouldNotAskIfFileIsIdentical	pending	
-tests/Installer/InstallerTest.php	InstallerTest::testShouldOverwriteFileNewerThanRecipeWhenConfirmed	pending	
-tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanHandleAllPossibleDependencies	pending	
-tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanHandleCircularRecipeDependencies	pending	
-tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanResolveDependencies	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddFiles	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddImportmapPackageDependencies	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddNpmPackageDependencies	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddNpmPackageDependencyWithHigherVersion	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddPhpPackageDependencies	pending	
-tests/Installer/PoolTest.php	PoolTest::testCanAddPhpPackageDependencyWithHigherVersion	pending	
-tests/Installer/PoolTest.php	PoolTest::testCantAddSameFileTwice	pending	
-tests/Installer/PoolTest.php	PoolTest::testCantAddSameImportmapPackageDependencyTwice	pending	
-tests/Installer/PoolTest.php	PoolTest::testCantAddSameNpmPackageDependencyTwice	pending	
-tests/Installer/PoolTest.php	PoolTest::testCantAddSamePhpPackageDependencyTwice	pending	
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldHighlightEachBlockOfAHunkSeparately	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldHighlightEachBlockOfAHunkSeparately
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldHighlightTheChangedPartOfModifiedLines	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldHighlightTheChangedPartOfModifiedLines
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightBlocksWithDifferentLineCounts	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldNotHighlightBlocksWithDifferentLineCounts
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightLinesWithNothingInCommon	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldNotHighlightLinesWithNothingInCommon
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotHighlightTheSideWithoutChangedPart	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldNotHighlightTheSideWithoutChangedPart
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldNotSplitMultibyteCharacters	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldNotSplitMultibyteCharacters
+tests/Installer/DiffHighlighterTest.php	DiffHighlighterTest::testShouldSkipTheHeaderAndEscapeTheContent	ported	crates/ux-toolkit/tests/installer/diff_highlighter_test.rs::testShouldSkipTheHeaderAndEscapeTheContent
+tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponent	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testCanInstallComponent
+tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponentAndItsComponentDependencies	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testCanInstallComponentAndItsComponentDependencies
+tests/Installer/InstallerTest.php	InstallerTest::testCanInstallComponentIfForced	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testCanInstallComponentIfForced
+tests/Installer/InstallerTest.php	InstallerTest::testShouldAskIfFileAlreadyExists	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testShouldAskIfFileAlreadyExists
+tests/Installer/InstallerTest.php	InstallerTest::testShouldNotAskIfFileIsIdentical	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testShouldNotAskIfFileIsIdentical
+tests/Installer/InstallerTest.php	InstallerTest::testShouldOverwriteFileNewerThanRecipeWhenConfirmed	ported	crates/ux-toolkit/tests/installer/installer_test.rs::testShouldOverwriteFileNewerThanRecipeWhenConfirmed
+tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanHandleAllPossibleDependencies	ported	crates/ux-toolkit/tests/installer/pool_resolver_test.rs::testCanHandleAllPossibleDependencies
+tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanHandleCircularRecipeDependencies	ported	crates/ux-toolkit/tests/installer/pool_resolver_test.rs::testCanHandleCircularRecipeDependencies
+tests/Installer/PoolResolverTest.php	PoolResolverTest::testCanResolveDependencies	ported	crates/ux-toolkit/tests/installer/pool_resolver_test.rs::testCanResolveDependencies
+tests/Installer/PoolTest.php	PoolTest::testCanAddFiles	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddFiles
+tests/Installer/PoolTest.php	PoolTest::testCanAddImportmapPackageDependencies	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddImportmapPackageDependencies
+tests/Installer/PoolTest.php	PoolTest::testCanAddNpmPackageDependencies	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddNpmPackageDependencies
+tests/Installer/PoolTest.php	PoolTest::testCanAddNpmPackageDependencyWithHigherVersion	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddNpmPackageDependencyWithHigherVersion
+tests/Installer/PoolTest.php	PoolTest::testCanAddPhpPackageDependencies	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddPhpPackageDependencies
+tests/Installer/PoolTest.php	PoolTest::testCanAddPhpPackageDependencyWithHigherVersion	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCanAddPhpPackageDependencyWithHigherVersion
+tests/Installer/PoolTest.php	PoolTest::testCantAddSameFileTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSameFileTwice
+tests/Installer/PoolTest.php	PoolTest::testCantAddSameImportmapPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSameImportmapPackageDependencyTwice
+tests/Installer/PoolTest.php	PoolTest::testCantAddSameNpmPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSameNpmPackageDependencyTwice
+tests/Installer/PoolTest.php	PoolTest::testCantAddSamePhpPackageDependencyTwice	ported	crates/ux-toolkit/tests/installer/pool_test.rs::testCantAddSamePhpPackageDependencyTwice
 tests/Kit/KitContextRunnerTest.php	KitContextRunnerTest::testRunForKitShouldConfigureThenResetServices	pending	
 tests/Kit/KitFactoryTest.php	KitFactoryTest::testCanCreateShadcnKit	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testCanCreateShadcnKit
 tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfKitDoesNotExist	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldFailIfKitDoesNotExist
@@ -271,11 +271,11 @@ tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenInvalidCopyFiles	porte
 tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenPathIsNotAbsolute	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testShouldFailWhenPathIsNotAbsolute
 tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testCanGetKitFromGithub	pending	
 tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testShouldThrowExceptionIfKitNotFound	pending	
-tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testCanGetKit	pending	
-tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testExists	pending	
-tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testGetAvailableKits	pending	
-tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testCanCreateRegistry	pending	
-tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testShouldFailIfRegistryIsNotFound	pending	
+tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testCanGetKit	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testCanGetKit
+tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testExists	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testExists
+tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testGetAvailableKits	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testGetAvailableKits
+tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testCanCreateRegistry	ported	crates/ux-toolkit/tests/registry/registry_factory_test.rs::testCanCreateRegistry
+tests/Registry/RegistryFactoryTest.php	RegistryFactoryTest::testShouldFailIfRegistryIsNotFound	ported	crates/ux-toolkit/tests/registry/registry_factory_test.rs::testShouldFailIfRegistryIsNotFound
 tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testBundleBuildsSuccessfully	pending	
 tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testComponentDocParserIsRegisteredAsAPublicService	pending	
 tests/UXToolkitBundleTest.php	UXToolkitBundleTest::testTheLastConfiguredPreviewKitsReplaceThePreviousOnes	pending	

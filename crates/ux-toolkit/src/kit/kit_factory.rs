@@ -69,6 +69,6 @@ impl KitFactory {
     fn exists(&self, path: &str) -> Result<bool> {
         self.filesystem
             .exists(&[path.as_bytes()])
-            .map_err(|e| Error::runtime(e.to_string()))
+            .map_err(|e| Error::filesystem(&e))
     }
 }

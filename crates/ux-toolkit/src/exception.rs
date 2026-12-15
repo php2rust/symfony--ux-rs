@@ -104,6 +104,16 @@ impl Error {
         Self::new(ErrorClass::Json, error.message())
     }
 
+    /// An exception of symfony/filesystem (an `IOException` is a
+    /// `\RuntimeException`), as the Toolkit lets it through.
+    pub fn filesystem(error: &symfony_filesystem::Error) -> Self {
+        let class = match error.class() {
+            symfony_filesystem::Class::InvalidArgument => ErrorClass::InvalidArgument,
+            _ => ErrorClass::Runtime,
+        };
+        Self::new(class, String::from_utf8_lossy(error.message()))
+    }
+
     /// An exception of symfony/finder, as the Toolkit lets it through.
     pub fn finder(error: &symfony_finder::Error) -> Self {
         let class = match error {

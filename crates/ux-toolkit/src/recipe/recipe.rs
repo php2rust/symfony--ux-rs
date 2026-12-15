@@ -204,5 +204,5 @@ pub(crate) fn join(paths: &[&str]) -> Result<String> {
     let parts: Vec<&[u8]> = paths.iter().map(|p| p.as_bytes()).collect();
     Path::join(&parts)
         .map(|joined| String::from_utf8_lossy(&joined).into_owned())
-        .map_err(|e| Error::runtime(e.to_string()))
+        .map_err(|e| Error::filesystem(&e))
 }

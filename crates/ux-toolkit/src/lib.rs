@@ -12,12 +12,14 @@ pub mod component;
 pub mod dependency;
 pub mod exception;
 pub mod file;
+pub mod installer;
 mod json_data;
 pub mod kit;
 pub mod markdown;
 pub mod php;
 pub mod recipe;
 mod regex;
+pub mod registry;
 
 pub use assert::Assert;
 pub use exception::{Error, ErrorClass, Result};

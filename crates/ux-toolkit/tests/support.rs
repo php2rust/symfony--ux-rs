@@ -73,10 +73,6 @@ pub fn fixture_kit_path(kit_name: &str) -> String {
 }
 
 /// `TestHelperTrait::createFixtureKit($kitName)`.
-#[expect(
-    dead_code,
-    reason = "used by the tests of the kit linter, not ported yet"
-)]
 pub fn create_fixture_kit(kit_name: &str) -> Kit {
     create_kit_at(&fixture_kit_path(kit_name))
 }
