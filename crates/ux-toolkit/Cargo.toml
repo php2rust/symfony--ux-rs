@@ -1,0 +1,25 @@
+[package]
+name = "symfony-ux-toolkit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-toolkit"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# preg_match() of the name checks.
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+
+[dev-dependencies]
+php-value = { workspace = true }
+rstest = { workspace = true }
+
+[lints]
+workspace = true

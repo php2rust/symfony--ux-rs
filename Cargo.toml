@@ -20,6 +20,7 @@ members = [
     "crates/ux-react",
     "crates/ux-router",
     "crates/ux-translator",
+    "crates/ux-toolkit",
     "crates/ux-twig-component",
     "crates/ux-vue",
 ]
