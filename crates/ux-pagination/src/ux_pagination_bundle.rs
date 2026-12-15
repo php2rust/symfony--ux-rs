@@ -33,6 +33,8 @@ use symfony_dependency_injection::loader::{IgnoreErrors, PhpFile, SharedContaine
 use symfony_finder::{embedded, fs};
 use symfony_http_kernel::bundle::AbstractBundle;
 
+#[cfg(feature = "doctrine-dbal")]
+use crate::adapter::DoctrineDbalAdapter;
 use crate::adapter::PAGINATION_ADAPTER_INTERFACE;
 use crate::config;
 use crate::navigation::NavigationMode;
@@ -509,6 +511,19 @@ impl ConfigurableExtensionInterface for UxPaginationBundle {
             lock(container)
                 .get_definition("ux_pagination.renderer")?
                 .set_argument("$defaultTheme", get(config, "theme"));
+        }
+
+        #[cfg(feature = "doctrine-dbal")]
+        {
+            // `class_exists(\Doctrine\DBAL\Query\QueryBuilder::class)`.
+            let definition = Definition::new(Some(DoctrineDbalAdapter::CLASS), PhpArray::new());
+            definition.add_tag("ux_pagination.adapter", PhpArray::new());
+            let mut builder = lock(container);
+            builder.set_definition("ux_pagination.adapter.doctrine_dbal", definition)?;
+            builder.set_alias(
+                DoctrineDbalAdapter::CLASS,
+                "ux_pagination.adapter.doctrine_dbal",
+            )?;
         }
 
         Ok(())

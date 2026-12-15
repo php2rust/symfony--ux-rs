@@ -384,6 +384,7 @@ crates/ux-pagination/src/adapter.rs	symfony/ux-pagination	src/Adapter/CursorAdap
 crates/ux-pagination/src/adapter/array_pagination_adapter.rs	symfony/ux-pagination	src/Adapter/ArrayPaginationAdapter.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/adapter/callable_pagination_adapter.rs	symfony/ux-pagination	src/Adapter/CallablePaginationAdapter.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/adapter/cursor_values.rs	symfony/ux-pagination	src/Adapter/CursorValuesTrait.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/src/adapter/doctrine_dbal_adapter.rs	symfony/ux-pagination	src/Adapter/DoctrineDbalAdapter.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/config/services.rs	symfony/ux-pagination	config/services.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/config/twig.rs	symfony/ux-pagination	config/twig.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/cursor/cursor_boundary.rs	symfony/ux-pagination	src/Cursor/CursorBoundary.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
@@ -428,6 +429,8 @@ crates/ux-pagination/tests/adapter/array_cursor_invariant_test.rs	symfony/ux-pag
 crates/ux-pagination/tests/adapter/array_pagination_adapter_test.rs	symfony/ux-pagination	tests/Adapter/ArrayPaginationAdapterTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/adapter/callable_pagination_adapter_test.rs	symfony/ux-pagination	tests/Adapter/CallablePaginationAdapterTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/adapter/cursor_values_trait_test.rs	symfony/ux-pagination	tests/Adapter/CursorValuesTraitTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/adapter/doctrine_dbal_adapter_test.rs	symfony/ux-pagination	tests/Adapter/DoctrineDbalAdapterTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/adapter/doctrine_dbal_cursor_invariant_test.rs	symfony/ux-pagination	tests/Adapter/DoctrineDbalCursorInvariantTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/cursor_codec_test.rs	symfony/ux-pagination	tests/CursorCodecTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/cursor_pagination_builder_test.rs	symfony/ux-pagination	tests/CursorPaginationBuilderTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/cursor_pagination_test.rs	symfony/ux-pagination	tests/CursorPaginationTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5

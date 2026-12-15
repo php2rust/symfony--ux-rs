@@ -18,12 +18,20 @@
 pub mod array_pagination_adapter;
 pub mod callable_pagination_adapter;
 pub mod cursor_values;
+#[cfg(feature = "doctrine-dbal")]
+pub mod dbal_query_builder_object;
+#[cfg(feature = "doctrine-dbal")]
+pub mod doctrine_dbal_adapter;
+#[cfg(feature = "doctrine-dbal")]
+mod run_now;
 
 use std::fmt;
 use std::sync::Arc;
 
 pub use array_pagination_adapter::ArrayPaginationAdapter;
 pub use callable_pagination_adapter::CallablePaginationAdapter;
+#[cfg(feature = "doctrine-dbal")]
+pub use doctrine_dbal_adapter::DoctrineDbalAdapter;
 use php_value::Value;
 
 use crate::Result;
