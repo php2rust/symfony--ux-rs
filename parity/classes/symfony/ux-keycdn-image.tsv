@@ -1,0 +1,3 @@
+# symfony/ux-keycdn-image at 21d1b1ffd2874834491322e0e0406d862908bb88: upstream file	classes	code lines	status	rust files
+src/KeyCdnProvider.php	KeyCdnProvider	56	ported	crates/ux-keycdn-image/src/key_cdn_provider.rs
+src/KeyCdnProviderFactory.php	KeyCdnProviderFactory	30	ported	crates/ux-keycdn-image/src/key_cdn_provider_factory.rs

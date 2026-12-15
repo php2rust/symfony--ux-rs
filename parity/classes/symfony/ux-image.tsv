@@ -1,0 +1,37 @@
+# symfony/ux-image at 2045b25e29fde18e12a0e14a35ff02736ef3042e: upstream file	classes	code lines	status	rust files
+config/services.php	-	44	ported	crates/ux-image/src/config/services.rs
+config/twig.php	-	16	ported	crates/ux-image/src/config/twig.rs
+config/twig_component.php	-	17	ported	crates/ux-image/src/config/twig_component.rs
+src/DependencyInjection/ProviderNamesPass.php	ProviderNamesPass	27	ported	crates/ux-image/src/dependency_injection/provider_names_pass.rs
+src/Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/ux-image/src/exception.rs
+src/Exception/IncompleteDsnException.php	IncompleteDsnException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/LogicException.php	LogicException	4	ported	crates/ux-image/src/exception.rs
+src/Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	20	ported	crates/ux-image/src/exception.rs
+src/Fit.php	Fit	6	ported	crates/ux-image/src/fit.rs
+src/ImagePresets.php	ImagePresets	64	ported	crates/ux-image/src/image_presets.rs
+src/ImageTransformation.php	ImageTransformation	32	ported	crates/ux-image/src/image_transformation.rs
+src/ImageUrlGenerator.php	ImageUrlGenerator	81	ported	crates/ux-image/src/image_url_generator.rs
+src/Layout.php	Layout	7	ported	crates/ux-image/src/layout.rs
+src/Provider/AbstractProviderFactory.php	AbstractProviderFactory	34	ported	crates/ux-image/src/provider/abstract_provider_factory.rs
+src/Provider/Dsn.php	Dsn	50	ported	crates/ux-image/src/provider/dsn.rs
+src/Provider/NullProvider.php	NullProvider	25	ported	crates/ux-image/src/provider/null_provider.rs
+src/Provider/NullProviderFactory.php	NullProviderFactory	13	ported	crates/ux-image/src/provider/null_provider_factory.rs
+src/Provider/PathEncoder.php	PathEncoder	9	ported	crates/ux-image/src/provider/path_encoder.rs
+src/Provider/ProviderFactoryInterface.php	ProviderFactoryInterface	6	ported	crates/ux-image/src/provider/provider_factory_interface.rs
+src/Provider/ProviderInterface.php	ProviderInterface	10	ported	crates/ux-image/src/provider/provider_interface.rs
+src/Provider/ProviderResolver.php	ProviderResolver	18	ported	crates/ux-image/src/provider/provider_resolver.rs
+src/Renderer/ImageRenderer.php	ImageRenderer	130	ported	crates/ux-image/src/renderer/image_renderer.rs
+src/Renderer/ImageRendererInterface.php	ImageRendererInterface	6	ported	crates/ux-image/src/renderer/image_renderer_interface.rs
+src/Renderer/LayoutResolver.php	LayoutResolver	89	ported	crates/ux-image/src/renderer/layout_resolver.rs
+src/Renderer/RenderOptions.php	RenderOptions	49	ported	crates/ux-image/src/renderer/render_options.rs
+src/Renderer/RenderedImage.php	RenderedImage	9	ported	crates/ux-image/src/renderer/rendered_image.rs
+src/Test/RendererSnapshotTestCase.php	RendererSnapshotTestCase	42	ported	crates/ux-image/src/test/renderer_snapshot_test_case.rs
+src/Twig/Components/Image.php	Image	18	ported	crates/ux-image/src/twig/components/image.rs
+src/Twig/Components/ImageProps.php	ImageProps	42	ported	crates/ux-image/src/twig/components/image_props.rs
+src/Twig/Components/Picture.php	Picture	18	ported	crates/ux-image/src/twig/components/picture.rs
+src/Twig/ImageExtension.php	ImageExtension	14	ported	crates/ux-image/src/twig/callables.rs crates/ux-image/src/twig/image_extension.rs
+src/Twig/ImageMarkup.php	ImageMarkup	40	ported	crates/ux-image/src/twig/image_markup.rs
+src/Twig/ImageRuntime.php	ImageRuntime	39	ported	crates/ux-image/src/twig/image_runtime.rs
+src/Twig/RenderOptionsFactory.php	RenderOptionsFactory	52	ported	crates/ux-image/src/twig/render_options_factory.rs
+src/UXImageBundle.php	UXImageBundle	133	ported	crates/ux-image/src/provider/bridges.rs crates/ux-image/src/ux_image_bundle.rs

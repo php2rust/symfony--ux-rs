@@ -1,0 +1,3 @@
+# symfony/ux-imgix-image at c35111b6e9fbe983a7152df678d342d3adda45b5: upstream file	classes	code lines	status	rust files
+src/ImgixProvider.php	ImgixProvider	63	ported	crates/ux-imgix-image/src/imgix_provider.rs
+src/ImgixProviderFactory.php	ImgixProviderFactory	30	ported	crates/ux-imgix-image/src/imgix_provider_factory.rs
