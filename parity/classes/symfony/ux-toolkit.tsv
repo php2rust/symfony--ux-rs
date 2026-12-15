@@ -32,7 +32,7 @@ src/Dependency/ImportmapPackageDependency.php	ImportmapPackageDependency	23	port
 src/Dependency/NpmPackageDependency.php	NpmPackageDependency	33	ported	crates/ux-toolkit/src/dependency/npm_package_dependency.rs
 src/Dependency/PhpPackageDependency.php	PhpPackageDependency	33	ported	crates/ux-toolkit/src/dependency/php_package_dependency.rs
 src/Dependency/RecipeDependency.php	RecipeDependency	23	ported	crates/ux-toolkit/src/dependency/recipe_dependency.rs
-src/DependencyInjection/PreviewPass.php	PreviewPass	71	pending	
+src/DependencyInjection/PreviewPass.php	PreviewPass	71	ported	crates/ux-toolkit/src/dependency_injection/preview_pass.rs
 src/Doc/InlineExamplesConverter.php	InlineExamplesConverter	26	ported	crates/ux-toolkit/src/doc/inline_examples_converter.rs
 src/Doc/MdTwigConverter.php	MdTwigConverter	63	ported	crates/ux-toolkit/src/doc/md_twig_converter.rs
 src/Doc/RecipeDocRenderer.php	RecipeDocRenderer	165	ported	crates/ux-toolkit/src/doc/recipe_doc_renderer.rs

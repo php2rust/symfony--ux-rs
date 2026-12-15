@@ -51,6 +51,11 @@ mod dependency {
     mod recipe_dependency_test;
 }
 
+/// tests/DependencyInjection.
+mod dependency_injection {
+    mod preview_pass_test;
+}
+
 /// tests/Doc.
 mod doc {
     #![expect(

@@ -1,9 +1,10 @@
 //! Port of `Symfony\UX\Toolkit\UXToolkitBundle`.
 //!
-//! The bundle's configuration (`ux_toolkit.preview`) and its services
-//! (`config/services.php`). The preview wiring (`prependExtension()`,
-//! `config/preview.php` and `PreviewPass`) is not ported yet: the
-//! configuration accepts `preview`, and the bundle does not wire it.
+//! The bundle's configuration (`ux_toolkit.preview`), its services
+//! (`config/services.php`) and `PreviewPass`. The rest of the preview
+//! wiring (`prependExtension()` and `config/preview.php`) is not ported
+//! yet: the configuration accepts `preview`, and the bundle does not
+//! wire it.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,6 +14,7 @@ use php_value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::Result as DiResult;
+use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::extension::ConfigurableExtensionInterface;
 use symfony_dependency_injection::kernel::AbstractBundleSubclass;
@@ -22,6 +24,7 @@ use symfony_finder::embedded;
 use symfony_http_kernel::bundle::AbstractBundle;
 
 use crate::config;
+use crate::dependency_injection::preview_pass::PreviewPass;
 
 /// `UXToolkitBundle::class`.
 pub const CLASS: &str = "Symfony\\UX\\Toolkit\\UXToolkitBundle";
@@ -111,7 +114,10 @@ impl ConfigurableExtensionInterface for UxToolkitBundle {
 }
 
 impl AbstractBundleSubclass for UxToolkitBundle {
-    fn build(&self, _container: &mut ContainerBuilder) -> DiResult<()> {
+    /// `build($container)`: `parent::build()` does nothing; adds
+    /// [`PreviewPass`].
+    fn build(&self, container: &mut ContainerBuilder) -> DiResult<()> {
+        container.add_compiler_pass(Pass::new(PreviewPass), PassType::BeforeOptimization, 0)?;
         Ok(())
     }
 }
