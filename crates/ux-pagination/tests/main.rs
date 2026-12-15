@@ -22,6 +22,8 @@ mod pagination_url_generator_test;
 mod paginator_interface_test;
 mod paginator_test;
 mod support;
+#[cfg(all(feature = "live-component", feature = "doctrine-orm"))]
+mod test_kernel;
 mod twig;
 mod ux_pagination_bundle_test;
 
@@ -69,6 +71,14 @@ mod adapter {
 #[cfg(feature = "live-component")]
 mod live_component {
     mod component_with_pagination_trait_test;
+}
+
+/// tests/Integration.
+#[cfg(all(feature = "live-component", feature = "doctrine-orm"))]
+mod integration {
+    pub mod kernel_fixtures;
+    pub mod kernel_services;
+    mod ux_pagination_integration_test;
 }
 
 /// tests/Exception.

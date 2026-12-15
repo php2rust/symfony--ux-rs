@@ -22,7 +22,7 @@ use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
 use php_value::value::new_object;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
@@ -55,7 +55,7 @@ use crate::navigation::NavigationMode;
 use crate::navigation::pagination_url_generator::SharedUrlGenerator;
 use crate::pagination_info_formatter::PaginationInfoFormatter;
 use crate::paginator::{PAGINATOR_INTERFACE, Paginator, PaginatorArgs};
-use crate::twig::pagination_renderer::DEFAULT_THEME;
+use crate::twig::pagination_renderer::{DEFAULT_THEME, twig_error};
 use crate::twig::{PaginationExtension, PaginationRenderer};
 use crate::{Error, Result};
 
@@ -620,6 +620,12 @@ impl PhpObject for PaginationRendererObject {
     fn properties(&self) -> PhpArray {
         PhpArray::new()
     }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(PaginationRenderer::CLASS)
+    }
 }
 
 /// `new PaginationRenderer($twig, $defaultTheme)`.
@@ -644,7 +650,66 @@ fn new_pagination_renderer(arguments: &PhpArray) -> DiResult<Value> {
     })))
 }
 
-/// `new PaginationExtension($renderer)`: a Twig runtime.
+/// The `ux_pagination.twig.extension` service as the PHP object other
+/// services call: `ComponentRuntime` renders the `ux:pagination`
+/// component with its `render($args)` (a `ux.twig_component.twig_renderer`).
+#[derive(Debug, Clone)]
+struct PaginationExtensionObject(PaginationRendererObject);
+
+impl PaginationExtensionObject {
+    /// The extension, with this thread's environment.
+    fn extension(&self) -> Result<PaginationExtension> {
+        let renderer = self.0.renderer().map_err(|e| twig_error(&e))?;
+        Ok(PaginationExtension::new(renderer))
+    }
+
+    /// `render($args)`.
+    fn render(&self, arguments: &[Value]) -> Result<Value> {
+        let args = match arguments.first() {
+            None => PhpArray::new(),
+            Some(Value::Array(args)) => args.clone(),
+            Some(other) => {
+                return Err(type_error(
+                    PaginationExtension::CLASS,
+                    1,
+                    "args",
+                    "array",
+                    other,
+                ));
+            }
+        };
+        let html = self.extension()?.render(&args)?;
+        Ok(Value::from(html.as_str()))
+    }
+}
+
+impl PhpObject for PaginationExtensionObject {
+    fn class(&self) -> &str {
+        PaginationExtension::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(PaginationExtension::CLASS)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["renderPagination".to_owned(), "render".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<StdResult<Value, Thrown>> {
+        name.eq_ignore_ascii_case("render")
+            .then(|| self.render(arguments).map_err(Into::into))
+    }
+}
+
+/// `new PaginationExtension($renderer)`: a Twig runtime, and the object
+/// whose `render($args)` renders the `ux:pagination` component.
 fn new_pagination_extension(arguments: &PhpArray) -> DiResult<Value> {
     let value = named(arguments, "renderer", 0).unwrap_or_default();
     let renderer = PaginationRendererObject::of(&value).ok_or_else(|| {
@@ -656,12 +721,14 @@ fn new_pagination_extension(arguments: &PhpArray) -> DiResult<Value> {
             &value,
         ))
     })?;
-    Ok(RuntimeObject::value(
+    let object: Object = new_object(PaginationExtensionObject(renderer.clone()));
+    Ok(RuntimeObject::with_object(
         PaginationExtension::CLASS,
         move || {
             let runtime: Runtime = Rc::new(PaginationExtension::new(renderer.renderer()?));
             Ok(runtime)
         },
+        object,
     ))
 }
 
