@@ -96,10 +96,16 @@ pub fn recipe_manifest(r#type: RecipeType, name: &str) -> RecipeManifest {
 /// `$factory->createKitFromAbsolutePath(self::getFixtureKitPath($name))`
 /// with the real `KitFactory`.
 pub fn load_fixture_kit(kit_name: &str) -> Kit {
+    load_kit_at(&fixture_kit_path(kit_name))
+}
+
+/// `$kitFactory->createKitFromAbsolutePath($path)` with the real
+/// `KitFactory`.
+pub fn load_kit_at(path: &str) -> Kit {
     KitFactory::new(
         Filesystem::new(),
         KitSynchronizer::new(Filesystem::new(), RecipeSynchronizer),
     )
-    .create_kit_from_absolute_path(&fixture_kit_path(kit_name))
+    .create_kit_from_absolute_path(path)
     .unwrap()
 }

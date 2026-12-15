@@ -630,6 +630,8 @@ crates/ux-toolkit/src/dependency/php_package_dependency.rs	symfony/ux-toolkit	sr
 crates/ux-toolkit/src/dependency/recipe_dependency.rs	symfony/ux-toolkit	src/Dependency/RecipeDependency.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/doc/inline_examples_converter.rs	symfony/ux-toolkit	src/Doc/InlineExamplesConverter.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/doc/md_twig_converter.rs	symfony/ux-toolkit	src/Doc/MdTwigConverter.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/doc/recipe_doc_renderer.rs	symfony/ux-toolkit	src/Doc/RecipeDocRenderer.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/doc/rendered_recipe_doc.rs	symfony/ux-toolkit	src/Doc/RenderedRecipeDoc.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/file.rs	symfony/ux-toolkit	src/File.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/installer/diff_highlighter.rs	symfony/ux-toolkit	src/Installer/DiffHighlighter.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/installer/installation_report.rs	symfony/ux-toolkit	src/Installer/InstallationReport.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -710,8 +712,10 @@ crates/ux-toolkit/tests/dependency/importmap_package_dependency_test.rs	symfony/
 crates/ux-toolkit/tests/dependency/npm_package_dependency_test.rs	symfony/ux-toolkit	tests/Dependency/NpmPackageDependencyTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/dependency/php_package_dependency_test.rs	symfony/ux-toolkit	tests/Dependency/PhpPackageDependencyTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/dependency/recipe_dependency_test.rs	symfony/ux-toolkit	tests/Dependency/RecipeDependencyTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/doc/all_recipes_doc_render_test.rs	symfony/ux-toolkit	tests/Doc/AllRecipesDocRenderTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/doc/inline_examples_converter_test.rs	symfony/ux-toolkit	tests/Doc/InlineExamplesConverterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/doc/md_twig_converter_test.rs	symfony/ux-toolkit	tests/Doc/MdTwigConverterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/doc/recipe_doc_renderer_test.rs	symfony/ux-toolkit	tests/Doc/RecipeDocRendererTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/file_test.rs	symfony/ux-toolkit	tests/FileTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/diff_highlighter_test.rs	symfony/ux-toolkit	tests/Installer/DiffHighlighterTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/installer/installer_test.rs	symfony/ux-toolkit	tests/Installer/InstallerTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41

@@ -6,6 +6,7 @@
 use std::result::Result as StdResult;
 use std::{error, fmt};
 
+use league_commonmark::exception::Error as CommonMarkError;
 use php_value::json::JsonError;
 
 /// The PHP class of an [`Error`].
@@ -23,6 +24,9 @@ pub enum ErrorClass {
     DirectoryNotFound,
     /// `\TypeError`: a value of the wrong type for a typed parameter.
     Type,
+    /// The exception of a library (league/commonmark, Twig), by its
+    /// class name.
+    Other(&'static str),
 }
 
 impl ErrorClass {
@@ -37,12 +41,14 @@ impl ErrorClass {
                 "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException"
             }
             Self::Type => "TypeError",
+            Self::Other(class) => class,
         }
     }
 
     /// `$e instanceof $class` for an exception of this class.
     pub fn is_a(self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
+        let other;
         let parents: &[&str] = match self {
             Self::InvalidArgument => &["InvalidArgumentException", "LogicException"],
             Self::Runtime => &["RuntimeException"],
@@ -55,6 +61,10 @@ impl ErrorClass {
                 "LogicException",
             ],
             Self::Type => &["TypeError", "Error"],
+            Self::Other(class) => {
+                other = [class];
+                &other
+            }
         };
         let base: &[&str] = if matches!(self, Self::Type) {
             &["Throwable"]
@@ -166,3 +176,9 @@ impl error::Error for Error {}
 
 /// A result with an [`Error`].
 pub type Result<T> = StdResult<T, Error>;
+
+impl From<CommonMarkError> for Error {
+    fn from(error: CommonMarkError) -> Self {
+        Self::new(ErrorClass::Other(error.class()), error.message())
+    }
+}

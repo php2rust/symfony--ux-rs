@@ -44,8 +44,60 @@ mod dependency {
 
 /// tests/Doc.
 mod doc {
+    #![expect(
+        clippy::disallowed_types,
+        reason = "Twig shares its environment and extensions (Rc)"
+    )]
+
+    mod all_recipes_doc_render_test;
     mod inline_examples_converter_test;
     mod md_twig_converter_test;
+    mod recipe_doc_renderer_test;
+
+    use std::any::Any;
+    use std::rc::Rc;
+
+    use symfony_ux_twig_component::twig::props_token_parser::PropsTokenParser;
+    use twig::EnvironmentOptions;
+    use twig::environment::Environment;
+    use twig::extension::Extension;
+    use twig::loader::CompiledArrayLoader;
+    use twig::token_parser::TokenParser;
+
+    use crate::generated::kernel::TEMPLATES;
+
+    /// The `{% props %}` tag of ux-twig-component's extension, which the
+    /// kernel's `twig` service has.
+    #[derive(Debug)]
+    struct Props;
+
+    impl Extension for Props {
+        fn name(&self) -> &'static str {
+            "Symfony\\UX\\TwigComponent\\Twig\\ComponentExtension"
+        }
+
+        fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
+            vec![Rc::new(PropsTokenParser)]
+        }
+
+        fn as_any(&self) -> Option<&dyn Any> {
+            Some(self)
+        }
+    }
+
+    /// `self::getContainer()->get('twig')`: the bundle's templates as
+    /// `@UXToolkit`, `strict_variables` on.
+    fn twig() -> Rc<Environment> {
+        let options = EnvironmentOptions {
+            strict_variables: true,
+            ..EnvironmentOptions::default()
+        };
+        let twig = Environment::with_options(vec![Rc::new(Props)], options).unwrap();
+        twig.set_loader(Rc::new(CompiledArrayLoader {
+            templates: TEMPLATES,
+        }));
+        Rc::new(twig)
+    }
 }
 
 /// tests/Installer.
