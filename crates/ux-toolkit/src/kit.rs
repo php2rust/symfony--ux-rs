@@ -8,6 +8,7 @@ pub mod kit;
 pub mod kit_factory;
 pub mod kit_manifest;
 pub mod kit_synchronizer;
+pub mod lint;
 
 pub use kit::Kit;
 pub use kit_factory::KitFactory;

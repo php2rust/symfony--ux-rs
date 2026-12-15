@@ -38,32 +38,32 @@ src/Doc/MdTwigConverter.php	MdTwigConverter	63	pending
 src/Doc/RecipeDocRenderer.php	RecipeDocRenderer	165	pending	
 src/Doc/RenderedRecipeDoc.php	RenderedRecipeDoc	9	pending	
 src/File.php	File	22	ported	crates/ux-toolkit/src/file.rs
-src/Installer/DiffHighlighter.php	DiffHighlighter	75	pending	
-src/Installer/InstallationReport.php	InstallationReport	15	pending	
-src/Installer/Installer.php	Installer	55	pending	
-src/Installer/Pool.php	Pool	51	pending	
-src/Installer/PoolResolver.php	PoolResolver	53	pending	
+src/Installer/DiffHighlighter.php	DiffHighlighter	75	ported	crates/ux-toolkit/src/installer/diff_highlighter.rs
+src/Installer/InstallationReport.php	InstallationReport	15	ported	crates/ux-toolkit/src/installer/installation_report.rs
+src/Installer/Installer.php	Installer	55	ported	crates/ux-toolkit/src/installer/installer.rs
+src/Installer/Pool.php	Pool	51	ported	crates/ux-toolkit/src/installer/pool.rs
+src/Installer/PoolResolver.php	PoolResolver	53	ported	crates/ux-toolkit/src/installer/pool_resolver.rs
 src/Kit/Kit.php	Kit	41	ported	crates/ux-toolkit/src/kit/kit.rs
 src/Kit/KitContextRunner.php	KitContextRunner	90	pending	
 src/Kit/KitFactory.php	KitFactory	31	ported	crates/ux-toolkit/src/kit/kit_factory.rs
 src/Kit/KitManifest.php	KitManifest	35	ported	crates/ux-toolkit/src/kit/kit_manifest.rs
 src/Kit/KitSynchronizer.php	KitSynchronizer	35	ported	crates/ux-toolkit/src/kit/kit_synchronizer.rs
-src/Kit/Lint/Checker/AttributesDefaultsChecker.php	AttributesDefaultsChecker	96	pending	
-src/Kit/Lint/Checker/ComponentDocChecker.php	ComponentDocChecker	109	pending	
-src/Kit/Lint/Checker/ComposerSymbolChecker.php	ComposerSymbolChecker	141	pending	
-src/Kit/Lint/Checker/CopyFilesExistenceChecker.php	CopyFilesExistenceChecker	36	pending	
-src/Kit/Lint/Checker/DocChecker.php	DocChecker	21	pending	
-src/Kit/Lint/Checker/DocHeadingLevelChecker.php	DocHeadingLevelChecker	53	pending	
-src/Kit/Lint/Checker/JsImportChecker.php	JsImportChecker	123	pending	
-src/Kit/Lint/Checker/MissingRecipeManifestChecker.php	MissingRecipeManifestChecker	33	pending	
-src/Kit/Lint/Checker/RecipeReferenceChecker.php	RecipeReferenceChecker	27	pending	
-src/Kit/Lint/Checker/StimulusControllerChecker.php	StimulusControllerChecker	95	pending	
-src/Kit/Lint/Checker/StimulusControllerDocChecker.php	StimulusControllerDocChecker	83	pending	
-src/Kit/Lint/KitCheckerInterface.php	KitCheckerInterface	6	pending	
-src/Kit/Lint/KitLinter.php	KitLinter	41	pending	
-src/Kit/Lint/LintIssue.php	LintIssue	14	pending	
-src/Kit/Lint/LintReport.php	LintReport	33	pending	
-src/Kit/Lint/LintSeverity.php	LintSeverity	6	pending	
+src/Kit/Lint/Checker/AttributesDefaultsChecker.php	AttributesDefaultsChecker	96	ported	crates/ux-toolkit/src/kit/lint/checker/attributes_defaults_checker.rs
+src/Kit/Lint/Checker/ComponentDocChecker.php	ComponentDocChecker	109	ported	crates/ux-toolkit/src/kit/lint/checker/component_doc_checker.rs
+src/Kit/Lint/Checker/ComposerSymbolChecker.php	ComposerSymbolChecker	141	ported	crates/ux-toolkit/src/kit/lint/checker/composer_symbol_checker.rs
+src/Kit/Lint/Checker/CopyFilesExistenceChecker.php	CopyFilesExistenceChecker	36	ported	crates/ux-toolkit/src/kit/lint/checker/copy_files_existence_checker.rs
+src/Kit/Lint/Checker/DocChecker.php	DocChecker	21	ported	crates/ux-toolkit/src/kit/lint/checker/doc_checker.rs
+src/Kit/Lint/Checker/DocHeadingLevelChecker.php	DocHeadingLevelChecker	53	ported	crates/ux-toolkit/src/kit/lint/checker/doc_heading_level_checker.rs
+src/Kit/Lint/Checker/JsImportChecker.php	JsImportChecker	123	ported	crates/ux-toolkit/src/kit/lint/checker/js_import_checker.rs
+src/Kit/Lint/Checker/MissingRecipeManifestChecker.php	MissingRecipeManifestChecker	33	ported	crates/ux-toolkit/src/kit/lint/checker/missing_recipe_manifest_checker.rs
+src/Kit/Lint/Checker/RecipeReferenceChecker.php	RecipeReferenceChecker	27	ported	crates/ux-toolkit/src/kit/lint/checker/recipe_reference_checker.rs
+src/Kit/Lint/Checker/StimulusControllerChecker.php	StimulusControllerChecker	95	ported	crates/ux-toolkit/src/kit/lint/checker/stimulus_controller_checker.rs
+src/Kit/Lint/Checker/StimulusControllerDocChecker.php	StimulusControllerDocChecker	83	ported	crates/ux-toolkit/src/kit/lint/checker/stimulus_controller_doc_checker.rs
+src/Kit/Lint/KitCheckerInterface.php	KitCheckerInterface	6	ported	crates/ux-toolkit/src/kit/lint/kit_checker_interface.rs
+src/Kit/Lint/KitLinter.php	KitLinter	41	ported	crates/ux-toolkit/src/kit/lint/kit_linter.rs
+src/Kit/Lint/LintIssue.php	LintIssue	14	ported	crates/ux-toolkit/src/kit/lint/lint_issue.rs
+src/Kit/Lint/LintReport.php	LintReport	33	ported	crates/ux-toolkit/src/kit/lint/lint_report.rs
+src/Kit/Lint/LintSeverity.php	LintSeverity	6	ported	crates/ux-toolkit/src/kit/lint/lint_severity.rs
 src/Markdown/CodeOptions.php	CodeOptions	32	ported	crates/ux-toolkit/src/markdown/code_options.rs
 src/Markdown/Extension/Alert/AlertExtension.php	AlertExtension	22	pending	
 src/Markdown/Extension/Alert/Node/Alert.php	Alert	14	pending	
@@ -96,9 +96,9 @@ src/Recipe/RecipeManifest.php	RecipeManifest	46	ported	crates/ux-toolkit/src/rec
 src/Recipe/RecipeSynchronizer.php	RecipeSynchronizer	23	ported	crates/ux-toolkit/src/recipe/recipe_synchronizer.rs
 src/Recipe/RecipeType.php	RecipeType	6	ported	crates/ux-toolkit/src/recipe/recipe_type.rs
 src/Registry/GitHubRegistry.php	GitHubRegistry	73	pending	
-src/Registry/GitHubRegistryIdentity.php	GitHubRegistryIdentity	22	pending	
-src/Registry/LocalRegistry.php	LocalRegistry	55	pending	
-src/Registry/RegistryFactory.php	RegistryFactory	21	pending	
-src/Registry/RegistryInterface.php	RegistryInterface	7	pending	
-src/Registry/Type.php	Type	6	pending	
+src/Registry/GitHubRegistryIdentity.php	GitHubRegistryIdentity	22	ported	crates/ux-toolkit/src/registry/git_hub_registry_identity.rs
+src/Registry/LocalRegistry.php	LocalRegistry	55	ported	crates/ux-toolkit/src/registry/local_registry.rs
+src/Registry/RegistryFactory.php	RegistryFactory	21	ported	crates/ux-toolkit/src/registry/registry_factory.rs
+src/Registry/RegistryInterface.php	RegistryInterface	7	ported	crates/ux-toolkit/src/registry/registry_interface.rs
+src/Registry/Type.php	Type	6	ported	crates/ux-toolkit/src/registry/type.rs
 src/UXToolkitBundle.php	UXToolkitBundle	109	pending	

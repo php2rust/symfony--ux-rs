@@ -7,9 +7,10 @@ use std::fmt::Debug;
 use std::fs;
 
 use php_value::{Key, PhpArray, Value};
+use symfony_filesystem::Filesystem;
 use symfony_ux_toolkit::Error;
-use symfony_ux_toolkit::kit::{Kit, KitManifest};
-use symfony_ux_toolkit::recipe::{RecipeManifest, RecipeType};
+use symfony_ux_toolkit::kit::{Kit, KitFactory, KitManifest, KitSynchronizer};
+use symfony_ux_toolkit::recipe::{RecipeManifest, RecipeSynchronizer, RecipeType};
 
 /// `expectException($class)` and `expectExceptionMessage($message)` (a
 /// substring, as PHPUnit checks it).
@@ -90,4 +91,15 @@ pub fn foo_manifest() -> KitManifest {
 /// `new RecipeManifest($type, $name, [])`.
 pub fn recipe_manifest(r#type: RecipeType, name: &str) -> RecipeManifest {
     RecipeManifest::new(r#type, name, Vec::new()).unwrap()
+}
+
+/// `$factory->createKitFromAbsolutePath(self::getFixtureKitPath($name))`
+/// with the real `KitFactory`.
+pub fn load_fixture_kit(kit_name: &str) -> Kit {
+    KitFactory::new(
+        Filesystem::new(),
+        KitSynchronizer::new(Filesystem::new(), RecipeSynchronizer),
+    )
+    .create_kit_from_absolute_path(&fixture_kit_path(kit_name))
+    .unwrap()
 }

@@ -48,6 +48,24 @@ mod kit {
     mod kit_manifest_test;
     mod kit_synchronizer_test;
     mod kit_test;
+
+    /// tests/Kit/Lint.
+    mod lint {
+        mod component_doc_checker_test;
+        mod kit_linter_test;
+        mod stimulus_controller_doc_checker_test;
+
+        /// tests/Kit/Lint/Checker.
+        mod checker {
+            mod doc_checker_test;
+            mod doc_heading_level_checker_test;
+        }
+    }
+}
+
+/// tests/Markdown.
+mod markdown {
+    mod code_options_test;
 }
 
 /// tests/Recipe.
