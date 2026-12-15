@@ -1,0 +1,64 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Kit schema",
+    "description": "Schema for describing a Kit for the Symfony UX Toolkit.",
+    "type": "object",
+    "required": ["name", "description", "license", "homepage"],
+    "properties": {
+        "name": {
+            "type": "string",
+            "description": "The name of the kit."
+        },
+        "description": {
+            "type": "string",
+            "description": "A brief description of the kit."
+        },
+        "license": {
+            "type": "string",
+            "description": "The license under which the kit is distributed."
+        },
+        "homepage": {
+            "type": "string",
+            "format": "uri",
+            "description": "The homepage URL for the kit, typically where users can find more information or documentation."
+        },
+        "color": {
+            "type": "string",
+            "description": "Accent color of the kit (any CSS color), used when rendering the kit's documentation."
+        },
+        "icon": {
+            "type": "string",
+            "description": "Path, relative to the kit root, to an SVG icon of the kit (e.g. 'icon.svg')."
+        },
+        "dependencies": {
+            "description": "List of kit-global dependencies, available to every recipe of the kit (e.g. a library installed once during the kit setup).",
+            "type": "object",
+            "properties": {
+                "composer": {
+                    "description": "List of Composer package dependencies",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "A dependency on a Composer package, e.g., 'twig/extra-bundle' or 'twig/html-extra:^3.12.0'"
+                    }
+                },
+                "npm": {
+                    "description": "List of NPM package dependencies",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "A dependency on an NPM package, e.g., 'flowbite' or '@tailwindplus/elements@1'"
+                    }
+                },
+                "importmap": {
+                    "description": "List of Importmap package dependencies",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "A dependency on an Importmap package, e.g., 'flowbite' or 'bootstrap/dist/css/bootstrap.min.css'"
+                    }
+                }
+            }
+        }
+    }
+}

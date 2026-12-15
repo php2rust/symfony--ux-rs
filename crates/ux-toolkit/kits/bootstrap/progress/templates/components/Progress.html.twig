@@ -1,0 +1,60 @@
+{%- props
+    ## number The current progress value.
+    value = 0,
+    ## number The minimum progress value.
+    min = 0,
+    ## number The maximum progress value.
+    max = 100,
+    ## string The accessible name of the progress indicator.
+    ariaLabel = 'Progress',
+    ## string The fallback text displayed inside the bar.
+    label = '',
+    ## 'primary'|'secondary'|'success'|'danger'|'warning'|'info'|'light'|'dark'|null The Bootstrap background color.
+    color = null,
+    ## boolean Whether to display striped styling.
+    striped = false,
+    ## boolean Whether to animate striped styling.
+    animated = false,
+    ## string|null The custom height of the progress container.
+    height = null,
+    ## string|false|null The CSS width of the visual bar, or false to omit it.
+    barWidth = null,
+    ## string The additional classes applied to the visual bar.
+    barClass = '',
+    ## boolean Whether this progress indicator is a segment within a stacked progress bar.
+    stacked = false
+-%}
+
+{%- set bar_classes = html_classes({
+    'progress-bar': true,
+    ('bg-' ~ color): color in ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'],
+    'progress-bar-striped': striped,
+    'progress-bar-animated': animated and striped,
+    (barClass): barClass != '',
+}) -%}
+{%- set root_attrs = {
+    class: 'progress',
+    role: 'progressbar',
+    'aria-label': ariaLabel,
+    'aria-valuenow': value,
+    'aria-valuemin': min,
+    'aria-valuemax': max,
+} -%}
+{%- if stacked -%}
+    {%- set root_attrs = root_attrs|merge({style: 'width: ' ~ value ~ '%'}) -%}
+{%- elseif height not in [null, ''] -%}
+    {%- set root_attrs = root_attrs|merge({style: 'height: ' ~ height}) -%}
+{%- endif -%}
+{%- set final_bar_width = stacked or barWidth is same as(false) ? null : (barWidth ?? (value ~ '%')) -%}
+
+<div {{ attributes.defaults(root_attrs) }}>
+    <div
+        class="{{ bar_classes }}"
+        {%- if final_bar_width is not null %} style="width: {{ final_bar_width }}"{% endif %}
+    >
+        {##- The text or custom content displayed inside the visual bar. -#}
+        {%- block content -%}
+            {{- label -}}
+        {%- endblock -%}
+    </div>
+</div>
