@@ -7,10 +7,10 @@
     reason = "a test case keeps the one-at-a-time lock until the test ends, when PHPUnit's tearDown() runs"
 )]
 
-use std::fs;
 use std::path::Path as StdPath;
 use std::sync::MutexGuard;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::{fs, process};
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_asset_mapper::AssetMapperInterface as _;
@@ -47,7 +47,7 @@ impl Case {
         filesystem.mkdir(var_dir.as_bytes(), 0o777).unwrap();
         let project_dir = format!(
             "{var_dir}/preview_app_{}_{}",
-            std::process::id(),
+            process::id(),
             COUNT.fetch_add(1, Ordering::Relaxed)
         );
         filesystem.remove(&[project_dir.as_bytes()]).unwrap();
@@ -58,10 +58,9 @@ impl Case {
             )
             .unwrap();
         let real = fs::canonicalize(&project_dir).unwrap();
-        let project_dir = String::from_utf8(
-            Path::canonicalize(real.to_string_lossy().as_bytes()).unwrap(),
-        )
-        .unwrap();
+        let project_dir =
+            String::from_utf8(Path::canonicalize(real.to_string_lossy().as_bytes()).unwrap())
+                .unwrap();
         Self {
             filesystem,
             project_dir,
@@ -229,16 +228,18 @@ fn testMapsKitsAndGeneratedFilesInAssetMapper() {
     let case = Case::set_up();
     let kernel = case.boot_kernel(Value::Bool(true));
 
-    let imported_paths = imported_paths(
-        &kernel,
-        "@symfony/ux-toolkit/preview/ux-toolkit-shadcn.js",
-    );
+    let imported_paths =
+        imported_paths(&kernel, "@symfony/ux-toolkit/preview/ux-toolkit-shadcn.js");
 
-    assert!(imported_paths.contains(
-        &"@symfony/ux-toolkit/kits/shadcn/accordion/assets/controllers/accordion_controller.js"
-            .to_owned()
-    ));
-    assert!(imported_paths.contains(&"@symfony/ux-toolkit/preview/ux-toolkit-shadcn.css".to_owned()));
+    assert!(
+        imported_paths.contains(
+            &"@symfony/ux-toolkit/kits/shadcn/accordion/assets/controllers/accordion_controller.js"
+                .to_owned()
+        )
+    );
+    assert!(
+        imported_paths.contains(&"@symfony/ux-toolkit/preview/ux-toolkit-shadcn.css".to_owned())
+    );
 }
 
 #[test]
@@ -339,15 +340,15 @@ fn testPreviewsExternalKits() {
     let case = Case::set_up();
     let kernel = case.boot_kernel(kits(&[&fixture_kit_path("preview")]));
 
-    let imported_paths = imported_paths(
-        &kernel,
-        "@symfony/ux-toolkit/preview/ux-toolkit-preview.js",
-    );
+    let imported_paths =
+        imported_paths(&kernel, "@symfony/ux-toolkit/preview/ux-toolkit-preview.js");
 
-    assert!(imported_paths.contains(
-        &"@symfony/ux-toolkit/kits/preview/widget/assets/controllers/widget_controller.js"
-            .to_owned()
-    ));
+    assert!(
+        imported_paths.contains(
+            &"@symfony/ux-toolkit/kits/preview/widget/assets/controllers/widget_controller.js"
+                .to_owned()
+        )
+    );
     assert!(tailwind_inputs(&kernel).contains(&format!(
         "{}/var/ux_toolkit/preview/ux-toolkit-preview.css",
         case.project_dir
@@ -367,7 +368,8 @@ fn testExposesLocalAndExternalKitsByName() {
 
     let kernel = case.boot_kernel(kits(&["shadcn", "kits/acme"]));
 
-    let registry = PreviewKitRegistryObject::of(&get(&kernel, "test.preview.kit_registry")).unwrap();
+    let registry =
+        PreviewKitRegistryObject::of(&get(&kernel, "test.preview.kit_registry")).unwrap();
     let kits = registry.get_kits().unwrap();
     assert_eq!(
         vec!["shadcn", "acme"],
@@ -403,7 +405,12 @@ fn testResolvesParametersInTheConfiguration() {
     case.mirror(&fixture_kit_path("preview"), "kits/acme");
 
     let kernel = case.boot_kernel(Value::from("%kernel.debug%"));
-    assert!(kernel.get_container().unwrap().has("test.preview.kit_registry"));
+    assert!(
+        kernel
+            .get_container()
+            .unwrap()
+            .has("test.preview.kit_registry")
+    );
 
     let kernel = case.boot_kernel(kits(&["%kernel.project_dir%/kits/acme"]));
     assert_eq!(vec!["acme".to_owned()], previewed_kits(&kernel));

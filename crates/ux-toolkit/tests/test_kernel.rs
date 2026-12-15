@@ -218,9 +218,7 @@ pub fn register_run_time_classes(registry: &mut ClassRegistry) {
     extension_class(registry, HTML_EXTENSION, || {
         Rc::new(HtmlExtension::new(None))
     });
-    extension_class(registry, INTL_EXTENSION, || {
-        Rc::new(IntlExtension::new())
-    });
+    extension_class(registry, INTL_EXTENSION, || Rc::new(IntlExtension::new()));
     extension_class(registry, STOPWATCH_EXTENSION, || {
         Rc::new(StopwatchExtensionStandIn)
     });

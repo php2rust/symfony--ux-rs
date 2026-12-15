@@ -82,8 +82,7 @@ pub const KERNEL_CLASS: &str = "Symfony\\UX\\Toolkit\\Tests\\Fixtures\\PreviewKe
 const ASSET_MAPPER: &str = "Symfony\\Component\\AssetMapper\\AssetMapper";
 const ASSET_MAPPER_REPOSITORY: &str = "Symfony\\Component\\AssetMapper\\AssetMapperRepository";
 const ASSET_MAPPER_COMPILER: &str = "Symfony\\Component\\AssetMapper\\AssetMapperCompiler";
-const MAPPED_ASSET_FACTORY: &str =
-    "Symfony\\Component\\AssetMapper\\Factory\\MappedAssetFactory";
+const MAPPED_ASSET_FACTORY: &str = "Symfony\\Component\\AssetMapper\\Factory\\MappedAssetFactory";
 const CACHED_MAPPED_ASSET_FACTORY: &str =
     "Symfony\\Component\\AssetMapper\\Factory\\CachedMappedAssetFactory";
 const PUBLIC_ASSETS_PATH_RESOLVER: &str =
@@ -148,41 +147,39 @@ fn argument(arguments: &PhpArray, position: i64) -> Value {
         .unwrap_or(Value::Null)
 }
 
+/// The bytes of a string value.
+fn bytes(value: &Value) -> Vec<u8> {
+    value
+        .to_php_string()
+        .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
+}
+
 /// A string argument.
 fn string(arguments: &PhpArray, position: i64) -> Vec<u8> {
-    argument(arguments, position)
-        .to_php_string()
-        .map(|s| s.as_bytes().to_vec())
-        .unwrap_or_default()
+    bytes(&argument(arguments, position))
 }
 
 /// A list argument of strings.
 fn strings(arguments: &PhpArray, position: i64) -> Vec<Vec<u8>> {
     argument(arguments, position)
         .as_array()
-        .map(|array| {
-            array
-                .values()
-                .filter_map(Value::to_php_string)
-                .map(|s| s.as_bytes().to_vec())
-                .collect()
-        })
-        .unwrap_or_default()
+        .map_or_else(Vec::new, |array| array.values().map(bytes).collect())
 }
 
 /// The values of a `tagged_iterator` argument.
 fn values(value: &Value) -> Vec<Value> {
     match value {
         Value::Array(array) => array.values().cloned().collect(),
-        Value::Object(object) => object
-            .downcast_ref::<RewindableGenerator>()
-            .map(|generator| {
-                generator
-                    .get_iterator()
-                    .map(|pair| pair.expect("a tagged service").1)
-                    .collect()
-            })
-            .unwrap_or_default(),
+        Value::Object(object) => {
+            object
+                .downcast_ref::<RewindableGenerator>()
+                .map_or_else(Vec::new, |generator| {
+                    generator
+                        .get_iterator()
+                        .map(|pair| pair.expect("a tagged service").1)
+                        .collect()
+                })
+        }
         _ => Vec::new(),
     }
 }
@@ -242,6 +239,10 @@ pub fn asset_mapper(value: &Value) -> Arc<AssetMapper> {
 type Constructor = fn(&PhpArray) -> Result<Value>;
 
 /// Declares the constructors of the `AssetMapper` services.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of the constructors of the AssetMapper services"
+)]
 fn asset_mapper_classes(registry: &mut ClassRegistry) {
     let constructors: [(&str, Constructor); 12] = [
         (ASSET_MAPPER, |arguments| {
@@ -260,21 +261,12 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
         (ASSET_MAPPER_REPOSITORY, |arguments| {
             let paths = argument(arguments, 0)
                 .as_array()
-                .map(|array| {
+                .map_or_else(Vec::new, |array| {
                     array
                         .iter()
-                        .map(|(path, namespace)| {
-                            (
-                                path.bytes().as_ref().to_vec(),
-                                namespace
-                                    .to_php_string()
-                                    .map(|s| s.as_bytes().to_vec())
-                                    .unwrap_or_default(),
-                            )
-                        })
+                        .map(|(path, namespace)| (path.bytes().as_ref().to_vec(), bytes(namespace)))
                         .collect()
-                })
-                .unwrap_or_default();
+                });
             let repository = AssetMapperRepository::with_options(
                 paths,
                 string(arguments, 1),
@@ -284,7 +276,10 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
                     debug: argument(arguments, 4).is_truthy(),
                 },
             );
-            Ok(Service::value(ASSET_MAPPER_REPOSITORY, Arc::new(repository)))
+            Ok(Service::value(
+                ASSET_MAPPER_REPOSITORY,
+                Arc::new(repository),
+            ))
         }),
         (ASSET_MAPPER_COMPILER, |arguments| {
             let compilers: Vec<Arc<dyn AssetCompilerInterface>> =
@@ -375,9 +370,7 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
         (REMOTE_PACKAGE_STORAGE, |arguments| {
             Ok(RemotePackageStoreObject::value(
                 REMOTE_PACKAGE_STORAGE,
-                SharedRemotePackageStore(Arc::new(RemotePackageStorage::new(string(
-                    arguments, 0,
-                )))),
+                SharedRemotePackageStore(Arc::new(RemotePackageStorage::new(string(arguments, 0)))),
             ))
         }),
     ];
@@ -391,7 +384,7 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
 }
 
 /// The `missing_import_mode` option's value.
-fn missing_import_mode(mode: &[u8]) -> MissingImportMode {
+const fn missing_import_mode(mode: &[u8]) -> MissingImportMode {
     match mode {
         b"strict" => MissingImportMode::Strict,
         b"ignore" => MissingImportMode::Ignore,
@@ -510,7 +503,11 @@ impl MicroKernelSubclass for PreviewKernel {
                 )?
                 .public(),
         );
-        drop(services.alias("test.asset_mapper", "asset_mapper")?.public());
+        drop(
+            services
+                .alias("test.asset_mapper", "asset_mapper")?
+                .public(),
+        );
 
         if self.with_tailwind {
             drop(
@@ -580,4 +577,3 @@ pub fn boot_kernel(project_dir: &str, preview: Value, with_tailwind: bool) -> Re
     kernel.boot()?;
     Ok(kernel)
 }
-
