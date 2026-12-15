@@ -53,10 +53,16 @@ mod adapter {
     mod cursor_values_trait_test;
     #[cfg(feature = "doctrine-dbal")]
     pub mod dbal_support;
+    #[cfg(feature = "doctrine-orm")]
+    mod doctrine_cursor_invariant_test;
     #[cfg(feature = "doctrine-dbal")]
     mod doctrine_dbal_adapter_test;
     #[cfg(feature = "doctrine-dbal")]
     mod doctrine_dbal_cursor_invariant_test;
+    #[cfg(feature = "doctrine-orm")]
+    mod doctrine_orm_adapter_test;
+    #[cfg(feature = "doctrine-orm")]
+    pub mod orm_support;
 }
 
 /// tests/Exception.

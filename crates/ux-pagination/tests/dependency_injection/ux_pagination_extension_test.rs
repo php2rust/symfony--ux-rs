@@ -6,7 +6,9 @@
 //! container's class registry as PHP's autoloader knows them.
 //!
 //! `testLoadRegistersDoctrineOrmAdapter` and
-//! `testLoadRegistersDoctrineDbalAdapter` wait for the Doctrine adapters.
+//! `testLoadRegistersDoctrineDbalAdapter` run with the `doctrine-orm` and
+//! `doctrine-dbal` features (upstream skips them when Doctrine is not
+//! installed).
 //!
 //! Upstream: symfony/ux-pagination tests/DependencyInjection/UXPaginationExtensionTest.php
 
@@ -550,6 +552,16 @@ fn testEqualAdapterPrioritiesKeepRegistrationOrder() {
 #[test]
 fn testGetAlias() {
     assert_eq!("ux_pagination", get_extension().get_alias());
+}
+
+#[cfg(feature = "doctrine-orm")]
+#[test]
+fn testLoadRegistersDoctrineOrmAdapter() {
+    let mut container = create_container();
+
+    load(NO_CONFIG, &mut container);
+
+    assert!(container.has_definition("ux_pagination.adapter.doctrine_orm"));
 }
 
 #[cfg(feature = "doctrine-dbal")]

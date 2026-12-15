@@ -6,7 +6,7 @@ src/Adapter/CallablePaginationAdapter.php	CallablePaginationAdapter	42	ported	cr
 src/Adapter/CursorAdapterInterface.php	CursorAdapterInterface	15	ported	crates/ux-pagination/src/adapter.rs
 src/Adapter/CursorValuesTrait.php	CursorValuesTrait	77	ported	crates/ux-pagination/src/adapter/cursor_values.rs
 src/Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	238	ported	crates/ux-pagination/src/adapter/doctrine_dbal_adapter.rs
-src/Adapter/DoctrineOrmAdapter.php	DoctrineOrmAdapter	395	pending	
+src/Adapter/DoctrineOrmAdapter.php	DoctrineOrmAdapter	395	ported	crates/ux-pagination/src/adapter/doctrine_orm_adapter.rs
 src/Adapter/LookaheadAdapterInterface.php	LookaheadAdapterInterface	5	ported	crates/ux-pagination/src/adapter.rs
 src/Adapter/OffsetAdapterInterface.php	OffsetAdapterInterface	6	ported	crates/ux-pagination/src/adapter.rs
 src/Adapter/PaginationAdapterInterface.php	PaginationAdapterInterface	7	ported	crates/ux-pagination/src/adapter.rs
