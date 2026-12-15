@@ -23,6 +23,7 @@ mod paginator_interface_test;
 mod paginator_test;
 mod support;
 mod twig;
+mod ux_pagination_bundle_test;
 
 /// The template sets of build.rs.
 #[allow(
@@ -33,6 +34,15 @@ mod twig;
 )]
 mod generated {
     include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}
+
+/// tests/DependencyInjection.
+mod dependency_injection {
+    mod configuration_test;
+    mod cursor_secret_lifecycle_test;
+    pub mod support;
+    mod ux_pagination_bundle_asset_mapper_test;
+    mod ux_pagination_extension_test;
 }
 
 /// tests/Adapter.

@@ -28,6 +28,9 @@ use crate::pagination_info_formatter::PaginationInfoFormatter;
 use crate::pagination_interface::NumberedPaginationInterface;
 use crate::{Error, Result};
 
+/// `PaginatorInterface::class`.
+pub const PAGINATOR_INTERFACE: &str = "Symfony\\UX\\Pagination\\PaginatorInterface";
+
 /// `PaginatorInterface`.
 pub trait PaginatorInterface {
     /// `paginate($source, $page, $perPage)`: the page of the request when

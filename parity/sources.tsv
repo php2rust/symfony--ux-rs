@@ -384,6 +384,8 @@ crates/ux-pagination/src/adapter.rs	symfony/ux-pagination	src/Adapter/CursorAdap
 crates/ux-pagination/src/adapter/array_pagination_adapter.rs	symfony/ux-pagination	src/Adapter/ArrayPaginationAdapter.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/adapter/callable_pagination_adapter.rs	symfony/ux-pagination	src/Adapter/CallablePaginationAdapter.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/adapter/cursor_values.rs	symfony/ux-pagination	src/Adapter/CursorValuesTrait.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/src/config/services.rs	symfony/ux-pagination	config/services.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/src/config/twig.rs	symfony/ux-pagination	config/twig.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/cursor/cursor_boundary.rs	symfony/ux-pagination	src/Cursor/CursorBoundary.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/cursor/cursor_codec.rs	symfony/ux-pagination	src/Cursor/CursorCodec.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/cursor/cursor_codec.rs	symfony/ux-pagination	src/Cursor/CursorCodecInterface.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
@@ -421,6 +423,7 @@ crates/ux-pagination/src/test/paginator_factory.rs	symfony/ux-pagination	src/Tes
 crates/ux-pagination/src/twig/callables.rs	symfony/ux-pagination	src/Twig/PaginationExtension.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/twig/pagination_extension.rs	symfony/ux-pagination	src/Twig/PaginationExtension.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/twig/pagination_renderer.rs	symfony/ux-pagination	src/Twig/PaginationRenderer.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/src/ux_pagination_bundle.rs	symfony/ux-pagination	src/UXPaginationBundle.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/adapter/array_cursor_invariant_test.rs	symfony/ux-pagination	tests/Adapter/ArrayCursorInvariantTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/adapter/array_pagination_adapter_test.rs	symfony/ux-pagination	tests/Adapter/ArrayPaginationAdapterTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/adapter/callable_pagination_adapter_test.rs	symfony/ux-pagination	tests/Adapter/CallablePaginationAdapterTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
@@ -429,6 +432,12 @@ crates/ux-pagination/tests/cursor_codec_test.rs	symfony/ux-pagination	tests/Curs
 crates/ux-pagination/tests/cursor_pagination_builder_test.rs	symfony/ux-pagination	tests/CursorPaginationBuilderTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/cursor_pagination_test.rs	symfony/ux-pagination	tests/CursorPaginationTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/cursor_value_object_test.rs	symfony/ux-pagination	tests/CursorValueObjectTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/configuration_test.rs	symfony/ux-pagination	tests/DependencyInjection/ConfigurationTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/cursor_secret_lifecycle_test.rs	symfony/ux-pagination	tests/DependencyInjection/CursorSecretLifecycleTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/support.rs	symfony/ux-pagination	tests/DependencyInjection/UXPaginationExtensionTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/support.rs	symfony/ux-pagination	tests/DependencyInjection/CursorSecretLifecycleTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/ux_pagination_bundle_asset_mapper_test.rs	symfony/ux-pagination	tests/DependencyInjection/UXPaginationBundleAssetMapperTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/dependency_injection/ux_pagination_extension_test.rs	symfony/ux-pagination	tests/DependencyInjection/UXPaginationExtensionTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/exception/exception_interface_test.rs	symfony/ux-pagination	tests/Exception/ExceptionInterfaceTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/exception/exception_value_test.rs	symfony/ux-pagination	tests/Exception/ExceptionValueTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/exception/out_of_range_page_exception_test.rs	symfony/ux-pagination	tests/Exception/OutOfRangePageExceptionTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
@@ -444,6 +453,7 @@ crates/ux-pagination/tests/test/paginator_factory_test.rs	symfony/ux-pagination	
 crates/ux-pagination/tests/twig/pagination_extension_test.rs	symfony/ux-pagination	tests/Twig/PaginationExtensionTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/twig/pagination_renderer_test.rs	symfony/ux-pagination	tests/Twig/PaginationRendererTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/twig/template_integration_test.rs	symfony/ux-pagination	tests/Twig/TemplateIntegrationTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/ux_pagination_bundle_test.rs	symfony/ux-pagination	tests/UXPaginationBundleTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-react/src/asset_mapper/react_controller_loader_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactControllerLoaderAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
 crates/ux-react/src/asset_mapper/react_replace_process_env_asset_compiler.rs	symfony/ux-react	src/AssetMapper/ReactReplaceProcessEnvAssetCompiler.php	474e03355cdc53a09c947ccbef858c688f1bbed3
 crates/ux-react/src/dependency_injection/react_extension.rs	symfony/ux-react	src/DependencyInjection/ReactExtension.php	474e03355cdc53a09c947ccbef858c688f1bbed3

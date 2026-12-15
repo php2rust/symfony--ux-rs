@@ -5,9 +5,11 @@
 //! Upstream: none
 
 pub mod adapter;
+pub mod config;
 pub mod cursor;
 pub mod cursor_pagination;
 pub mod cursor_pagination_builder;
+pub mod dependency_injection;
 pub mod exception;
 pub mod navigation;
 pub mod pagination;
@@ -20,9 +22,11 @@ pub mod php_object;
 mod sync;
 pub mod test;
 pub mod twig;
+pub mod ux_pagination_bundle;
 
 pub use cursor_pagination::{CursorPagination, CursorPaginationArgs};
 pub use cursor_pagination_builder::{CursorPaginationBuilder, CursorPaginationBuilderArgs};
+pub use dependency_injection::service_objects::register_classes;
 pub use exception::{Error, Result};
 pub use pagination::{Pagination, PaginationArgs, Total};
 pub use pagination_builder::{PaginationBuilder, PaginationBuilderArgs};

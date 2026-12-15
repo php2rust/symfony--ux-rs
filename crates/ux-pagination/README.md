@@ -36,10 +36,11 @@ assert_eq!(Some("/?page=3".to_owned()), pagination.get_next_url().unwrap());
 | `Pagination`, `CursorPagination`, `PaginationInfoFormatter` | `src/Pagination.php`, `src/CursorPagination.php`, `src/PaginationInfoFormatter.php` | PaginationTest, CursorPaginationTest, PaginationInfoFormatterTest |
 | `PaginationBuilder`, `CursorPaginationBuilder`, `Paginator`, `PaginatorInterface`, `Test\PaginatorFactory` (the page and cursor of the request, `BadRequestHttpException` for an invalid page) | `src/PaginationBuilder.php`, `src/CursorPaginationBuilder.php`, `src/Paginator.php`, `src/PaginatorInterface.php`, `src/Test/PaginatorFactory.php` | PaginationBuilderTest, CursorPaginationBuilderTest (all but the DBAL row), PaginatorTest, PaginatorInterfaceTest, PaginatorFactoryTest |
 | `PaginationRenderer`, `PaginationExtension` (`ux_pagination()`, `render()`), the themes; the result classes as objects in templates | `src/Twig/*.php`, `templates/theme/*.html.twig` | PaginationRendererTest, PaginationExtensionTest, TemplateIntegrationTest |
+| `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest (all but the 2 Doctrine rows), CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
 
 Nothing outside this table is claimed. Pending: the Doctrine DBAL and
-ORM adapters, the bundle (configuration, extension, kernel), and
-`ComponentWithPaginationTrait`.
+ORM adapters (and their service registration), the kernel integration
+test, and `ComponentWithPaginationTrait`.
 
 ## Known differences from PHP
 
@@ -52,4 +53,5 @@ ORM adapters, the bundle (configuration, extension, kernel), and
 | Templates | compiled at run time by Twig | compiled ahead of time by `twig::compiler` (the tests' build.rs) | the Twig port has no run-time compiler |
 | `map()`, `throwOnOutOfRange()` from templates | callable | not callable | one takes a PHP callable, the other returns the object itself |
 | A third-party `PaginationInterface` in the renderer | any object | an object whose class is registered with `register_pagination_class()` | a PHP object value cannot be cast to a Rust trait |
+| Service classes in the container | PHP objects | `register_classes()` adds their constructors to the DI class registry | the DI port builds services from registered Rust constructors |
 | Reflection tests (`#[\SensitiveParameter]`, return types, absent methods) | reflection | `Debug` hides the secret; the compiler checks the signatures | Rust has no reflection |

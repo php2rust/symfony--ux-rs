@@ -20,16 +20,30 @@ php-value = { workspace = true }
 sha2 = { workspace = true }
 # The default info formatter (TranslatorTrait) and custom translators.
 symfony-translation-contracts = { workspace = true }
+# The bundle's configuration.
+symfony-config = { workspace = true }
+# The bundle's services.
+symfony-dependency-injection = { workspace = true }
+# The package's files under vendor:// (the bundle's path, config/*.php).
+symfony-finder = { workspace = true }
 # The current request of the page URLs.
 symfony-http-foundation = { workspace = true }
+# UXPaginationBundle extends the HTTP kernel's AbstractBundle.
+symfony-http-kernel = { workspace = true }
 # The page URLs of a route (UrlGeneratorInterface).
 symfony-routing = { workspace = true }
+# The Twig services of the container (environment, runtime).
+symfony-twig-bridge = { workspace = true }
 # The themes and the `ux_pagination` function (PaginationRenderer,
 # PaginationExtension).
 twig = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
+# The deprecations of building the container.
+symfony-deprecation-contracts = { workspace = true }
+# The temporary FrameworkBundle directory of the asset mapper test.
+symfony-filesystem = { workspace = true }
 # The tests' Twig environments.
 twig = { workspace = true }
 

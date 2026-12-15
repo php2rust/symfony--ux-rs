@@ -1,6 +1,6 @@
 # symfony/ux-pagination at f394daa41995ad55aef6ffd30fc4bee8053b5ff5: upstream file	classes	code lines	status	rust files
-config/services.php	-	31	pending	
-config/twig.php	-	17	pending	
+config/services.php	-	31	ported	crates/ux-pagination/src/config/services.rs
+config/twig.php	-	17	ported	crates/ux-pagination/src/config/twig.rs
 src/Adapter/ArrayPaginationAdapter.php	ArrayPaginationAdapter	150	ported	crates/ux-pagination/src/adapter/array_pagination_adapter.rs
 src/Adapter/CallablePaginationAdapter.php	CallablePaginationAdapter	42	ported	crates/ux-pagination/src/adapter/callable_pagination_adapter.rs
 src/Adapter/CursorAdapterInterface.php	CursorAdapterInterface	15	ported	crates/ux-pagination/src/adapter.rs
@@ -42,4 +42,4 @@ src/PaginatorInterface.php	PaginatorInterface	8	ported	crates/ux-pagination/src/
 src/Test/PaginatorFactory.php	PaginatorFactory	39	ported	crates/ux-pagination/src/test/paginator_factory.rs
 src/Twig/PaginationExtension.php	PaginationExtension	72	ported	crates/ux-pagination/src/twig/callables.rs crates/ux-pagination/src/twig/pagination_extension.rs
 src/Twig/PaginationRenderer.php	PaginationRenderer	124	ported	crates/ux-pagination/src/twig/pagination_renderer.rs
-src/UXPaginationBundle.php	UXPaginationBundle	234	pending	
+src/UXPaginationBundle.php	UXPaginationBundle	234	ported	crates/ux-pagination/src/ux_pagination_bundle.rs
