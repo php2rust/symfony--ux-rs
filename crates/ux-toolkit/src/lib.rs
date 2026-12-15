@@ -10,6 +10,7 @@
 pub mod assert;
 pub mod component;
 pub mod dependency;
+pub mod doc;
 pub mod exception;
 pub mod file;
 pub mod installer;

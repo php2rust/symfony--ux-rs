@@ -34,6 +34,12 @@ mod dependency {
     mod recipe_dependency_test;
 }
 
+/// tests/Doc.
+mod doc {
+    mod inline_examples_converter_test;
+    mod md_twig_converter_test;
+}
+
 /// tests/Installer.
 mod installer {
     mod diff_highlighter_test;
@@ -46,6 +52,7 @@ mod installer {
 mod kit {
     mod kit_factory_test;
     mod kit_manifest_test;
+    mod kit_preview_assets_test;
     mod kit_synchronizer_test;
     mod kit_test;
 

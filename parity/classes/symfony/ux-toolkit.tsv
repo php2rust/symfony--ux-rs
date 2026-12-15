@@ -95,7 +95,7 @@ src/Recipe/Recipe.php	Recipe	94	ported	crates/ux-toolkit/src/recipe/recipe.rs
 src/Recipe/RecipeManifest.php	RecipeManifest	46	ported	crates/ux-toolkit/src/recipe/recipe_manifest.rs
 src/Recipe/RecipeSynchronizer.php	RecipeSynchronizer	23	ported	crates/ux-toolkit/src/recipe/recipe_synchronizer.rs
 src/Recipe/RecipeType.php	RecipeType	6	ported	crates/ux-toolkit/src/recipe/recipe_type.rs
-src/Registry/GitHubRegistry.php	GitHubRegistry	73	pending	
+src/Registry/GitHubRegistry.php	GitHubRegistry	73	ported	crates/ux-toolkit/src/registry/git_hub_registry.rs
 src/Registry/GitHubRegistryIdentity.php	GitHubRegistryIdentity	22	ported	crates/ux-toolkit/src/registry/git_hub_registry_identity.rs
 src/Registry/LocalRegistry.php	LocalRegistry	55	ported	crates/ux-toolkit/src/registry/local_registry.rs
 src/Registry/RegistryFactory.php	RegistryFactory	21	ported	crates/ux-toolkit/src/registry/registry_factory.rs

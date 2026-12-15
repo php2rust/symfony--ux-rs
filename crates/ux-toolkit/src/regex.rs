@@ -102,6 +102,35 @@ fn next_char(subject: &str, at: usize) -> usize {
         .map_or(at + 1, |c| at + c.len_utf8())
 }
 
+/// `preg_replace_callback($pattern, $callback, $subject)`.
+pub fn replace_callback(
+    pattern: &str,
+    subject: &str,
+    mut callback: impl FnMut(&Captures) -> String,
+) -> String {
+    let Some(re) = compile(pattern) else {
+        return subject.to_owned();
+    };
+    let mut out = String::new();
+    let mut last = 0;
+    let mut offset = 0;
+    while offset <= subject.len() {
+        let Some((captures, start, end)) = captures_at(&re, subject, offset) else {
+            break;
+        };
+        out.push_str(subject.get(last..start).unwrap_or_default());
+        out.push_str(&callback(&captures));
+        last = end;
+        offset = if end == start {
+            next_char(subject, end)
+        } else {
+            end
+        };
+    }
+    out.push_str(subject.get(last..).unwrap_or_default());
+    out
+}
+
 /// `preg_replace($pattern, $replacement, $subject)`.
 pub fn replace(pattern: &str, replacement: &str, subject: &str) -> String {
     compile(pattern)
