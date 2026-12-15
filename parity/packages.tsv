@@ -22,3 +22,8 @@ symfony/ux-google-map	v3.6.0	4e83488fa5ce8b4449977fe7c6416894bc004bd1	https://gi
 symfony/ux-leaflet-map	v3.6.0	d329178c9663a9a51c23870a3c51ba6480fa72ba	https://github.com/symfony/ux-leaflet-map.git
 symfony/ux-pagination	v3.6.0	f394daa41995ad55aef6ffd30fc4bee8053b5ff5	https://github.com/symfony/ux-pagination.git
 symfony/ux-cropperjs	v3.6.0	215a6cd75c52ff5f862bea453ec0d749e0fff3f8	https://github.com/symfony/ux-cropperjs.git
+symfony/ux-image	v3.6.0	2045b25e29fde18e12a0e14a35ff02736ef3042e	https://github.com/symfony/ux-image.git
+symfony/ux-cloudflare-image	v3.6.0	9e6b6ee3bb415565b0ff586d33ddd0f4aa2ec49a	https://github.com/symfony/ux-cloudflare-image.git
+symfony/ux-cloudinary-image	v3.6.0	9ad6b3c866c45b4bcd8272cae0cbe08ee0b7c512	https://github.com/symfony/ux-cloudinary-image.git
+symfony/ux-imgix-image	v3.6.0	c35111b6e9fbe983a7152df678d342d3adda45b5	https://github.com/symfony/ux-imgix-image.git
+symfony/ux-keycdn-image	v3.6.0	21d1b1ffd2874834491322e0e0406d862908bb88	https://github.com/symfony/ux-keycdn-image.git

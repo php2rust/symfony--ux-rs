@@ -1,0 +1,17 @@
+# symfony/ux-imgix-image at c35111b6e9fbe983a7152df678d342d3adda45b5: upstream test	method	status	rust test
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesAutoFormatSupport	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsName	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedFormats	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedOperations	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItGeneratesTheExpectedUrl	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItMatchesTheSignaturesOfTheImgixSdk	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryAcceptsItsOwnScheme	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryCreatesAConfiguredProvider	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryPassesTheSignKeyOn	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnEmptySignKey	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnUnknownOption	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnotherScheme	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRequiresAHost	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheSignatureCoversTheEncodedPathAndQuery	pending	
+tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedPictureUrls	pending	
+tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedUrls	pending	

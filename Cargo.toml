@@ -7,6 +7,7 @@ members = [
     "crates/ux-dropzone",
     "crates/ux-google-map",
     "crates/ux-icons",
+    "crates/ux-image",
     "crates/ux-inspector",
     "crates/ux-leaflet-map",
     "crates/ux-map",
