@@ -41,8 +41,9 @@ assert_eq!(Some("/?page=3".to_owned()), pagination.get_next_url().unwrap());
 | `ComponentWithPaginationTrait` (the page live prop and its URL parameter, the cached result, the page actions, the captured page route, the link attributes of the live action), with the `live-component` feature | `src/LiveComponent/ComponentWithPaginationTrait.php` | ComponentWithPaginationTraitTest |
 | `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest, CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
 
-Nothing outside this table is claimed. Pending: the kernel integration
-test.
+| The whole chain in a real kernel (`FrameworkBundle`, `TwigBundle`, `StimulusBundle`, `TwigComponentBundle`, `LiveComponentBundle`, `UXPaginationBundle`): autowiring and named paginators, a controller argument, the Twig function and the `<twig:ux:pagination>` component with translations and themes, the bundle template override, an ORM `QueryBuilder`, cursor rendering, and live component actions with `ComponentWithPaginationTrait` | `src/UXPaginationBundle.php`, `src/Twig/PaginationExtension.php`, `src/LiveComponent/ComponentWithPaginationTrait.php` | UXPaginationIntegrationTest |
+
+Nothing outside this table is claimed.
 
 ## Known differences from PHP
 
@@ -62,4 +63,6 @@ test.
 | Database calls of the adapters | synchronous | the async DBAL and ORM calls run to the end at their first poll; a driver that suspends gives a `LogicException` | the adapter API is synchronous, as PHP's is; `pdo_sqlite`, `pdo_mysql` and `pdo_pgsql` finish at the first poll |
 | `class_exists(Doctrine\DBAL\Query\QueryBuilder::class)`, `class_exists(Doctrine\ORM\QueryBuilder::class)` | the installed packages | the `doctrine-dbal` and `doctrine-orm` cargo features | Rust has no run-time class lookup |
 | `ComponentWithPaginationTrait` | a trait with properties and attributes | a Rust trait over the component's `PaginationState`; `with_trait_attributes()` adds the trait's `#[LiveProp]`s, `#[LiveAction]`s and `#[LiveArg]` to a component's class | Rust traits have no fields, and the port's class model has no attributes |
+| The integration test's kernel | PHP's classes, autoloaded | the classes PHP declared, recorded by `oracle/recorders/pagination_kernel.php` (`tests/data/kernel.json`), with the Rust constructors of their services; the fixture components' methods in `tests/integration/kernel_fixtures.rs` | Rust has no run-time class declaration |
+| `#[AsTwigFunction]` on `PaginationExtension` | `AttributeExtension` reads the attributes | the test kernel constructs `AttributeExtension` for `PaginationExtension` with its `ux_pagination` callable | symfony-rs has no constructor for `AttributeExtension` |
 | Reflection tests (`#[\SensitiveParameter]`, return types, absent methods) | reflection | `Debug` hides the secret; the compiler checks the signatures | Rust has no reflection |

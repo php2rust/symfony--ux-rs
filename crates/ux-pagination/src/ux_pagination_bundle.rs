@@ -72,8 +72,16 @@ impl UxPaginationBundle {
         // directory of the embedded files holds a file).
         embedded::embed(&format!("{DIR}/composer.json"), b"");
         embedded::embed(&format!("{DIR}/src/UXPaginationBundle.php"), b"");
+        Self::at(format!("vendor://{DIR}"))
+    }
+
+    /// `new UXPaginationBundle()` of a package installed at `path` (its
+    /// `getPath()`, where `TwigBundle` finds `templates/`), as the root
+    /// package of a checkout is.
+    #[must_use]
+    pub fn at(path: impl Into<String>) -> AbstractBundle<Self> {
         AbstractBundle::new(CLASS, Self)
-            .with_path(format!("vendor://{DIR}"))
+            .with_path(path)
             .with_extension_alias(EXTENSION_ALIAS)
     }
 

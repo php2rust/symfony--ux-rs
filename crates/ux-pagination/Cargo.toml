@@ -56,6 +56,27 @@ doctrine-orm = ["doctrine-dbal", "dep:php2rust-doctrine-orm", "dep:symfony-doctr
 live-component = ["dep:symfony-ux-live-component"]
 
 [dev-dependencies]
+# The integration test's kernel (tests/test_kernel.rs): its bundles, the
+# run-time classes of its services and the recorded kernel
+# (tests/data/kernel.json).
+serde_json = { workspace = true }
+# The asset mapper's dev server subscriber of the request handling.
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+# recorded_classes: the classes of the recorded kernel.
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-cache = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+symfony-twig-bundle = { workspace = true }
+# `class_exists()` of the live fixture components (type-info's class table).
+symfony-type-info = { workspace = true }
+symfony-ux-twig-component = { path = "../ux-twig-component" }
 # The query collector of the ORM adapter tests (the logger of
 # php2rust-doctrine-dbal's logging middleware).
 dbal-psr-log = { workspace = true }
@@ -70,6 +91,9 @@ twig = { workspace = true }
 # Compiles the templates of the Twig tests (build.rs).
 [build-dependencies]
 serde_json = { workspace = true }
+# The compile-time part of TranslationExtension (the `|trans` filter of
+# the themes, in the integration test's kernel).
+symfony-twig-bridge = { workspace = true }
 twig = { workspace = true }
 
 [lints]

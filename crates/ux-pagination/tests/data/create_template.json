@@ -1,0 +1,16 @@
+{
+  "templates": [
+    [
+      null,
+      "<twig:ux:pagination\n    :pagination=\"pagination\"\n    theme=\"@UXPagination/theme/tailwind.html.twig\"\n    class=\"product-pages\"\n    :navigationAttributes=\"{class: 'product-pages__controls'}\"\n    :linkAttributes=\"{class: 'product-pages__link'}\"\n/>"
+    ],
+    [
+      null,
+      "<twig:ux:pagination :pagination=\"pagination\" />"
+    ],
+    [
+      null,
+      "<twig:ux:pagination\n    :pagination=\"pagination\"\n    theme=\"@UXPagination/theme/tailwind.html.twig\"\n/>"
+    ]
+  ]
+}
