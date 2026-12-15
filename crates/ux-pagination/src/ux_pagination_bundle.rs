@@ -35,6 +35,8 @@ use symfony_http_kernel::bundle::AbstractBundle;
 
 #[cfg(feature = "doctrine-dbal")]
 use crate::adapter::DoctrineDbalAdapter;
+#[cfg(feature = "doctrine-orm")]
+use crate::adapter::DoctrineOrmAdapter;
 use crate::adapter::PAGINATION_ADAPTER_INTERFACE;
 use crate::config;
 use crate::navigation::NavigationMode;
@@ -511,6 +513,19 @@ impl ConfigurableExtensionInterface for UxPaginationBundle {
             lock(container)
                 .get_definition("ux_pagination.renderer")?
                 .set_argument("$defaultTheme", get(config, "theme"));
+        }
+
+        #[cfg(feature = "doctrine-orm")]
+        {
+            // `class_exists(\Doctrine\ORM\QueryBuilder::class)`.
+            let definition = Definition::new(Some(DoctrineOrmAdapter::CLASS), PhpArray::new());
+            definition.add_tag("ux_pagination.adapter", PhpArray::new());
+            let mut builder = lock(container);
+            builder.set_definition("ux_pagination.adapter.doctrine_orm", definition)?;
+            builder.set_alias(
+                DoctrineOrmAdapter::CLASS,
+                "ux_pagination.adapter.doctrine_orm",
+            )?;
         }
 
         #[cfg(feature = "doctrine-dbal")]
