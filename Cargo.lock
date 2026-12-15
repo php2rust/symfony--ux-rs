@@ -4627,8 +4627,13 @@ name = "symfony-ux-toolkit"
 version = "0.1.0"
 dependencies = [
  "php2rust-regex",
+ "php2rust-twig",
  "php2rust-value",
+ "phpstan-phpdoc-parser",
  "rstest",
+ "symfony-filesystem",
+ "symfony-string",
+ "symfony-ux-twig-component",
 ]
 
 [[package]]

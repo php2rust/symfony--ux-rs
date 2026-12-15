@@ -16,6 +16,16 @@ path = "tests/main.rs"
 # preg_match() of the name checks.
 php-pcre = { workspace = true }
 php-value = { workspace = true }
+# PhpStanTypeValidator.
+phpstan-phpdoc-parser = { workspace = true }
+# Path::isRelative().
+symfony-filesystem = { workspace = true }
+# u()->kebab() and ->snake().
+symfony-string = { workspace = true }
+# PropsTokenParser and PropsNode.
+symfony-ux-twig-component = { path = "../ux-twig-component" }
+# The template tokenizer and parser.
+twig = { workspace = true }
 
 [dev-dependencies]
 php-value = { workspace = true }

@@ -112,6 +112,9 @@ foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/ph
 # cursor codec (the versions symfony-rs already locks).
 sha2 = { version = "0.11.3", default-features = false }
 hmac = { version = "0.13.0", default-features = false }
+# phpstan/phpdoc-parser (php2rust/phpstan--phpdoc-parser-rs, library
+# `phpdoc_parser`): ux-toolkit's PhpStanTypeValidator, at symfony-rs's pin.
+phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", rev = "09ef49ce82f0ccc860978029557b527bc5df34c0" }
 # MD5 and SHA-1: md5() and sha1() in the imgix, KeyCDN and Cloudinary
 # URL signatures of the ux-image bridges (RustCrypto, as sha2).
 md-5 = { version = "0.11.0", default-features = false }

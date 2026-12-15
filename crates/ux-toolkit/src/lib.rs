@@ -8,9 +8,13 @@
 #![forbid(unsafe_code)]
 
 pub mod assert;
+pub mod component;
 pub mod dependency;
 pub mod exception;
+pub mod file;
 mod php;
+mod regex;
 
 pub use assert::Assert;
 pub use exception::{Error, ErrorClass, Result};
+pub use file::File;

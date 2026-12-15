@@ -10,7 +10,18 @@
 )]
 
 mod assert_test;
+mod file_test;
 mod support;
+
+/// tests/Component.
+mod component {
+    mod component_doc_parser_test;
+    mod php_stan_type_validator_test;
+    mod props_declaration_parser_test;
+    mod stimulus_controller_doc_parser_test;
+    mod stimulus_controller_source_test;
+    mod stimulus_controller_test;
+}
 
 /// tests/Dependency.
 mod dependency {
