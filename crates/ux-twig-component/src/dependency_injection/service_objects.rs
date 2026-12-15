@@ -29,7 +29,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
-use std::sync::{Arc, LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_cache::CacheItemPoolInterface;
@@ -51,7 +51,7 @@ use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
 use crate::attribute::ComponentClass;
-use crate::component_factory::ComponentFactory;
+use crate::component_factory::{ComponentFactory, ComponentFactorySettings};
 use crate::component_properties::ComponentProperties;
 use crate::component_renderer::ComponentRenderer;
 use crate::component_stack::ComponentStack;
@@ -102,6 +102,9 @@ fn component_classes() -> Vec<ComponentClass> {
 pub struct DeferredService {
     class: &'static str,
     arguments: PhpArray,
+    /// For the factory: the `$config` and `$componentTemplateFinder` that
+    /// the factories of every thread share, made by the first one.
+    factory_settings: OnceLock<ComponentFactorySettings>,
 }
 
 impl DeferredService {
@@ -109,16 +112,21 @@ impl DeferredService {
         Value::Object(Arc::new(Self {
             class,
             arguments: arguments.clone(),
+            factory_settings: OnceLock::new(),
         }))
     }
 
     /// The constructor arguments of the `class` service `value` holds.
     fn arguments(value: &Value, class: &str) -> Result<PhpArray, Error> {
+        Self::of(value, class).map(|service| service.arguments.clone())
+    }
+
+    /// The `class` service `value` holds.
+    fn of<'a>(value: &'a Value, class: &str) -> Result<&'a Self, Error> {
         value
             .as_object()
             .and_then(|object| object.downcast_ref::<Self>())
             .filter(|service| service.class == class)
-            .map(|service| service.arguments.clone())
             .ok_or_else(|| {
                 Error::exception(
                     "TypeError",
@@ -155,7 +163,7 @@ impl PhpObject for DeferredService {
                 component_properties(&self.arguments).and_then(|properties| properties.warmup())
             }
             COMPONENT_FACTORY if name.eq_ignore_ascii_case("reset") => {
-                component_factory(&self.arguments).and_then(|factory| factory.reset())
+                component_factory(self).and_then(|factory| factory.reset())
             }
             COMPONENT_RENDERER if name.eq_ignore_ascii_case("reset") => {
                 component_renderer(&self.arguments).map(|renderer| renderer.reset())
@@ -200,7 +208,7 @@ pub fn component_stack_of(value: &Value) -> Option<ComponentStack> {
 /// When `value` is not that service, or its arguments are not services
 /// of the expected classes.
 pub fn component_factory_of(value: &Value) -> Result<ComponentFactory, Error> {
-    component_factory(&DeferredService::arguments(value, COMPONENT_FACTORY)?)
+    component_factory(DeferredService::of(value, COMPONENT_FACTORY)?)
 }
 
 /// A `ux.twig_component.component_renderer` service value, as a renderer
@@ -449,18 +457,28 @@ fn component_properties(arguments: &PhpArray) -> Result<ComponentProperties, Err
 /// `new ComponentFactory($componentTemplateFinder, $components,
 /// $propertyAccessor, $eventDispatcher, $config, $classMap, $twig)`: the
 /// factory escapes with the environment's charset.
-fn component_factory(arguments: &PhpArray) -> Result<ComponentFactory, Error> {
-    let finder = DeferredService::arguments(&argument(arguments, 0), COMPONENT_TEMPLATE_FINDER)?;
+fn component_factory(service: &DeferredService) -> Result<ComponentFactory, Error> {
+    let arguments = &service.arguments;
+    let settings = if let Some(settings) = service.factory_settings.get() {
+        settings.clone()
+    } else {
+        let finder =
+            DeferredService::arguments(&argument(arguments, 0), COMPONENT_TEMPLATE_FINDER)?;
+        let settings = ComponentFactorySettings::new(
+            Arc::new(component_template_finder(&finder)),
+            array_argument(arguments, 4),
+        );
+        service.factory_settings.get_or_init(|| settings).clone()
+    };
     let dispatcher = event_dispatcher(&argument(arguments, 3))?;
     let charset = call(&argument(arguments, 6), "getCharset", &[])?
         .to_php_string()
         .unwrap_or_default();
-    Ok(ComponentFactory::new(
-        Box::new(component_template_finder(&finder)),
+    Ok(ComponentFactory::with_settings(
+        settings,
         Box::new(ServiceContainer(argument(arguments, 1))),
         Box::new(property_accessor(&argument(arguments, 2))?),
         Box::new(dispatcher),
-        array_argument(arguments, 4),
         array_argument(arguments, 5),
         EscaperRuntime::new(charset.as_bytes()),
     ))
@@ -484,7 +502,7 @@ fn event_dispatcher(
 /// `new ComponentRenderer($twig, $dispatcher, $factory,
 /// $componentProperties, $componentStack)`.
 fn component_renderer(arguments: &PhpArray) -> Result<ComponentRenderer, Error> {
-    let factory = DeferredService::arguments(&argument(arguments, 2), COMPONENT_FACTORY)?;
+    let factory = argument(arguments, 2);
     let properties = DeferredService::arguments(&argument(arguments, 3), COMPONENT_PROPERTIES)?;
     let stack = component_stack_of(&argument(arguments, 4)).ok_or_else(|| {
         Error::exception(
@@ -497,7 +515,7 @@ fn component_renderer(arguments: &PhpArray) -> Result<ComponentRenderer, Error> 
     })?;
     Ok(ComponentRenderer::new(
         Box::new(event_dispatcher(&argument(arguments, 1))?),
-        component_factory(&factory)?,
+        component_factory(DeferredService::of(&factory, COMPONENT_FACTORY)?)?,
         component_properties(&properties)?,
         stack,
     ))

@@ -10,6 +10,7 @@
 )]
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use psr_container::{ContainerInterface, Throwable};
@@ -42,8 +43,11 @@ impl ComponentMetadataProvider for NoComponents {
 }
 
 impl ComponentTemplateFinderInterface for NoComponents {
-    fn find_anonymous_component_template(&self, _name: &[u8]) -> Option<Vec<u8>> {
-        None
+    fn find_anonymous_component_template(
+        &self,
+        _name: &[u8],
+    ) -> Result<Option<Vec<u8>>, twig::Error> {
+        Ok(None)
     }
 }
 
@@ -75,7 +79,7 @@ fn runtime() -> LiveComponentRuntime {
     )
     .unwrap();
     let factory = ComponentFactory::new(
-        Box::new(NoComponents),
+        Arc::new(NoComponents),
         Box::new(NoComponents),
         Box::new(PropertyAccess::create_property_accessor()),
         Box::new(EventDispatcher::new()),

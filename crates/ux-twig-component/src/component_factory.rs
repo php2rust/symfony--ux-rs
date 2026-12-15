@@ -9,9 +9,15 @@
 //!
 //! Upstream: symfony/ux-twig-component src/ComponentFactory.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the factories of one service, on several threads, share their settings (Arc)"
+)]
+
 use std::collections::HashMap;
 use std::error::Error as StdError;
-use std::sync::{Mutex, MutexGuard};
+use std::fmt::{Debug, Formatter, Result as FmtResult};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use php_value::reflection::{ParameterKind, engine};
 use php_value::value::new_object;
@@ -33,12 +39,52 @@ use crate::mounted_component::{
     ComponentAttributesHandle, MountedComponent, MountedComponentHandle,
 };
 
-/// The caches that `reset()` clears, and the configuration that
-/// `metadataFor()` completes for anonymous components.
+/// A template finder that factories on other threads can share.
+pub type SharedComponentTemplateFinder = Arc<dyn ComponentTemplateFinderInterface + Send + Sync>;
+
+/// `$config` and `$componentTemplateFinder`: the configuration that
+/// `metadataFor()` completes for anonymous components, and the finder of
+/// their templates.
+struct Settings {
+    config: PhpArray,
+    component_template_finder: SharedComponentTemplateFinder,
+}
+
+/// The `$config` and `$componentTemplateFinder` of a factory.
+///
+/// PHP has one factory service; the Rust service builds a factory on each thread that
+/// renders (see `dependency_injection::service_objects`), and the
+/// factories of one service share these, so that a change made through
+/// one of them (as the Toolkit's `KitContextRunner` makes with
+/// reflection) is seen by all.
+#[derive(Clone)]
+pub struct ComponentFactorySettings(Arc<Mutex<Settings>>);
+
+impl Debug for ComponentFactorySettings {
+    fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
+        f.debug_struct("ComponentFactorySettings")
+            .finish_non_exhaustive()
+    }
+}
+
+impl ComponentFactorySettings {
+    /// The settings of a new factory.
+    #[must_use]
+    pub fn new(component_template_finder: SharedComponentTemplateFinder, config: PhpArray) -> Self {
+        Self(Arc::new(Mutex::new(Settings {
+            config,
+            component_template_finder,
+        })))
+    }
+
+    fn lock(&self) -> Result<MutexGuard<'_, Settings>, Error> {
+        self.0.lock().map_err(|_| poisoned())
+    }
+}
+
+/// The caches that `reset()` clears.
 #[derive(Debug, Default)]
 struct State {
-    /// `$config`: name to configuration array.
-    config: PhpArray,
     /// `$writableProperties`: component name, then property.
     writable_properties: HashMap<Vec<u8>, HashMap<Vec<u8>, bool>>,
     /// `$metadata`.
@@ -47,7 +93,7 @@ struct State {
 
 /// `ComponentFactory`.
 pub struct ComponentFactory {
-    component_template_finder: Box<dyn ComponentTemplateFinderInterface>,
+    settings: ComponentFactorySettings,
     components: Box<dyn ContainerInterface>,
     property_accessor: Box<dyn PropertyAccessorInterface>,
     event_dispatcher: Box<dyn EventDispatcherInterface>,
@@ -102,7 +148,7 @@ impl ComponentFactory {
     /// $propertyAccessor, $eventDispatcher, $config, $classMap, $twig)`.
     #[must_use]
     pub fn new(
-        component_template_finder: Box<dyn ComponentTemplateFinderInterface>,
+        component_template_finder: SharedComponentTemplateFinder,
         components: Box<dyn ContainerInterface>,
         property_accessor: Box<dyn PropertyAccessorInterface>,
         event_dispatcher: Box<dyn EventDispatcherInterface>,
@@ -110,18 +156,79 @@ impl ComponentFactory {
         class_map: PhpArray,
         escaper: EscaperRuntime,
     ) -> Self {
-        Self {
-            component_template_finder,
+        Self::with_settings(
+            ComponentFactorySettings::new(component_template_finder, config),
             components,
             property_accessor,
             event_dispatcher,
             class_map,
             escaper,
-            state: Mutex::new(State {
-                config,
-                ..State::default()
-            }),
+        )
+    }
+
+    /// A factory whose `$config` and `$componentTemplateFinder` are
+    /// `settings`, which other factories may share.
+    #[must_use]
+    pub fn with_settings(
+        settings: ComponentFactorySettings,
+        components: Box<dyn ContainerInterface>,
+        property_accessor: Box<dyn PropertyAccessorInterface>,
+        event_dispatcher: Box<dyn EventDispatcherInterface>,
+        class_map: PhpArray,
+        escaper: EscaperRuntime,
+    ) -> Self {
+        Self {
+            settings,
+            components,
+            property_accessor,
+            event_dispatcher,
+            class_map,
+            escaper,
+            state: Mutex::new(State::default()),
         }
+    }
+
+    /// The private `$config` property, as reflection reads it.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn config(&self) -> Result<PhpArray, Error> {
+        Ok(self.settings.lock()?.config.clone())
+    }
+
+    /// Sets the private `$config` property, as reflection does.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn set_config(&self, config: PhpArray) -> Result<(), Error> {
+        self.settings.lock()?.config = config;
+        Ok(())
+    }
+
+    /// The private `$componentTemplateFinder` property, as reflection
+    /// reads it.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn component_template_finder(&self) -> Result<SharedComponentTemplateFinder, Error> {
+        Ok(Arc::clone(&self.settings.lock()?.component_template_finder))
+    }
+
+    /// Sets the private `$componentTemplateFinder` property, as
+    /// reflection does.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn set_component_template_finder(
+        &self,
+        finder: SharedComponentTemplateFinder,
+    ) -> Result<(), Error> {
+        self.settings.lock()?.component_template_finder = finder;
+        Ok(())
     }
 
     fn state(&self) -> Result<MutexGuard<'_, State>, Error> {
@@ -136,11 +243,12 @@ impl ComponentFactory {
     /// names that look like it).
     pub fn metadata_for(&self, name: &[u8]) -> Result<ComponentMetadata, Error> {
         let mut state = self.state()?;
+        let mut settings = self.settings.lock()?;
         if let Some(metadata) = state.metadata.get(name) {
             return Ok(metadata.clone());
         }
 
-        if let Some(Value::Array(config)) = state.config.get(&Key::from_bytes(name))
+        if let Some(Value::Array(config)) = settings.config.get(&Key::from_bytes(name))
             && !config.is_empty()
         {
             let metadata = ComponentMetadata::new(config.clone());
@@ -148,15 +256,15 @@ impl ComponentFactory {
             return Ok(metadata);
         }
 
-        if let Some(template) = self
-            .component_template_finder
-            .find_anonymous_component_template(name)
+        let finder = Arc::clone(&settings.component_template_finder);
+        if let Some(template) = finder
+            .find_anonymous_component_template(name)?
             .filter(|t| !t.is_empty() && t != b"0")
         {
             let mut config = PhpArray::new();
             config.insert("key", Value::String(PhpString::from(name)));
             config.insert("template", Value::String(PhpString::from(template)));
-            state
+            settings
                 .config
                 .insert(Key::from_bytes(name), Value::Array(config.clone()));
             let metadata = ComponentMetadata::new(config);
@@ -171,7 +279,7 @@ impl ComponentFactory {
             .filter(|n| !n.is_empty() && n.as_bytes() != b"0")
         {
             let mapped_name = bytes(&mapped_name);
-            if let Some(Value::Array(config)) = state.config.get(&Key::from_bytes(&mapped_name))
+            if let Some(Value::Array(config)) = settings.config.get(&Key::from_bytes(&mapped_name))
                 && !config.is_empty()
             {
                 let config = config.clone();
@@ -190,7 +298,8 @@ impl ComponentFactory {
             ));
         }
 
-        Err(Self::unknown_component_exception(&state.config, name))
+        drop(state);
+        Err(Self::unknown_component_exception(&settings.config, name))
     }
 
     /// `create($name, $data)`: creates the component and "mounts" it with
