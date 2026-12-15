@@ -53,7 +53,7 @@ twig-intl-extra = { package = "php2rust-twig-intl-extra", git = "https://github.
 # the commit of php2rust/twigphp--Twig-rs that pins this workspace's
 # symfony-rs (its bundle and extension are symfony-rs types). Its own
 # twig copy stays inside it.
-twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "e26ffad9202c68d457ec42ded9a857c5f1b4a93b" }
+twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "362cc6e082dab977e0970fadd54f20ae9dbccf3b" }
 # tales-from-a-dev/twig-tailwind-extra (`tailwind_merge`,
 # `tailwind_classes` and its bundle), for ux-toolkit's test kernel.
 twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", rev = "60709771fbe7b9e71392ca0a28f8a36743e60d95" }
