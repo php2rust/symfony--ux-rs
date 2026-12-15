@@ -18,6 +18,7 @@ mod support;
 mod command {
     mod create_kit_command_test;
     mod debug_kit_command_test;
+    mod install_command_test;
     mod lint_kit_command_test;
 }
 

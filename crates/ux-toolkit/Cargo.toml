@@ -24,6 +24,8 @@ symfony-console = { workspace = true }
 symfony-asset-mapper = { workspace = true }
 # The HTTP client of the GitHub registry.
 symfony-http-client = { workspace = true }
+# `git diff` of InstallCommand.
+symfony-process = { workspace = true }
 # PreviewFilesResource.
 symfony-config = { workspace = true }
 # Recipe files and kit recipes.

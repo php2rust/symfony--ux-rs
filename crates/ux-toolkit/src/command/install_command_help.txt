@@ -1,0 +1,11 @@
+The <info>%command.name%</info> command will install a new UX Recipe in your project.
+
+To install a recipe, use:
+
+<info>php %command.full_name% button</info>
+
+To install a recipe from a specific Kit (either official or external), use the <info>--kit</info> option:
+
+<info>php %command.full_name% button --kit=shadcn</info>
+<info>php %command.full_name% button --kit=https://github.com/user/my-kit</info>
+<info>php %command.full_name% button --kit=https://github.com/user/my-kit:branch</info>

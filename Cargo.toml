@@ -58,6 +58,7 @@ dbal-psr-log = { package = "psr-log", git = "https://github.com/php2rust/php-fig
 # php2rust/symfony--symfony-rs at the merge of its PR #200, which uses the
 # same compatibility-tools and twig revs.
 symfony-http-client = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
+symfony-process = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 symfony-cache = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }

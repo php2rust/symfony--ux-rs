@@ -16,16 +16,16 @@ use crate::recipe::recipe::join;
 
 /// `\Closure(string $question, string $existingFile, string $newFile): bool`:
 /// whether to overwrite an existing file that differs from the recipe's.
-pub type AskConfirmation = Box<dyn FnMut(&str, &str, &str) -> Result<bool>>;
+pub type AskConfirmation<'a> = Box<dyn FnMut(&str, &str, &str) -> Result<bool> + 'a>;
 
 /// `final class Installer`.
-pub struct Installer {
+pub struct Installer<'a> {
     filesystem: Filesystem,
-    ask_confirmation: AskConfirmation,
+    ask_confirmation: AskConfirmation<'a>,
     pool_resolver: PoolResolver,
 }
 
-impl fmt::Debug for Installer {
+impl fmt::Debug for Installer<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Installer")
             .field("filesystem", &self.filesystem)
@@ -33,9 +33,9 @@ impl fmt::Debug for Installer {
     }
 }
 
-impl Installer {
+impl<'a> Installer<'a> {
     /// `new Installer($filesystem, $askConfirmation)`.
-    pub fn new(filesystem: Filesystem, ask_confirmation: AskConfirmation) -> Self {
+    pub fn new(filesystem: Filesystem, ask_confirmation: AskConfirmation<'a>) -> Self {
         Self {
             filesystem,
             ask_confirmation,

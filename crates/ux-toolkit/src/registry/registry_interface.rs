@@ -10,7 +10,7 @@ use crate::kit::Kit;
 
 /// `interface RegistryInterface`. The static `supports($kitName)` is an
 /// associated function of each registry.
-pub trait RegistryInterface: Debug + Any {
+pub trait RegistryInterface: Debug + Any + Send + Sync {
     /// `getKit($kitName)`.
     ///
     /// # Errors

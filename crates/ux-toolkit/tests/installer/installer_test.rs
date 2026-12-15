@@ -39,7 +39,7 @@ fn create_kit(kit_name: &str) -> Kit {
 }
 
 /// `static fn () => throw new \BadFunctionCallException($message)`.
-fn never_ask(message: &'static str) -> AskConfirmation {
+fn never_ask(message: &'static str) -> AskConfirmation<'static> {
     Box::new(move |_, _, _| Err(Error::logic(message)))
 }
 

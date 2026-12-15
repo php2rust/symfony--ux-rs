@@ -4,12 +4,14 @@
 
 pub mod create_kit_command;
 pub mod debug_kit_command;
+pub mod install_command;
 pub mod lint_kit_command;
 
 use std::env;
 
 pub use create_kit_command::CreateKitCommand;
 pub use debug_kit_command::DebugKitCommand;
+pub use install_command::InstallCommand;
 pub use lint_kit_command::{KitLinterFactory, LintKitCommand};
 use php_value::Value;
 use symfony_console::ConsoleError;
