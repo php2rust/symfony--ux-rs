@@ -403,6 +403,7 @@ crates/ux-pagination/src/exception.rs	symfony/ux-pagination	src/Exception/Offset
 crates/ux-pagination/src/exception.rs	symfony/ux-pagination	src/Exception/OutOfRangePageException.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/exception.rs	symfony/ux-pagination	src/Exception/RuntimeException.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/exception.rs	symfony/ux-pagination	src/Exception/UnsupportedDoctrineQueryException.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/src/live_component/component_with_pagination_trait.rs	symfony/ux-pagination	src/LiveComponent/ComponentWithPaginationTrait.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/navigation/navigation.rs	symfony/ux-pagination	src/Navigation/Navigation.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/navigation/navigation_mode.rs	symfony/ux-pagination	src/Navigation/NavigationMode.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/src/navigation/page_link.rs	symfony/ux-pagination	src/Navigation/PageLink.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
@@ -451,6 +452,7 @@ crates/ux-pagination/tests/dependency_injection/ux_pagination_extension_test.rs	
 crates/ux-pagination/tests/exception/exception_interface_test.rs	symfony/ux-pagination	tests/Exception/ExceptionInterfaceTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/exception/exception_value_test.rs	symfony/ux-pagination	tests/Exception/ExceptionValueTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/exception/out_of_range_page_exception_test.rs	symfony/ux-pagination	tests/Exception/OutOfRangePageExceptionTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
+crates/ux-pagination/tests/live_component/component_with_pagination_trait_test.rs	symfony/ux-pagination	tests/LiveComponent/ComponentWithPaginationTraitTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/navigation_test.rs	symfony/ux-pagination	tests/NavigationTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/page_link_test.rs	symfony/ux-pagination	tests/PageLinkTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5
 crates/ux-pagination/tests/pagination_builder_test.rs	symfony/ux-pagination	tests/PaginationBuilderTest.php	f394daa41995ad55aef6ffd30fc4bee8053b5ff5

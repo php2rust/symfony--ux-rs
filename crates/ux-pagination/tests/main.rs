@@ -65,6 +65,12 @@ mod adapter {
     pub mod orm_support;
 }
 
+/// tests/LiveComponent.
+#[cfg(feature = "live-component")]
+mod live_component {
+    mod component_with_pagination_trait_test;
+}
+
 /// tests/Exception.
 mod exception {
     mod exception_interface_test;

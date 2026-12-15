@@ -4348,6 +4348,7 @@ dependencies = [
  "symfony-routing",
  "symfony-translation-contracts",
  "symfony-twig-bridge",
+ "symfony-ux-live-component",
 ]
 
 [[package]]

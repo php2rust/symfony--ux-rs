@@ -43,12 +43,17 @@ php2rust-doctrine-dbal = { workspace = true, optional = true }
 php2rust-doctrine-orm = { workspace = true, optional = true }
 # The ORM `QueryBuilder` as a PHP object (QueryBuilderObject).
 symfony-doctrine-bridge = { workspace = true, optional = true }
+# ComponentWithPaginationTrait (upstream: symfony/ux-live-component, a dev
+# dependency there).
+symfony-ux-live-component = { path = "../ux-live-component", optional = true }
 
 [features]
 # The Doctrine DBAL adapter (`class_exists(Doctrine\DBAL\Query\QueryBuilder)`).
 doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # The Doctrine ORM adapter (`class_exists(Doctrine\ORM\QueryBuilder)`).
 doctrine-orm = ["doctrine-dbal", "dep:php2rust-doctrine-orm", "dep:symfony-doctrine-bridge"]
+# ComponentWithPaginationTrait (`Symfony\UX\LiveComponent` installed).
+live-component = ["dep:symfony-ux-live-component"]
 
 [dev-dependencies]
 # The query collector of the ORM adapter tests (the logger of
