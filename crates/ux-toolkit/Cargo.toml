@@ -22,6 +22,8 @@ phpstan-phpdoc-parser = { workspace = true }
 symfony-console = { workspace = true }
 # The importmap reader and package storage of the kit previews.
 symfony-asset-mapper = { workspace = true }
+# The HTTP client of the GitHub registry.
+symfony-http-client = { workspace = true }
 # PreviewFilesResource.
 symfony-config = { workspace = true }
 # Recipe files and kit recipes.
@@ -34,6 +36,8 @@ symfony-string = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 # The template tokenizer and parser.
 twig = { workspace = true }
+# ZipArchive of the GitHub registry.
+zip = { workspace = true }
 
 [dev-dependencies]
 symfony-asset-mapper = { workspace = true }
@@ -42,6 +46,7 @@ symfony-finder = { workspace = true }
 php-value = { workspace = true }
 rstest = { workspace = true }
 tempfile = { workspace = true }
+zip = { workspace = true }
 
 [lints]
 workspace = true

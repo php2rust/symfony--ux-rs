@@ -119,6 +119,8 @@ phpstan-phpdoc-parser = { git = "https://github.com/php2rust/phpstan--phpdoc-par
 # URL signatures of the ux-image bridges (RustCrypto, as sha2).
 md-5 = { version = "0.11.0", default-features = false }
 sha1 = { version = "0.11.0", default-features = false }
+# ZipArchive of the ux-toolkit GitHubRegistry (deflate only, pure Rust).
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Image decoding, cropping, resizing and encoding: ux-cropperjs's stand-in
 # for intervention/image's GD driver.
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }

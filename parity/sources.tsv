@@ -660,6 +660,7 @@ crates/ux-toolkit/src/recipe/recipe.rs	symfony/ux-toolkit	src/Recipe/Recipe.php	
 crates/ux-toolkit/src/recipe/recipe_manifest.rs	symfony/ux-toolkit	src/Recipe/RecipeManifest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/recipe/recipe_synchronizer.rs	symfony/ux-toolkit	src/Recipe/RecipeSynchronizer.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/recipe/recipe_type.rs	symfony/ux-toolkit	src/Recipe/RecipeType.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/src/registry/git_hub_registry.rs	symfony/ux-toolkit	src/Registry/GitHubRegistry.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/git_hub_registry_identity.rs	symfony/ux-toolkit	src/Registry/GitHubRegistryIdentity.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/local_registry.rs	symfony/ux-toolkit	src/Registry/LocalRegistry.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/src/registry/registry_factory.rs	symfony/ux-toolkit	src/Registry/RegistryFactory.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
@@ -699,6 +700,7 @@ crates/ux-toolkit/tests/preview/preview_kit_registry_test.rs	symfony/ux-toolkit	
 crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs	symfony/ux-toolkit	tests/Recipe/RecipeManifestTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/recipe/recipe_synchronizer_test.rs	symfony/ux-toolkit	tests/Recipe/RecipeSynchronizerTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/recipe/recipe_test.rs	symfony/ux-toolkit	tests/Recipe/RecipeTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
+crates/ux-toolkit/tests/registry/git_hub_registry_test.rs	symfony/ux-toolkit	tests/Registry/GitHubRegistryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/registry/local_registry_test.rs	symfony/ux-toolkit	tests/Registry/LocalRegistryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/registry/registry_factory_test.rs	symfony/ux-toolkit	tests/Registry/RegistryFactoryTest.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41
 crates/ux-toolkit/tests/support.rs	symfony/ux-toolkit	tests/TestHelperTrait.php	c3c4b3cac09e9ddb536b55aafb74adedadd71f41

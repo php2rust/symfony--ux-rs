@@ -269,8 +269,8 @@ tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesNamesEachExampleAfterTheH
 tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesReturnsPreviewBlocksOnly	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesReturnsPreviewBlocksOnly
 tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenInvalidCopyFiles	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testShouldFailWhenInvalidCopyFiles
 tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenPathIsNotAbsolute	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testShouldFailWhenPathIsNotAbsolute
-tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testCanGetKitFromGithub	pending	
-tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testShouldThrowExceptionIfKitNotFound	pending	
+tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testCanGetKitFromGithub	ported	crates/ux-toolkit/tests/registry/git_hub_registry_test.rs::testCanGetKitFromGithub
+tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testShouldThrowExceptionIfKitNotFound	ported	crates/ux-toolkit/tests/registry/git_hub_registry_test.rs::testShouldThrowExceptionIfKitNotFound
 tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testCanGetKit	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testCanGetKit
 tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testExists	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testExists
 tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testGetAvailableKits	ported	crates/ux-toolkit/tests/registry/local_registry_test.rs::testGetAvailableKits

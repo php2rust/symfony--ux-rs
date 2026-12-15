@@ -84,6 +84,7 @@ mod recipe {
 
 /// tests/Registry.
 mod registry {
+    mod git_hub_registry_test;
     mod local_registry_test;
     mod registry_factory_test;
 }

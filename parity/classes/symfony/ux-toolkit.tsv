@@ -86,11 +86,11 @@ src/Markdown/Extension/Tabs/Renderer/TabsRenderer.php	TabsRenderer	37	pending
 src/Markdown/Extension/Tabs/TabsExtension.php	TabsExtension	27	pending	
 src/Markdown/PreviewTabsBuilder.php	PreviewTabsBuilder	23	pending	
 src/Markdown/PreviewUrlGenerator.php	PreviewUrlGenerator	5	pending	
-src/Preview/PreviewAssetsCacheWarmer.php	PreviewAssetsCacheWarmer	28	pending	
-src/Preview/PreviewAssetsGenerator.php	PreviewAssetsGenerator	130	pending	
-src/Preview/PreviewFilesResource.php	PreviewFilesResource	22	pending	
-src/Preview/PreviewImportMapConfigReader.php	PreviewImportMapConfigReader	54	pending	
-src/Preview/PreviewKitRegistry.php	PreviewKitRegistry	27	pending	
+src/Preview/PreviewAssetsCacheWarmer.php	PreviewAssetsCacheWarmer	28	ported	crates/ux-toolkit/src/preview/preview_assets_cache_warmer.rs
+src/Preview/PreviewAssetsGenerator.php	PreviewAssetsGenerator	130	ported	crates/ux-toolkit/src/preview/preview_assets_generator.rs
+src/Preview/PreviewFilesResource.php	PreviewFilesResource	22	ported	crates/ux-toolkit/src/preview/preview_files_resource.rs
+src/Preview/PreviewImportMapConfigReader.php	PreviewImportMapConfigReader	54	ported	crates/ux-toolkit/src/preview/preview_import_map_config_reader.rs
+src/Preview/PreviewKitRegistry.php	PreviewKitRegistry	27	ported	crates/ux-toolkit/src/preview/preview_kit_registry.rs
 src/Recipe/Recipe.php	Recipe	94	ported	crates/ux-toolkit/src/recipe/recipe.rs
 src/Recipe/RecipeManifest.php	RecipeManifest	46	ported	crates/ux-toolkit/src/recipe/recipe_manifest.rs
 src/Recipe/RecipeSynchronizer.php	RecipeSynchronizer	23	ported	crates/ux-toolkit/src/recipe/recipe_synchronizer.rs
