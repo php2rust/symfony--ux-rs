@@ -1,0 +1,194 @@
+[
+    {
+        "url": "https://example.com",
+        "valid": true
+    },
+    {
+        "url": "not-a-url",
+        "valid": false
+    },
+    {
+        "url": "http://",
+        "valid": false
+    },
+    {
+        "url": "http://a",
+        "valid": true
+    },
+    {
+        "url": "http://localhost:8000/x?y=1#z",
+        "valid": true
+    },
+    {
+        "url": "https://ux.symfony.com/toolkit/kits/shadcn",
+        "valid": true
+    },
+    {
+        "url": "ftp://ftp.example.com/file",
+        "valid": true
+    },
+    {
+        "url": "mailto:foo@example.com",
+        "valid": true
+    },
+    {
+        "url": "news:comp.lang",
+        "valid": true
+    },
+    {
+        "url": "file:///etc/passwd",
+        "valid": true
+    },
+    {
+        "url": "file:/x",
+        "valid": true
+    },
+    {
+        "url": "javascript:alert(1)",
+        "valid": false
+    },
+    {
+        "url": "//example.com",
+        "valid": false
+    },
+    {
+        "url": "example.com",
+        "valid": false
+    },
+    {
+        "url": "http://-bad.com",
+        "valid": false
+    },
+    {
+        "url": "http://bad-.com",
+        "valid": false
+    },
+    {
+        "url": "http://a_b.com",
+        "valid": false
+    },
+    {
+        "url": "http://exa mple.com",
+        "valid": false
+    },
+    {
+        "url": "http://exämple.com",
+        "valid": false
+    },
+    {
+        "url": "http://[::1]/",
+        "valid": true
+    },
+    {
+        "url": "http://[::1",
+        "valid": false
+    },
+    {
+        "url": "http://user:pass@host.com",
+        "valid": true
+    },
+    {
+        "url": "http://us er@host.com",
+        "valid": false
+    },
+    {
+        "url": "http://1.2.3.4",
+        "valid": true
+    },
+    {
+        "url": "http://999.1.1.1",
+        "valid": true
+    },
+    {
+        "url": "http://example..com",
+        "valid": false
+    },
+    {
+        "url": "http://.example.com",
+        "valid": false
+    },
+    {
+        "url": "http://example.com.",
+        "valid": true
+    },
+    {
+        "url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+        "valid": true
+    },
+    {
+        "url": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+        "valid": false
+    },
+    {
+        "url": "http:example.com",
+        "valid": false
+    },
+    {
+        "url": "http://ex%41mple.com",
+        "valid": false
+    },
+    {
+        "url": "https://example.com/ä",
+        "valid": false
+    },
+    {
+        "url": "https://example.com/<x>",
+        "valid": true
+    },
+    {
+        "url": "urn:isbn:0451450523",
+        "valid": false
+    },
+    {
+        "url": "tel:+1-816",
+        "valid": false
+    },
+    {
+        "url": "x://y",
+        "valid": true
+    },
+    {
+        "url": "http://localhost",
+        "valid": true
+    },
+    {
+        "url": "HTTPS://EXAMPLE.COM",
+        "valid": true
+    },
+    {
+        "url": "http://a.b-c.d",
+        "valid": true
+    },
+    {
+        "url": "https://github.com/symfony/ux",
+        "valid": true
+    },
+    {
+        "url": "https://example.com:99999",
+        "valid": false
+    },
+    {
+        "url": "https://example.com:abc",
+        "valid": false
+    },
+    {
+        "url": "https://example.com\\x",
+        "valid": false
+    },
+    {
+        "url": "",
+        "valid": false
+    },
+    {
+        "url": ":",
+        "valid": false
+    },
+    {
+        "url": "http://@host.com",
+        "valid": true
+    },
+    {
+        "url": "http://host.com:",
+        "valid": true
+    }
+]

@@ -18,9 +18,11 @@ php-pcre = { workspace = true }
 php-value = { workspace = true }
 # PhpStanTypeValidator.
 phpstan-phpdoc-parser = { workspace = true }
-# Path::isRelative().
+# Recipe files and kit recipes.
+symfony-finder = { workspace = true }
+# Path::isRelative(), Path::join(), Filesystem::exists().
 symfony-filesystem = { workspace = true }
-# u()->kebab() and ->snake().
+# u()->kebab() and ->snake(), AsciiSlugger.
 symfony-string = { workspace = true }
 # PropsTokenParser and PropsNode.
 symfony-ux-twig-component = { path = "../ux-twig-component" }
@@ -28,6 +30,8 @@ symfony-ux-twig-component = { path = "../ux-twig-component" }
 twig = { workspace = true }
 
 [dev-dependencies]
+symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
 php-value = { workspace = true }
 rstest = { workspace = true }
 

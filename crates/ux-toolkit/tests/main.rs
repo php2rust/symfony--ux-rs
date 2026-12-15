@@ -11,6 +11,7 @@
 
 mod assert_test;
 mod file_test;
+mod php_test;
 mod support;
 
 /// tests/Component.
@@ -31,4 +32,19 @@ mod dependency {
     mod npm_package_dependency_test;
     mod php_package_dependency_test;
     mod recipe_dependency_test;
+}
+
+/// tests/Kit.
+mod kit {
+    mod kit_factory_test;
+    mod kit_manifest_test;
+    mod kit_synchronizer_test;
+    mod kit_test;
+}
+
+/// tests/Recipe.
+mod recipe {
+    mod recipe_manifest_test;
+    mod recipe_synchronizer_test;
+    mod recipe_test;
 }

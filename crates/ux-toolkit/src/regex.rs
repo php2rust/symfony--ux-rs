@@ -10,11 +10,17 @@ use php_pcre::Pcre;
 /// The groups of one match.
 #[derive(Debug, Clone)]
 pub struct Captures {
+    start: usize,
     groups: Vec<Option<String>>,
     names: Vec<Option<Vec<u8>>>,
 }
 
 impl Captures {
+    /// The byte offset of the whole match (`PREG_OFFSET_CAPTURE`).
+    pub const fn start(&self) -> usize {
+        self.start
+    }
+
     /// `$matches[$i]`; `""` for a group that did not take part.
     pub fn get(&self, i: usize) -> &str {
         self.groups.get(i).and_then(Option::as_deref).unwrap_or("")
@@ -45,7 +51,15 @@ fn captures_at(re: &Pcre, subject: &str, offset: usize) -> Option<(Captures, usi
         .iter()
         .map(|g| g.and_then(|(s, e)| subject.get(s..e)).map(str::to_owned))
         .collect();
-    Some((Captures { groups, names }, start, end))
+    Some((
+        Captures {
+            start,
+            groups,
+            names,
+        },
+        start,
+        end,
+    ))
 }
 
 /// `preg_match($pattern, $subject, $matches)`.

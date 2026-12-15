@@ -1,10 +1,18 @@
 //! The PHP built-ins the Toolkit calls that the workspace's crates do not
-//! offer: `version_compare()`. A copy of symfony-rs asset-mapper's port
-//! (written from PHP's documented algorithm; no PHP source is used).
+//! offer.
+//!
+//! `version_compare()` is a copy of symfony-rs asset-mapper's port,
+//! written from PHP's documented algorithm. `filter_var($url,
+//! FILTER_VALIDATE_URL)` is written from the PHP manual and the answers of
+//! PHP 8.4.27 recorded by `oracle/recorders/toolkit_filter_url.php`. No
+//! PHP source is used.
 //!
 //! Upstream: none
 
 use std::cmp::Ordering;
+
+use php_value::net::parse_ipv6;
+use php_value::url::parse_url;
 
 /// `version_compare($version1, $version2)`: -1, 0 or 1.
 pub fn version_compare(version1: &[u8], version2: &[u8]) -> i32 {
@@ -159,4 +167,83 @@ fn split_part(s: &[u8]) -> (&[u8], Option<&[u8]>) {
     s.iter()
         .position(|&c| c == b'.')
         .map_or((s, None), |i| (&s[..i], Some(&s[i + 1..])))
+}
+
+/// The characters `FILTER_VALIDATE_URL` accepts anywhere in a URL, besides
+/// ASCII letters and digits.
+const URL_PUNCTUATION: &[u8] = b"$-_.+!*'(),{}|\\^~[]`<>#%\";/?:@&=";
+
+/// `filter_var($url, FILTER_VALIDATE_URL) !== false`.
+pub fn filter_validate_url(url: &str) -> bool {
+    if !url
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || URL_PUNCTUATION.contains(&b))
+    {
+        return false;
+    }
+    let Some(parsed) = parse_url(url.as_bytes()) else {
+        return false;
+    };
+    let Some(scheme) = parsed.scheme.as_deref() else {
+        return false;
+    };
+    let is_http = scheme.eq_ignore_ascii_case(b"http") || scheme.eq_ignore_ascii_case(b"https");
+    if is_http {
+        match parsed.host.as_deref() {
+            Some(host) if is_valid_url_host(host) => {}
+            _ => return false,
+        }
+    }
+    if parsed.host.is_none() && ![&b"mailto"[..], b"news", b"file"].contains(&scheme) {
+        return false;
+    }
+    [parsed.user.as_deref(), parsed.pass.as_deref()]
+        .into_iter()
+        .flatten()
+        .all(is_valid_url_userinfo)
+}
+
+/// The host of an `http` or `https` URL: an IPv6 address in brackets, or
+/// a host name (labels of 1 to 63 letters, digits and inner hyphens, 253
+/// characters at most, one trailing dot allowed).
+fn is_valid_url_host(host: &[u8]) -> bool {
+    if let Some(inner) = host.strip_prefix(b"[") {
+        return inner
+            .strip_suffix(b"]")
+            .is_some_and(|address| parse_ipv6(address).is_some());
+    }
+    let host = host.strip_suffix(b".").unwrap_or(host);
+    if host.is_empty() || host.len() > 253 {
+        return false;
+    }
+    host.split(|b| *b == b'.').all(|label| {
+        !label.is_empty()
+            && label.len() <= 63
+            && label.first() != Some(&b'-')
+            && label.last() != Some(&b'-')
+            && label
+                .iter()
+                .all(|b| b.is_ascii_alphanumeric() || *b == b'-')
+    })
+}
+
+/// The user or password of a URL: unreserved characters, sub-delimiters,
+/// `:` and `%XX` escapes.
+fn is_valid_url_userinfo(part: &[u8]) -> bool {
+    let mut i = 0;
+    while let Some(&b) = part.get(i) {
+        if b == b'%' {
+            let escape = part.get(i + 1..i + 3);
+            if !escape.is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit)) {
+                return false;
+            }
+            i += 3;
+            continue;
+        }
+        if !(b.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:".contains(&b)) {
+            return false;
+        }
+        i += 1;
+    }
+    true
 }

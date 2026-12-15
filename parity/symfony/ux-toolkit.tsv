@@ -139,30 +139,30 @@ tests/Installer/PoolTest.php	PoolTest::testCantAddSameImportmapPackageDependency
 tests/Installer/PoolTest.php	PoolTest::testCantAddSameNpmPackageDependencyTwice	pending	
 tests/Installer/PoolTest.php	PoolTest::testCantAddSamePhpPackageDependencyTwice	pending	
 tests/Kit/KitContextRunnerTest.php	KitContextRunnerTest::testRunForKitShouldConfigureThenResetServices	pending	
-tests/Kit/KitFactoryTest.php	KitFactoryTest::testCanCreateShadcnKit	pending	
-tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfKitDoesNotExist	pending	
-tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfPathIsNotAbsolute	pending	
-tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldRejectKitWithRecipeEscapingItsDirectory	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonRejectsRecipeDependency	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithColorAndIcon	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithDependencies	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithEmpty	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithInvalidHomepage	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithInvalidJson	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingDescription	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingHomepage	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingLicense	pending	
-tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithValidData	pending	
+tests/Kit/KitFactoryTest.php	KitFactoryTest::testCanCreateShadcnKit	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testCanCreateShadcnKit
+tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfKitDoesNotExist	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldFailIfKitDoesNotExist
+tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldFailIfPathIsNotAbsolute	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldFailIfPathIsNotAbsolute
+tests/Kit/KitFactoryTest.php	KitFactoryTest::testShouldRejectKitWithRecipeEscapingItsDirectory	ported	crates/ux-toolkit/tests/kit/kit_factory_test.rs::testShouldRejectKitWithRecipeEscapingItsDirectory
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonRejectsRecipeDependency	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonRejectsRecipeDependency
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithColorAndIcon	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithColorAndIcon
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithDependencies	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithDependencies
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithEmpty	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithEmpty
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithInvalidHomepage	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithInvalidHomepage
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithInvalidJson	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithInvalidJson
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingDescription	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithMissingDescription
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingHomepage	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithMissingHomepage
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithMissingLicense	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithMissingLicense
+tests/Kit/KitManifestTest.php	KitManifestTest::testFromJsonWithValidData	ported	crates/ux-toolkit/tests/kit/kit_manifest_test.rs::testFromJsonWithValidData
 tests/Kit/KitPreviewAssetsTest.php	KitPreviewAssetsTest::testKitStylesheetOnlyHoldsTheTheme	pending	
 tests/Kit/KitPreviewAssetsTest.php	KitPreviewAssetsTest::testRecipeInstallsTheControllersItShips	pending	
 tests/Kit/KitPreviewAssetsTest.php	KitPreviewAssetsTest::testTailwindKitsShipAStylesheet	pending	
-tests/Kit/KitSynchronizerTest.php	KitSynchronizerTest::testCanResolveDependencies	pending	
-tests/Kit/KitTest.php	KitTest::testCanAddRecipesToTheKit	pending	
-tests/Kit/KitTest.php	KitTest::testCanGetRecipeByName	pending	
-tests/Kit/KitTest.php	KitTest::testShouldFailIfComponentIsAlreadyRegisteredInTheKit	pending	
-tests/Kit/KitTest.php	KitTest::testShouldFailIfKitNameIsInvalid	pending	
-tests/Kit/KitTest.php	KitTest::testShouldFailIfKitPathIsNotAbsolute	pending	
-tests/Kit/KitTest.php	KitTest::testShouldReturnNullIfRecipeIsNotFound	pending	
+tests/Kit/KitSynchronizerTest.php	KitSynchronizerTest::testCanResolveDependencies	ported	crates/ux-toolkit/tests/kit/kit_synchronizer_test.rs::testCanResolveDependencies
+tests/Kit/KitTest.php	KitTest::testCanAddRecipesToTheKit	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testCanAddRecipesToTheKit
+tests/Kit/KitTest.php	KitTest::testCanGetRecipeByName	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testCanGetRecipeByName
+tests/Kit/KitTest.php	KitTest::testShouldFailIfComponentIsAlreadyRegisteredInTheKit	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testShouldFailIfComponentIsAlreadyRegisteredInTheKit
+tests/Kit/KitTest.php	KitTest::testShouldFailIfKitNameIsInvalid	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testShouldFailIfKitNameIsInvalid
+tests/Kit/KitTest.php	KitTest::testShouldFailIfKitPathIsNotAbsolute	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testShouldFailIfKitPathIsNotAbsolute
+tests/Kit/KitTest.php	KitTest::testShouldReturnNullIfRecipeIsNotFound	ported	crates/ux-toolkit/tests/kit/kit_test.rs::testShouldReturnNullIfRecipeIsNotFound
 tests/Kit/Lint/Checker/DocCheckerTest.php	DocCheckerTest::testFlagsOnlyRecipesWithoutDoc	pending	
 tests/Kit/Lint/Checker/DocHeadingLevelCheckerTest.php	DocHeadingLevelCheckerTest::testRequiresASingleLeadingLevelOneHeading	pending	
 tests/Kit/Lint/ComponentDocCheckerTest.php	ComponentDocCheckerTest::testAllIssuesAreWarnings	pending	
@@ -241,34 +241,34 @@ tests/Preview/PreviewWiringTest.php	PreviewWiringTest::testRejectsAnExternalKitW
 tests/Preview/PreviewWiringTest.php	PreviewWiringTest::testRemovesThePreviewFilesOfKitsNoLongerPreviewed	pending	
 tests/Preview/PreviewWiringTest.php	PreviewWiringTest::testRequiresTheTailwindBundle	pending	
 tests/Preview/PreviewWiringTest.php	PreviewWiringTest::testResolvesParametersInTheConfiguration	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithBackslashTraversalInCopyFilesDestination	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithEmpty	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidDependencies	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidImportmapDependency	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidJson	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidNpmDependency	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidPhpDependency	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidRecipeDependency	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidType	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidVersionAdded	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithMinimumValidData	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithMissingName	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithTraversalInCopyFilesDestination	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithTraversalInCopyFilesSource	pending	
-tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithValidData	pending	
-tests/Recipe/RecipeSynchronizerTest.php	RecipeSynchronizerTest::testSynchronize	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetCopyFiles	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetCopyFilesWithDifferentDestDir	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetDescriptionReadsTheReadmeFirstParagraph	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesFallsBackToDefaultWhenAHeadingHasNoSluggableCharacter	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesIgnoresHeadingLikeLinesInsideCodeBlocks	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesIsEmptyWithoutDoc	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesKeepsIdsUniqueWithinARecipe	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesNamesAnExampleWithoutHeadingDefault	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesNamesEachExampleAfterTheHeadingAboveIt	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesReturnsPreviewBlocksOnly	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenInvalidCopyFiles	pending	
-tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenPathIsNotAbsolute	pending	
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithBackslashTraversalInCopyFilesDestination	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithBackslashTraversalInCopyFilesDestination
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithEmpty	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithEmpty
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidDependencies	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidDependencies
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidImportmapDependency	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidImportmapDependency
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidJson	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidJson
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidNpmDependency	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidNpmDependency
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidPhpDependency	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidPhpDependency
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidRecipeDependency	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidRecipeDependency
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidType	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidType
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithInvalidVersionAdded	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithInvalidVersionAdded
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithMinimumValidData	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithMinimumValidData
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithMissingName	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithMissingName
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithTraversalInCopyFilesDestination	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithTraversalInCopyFilesDestination
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithTraversalInCopyFilesSource	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithTraversalInCopyFilesSource
+tests/Recipe/RecipeManifestTest.php	RecipeManifestTest::testFromJsonWithValidData	ported	crates/ux-toolkit/tests/recipe/recipe_manifest_test.rs::testFromJsonWithValidData
+tests/Recipe/RecipeSynchronizerTest.php	RecipeSynchronizerTest::testSynchronize	ported	crates/ux-toolkit/tests/recipe/recipe_synchronizer_test.rs::testSynchronize
+tests/Recipe/RecipeTest.php	RecipeTest::testGetCopyFiles	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetCopyFiles
+tests/Recipe/RecipeTest.php	RecipeTest::testGetCopyFilesWithDifferentDestDir	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetCopyFilesWithDifferentDestDir
+tests/Recipe/RecipeTest.php	RecipeTest::testGetDescriptionReadsTheReadmeFirstParagraph	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetDescriptionReadsTheReadmeFirstParagraph
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesFallsBackToDefaultWhenAHeadingHasNoSluggableCharacter	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesFallsBackToDefaultWhenAHeadingHasNoSluggableCharacter
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesIgnoresHeadingLikeLinesInsideCodeBlocks	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesIgnoresHeadingLikeLinesInsideCodeBlocks
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesIsEmptyWithoutDoc	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesIsEmptyWithoutDoc
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesKeepsIdsUniqueWithinARecipe	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesKeepsIdsUniqueWithinARecipe
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesNamesAnExampleWithoutHeadingDefault	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesNamesAnExampleWithoutHeadingDefault
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesNamesEachExampleAfterTheHeadingAboveIt	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesNamesEachExampleAfterTheHeadingAboveIt
+tests/Recipe/RecipeTest.php	RecipeTest::testGetExamplesReturnsPreviewBlocksOnly	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testGetExamplesReturnsPreviewBlocksOnly
+tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenInvalidCopyFiles	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testShouldFailWhenInvalidCopyFiles
+tests/Recipe/RecipeTest.php	RecipeTest::testShouldFailWhenPathIsNotAbsolute	ported	crates/ux-toolkit/tests/recipe/recipe_test.rs::testShouldFailWhenPathIsNotAbsolute
 tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testCanGetKitFromGithub	pending	
 tests/Registry/GitHubRegistryTest.php	GitHubRegistryTest::testShouldThrowExceptionIfKitNotFound	pending	
 tests/Registry/LocalRegistryTest.php	LocalRegistryTest::testCanGetKit	pending	

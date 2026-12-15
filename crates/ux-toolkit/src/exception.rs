@@ -6,6 +6,8 @@
 use std::result::Result as StdResult;
 use std::{error, fmt};
 
+use php_value::json::JsonError;
+
 /// The PHP class of an [`Error`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorClass {
@@ -15,6 +17,12 @@ pub enum ErrorClass {
     Runtime,
     /// `\LogicException`.
     Logic,
+    /// `\JsonException`.
+    Json,
+    /// `Symfony\Component\Finder\Exception\DirectoryNotFoundException`.
+    DirectoryNotFound,
+    /// `\TypeError`: a value of the wrong type for a typed parameter.
+    Type,
 }
 
 impl ErrorClass {
@@ -24,6 +32,11 @@ impl ErrorClass {
             Self::InvalidArgument => "InvalidArgumentException",
             Self::Runtime => "RuntimeException",
             Self::Logic => "LogicException",
+            Self::Json => "JsonException",
+            Self::DirectoryNotFound => {
+                "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException"
+            }
+            Self::Type => "TypeError",
         }
     }
 
@@ -34,10 +47,23 @@ impl ErrorClass {
             Self::InvalidArgument => &["InvalidArgumentException", "LogicException"],
             Self::Runtime => &["RuntimeException"],
             Self::Logic => &["LogicException"],
+            Self::Json => &["JsonException"],
+            Self::DirectoryNotFound => &[
+                "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException",
+                "Symfony\\Component\\Finder\\Exception\\ExceptionInterface",
+                "InvalidArgumentException",
+                "LogicException",
+            ],
+            Self::Type => &["TypeError", "Error"],
+        };
+        let base: &[&str] = if matches!(self, Self::Type) {
+            &["Throwable"]
+        } else {
+            &["Exception", "Throwable"]
         };
         parents
             .iter()
-            .chain(&["Exception", "Throwable"])
+            .chain(base)
             .any(|name| name.eq_ignore_ascii_case(class))
     }
 }
@@ -47,6 +73,7 @@ impl ErrorClass {
 pub struct Error {
     class: ErrorClass,
     message: String,
+    previous: Option<Box<Self>>,
 }
 
 impl Error {
@@ -55,7 +82,37 @@ impl Error {
         Self {
             class,
             message: message.into(),
+            previous: None,
         }
+    }
+
+    /// The same error, with `$previous` set.
+    #[must_use]
+    pub fn with_previous(mut self, previous: Self) -> Self {
+        self.previous = Some(Box::new(previous));
+        self
+    }
+
+    /// `getPrevious()`.
+    pub fn previous(&self) -> Option<&Self> {
+        self.previous.as_deref()
+    }
+
+    /// The `\JsonException` that `json_decode(..., JSON_THROW_ON_ERROR)`
+    /// throws.
+    pub fn json(error: JsonError) -> Self {
+        Self::new(ErrorClass::Json, error.message())
+    }
+
+    /// An exception of symfony/finder, as the Toolkit lets it through.
+    pub fn finder(error: &symfony_finder::Error) -> Self {
+        let class = match error {
+            symfony_finder::Error::DirectoryNotFound(_) => ErrorClass::DirectoryNotFound,
+            symfony_finder::Error::InvalidArgument(_) => ErrorClass::InvalidArgument,
+            symfony_finder::Error::Logic(_) => ErrorClass::Logic,
+            _ => ErrorClass::Runtime,
+        };
+        Self::new(class, error.message())
     }
 
     /// `new \InvalidArgumentException($message)`.

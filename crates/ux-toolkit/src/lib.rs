@@ -12,7 +12,11 @@ pub mod component;
 pub mod dependency;
 pub mod exception;
 pub mod file;
-mod php;
+mod json_data;
+pub mod kit;
+pub mod markdown;
+pub mod php;
+pub mod recipe;
 mod regex;
 
 pub use assert::Assert;

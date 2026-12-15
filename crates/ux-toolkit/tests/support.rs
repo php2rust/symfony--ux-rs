@@ -1,11 +1,15 @@
-//! Helpers of the tests: exception checks and PHP array literals.
+//! Helpers of the tests: exception checks, PHP array literals, and the
+//! kits of `TestHelperTrait`.
 //!
-//! Upstream: none
+//! Upstream: symfony/ux-toolkit tests/TestHelperTrait.php
 
 use std::fmt::Debug;
+use std::fs;
 
 use php_value::{Key, PhpArray, Value};
 use symfony_ux_toolkit::Error;
+use symfony_ux_toolkit::kit::{Kit, KitManifest};
+use symfony_ux_toolkit::recipe::{RecipeManifest, RecipeType};
 
 /// `expectException($class)` and `expectExceptionMessage($message)` (a
 /// substring, as PHPUnit checks it).
@@ -35,4 +39,59 @@ pub fn map<K: Into<Key>>(entries: impl IntoIterator<Item = (K, Value)>) -> PhpAr
 /// A PHP list of strings, as a value.
 pub fn strings(items: &[&str]) -> Value {
     Value::Array(PhpArray::list(items.iter().map(|item| Value::from(*item))))
+}
+
+/// `__DIR__.'/../kits'`: the kits the crate ships.
+pub fn kits_dir() -> String {
+    format!("{}/kits", env!("CARGO_MANIFEST_DIR"))
+}
+
+/// `__DIR__.'/Fixtures'`: the fixtures of the tests.
+pub fn fixtures_dir() -> String {
+    format!("{}/tests/data/Fixtures", env!("CARGO_MANIFEST_DIR"))
+}
+
+/// A directory that stands for `__DIR__` where upstream only needs some
+/// absolute path.
+pub fn test_dir() -> String {
+    format!("{}/tests", env!("CARGO_MANIFEST_DIR"))
+}
+
+/// `TestHelperTrait::getLocalKitPath($kitName)`.
+pub fn local_kit_path(kit_name: &str) -> String {
+    format!("{}/{kit_name}", kits_dir())
+}
+
+/// `TestHelperTrait::createLocalKit($kitName)`.
+pub fn create_local_kit(kit_name: &str) -> Kit {
+    create_kit_at(&local_kit_path(kit_name))
+}
+
+/// `TestHelperTrait::getFixtureKitPath($kitName)`.
+pub fn fixture_kit_path(kit_name: &str) -> String {
+    format!("{}/kits/{kit_name}", fixtures_dir())
+}
+
+/// `TestHelperTrait::createFixtureKit($kitName)`.
+#[expect(
+    dead_code,
+    reason = "used by the tests of the kit linter, not ported yet"
+)]
+pub fn create_fixture_kit(kit_name: &str) -> Kit {
+    create_kit_at(&fixture_kit_path(kit_name))
+}
+
+fn create_kit_at(path: &str) -> Kit {
+    let json = fs::read_to_string(format!("{path}/manifest.json")).unwrap();
+    Kit::new(path, KitManifest::from_json(&json).unwrap()).unwrap()
+}
+
+/// `new KitManifest('foo', 'Description', 'MIT', 'https://example.com')`.
+pub fn foo_manifest() -> KitManifest {
+    KitManifest::new("foo", "Description", "MIT", "https://example.com").unwrap()
+}
+
+/// `new RecipeManifest($type, $name, [])`.
+pub fn recipe_manifest(r#type: RecipeType, name: &str) -> RecipeManifest {
+    RecipeManifest::new(r#type, name, Vec::new()).unwrap()
 }
