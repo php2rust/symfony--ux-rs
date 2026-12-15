@@ -1,0 +1,9 @@
+# symfony/ux-cropperjs at 215a6cd75c52ff5f862bea453ec0d749e0fff3f8: upstream file	classes	code lines	status	rust files
+src/CropperjsBundle.php	CropperjsBundle	9	ported	crates/ux-cropperjs/src/cropperjs_bundle.rs
+src/DependencyInjection/Configuration.php	Configuration	24	ported	crates/ux-cropperjs/src/dependency_injection/configuration.rs
+src/DependencyInjection/CropperjsExtension.php	CropperjsExtension	93	ported	crates/ux-cropperjs/src/dependency_injection/cropperjs_extension.rs
+src/Factory/Cropper.php	Cropper	15	ported	crates/ux-cropperjs/src/factory/cropper.rs
+src/Factory/CropperInterface.php	CropperInterface	6	ported	crates/ux-cropperjs/src/factory/cropper_interface.rs
+src/Form/CropperType.php	CropperType	45	ported	crates/ux-cropperjs/src/form/cropper_type.rs
+src/Intervention/InterventionImage.php	InterventionImage	21	ported	crates/ux-cropperjs/src/intervention/intervention_image.rs
+src/Model/Crop.php	Crop	111	ported	crates/ux-cropperjs/src/model/crop.rs
