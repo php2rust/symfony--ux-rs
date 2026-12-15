@@ -17,6 +17,7 @@ mod json_data;
 pub mod kit;
 pub mod markdown;
 pub mod php;
+pub mod preview;
 pub mod recipe;
 mod regex;
 pub mod registry;

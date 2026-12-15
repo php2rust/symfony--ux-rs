@@ -20,6 +20,10 @@ php-value = { workspace = true }
 phpstan-phpdoc-parser = { workspace = true }
 # OutputFormatter::escape() of DiffHighlighter.
 symfony-console = { workspace = true }
+# The importmap reader and package storage of the kit previews.
+symfony-asset-mapper = { workspace = true }
+# PreviewFilesResource.
+symfony-config = { workspace = true }
 # Recipe files and kit recipes.
 symfony-finder = { workspace = true }
 # Path::isRelative(), Path::join(), Filesystem::exists().
@@ -32,6 +36,7 @@ symfony-ux-twig-component = { path = "../ux-twig-component" }
 twig = { workspace = true }
 
 [dev-dependencies]
+symfony-asset-mapper = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }
 php-value = { workspace = true }

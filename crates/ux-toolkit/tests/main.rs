@@ -68,6 +68,13 @@ mod markdown {
     mod code_options_test;
 }
 
+/// tests/Preview.
+mod preview {
+    mod preview_assets_generator_test;
+    mod preview_import_map_config_reader_test;
+    mod preview_kit_registry_test;
+}
+
 /// tests/Recipe.
 mod recipe {
     mod recipe_manifest_test;
