@@ -1,6 +1,6 @@
 # symfony/ux-toolkit at c3c4b3cac09e9ddb536b55aafb74adedadd71f41: upstream file	classes	code lines	status	rust files
-.twig-cs-fixer.dist.php	-	6	pending	
-config/preview.php	-	35	pending	
+.twig-cs-fixer.dist.php	-	6	n/a: configuration of upstream's Twig coding-standard tool, not package code	
+config/preview.php	-	35	ported	crates/ux-toolkit/src/config/preview.rs
 config/services.php	-	73	ported	crates/ux-toolkit/src/config/services.rs
 src/Assert.php	Assert	52	ported	crates/ux-toolkit/src/assert.rs
 src/Command/CreateKitCommand.php	CreateKitCommand	150	ported	crates/ux-toolkit/src/command/create_kit_command.rs

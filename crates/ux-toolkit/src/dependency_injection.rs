@@ -3,5 +3,6 @@
 //!
 //! Upstream: none
 
+pub mod asset_mapper_objects;
 pub mod preview_pass;
 pub mod service_objects;

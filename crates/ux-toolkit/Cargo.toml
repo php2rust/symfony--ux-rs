@@ -102,6 +102,7 @@ twig-extra-bundle = { workspace = true }
 twig-html-extra = { workspace = true }
 twig-intl-extra = { workspace = true }
 twig-tailwind-extra = { workspace = true }
+tailwind-bundle = { workspace = true }
 
 [lints]
 workspace = true

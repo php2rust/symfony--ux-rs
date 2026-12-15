@@ -1,0 +1,46 @@
+# Symfony UX Toolkit
+
+Private workspace crate: a port of `symfony/ux-toolkit` v3.6.0 (`c3c4b3ca`).
+MIT; Symfony source and tests copyright Fabien Potencier.
+Unofficial, not affiliated with or endorsed by Symfony or PHP.
+
+The package ships kits of Twig components (Bootstrap, shadcn, Flowbite,
+common) and installs their recipes into an application: a registry finds
+a kit (in the package or on GitHub), the installer copies a recipe's
+files and resolves its dependencies, and console commands install,
+debug, lint and create kits. It also renders the recipes' documentation
+(Markdown through league/commonmark, with its own extensions) and wires a
+preview of kits into AssetMapper, Tailwind and the importmap.
+
+The kits, the package's templates and its JSON schemas are copied from
+upstream (`kits/`, `templates/`, `schema-kit-*.json`); the PNG screenshots
+are left out (no binary files).
+
+## Contract
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `Assert`, `File`, the dependencies (`ConstraintVersion`, `DependencyParser`, importmap, npm, PHP and recipe dependencies) | `src/Assert.php`, `src/File.php`, `src/Dependency/*.php` | AssertTest (15), FileTest (6), ConstraintVersionTest (2), DependencyParserTest (6), ImportmapPackageDependencyTest (1), NpmPackageDependencyTest (2), PhpPackageDependencyTest (2), RecipeDependencyTest (1) |
+| Kits and recipes: `Kit`, `KitManifest`, `KitFactory`, `KitSynchronizer`, `KitContextRunner`, `Recipe`, `RecipeManifest`, `RecipeSynchronizer` | `src/Kit/*.php`, `src/Recipe/*.php` | KitTest (6), KitManifestTest (10), KitFactoryTest (4), KitSynchronizerTest (1), KitContextRunnerTest (1), KitPreviewAssetsTest (3), RecipeTest (12), RecipeManifestTest (15), RecipeSynchronizerTest (1) |
+| Lint: `KitLinter`, its 11 checkers, `LintReport`, `LintIssue` | `src/Kit/Lint/**/*.php` | KitLinterTest (8), ComponentDocCheckerTest (11), StimulusControllerDocCheckerTest (8), DocCheckerTest (1), DocHeadingLevelCheckerTest (1) |
+| Component docs: `ComponentDocParser`, `PropsDeclarationParser`, `PhpStanTypeValidator` (phpstan/phpdoc-parser port), the Stimulus controller doc parser and source | `src/Component/*.php` | ComponentDocParserTest (7), PropsDeclarationParserTest (10), PhpStanTypeValidatorTest (2), StimulusControllerTest (4), StimulusControllerSourceTest (10), StimulusControllerDocParserTest (6) |
+| Installer: `Installer`, `Pool`, `PoolResolver`, `DiffHighlighter`, `InstallationReport` | `src/Installer/*.php` | InstallerTest (6), PoolTest (10), PoolResolverTest (3), DiffHighlighterTest (7) |
+| Registries: `LocalRegistry`, `GitHubRegistry` (zip download through symfony/http-client), `RegistryFactory` | `src/Registry/*.php` | LocalRegistryTest (3), GitHubRegistryTest (2), RegistryFactoryTest (2) |
+| Commands: `ux:install`, `ux:toolkit:debug-kit`, `ux:toolkit:lint-kit`, `ux:toolkit:create-kit` | `src/Command/*.php` | InstallCommandTest (15), DebugKitCommandTest (2), LintKitCommandTest (3), CreateKitCommandTest (1) |
+| Markdown (league/commonmark port): `CodeOptions`, the alert, popover, tabs, code preview and fenced code preview extensions, `PreviewTabsBuilder`, the `@UXToolkit/markdown` templates | `src/Markdown/**/*.php`, `templates/markdown/*` | AlertExtensionTest (2), PopoverExtensionTest (1), TabsExtensionTest (1), CodeOptionsTest (8), CodePreviewExtensionTest (2), FencedCodePreviewExtensionTest (4), PreviewTabsBuilderTest (2) |
+| Docs: `MdTwigConverter`, `InlineExamplesConverter`, `RecipeDocRenderer` | `src/Doc/*.php` | MdTwigConverterTest (2), InlineExamplesConverterTest (2), RecipeDocRendererTest (7), AllRecipesDocRenderTest (1) |
+| Preview: `PreviewKitRegistry`, `PreviewAssetsGenerator`, `PreviewImportMapConfigReader`, `PreviewAssetsCacheWarmer`, `PreviewFilesResource`, `PreviewPass` | `src/Preview/*.php`, `src/DependencyInjection/PreviewPass.php` | PreviewKitRegistryTest (3), PreviewAssetsGeneratorTest (6), PreviewImportMapConfigReaderTest (5), PreviewPassTest (3) |
+| `UXToolkitBundle` (configuration, `prependExtension()`: the previewed kits' AssetMapper paths and excluded patterns, `loadExtension()`), `config/services.php`, `config/preview.php`, the run-time services of a booted container (`dependency_injection::service_objects`, `dependency_injection::asset_mapper_objects`) | `src/UXToolkitBundle.php`, `config/*.php` | UXToolkitBundleTest (4), PreviewWiringTest (15, on upstream's `PreviewKernel` recorded by `scripts/record.sh toolkit-preview-kernel`) |
+| Every kit's components render as in PHP | `kits/**` | ComponentsRenderingTest (771 snapshots), CalendarLocaleRenderingTest (2), on upstream's test `Kernel` recorded by `scripts/record.sh toolkit-kernel` |
+
+Nothing outside this table is claimed.
+
+## Known differences from PHP
+
+| Area | PHP | This port | Why |
+|---|---|---|---|
+| AssetMapper services | FrameworkBundle makes `asset_mapper`, its repository, factories, compilers and config readers | symfony-rs has no run-time constructors for them: the application gives the objects. The preview's services read the importmap config reader and the remote package storage as `asset_mapper_objects::{ImportMapConfigObject, RemotePackageStoreObject}`; the preview test kernel (`tests/preview/preview_kernel.rs`) builds the chain on the `symfony-asset-mapper` crate | symfony-rs builds AssetMapper only at compile time |
+| `PreviewImportMapConfigReader` | extends `ImportMapConfigReader` | a decorator over the `ImportMapConfig` trait; it ignores the parent's config path and storage, which upstream never uses | Rust has no class inheritance |
+| `GitHubRegistry` | takes the `http_client` service | the Rust registry makes its own client and refuses a given one | the container's client object is not a Rust client |
+| Twig's undefined callbacks | TwigExtraBundle registers `registerUndefined*Callback()` in debug | the test kernel removes those calls; an unknown filter, function or tag has no "composer require" hint | symfony-twig-bridge's environment has no such methods |
+| The bundle's path | `dirname(__DIR__)` of the installed package | this crate's directory, or the path given to `UxToolkitBundle::at()` | the port has no package directory on disk |

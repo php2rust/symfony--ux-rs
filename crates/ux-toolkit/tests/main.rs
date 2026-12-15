@@ -223,7 +223,9 @@ mod generated {
 mod preview {
     mod preview_assets_generator_test;
     mod preview_import_map_config_reader_test;
+    mod preview_kernel;
     mod preview_kit_registry_test;
+    mod preview_wiring_test;
 }
 
 /// tests/Recipe.

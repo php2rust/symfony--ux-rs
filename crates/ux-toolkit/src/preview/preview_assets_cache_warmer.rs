@@ -4,7 +4,13 @@
 //!
 //! Upstream: symfony/ux-toolkit src/Preview/PreviewAssetsCacheWarmer.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the registry and the generator are shared services (Arc)"
+)]
+
 use std::fs;
+use std::sync::Arc;
 
 use symfony_filesystem::{Filesystem, Path};
 
@@ -14,8 +20,8 @@ use crate::preview::{PreviewAssetsGenerator, PreviewKitRegistry};
 /// `final class PreviewAssetsCacheWarmer implements CacheWarmerInterface`.
 #[derive(Debug)]
 pub struct PreviewAssetsCacheWarmer {
-    kit_registry: PreviewKitRegistry,
-    generator: PreviewAssetsGenerator,
+    kit_registry: Arc<PreviewKitRegistry>,
+    generator: Arc<PreviewAssetsGenerator>,
     filesystem: Filesystem,
     output_dir: String,
 }
@@ -24,8 +30,8 @@ impl PreviewAssetsCacheWarmer {
     /// `new PreviewAssetsCacheWarmer($kitRegistry, $generator,
     /// $filesystem, $outputDir)`.
     pub fn new(
-        kit_registry: PreviewKitRegistry,
-        generator: PreviewAssetsGenerator,
+        kit_registry: Arc<PreviewKitRegistry>,
+        generator: Arc<PreviewAssetsGenerator>,
         filesystem: Filesystem,
         output_dir: impl Into<String>,
     ) -> Self {

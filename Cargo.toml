@@ -57,6 +57,9 @@ twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://git
 # tales-from-a-dev/twig-tailwind-extra (`tailwind_merge`,
 # `tailwind_classes` and its bundle), for ux-toolkit's test kernel.
 twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", rev = "60709771fbe7b9e71392ca0a28f8a36743e60d95" }
+# symfonycasts/tailwind-bundle (`tailwind.builder` and its AssetMapper
+# compiler), for ux-toolkit's preview test kernel.
+tailwind-bundle = { package = "php2rust-symfonycasts-tailwind-bundle", git = "https://github.com/php2rust/symfonycasts--tailwind-bundle-rs", rev = "453c42f3c3fc4dced61f0f5f6125ec1ce14bf571" }
 # psr/log (`LoggerInterface`), for ux-icons' Twig runtime.
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }
 # The psr-log copy php2rust-doctrine-dbal uses (its logging middleware's

@@ -171,53 +171,59 @@ pub fn classes() -> ClassRegistry {
     )
     .expect("classes");
     let mut registry = recorded_classes::registry(&classes, &ROOT);
-    event_dispatcher_classes(&mut registry);
-    symfony_console_dependency_injection::register_classes(&mut registry);
-    env_var_classes::register_classes(&mut registry);
-    service_locator::register_classes(&mut registry);
-    http_client_classes(&mut registry);
-    symfony_twig_bundle::register_classes(&mut registry);
-    symfony_ux_twig_component::register_classes(&mut registry);
-    ux_icons_dependency_injection::register_classes(&mut registry);
-    tailwind_classes(&mut registry);
-    symfony_ux_toolkit::register_classes(&mut registry);
-    mime_classes(&mut registry);
-    property_info_classes(&mut registry);
-    // The classes the kernel's boot creates.
-    kernel_cache_warmer::register_classes(&mut registry);
-    cache_clearer::register_classes(&mut registry);
-    debug_handlers_listener::register_classes(&mut registry);
-    log::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
-    test::register_classes(&mut registry);
-    secrets::register_classes(&mut registry);
-    cache_dependency_injection::register_classes(&mut registry);
-    logger_object::register_classes(&mut registry);
-    services_resetter::register_classes(&mut registry);
-    // The services of the `twig` service and of the components it renders.
-    routing::register_classes(&mut registry);
-    request_services::register_classes(&mut registry);
-    http_services::register_classes(&mut registry);
-    command::register_classes(&mut registry);
-    file_locator::register_classes(&mut registry);
-    config_run_time::register_classes(&mut registry);
-    container_bag_object::register_classes(&mut registry);
-    property_access_dependency_injection::register_classes(&mut registry);
-    // TwigExtraBundle's extensions and the kernel's fixture.
-    extension_class(&mut registry, HTML_EXTENSION, || {
-        Rc::new(HtmlExtension::new(None))
-    });
-    extension_class(&mut registry, INTL_EXTENSION, || {
-        Rc::new(IntlExtension::new())
-    });
-    extension_class(&mut registry, STOPWATCH_EXTENSION, || {
-        Rc::new(StopwatchExtensionStandIn)
-    });
+    register_run_time_classes(&mut registry);
     extension_class(&mut registry, SECURITY_TWIG_STUB_EXTENSION, || {
         Rc::new(SecurityTwigStubExtension)
     });
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry
+}
+
+/// The Rust constructors of the classes the kernels' boot creates and of
+/// the services the tests use.
+pub fn register_run_time_classes(registry: &mut ClassRegistry) {
+    event_dispatcher_classes(registry);
+    symfony_console_dependency_injection::register_classes(registry);
+    env_var_classes::register_classes(registry);
+    service_locator::register_classes(registry);
+    http_client_classes(registry);
+    symfony_twig_bundle::register_classes(registry);
+    symfony_ux_twig_component::register_classes(registry);
+    ux_icons_dependency_injection::register_classes(registry);
+    tailwind_classes(registry);
+    symfony_ux_toolkit::register_classes(registry);
+    mime_classes(registry);
+    property_info_classes(registry);
+    // The classes the kernel's boot creates.
+    kernel_cache_warmer::register_classes(registry);
+    cache_clearer::register_classes(registry);
+    debug_handlers_listener::register_classes(registry);
+    log::register_classes(registry);
+    framework_cache_warmer::register_classes(registry);
+    test::register_classes(registry);
+    secrets::register_classes(registry);
+    cache_dependency_injection::register_classes(registry);
+    logger_object::register_classes(registry);
+    services_resetter::register_classes(registry);
+    // The services of the `twig` service and of the components it renders.
+    routing::register_classes(registry);
+    request_services::register_classes(registry);
+    http_services::register_classes(registry);
+    command::register_classes(registry);
+    file_locator::register_classes(registry);
+    config_run_time::register_classes(registry);
+    container_bag_object::register_classes(registry);
+    property_access_dependency_injection::register_classes(registry);
+    // TwigExtraBundle's extensions and the kernel's fixture.
+    extension_class(registry, HTML_EXTENSION, || {
+        Rc::new(HtmlExtension::new(None))
+    });
+    extension_class(registry, INTL_EXTENSION, || {
+        Rc::new(IntlExtension::new())
+    });
+    extension_class(registry, STOPWATCH_EXTENSION, || {
+        Rc::new(StopwatchExtensionStandIn)
+    });
 }
 
 /// The compiled templates (`build.rs`): the bundle's, the kits' and the

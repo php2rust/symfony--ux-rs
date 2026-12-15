@@ -27,13 +27,21 @@ use php_value::value::new_object;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_filesystem::Filesystem;
 use symfony_twig_bridge::service::EnvironmentObject;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 
 use crate::component::component_doc_parser::ComponentDocParser;
+use crate::dependency_injection::asset_mapper_objects::{
+    IMPORT_MAP_CONFIG_READER, ImportMapConfigObject, REMOTE_PACKAGE_STORAGE,
+    RemotePackageStoreObject, SharedImportMapConfig,
+};
 use crate::exception::{Error, Result};
 use crate::kit::{KitContextRunner, KitFactory, KitSynchronizer};
+use crate::preview::preview_assets_cache_warmer::PreviewAssetsCacheWarmer;
+use crate::preview::preview_import_map_config_reader::PreviewImportMapConfigReader;
+use crate::preview::{PreviewAssetsGenerator, PreviewKitRegistry};
 use crate::recipe::recipe_synchronizer::RecipeSynchronizer;
 use crate::registry::{GitHubRegistry, LocalRegistry, RegistryFactory, RegistryInterface, Type};
 
@@ -54,6 +62,20 @@ pub const RECIPE_SYNCHRONIZER: &str = "Symfony\\UX\\Toolkit\\Recipe\\RecipeSynch
 /// `Symfony\UX\Toolkit\Component\ComponentDocParser`.
 pub const COMPONENT_DOC_PARSER: &str = "Symfony\\UX\\Toolkit\\Component\\ComponentDocParser";
 /// `Symfony\UX\Toolkit\Registry\RegistryInterface`.
+/// `Symfony\UX\Toolkit\Preview\PreviewKitRegistry`.
+pub const PREVIEW_KIT_REGISTRY: &str = "Symfony\\UX\\Toolkit\\Preview\\PreviewKitRegistry";
+/// `Symfony\UX\Toolkit\Preview\PreviewAssetsGenerator`.
+pub const PREVIEW_ASSETS_GENERATOR: &str = "Symfony\\UX\\Toolkit\\Preview\\PreviewAssetsGenerator";
+/// `Symfony\UX\Toolkit\Preview\PreviewAssetsCacheWarmer`.
+pub const PREVIEW_ASSETS_CACHE_WARMER: &str =
+    "Symfony\\UX\\Toolkit\\Preview\\PreviewAssetsCacheWarmer";
+/// `Symfony\UX\Toolkit\Preview\PreviewImportMapConfigReader`.
+pub const PREVIEW_IMPORT_MAP_CONFIG_READER: &str =
+    "Symfony\\UX\\Toolkit\\Preview\\PreviewImportMapConfigReader";
+/// `Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerInterface`.
+const CACHE_WARMER_INTERFACE: &str =
+    "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface";
+
 const REGISTRY_INTERFACE: &str = "Symfony\\UX\\Toolkit\\Registry\\RegistryInterface";
 
 /// A service whose object is a Rust value shared by the container.
@@ -109,6 +131,69 @@ pub type KitSynchronizerObject = ServiceObject<KitSynchronizer>;
 pub type RecipeSynchronizerObject = ServiceObject<RecipeSynchronizer>;
 /// The `.ux_toolkit.registry.local` service.
 pub type LocalRegistryObject = ServiceObject<LocalRegistry>;
+/// The `.ux_toolkit.preview.kit_registry` service.
+pub type PreviewKitRegistryObject = ServiceObject<PreviewKitRegistry>;
+/// The `.ux_toolkit.preview.assets_generator` service.
+pub type PreviewAssetsGeneratorObject = ServiceObject<PreviewAssetsGenerator>;
+
+/// The `.ux_toolkit.preview.cache_warmer` service: a
+/// `CacheWarmerInterface` the kernel calls by method name.
+#[derive(Debug, Clone)]
+pub struct PreviewAssetsCacheWarmerObject {
+    /// The Rust value.
+    pub inner: Arc<PreviewAssetsCacheWarmer>,
+}
+
+impl PhpObject for PreviewAssetsCacheWarmerObject {
+    fn class(&self) -> &str {
+        PREVIEW_ASSETS_CACHE_WARMER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            CACHE_WARMER_INTERFACE,
+            "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface",
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["isOptional".to_owned(), "warmUp".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<StdResult<Value, Thrown>> {
+        match name.to_ascii_lowercase().as_str() {
+            "isoptional" => Some(Ok(Value::Bool(self.inner.is_optional()))),
+            "warmup" => {
+                let string = |position: usize| {
+                    arguments
+                        .get(position)
+                        .and_then(Value::to_php_string)
+                        .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned())
+                };
+                let cache_dir = string(0).unwrap_or_default();
+                let build_dir = string(1);
+                Some(
+                    self.inner
+                        .warm_up(&cache_dir, build_dir.as_deref())
+                        .map(|files| {
+                            Value::Array(PhpArray::list(files.into_iter().map(Value::from)))
+                        })
+                        .map_err(|e| {
+                            Thrown::new(e.class().name(), PhpString::from(e.message()), 0)
+                        }),
+                )
+            }
+            _ => None,
+        }
+    }
+}
 
 /// A service that keeps its constructor arguments: the registry factory
 /// (its service locator), the GitHub registry, the kit context runner and
@@ -281,13 +366,48 @@ fn type_error(class: &str, value: &Value) -> twig::Error {
     )
 }
 
+/// The key => string pairs of an array argument.
+fn string_pairs(value: Option<&Value>) -> Vec<(Vec<u8>, Vec<u8>)> {
+    value
+        .and_then(Value::as_array)
+        .map_or_else(Vec::new, |array| {
+            array
+                .iter()
+                .map(|(key, value)| {
+                    (
+                        key.bytes().as_ref().to_vec(),
+                        value
+                            .to_php_string()
+                            .map_or_else(Vec::new, |s| s.as_bytes().to_vec()),
+                    )
+                })
+                .collect()
+        })
+}
+
+/// PHP's `TypeError` for a constructor argument that is not a service of
+/// the class `class`.
+fn service_error(class: &str, value: Option<&Value>) -> DiError {
+    DiError::new(
+        ErrorKind::Other("TypeError".to_owned()),
+        format!(
+            "A {class} service was expected, {} given.",
+            value.map_or_else(|| "null".to_owned(), Value::debug_type)
+        ),
+    )
+}
+
 /// A constructor of a run-time service.
 type Constructor = fn(&PhpArray) -> DiResult<Value>;
 
 /// Declares to `registry` the constructors of the bundle's run-time
 /// services.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one table of the constructors of the bundle's services"
+)]
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 8] = [
+    let constructors: [(&str, Constructor); 12] = [
         (KIT_FACTORY, |arguments| {
             let synchronizer = arguments
                 .get(&Key::Int(1))
@@ -335,6 +455,79 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }),
         (COMPONENT_DOC_PARSER, |arguments| {
             Ok(ArgumentsObject::value(COMPONENT_DOC_PARSER, arguments))
+        }),
+        (PREVIEW_KIT_REGISTRY, |arguments| {
+            let kit_factory = arguments
+                .get(&Key::Int(0))
+                .and_then(KitFactoryObject::of)
+                .map_or_else(KitFactory::default, |f| KitFactory::clone(&f));
+            let kit_dirs = string_pairs(arguments.get(&Key::Int(1)))
+                .into_iter()
+                .map(|(name, dir)| {
+                    (
+                        String::from_utf8_lossy(&name).into_owned(),
+                        String::from_utf8_lossy(&dir).into_owned(),
+                    )
+                })
+                .collect();
+            Ok(PreviewKitRegistryObject::value(
+                PREVIEW_KIT_REGISTRY,
+                PreviewKitRegistry::new(kit_factory, kit_dirs),
+            ))
+        }),
+        (PREVIEW_ASSETS_GENERATOR, |arguments| {
+            let storage = arguments
+                .get(&Key::Int(0))
+                .and_then(RemotePackageStoreObject::of)
+                .ok_or_else(|| {
+                    service_error(REMOTE_PACKAGE_STORAGE, arguments.get(&Key::Int(0)))
+                })?;
+            Ok(PreviewAssetsGeneratorObject::value(
+                PREVIEW_ASSETS_GENERATOR,
+                PreviewAssetsGenerator::new(Box::new(storage), Filesystem::new()),
+            ))
+        }),
+        (PREVIEW_ASSETS_CACHE_WARMER, |arguments| {
+            let kit_registry = arguments
+                .get(&Key::Int(0))
+                .and_then(PreviewKitRegistryObject::of)
+                .ok_or_else(|| service_error(PREVIEW_KIT_REGISTRY, arguments.get(&Key::Int(0))))?;
+            let generator = arguments
+                .get(&Key::Int(1))
+                .and_then(PreviewAssetsGeneratorObject::of)
+                .ok_or_else(|| {
+                    service_error(PREVIEW_ASSETS_GENERATOR, arguments.get(&Key::Int(1)))
+                })?;
+            let output_dir = arguments
+                .get(&Key::Int(3))
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |s| {
+                    String::from_utf8_lossy(s.as_bytes()).into_owned()
+                });
+            Ok(Value::Object(new_object(PreviewAssetsCacheWarmerObject {
+                inner: Arc::new(PreviewAssetsCacheWarmer::new(
+                    kit_registry,
+                    generator,
+                    Filesystem::new(),
+                    output_dir,
+                )),
+            })))
+        }),
+        (PREVIEW_IMPORT_MAP_CONFIG_READER, |arguments| {
+            let inner = arguments
+                .get(&Key::Int(0))
+                .and_then(ImportMapConfigObject::of)
+                .ok_or_else(|| {
+                    service_error(IMPORT_MAP_CONFIG_READER, arguments.get(&Key::Int(0)))
+                })?;
+            let entrypoints = string_pairs(arguments.get(&Key::Int(1)));
+            Ok(ImportMapConfigObject::value(
+                PREVIEW_IMPORT_MAP_CONFIG_READER,
+                SharedImportMapConfig(Arc::new(PreviewImportMapConfigReader::new(
+                    Box::new(inner),
+                    entrypoints,
+                ))),
+            ))
         }),
     ];
     for (class, constructor) in constructors {

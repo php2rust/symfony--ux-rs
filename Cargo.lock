@@ -2795,6 +2795,23 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?rev=fb379199bb98ce9c8580a82480cf13cc695041db#fb379199bb98ce9c8580a82480cf13cc695041db"
 
 [[package]]
+name = "php2rust-symfonycasts-tailwind-bundle"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfonycasts--tailwind-bundle-rs?rev=453c42f3c3fc4dced61f0f5f6125ec1ce14bf571#453c42f3c3fc4dced61f0f5f6125ec1ce14bf571"
+dependencies = [
+ "php2rust-symfony-console",
+ "php2rust-symfony-deprecation-contracts 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc)",
+ "php2rust-value",
+ "symfony-asset-mapper",
+ "symfony-config",
+ "symfony-dependency-injection",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc)",
+ "symfony-http-client",
+ "symfony-http-kernel",
+ "symfony-process",
+]
+
+[[package]]
 name = "php2rust-tailwind-merge"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/tales-from-a-dev--tailwind-merge-php-rs?rev=34baa177e72fec3e001d2105890489db07dcdcc0#34baa177e72fec3e001d2105890489db07dcdcc0"
@@ -5312,6 +5329,7 @@ dependencies = [
  "php2rust-league-commonmark",
  "php2rust-regex",
  "php2rust-symfony-console",
+ "php2rust-symfonycasts-tailwind-bundle",
  "php2rust-twig 0.1.0 (git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623)",
  "php2rust-twig-extra-bundle",
  "php2rust-twig-html-extra",
