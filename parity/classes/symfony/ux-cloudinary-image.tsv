@@ -1,3 +1,3 @@
 # symfony/ux-cloudinary-image at 9ad6b3c866c45b4bcd8272cae0cbe08ee0b7c512: upstream file	classes	code lines	status	rust files
-src/CloudinaryProvider.php	CloudinaryProvider	73	pending	
-src/CloudinaryProviderFactory.php	CloudinaryProviderFactory	40	pending	
+src/CloudinaryProvider.php	CloudinaryProvider	73	ported	crates/ux-cloudinary-image/src/cloudinary_provider.rs
+src/CloudinaryProviderFactory.php	CloudinaryProviderFactory	40	ported	crates/ux-cloudinary-image/src/cloudinary_provider_factory.rs

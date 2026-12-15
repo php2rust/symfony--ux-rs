@@ -1,17 +1,17 @@
 # symfony/ux-imgix-image at c35111b6e9fbe983a7152df678d342d3adda45b5: upstream test	method	status	rust test
-tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesAutoFormatSupport	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsName	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedFormats	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedOperations	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testItGeneratesTheExpectedUrl	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testItMatchesTheSignaturesOfTheImgixSdk	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryAcceptsItsOwnScheme	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryCreatesAConfiguredProvider	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryPassesTheSignKeyOn	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnEmptySignKey	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnUnknownOption	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnotherScheme	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRequiresAHost	pending	
-tests/ImgixProviderTest.php	ImgixProviderTest::testTheSignatureCoversTheEncodedPathAndQuery	pending	
-tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedPictureUrls	pending	
-tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedUrls	pending	
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesAutoFormatSupport	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesAutoFormatSupport
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsName	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesItsName
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedFormats	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesItsSupportedFormats
+tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedOperations	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesItsSupportedOperations
+tests/ImgixProviderTest.php	ImgixProviderTest::testItGeneratesTheExpectedUrl	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItGeneratesTheExpectedUrl
+tests/ImgixProviderTest.php	ImgixProviderTest::testItMatchesTheSignaturesOfTheImgixSdk	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItMatchesTheSignaturesOfTheImgixSdk
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryAcceptsItsOwnScheme	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryAcceptsItsOwnScheme
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryCreatesAConfiguredProvider	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryCreatesAConfiguredProvider
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryPassesTheSignKeyOn	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryPassesTheSignKeyOn
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnEmptySignKey	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryRejectsAnEmptySignKey
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnUnknownOption	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryRejectsAnUnknownOption
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRejectsAnotherScheme	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryRejectsAnotherScheme
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheFactoryRequiresAHost	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheFactoryRequiresAHost
+tests/ImgixProviderTest.php	ImgixProviderTest::testTheSignatureCoversTheEncodedPathAndQuery	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testTheSignatureCoversTheEncodedPathAndQuery
+tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedPictureUrls	ported	crates/ux-imgix-image/tests/imgix_renderer_snapshot_test.rs::testRenderedPictureUrls
+tests/ImgixRendererSnapshotTest.php	ImgixRendererSnapshotTest::testRenderedUrls	ported	crates/ux-imgix-image/tests/imgix_renderer_snapshot_test.rs::testRenderedUrls

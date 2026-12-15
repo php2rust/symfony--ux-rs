@@ -1,0 +1,14 @@
+//! The tests, built as one binary: each `tests/*.rs` file is a module.
+//!
+//! Upstream: none
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code; a panic is a test failure, and test names are PHPUnit's"
+)]
+
+mod cloudinary_provider_test;
+mod cloudinary_renderer_snapshot_test;
+mod support;

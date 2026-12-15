@@ -1,0 +1,31 @@
+[package]
+name = "symfony-ux-keycdn-image"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-keycdn-image"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# md5(): the secure token.
+md-5 = { workspace = true }
+php-value = { workspace = true }
+# The container class of the factory (register()).
+symfony-dependency-injection = { workspace = true }
+# The DSN options of the factory.
+symfony-options-resolver = { workspace = true }
+# ProviderInterface, the factory base and PathEncoder.
+symfony-ux-image = { path = "../ux-image" }
+
+[dev-dependencies]
+php-value = { workspace = true }
+rstest = { workspace = true }
+
+[lints]
+workspace = true

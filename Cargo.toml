@@ -2,13 +2,17 @@
 members = [
     "crates/stimulus-bundle",
     "crates/ux-calendar-link",
+    "crates/ux-cloudflare-image",
+    "crates/ux-cloudinary-image",
     "crates/ux-chartjs",
     "crates/ux-cropperjs",
     "crates/ux-dropzone",
     "crates/ux-google-map",
     "crates/ux-icons",
     "crates/ux-image",
+    "crates/ux-imgix-image",
     "crates/ux-inspector",
+    "crates/ux-keycdn-image",
     "crates/ux-leaflet-map",
     "crates/ux-map",
     "crates/ux-pagination",
@@ -107,6 +111,10 @@ foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/ph
 # cursor codec (the versions symfony-rs already locks).
 sha2 = { version = "0.11.3", default-features = false }
 hmac = { version = "0.13.0", default-features = false }
+# MD5 and SHA-1: md5() and sha1() in the imgix, KeyCDN and Cloudinary
+# URL signatures of the ux-image bridges (RustCrypto, as sha2).
+md-5 = { version = "0.11.0", default-features = false }
+sha1 = { version = "0.11.0", default-features = false }
 # Image decoding, cropping, resizing and encoding: ux-cropperjs's stand-in
 # for intervention/image's GD driver.
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }

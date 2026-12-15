@@ -4244,6 +4244,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-cloudflare-image"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-ux-image",
+]
+
+[[package]]
+name = "symfony-ux-cloudinary-image"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "sha1 0.11.0",
+ "symfony-dependency-injection",
+ "symfony-options-resolver",
+ "symfony-ux-image",
+]
+
+[[package]]
 name = "symfony-ux-cropperjs"
 version = "0.1.0"
 dependencies = [
@@ -4370,6 +4392,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-imgix-image"
+version = "0.1.0"
+dependencies = [
+ "md-5",
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-options-resolver",
+ "symfony-ux-image",
+]
+
+[[package]]
 name = "symfony-ux-inspector"
 version = "0.1.0"
 dependencies = [
@@ -4390,6 +4424,18 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+]
+
+[[package]]
+name = "symfony-ux-keycdn-image"
+version = "0.1.0"
+dependencies = [
+ "md-5",
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-options-resolver",
+ "symfony-ux-image",
 ]
 
 [[package]]
