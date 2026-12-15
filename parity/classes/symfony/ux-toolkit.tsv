@@ -1,7 +1,7 @@
 # symfony/ux-toolkit at c3c4b3cac09e9ddb536b55aafb74adedadd71f41: upstream file	classes	code lines	status	rust files
 .twig-cs-fixer.dist.php	-	6	pending	
 config/preview.php	-	35	pending	
-config/services.php	-	73	pending	
+config/services.php	-	73	ported	crates/ux-toolkit/src/config/services.rs
 src/Assert.php	Assert	52	ported	crates/ux-toolkit/src/assert.rs
 src/Command/CreateKitCommand.php	CreateKitCommand	150	ported	crates/ux-toolkit/src/command/create_kit_command.rs
 src/Command/DebugKitCommand.php	DebugKitCommand	73	ported	crates/ux-toolkit/src/command/debug_kit_command.rs
@@ -44,7 +44,7 @@ src/Installer/Installer.php	Installer	55	ported	crates/ux-toolkit/src/installer/
 src/Installer/Pool.php	Pool	51	ported	crates/ux-toolkit/src/installer/pool.rs
 src/Installer/PoolResolver.php	PoolResolver	53	ported	crates/ux-toolkit/src/installer/pool_resolver.rs
 src/Kit/Kit.php	Kit	41	ported	crates/ux-toolkit/src/kit/kit.rs
-src/Kit/KitContextRunner.php	KitContextRunner	90	pending	
+src/Kit/KitContextRunner.php	KitContextRunner	90	ported	crates/ux-toolkit/src/kit/kit_context_runner.rs
 src/Kit/KitFactory.php	KitFactory	31	ported	crates/ux-toolkit/src/kit/kit_factory.rs
 src/Kit/KitManifest.php	KitManifest	35	ported	crates/ux-toolkit/src/kit/kit_manifest.rs
 src/Kit/KitSynchronizer.php	KitSynchronizer	35	ported	crates/ux-toolkit/src/kit/kit_synchronizer.rs
@@ -101,4 +101,4 @@ src/Registry/LocalRegistry.php	LocalRegistry	55	ported	crates/ux-toolkit/src/reg
 src/Registry/RegistryFactory.php	RegistryFactory	21	ported	crates/ux-toolkit/src/registry/registry_factory.rs
 src/Registry/RegistryInterface.php	RegistryInterface	7	ported	crates/ux-toolkit/src/registry/registry_interface.rs
 src/Registry/Type.php	Type	6	ported	crates/ux-toolkit/src/registry/type.rs
-src/UXToolkitBundle.php	UXToolkitBundle	109	pending	
+src/UXToolkitBundle.php	UXToolkitBundle	109	ported	crates/ux-toolkit/src/ux_toolkit_bundle.rs
