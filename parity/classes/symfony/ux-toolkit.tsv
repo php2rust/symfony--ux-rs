@@ -2,42 +2,42 @@
 .twig-cs-fixer.dist.php	-	6	pending	
 config/preview.php	-	35	pending	
 config/services.php	-	73	pending	
-src/Assert.php	Assert	52	pending	
+src/Assert.php	Assert	52	ported	crates/ux-toolkit/src/assert.rs
 src/Command/CreateKitCommand.php	CreateKitCommand	150	pending	
 src/Command/DebugKitCommand.php	DebugKitCommand	73	pending	
 src/Command/InstallCommand.php	InstallCommand	223	pending	
 src/Command/LintKitCommand.php	LintKitCommand	105	pending	
-src/Component/Block.php	Block	11	pending	
-src/Component/ComponentDoc.php	ComponentDoc	9	pending	
-src/Component/ComponentDocParser.php	ComponentDocParser	27	pending	
-src/Component/ComponentDocScanner.php	ComponentDocScanner	71	pending	
-src/Component/DeclaredProp.php	DeclaredProp	11	pending	
-src/Component/PhpStanTypeValidator.php	PhpStanTypeValidator	29	pending	
-src/Component/Prop.php	Prop	13	pending	
-src/Component/PropsDeclaration.php	PropsDeclaration	21	pending	
-src/Component/PropsDeclarationParser.php	PropsDeclarationParser	104	pending	
-src/Component/StimulusController.php	StimulusController	30	pending	
-src/Component/StimulusControllerAction.php	StimulusControllerAction	9	pending	
-src/Component/StimulusControllerClass.php	StimulusControllerClass	10	pending	
-src/Component/StimulusControllerDoc.php	StimulusControllerDoc	16	pending	
-src/Component/StimulusControllerDocParser.php	StimulusControllerDocParser	47	pending	
-src/Component/StimulusControllerOutlet.php	StimulusControllerOutlet	10	pending	
-src/Component/StimulusControllerSource.php	StimulusControllerSource	87	pending	
-src/Component/StimulusControllerTarget.php	StimulusControllerTarget	9	pending	
-src/Component/StimulusControllerValue.php	StimulusControllerValue	12	pending	
-src/Dependency/ConstraintVersion.php	ConstraintVersion	16	pending	
-src/Dependency/DependencyInterface.php	DependencyInterface	6	pending	
-src/Dependency/DependencyParser.php	DependencyParser	62	pending	
-src/Dependency/ImportmapPackageDependency.php	ImportmapPackageDependency	23	pending	
-src/Dependency/NpmPackageDependency.php	NpmPackageDependency	33	pending	
-src/Dependency/PhpPackageDependency.php	PhpPackageDependency	33	pending	
-src/Dependency/RecipeDependency.php	RecipeDependency	23	pending	
+src/Component/Block.php	Block	11	ported	crates/ux-toolkit/src/component/block.rs
+src/Component/ComponentDoc.php	ComponentDoc	9	ported	crates/ux-toolkit/src/component/component_doc.rs
+src/Component/ComponentDocParser.php	ComponentDocParser	27	ported	crates/ux-toolkit/src/component/component_doc_parser.rs
+src/Component/ComponentDocScanner.php	ComponentDocScanner	71	ported	crates/ux-toolkit/src/component/component_doc_scanner.rs
+src/Component/DeclaredProp.php	DeclaredProp	11	ported	crates/ux-toolkit/src/component/declared_prop.rs
+src/Component/PhpStanTypeValidator.php	PhpStanTypeValidator	29	ported	crates/ux-toolkit/src/component/php_stan_type_validator.rs
+src/Component/Prop.php	Prop	13	ported	crates/ux-toolkit/src/component/prop.rs
+src/Component/PropsDeclaration.php	PropsDeclaration	21	ported	crates/ux-toolkit/src/component/props_declaration.rs
+src/Component/PropsDeclarationParser.php	PropsDeclarationParser	104	ported	crates/ux-toolkit/src/component/props_declaration_parser.rs
+src/Component/StimulusController.php	StimulusController	30	ported	crates/ux-toolkit/src/component/stimulus_controller.rs
+src/Component/StimulusControllerAction.php	StimulusControllerAction	9	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Component/StimulusControllerClass.php	StimulusControllerClass	10	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Component/StimulusControllerDoc.php	StimulusControllerDoc	16	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Component/StimulusControllerDocParser.php	StimulusControllerDocParser	47	ported	crates/ux-toolkit/src/component/stimulus_controller_doc_parser.rs
+src/Component/StimulusControllerOutlet.php	StimulusControllerOutlet	10	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Component/StimulusControllerSource.php	StimulusControllerSource	87	ported	crates/ux-toolkit/src/component/stimulus_controller_source.rs
+src/Component/StimulusControllerTarget.php	StimulusControllerTarget	9	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Component/StimulusControllerValue.php	StimulusControllerValue	12	ported	crates/ux-toolkit/src/component/stimulus_controller_doc.rs
+src/Dependency/ConstraintVersion.php	ConstraintVersion	16	ported	crates/ux-toolkit/src/dependency/constraint_version.rs
+src/Dependency/DependencyInterface.php	DependencyInterface	6	ported	crates/ux-toolkit/src/dependency/dependency_interface.rs
+src/Dependency/DependencyParser.php	DependencyParser	62	ported	crates/ux-toolkit/src/dependency/dependency_parser.rs
+src/Dependency/ImportmapPackageDependency.php	ImportmapPackageDependency	23	ported	crates/ux-toolkit/src/dependency/importmap_package_dependency.rs
+src/Dependency/NpmPackageDependency.php	NpmPackageDependency	33	ported	crates/ux-toolkit/src/dependency/npm_package_dependency.rs
+src/Dependency/PhpPackageDependency.php	PhpPackageDependency	33	ported	crates/ux-toolkit/src/dependency/php_package_dependency.rs
+src/Dependency/RecipeDependency.php	RecipeDependency	23	ported	crates/ux-toolkit/src/dependency/recipe_dependency.rs
 src/DependencyInjection/PreviewPass.php	PreviewPass	71	pending	
 src/Doc/InlineExamplesConverter.php	InlineExamplesConverter	26	pending	
 src/Doc/MdTwigConverter.php	MdTwigConverter	63	pending	
 src/Doc/RecipeDocRenderer.php	RecipeDocRenderer	165	pending	
 src/Doc/RenderedRecipeDoc.php	RenderedRecipeDoc	9	pending	
-src/File.php	File	22	pending	
+src/File.php	File	22	ported	crates/ux-toolkit/src/file.rs
 src/Installer/DiffHighlighter.php	DiffHighlighter	75	pending	
 src/Installer/InstallationReport.php	InstallationReport	15	pending	
 src/Installer/Installer.php	Installer	55	pending	
