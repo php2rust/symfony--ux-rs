@@ -26,7 +26,7 @@ src/Exception/OffsetLimitExceededException.php	OffsetLimitExceededException	17	p
 src/Exception/OutOfRangePageException.php	OutOfRangePageException	15	ported	crates/ux-pagination/src/exception.rs
 src/Exception/RuntimeException.php	RuntimeException	4	ported	crates/ux-pagination/src/exception.rs
 src/Exception/UnsupportedDoctrineQueryException.php	UnsupportedDoctrineQueryException	4	ported	crates/ux-pagination/src/exception.rs
-src/LiveComponent/ComponentWithPaginationTrait.php	ComponentWithPaginationTrait	108	pending	
+src/LiveComponent/ComponentWithPaginationTrait.php	ComponentWithPaginationTrait	108	ported	crates/ux-pagination/src/live_component/component_with_pagination_trait.rs
 src/Navigation/Navigation.php	Navigation	182	ported	crates/ux-pagination/src/navigation/navigation.rs crates/ux-pagination/src/php_object.rs
 src/Navigation/NavigationMode.php	NavigationMode	7	ported	crates/ux-pagination/src/navigation/navigation_mode.rs
 src/Navigation/PageLink.php	PageLink	27	ported	crates/ux-pagination/src/navigation/page_link.rs crates/ux-pagination/src/php_object.rs

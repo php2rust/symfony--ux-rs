@@ -11,6 +11,8 @@ pub mod cursor_pagination;
 pub mod cursor_pagination_builder;
 pub mod dependency_injection;
 pub mod exception;
+#[cfg(feature = "live-component")]
+pub mod live_component;
 pub mod navigation;
 pub mod pagination;
 pub mod pagination_builder;
