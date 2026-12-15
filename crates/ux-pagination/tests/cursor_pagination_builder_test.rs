@@ -462,3 +462,71 @@ fn testCursorResolutionSkipsAMatchingAdapterWithoutCursorCapability() {
     assert_eq!(ints(&[42]), column(&items, "id"));
     assert_eq!(1, items.len());
 }
+
+#[cfg(feature = "doctrine-dbal")]
+#[test]
+fn testDoctrineDbalSourceDerivesContextFromSqlAndParameters() {
+    use symfony_ux_pagination::adapter::DoctrineDbalAdapter;
+
+    use crate::adapter::dbal_support::{connection, execute, insert, source};
+
+    let connection = connection();
+    execute(
+        &connection,
+        "CREATE TABLE product (id INTEGER PRIMARY KEY, category TEXT NOT NULL)",
+        vec![],
+    );
+    for id in 1..=6 {
+        insert(
+            &connection,
+            "product",
+            &[
+                ("id", Value::Int(id)),
+                (
+                    "category",
+                    Value::from(if id < 5 { "books" } else { "tools" }),
+                ),
+            ],
+        );
+    }
+
+    let query = |category: &'static str| {
+        source(&connection, move |builder| {
+            builder
+                .select(&["product.id", "product.category"])
+                .from("product", Some("product"))
+                .r#where("product.category = :category", [])
+                .set_parameter(
+                    "category",
+                    category,
+                    php2rust_doctrine_dbal::ParameterType::String,
+                );
+        })
+    };
+
+    let paginator = paginator_with(vec![Arc::new(DoctrineDbalAdapter)]);
+    let first = paginator
+        .cursor(query("books"))
+        .unwrap()
+        .order_by(&["product.id"], "ASC")
+        .unwrap()
+        .per_page(2)
+        .unwrap()
+        .paginate()
+        .unwrap();
+
+    assert_eq!(ints(&[1, 2]), column(&first.get_items().unwrap(), "id"));
+    let cursor = first.get_next_cursor().unwrap();
+    assert!(cursor.is_some());
+
+    let changed_query = paginator
+        .cursor(query("tools"))
+        .unwrap()
+        .order_by(&["product.id"], "ASC")
+        .unwrap()
+        .per_page(2)
+        .unwrap()
+        .cursor(cursor.as_deref());
+
+    assert_error(changed_query.paginate(), INVALID_CURSOR, "");
+}

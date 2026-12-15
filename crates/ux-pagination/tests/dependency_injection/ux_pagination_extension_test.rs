@@ -552,6 +552,16 @@ fn testGetAlias() {
     assert_eq!("ux_pagination", get_extension().get_alias());
 }
 
+#[cfg(feature = "doctrine-dbal")]
+#[test]
+fn testLoadRegistersDoctrineDbalAdapter() {
+    let mut container = create_container();
+
+    load(NO_CONFIG, &mut container);
+
+    assert!(container.has_definition("ux_pagination.adapter.doctrine_dbal"));
+}
+
 #[test]
 fn testTwigServicesAreNotRegisteredWhenTwigBundleIsInstalledButInactive() {
     let mut container = create_container();

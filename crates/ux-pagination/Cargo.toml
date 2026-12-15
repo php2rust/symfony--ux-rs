@@ -37,6 +37,12 @@ symfony-twig-bridge = { workspace = true }
 # The themes and the `ux_pagination` function (PaginationRenderer,
 # PaginationExtension).
 twig = { workspace = true }
+# DoctrineDbalAdapter (upstream: doctrine/dbal, a dev dependency there).
+php2rust-doctrine-dbal = { workspace = true, optional = true }
+
+[features]
+# The Doctrine DBAL adapter (`class_exists(Doctrine\DBAL\Query\QueryBuilder)`).
+doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 
 [dev-dependencies]
 rstest = { workspace = true }

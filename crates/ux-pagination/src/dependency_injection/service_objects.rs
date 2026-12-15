@@ -38,6 +38,8 @@ use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{EnvironmentObject, RuntimeObject};
 use twig::runtime_loader::Runtime;
 
+#[cfg(feature = "doctrine-dbal")]
+use crate::adapter::DoctrineDbalAdapter;
 use crate::adapter::{
     ArrayPaginationAdapter, CURSOR_ADAPTER_INTERFACE, LOOKAHEAD_ADAPTER_INTERFACE,
     OFFSET_ADAPTER_INTERFACE, PAGINATION_ADAPTER_INTERFACE, SharedAdapter,
@@ -720,7 +722,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_class(ClassMetadata::interface(CURSOR_CODEC_INTERFACE));
     registry.add_class(ClassMetadata::interface(PAGINATOR_INTERFACE));
 
-    let constructors: [(&str, &[&str], Vec<ParameterMetadata>, Constructor); 6] = [
+    #[cfg_attr(
+        not(feature = "doctrine-dbal"),
+        expect(unused_mut, reason = "the Doctrine adapters add to the list")
+    )]
+    let mut constructors: Vec<(&str, &[&str], Vec<ParameterMetadata>, Constructor)> = vec![
         (
             ArrayPaginationAdapter::CLASS,
             &[
@@ -785,6 +791,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             new_pagination_extension,
         ),
     ];
+    #[cfg(feature = "doctrine-dbal")]
+    push_doctrine_constructors(&mut constructors);
     for (class, interfaces, parameters, constructor) in constructors {
         let mut metadata = registry
             .class(class)
@@ -799,6 +807,28 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }
         registry.add_class(metadata);
     }
+}
+
+/// The constructors of the Doctrine adapters.
+#[cfg(feature = "doctrine-dbal")]
+fn push_doctrine_constructors(
+    constructors: &mut Vec<(&str, &[&str], Vec<ParameterMetadata>, Constructor)>,
+) {
+    constructors.push((
+        DoctrineDbalAdapter::CLASS,
+        &[
+            OFFSET_ADAPTER_INTERFACE,
+            LOOKAHEAD_ADAPTER_INTERFACE,
+            CURSOR_ADAPTER_INTERFACE,
+        ],
+        Vec::new(),
+        |_| {
+            Ok(AdapterObject::value(
+                DoctrineDbalAdapter::CLASS,
+                Arc::new(DoctrineDbalAdapter),
+            ))
+        },
+    ));
 }
 
 /// The parameters of `Paginator::__construct()`.
