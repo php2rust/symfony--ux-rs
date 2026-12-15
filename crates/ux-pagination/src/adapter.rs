@@ -22,6 +22,8 @@ pub mod cursor_values;
 pub mod dbal_query_builder_object;
 #[cfg(feature = "doctrine-dbal")]
 pub mod doctrine_dbal_adapter;
+#[cfg(feature = "doctrine-orm")]
+pub mod doctrine_orm_adapter;
 #[cfg(feature = "doctrine-dbal")]
 mod run_now;
 
@@ -32,6 +34,8 @@ pub use array_pagination_adapter::ArrayPaginationAdapter;
 pub use callable_pagination_adapter::CallablePaginationAdapter;
 #[cfg(feature = "doctrine-dbal")]
 pub use doctrine_dbal_adapter::DoctrineDbalAdapter;
+#[cfg(feature = "doctrine-orm")]
+pub use doctrine_orm_adapter::DoctrineOrmAdapter;
 use php_value::Value;
 
 use crate::Result;

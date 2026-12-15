@@ -1,0 +1,20 @@
+{
+    "description": "The Composer install of oracle/recorders/pagination_orm_classes.php (scripts/record.sh installs it in upstream/pagination-orm-vendor): doctrine/orm and its Doctrine packages at the versions php2rust-doctrine-orm and php2rust-doctrine-dbal port (the ones oracle/live-kernel/composer.json pins), for the reflection of symfony/ux-pagination's tests/Fixtures/Entity classes.",
+    "require": {
+        "doctrine/orm": "3.7.5",
+        "doctrine/dbal": "4.5.0",
+        "doctrine/persistence": "4.2.1",
+        "doctrine/collections": "3.1.0",
+        "doctrine/event-manager": "2.1.1",
+        "doctrine/instantiator": "2.1.0",
+        "doctrine/lexer": "3.0.3",
+        "doctrine/inflector": "2.1.0",
+        "doctrine/deprecations": "1.2.0"
+    },
+    "config": {
+        "allow-plugins": false,
+        "audit": {
+            "block-insecure": false
+        }
+    }
+}

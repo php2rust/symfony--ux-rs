@@ -40,6 +40,8 @@ use twig::runtime_loader::Runtime;
 
 #[cfg(feature = "doctrine-dbal")]
 use crate::adapter::DoctrineDbalAdapter;
+#[cfg(feature = "doctrine-orm")]
+use crate::adapter::DoctrineOrmAdapter;
 use crate::adapter::{
     ArrayPaginationAdapter, CURSOR_ADAPTER_INTERFACE, LOOKAHEAD_ADAPTER_INTERFACE,
     OFFSET_ADAPTER_INTERFACE, PAGINATION_ADAPTER_INTERFACE, SharedAdapter,
@@ -826,6 +828,22 @@ fn push_doctrine_constructors(
             Ok(AdapterObject::value(
                 DoctrineDbalAdapter::CLASS,
                 Arc::new(DoctrineDbalAdapter),
+            ))
+        },
+    ));
+    #[cfg(feature = "doctrine-orm")]
+    constructors.push((
+        DoctrineOrmAdapter::CLASS,
+        &[
+            OFFSET_ADAPTER_INTERFACE,
+            LOOKAHEAD_ADAPTER_INTERFACE,
+            CURSOR_ADAPTER_INTERFACE,
+        ],
+        Vec::new(),
+        |_| {
+            Ok(AdapterObject::value(
+                DoctrineOrmAdapter::CLASS,
+                Arc::new(DoctrineOrmAdapter),
             ))
         },
     ));

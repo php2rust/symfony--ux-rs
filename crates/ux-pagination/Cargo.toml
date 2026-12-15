@@ -39,12 +39,21 @@ symfony-twig-bridge = { workspace = true }
 twig = { workspace = true }
 # DoctrineDbalAdapter (upstream: doctrine/dbal, a dev dependency there).
 php2rust-doctrine-dbal = { workspace = true, optional = true }
+# DoctrineOrmAdapter (upstream: doctrine/orm, a dev dependency there).
+php2rust-doctrine-orm = { workspace = true, optional = true }
+# The ORM `QueryBuilder` as a PHP object (QueryBuilderObject).
+symfony-doctrine-bridge = { workspace = true, optional = true }
 
 [features]
 # The Doctrine DBAL adapter (`class_exists(Doctrine\DBAL\Query\QueryBuilder)`).
 doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
+# The Doctrine ORM adapter (`class_exists(Doctrine\ORM\QueryBuilder)`).
+doctrine-orm = ["doctrine-dbal", "dep:php2rust-doctrine-orm", "dep:symfony-doctrine-bridge"]
 
 [dev-dependencies]
+# The query collector of the ORM adapter tests (the logger of
+# php2rust-doctrine-dbal's logging middleware).
+dbal-psr-log = { workspace = true }
 rstest = { workspace = true }
 # The deprecations of building the container.
 symfony-deprecation-contracts = { workspace = true }

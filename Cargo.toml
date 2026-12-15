@@ -40,6 +40,9 @@ twig = { package = "php2rust-twig", git = "https://github.com/php2rust/twigphp--
 twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "b86307de6f19a24373076b7e1ba0546651ee3623" }
 # psr/log (`LoggerInterface`), for ux-icons' Twig runtime.
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", rev = "c57d971657cf942ac05d0a09cc379371640c5c9c" }
+# The psr-log copy php2rust-doctrine-dbal uses (its logging middleware's
+# logger, in the ux-pagination ORM adapter tests).
+dbal-psr-log = { package = "psr-log", git = "https://github.com/php2rust/php-fig--log-rs", rev = "1049c05dd431c53dfb1fa7fc688f2f3e66260bbf" }
 # symfony/cache (`ArrayAdapter`), symfony/cache-contracts (`CacheInterface`),
 # psr/cache and symfony/filesystem (`dumpFile()`), for ux-icons'
 # CacheIconRegistry and LocalSvgIconRegistry::add(), and

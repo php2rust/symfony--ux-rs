@@ -37,11 +37,11 @@ assert_eq!(Some("/?page=3".to_owned()), pagination.get_next_url().unwrap());
 | `PaginationBuilder`, `CursorPaginationBuilder`, `Paginator`, `PaginatorInterface`, `Test\PaginatorFactory` (the page and cursor of the request, `BadRequestHttpException` for an invalid page) | `src/PaginationBuilder.php`, `src/CursorPaginationBuilder.php`, `src/Paginator.php`, `src/PaginatorInterface.php`, `src/Test/PaginatorFactory.php` | PaginationBuilderTest, CursorPaginationBuilderTest, PaginatorTest, PaginatorInterfaceTest, PaginatorFactoryTest |
 | `PaginationRenderer`, `PaginationExtension` (`ux_pagination()`, `render()`), the themes; the result classes as objects in templates | `src/Twig/*.php`, `templates/theme/*.html.twig` | PaginationRendererTest, PaginationExtensionTest, TemplateIntegrationTest |
 | `DoctrineDbalAdapter` (offset, lookahead and cursor slices of a DBAL `QueryBuilder`, its count query, the cursor context of the SQL and its parameters, cursor parameter names that keep the application's), with the `doctrine-dbal` feature | `src/Adapter/DoctrineDbalAdapter.php` | DoctrineDbalAdapterTest, DoctrineDbalCursorInvariantTest, CursorPaginationBuilderTest (DBAL row), UXPaginationExtensionTest (DBAL row) |
-| `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest (all but the ORM row), CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
+| `DoctrineOrmAdapter` (offset, lookahead and cursor slices of an ORM `QueryBuilder`, Doctrine's `Paginator` for fetch-joined collections, its count query with `DISTINCT` only for collection or unknown joins, the rejection of `GROUP BY`, `HAVING` and several roots, the cursor fields and their identifier tie-breakers, date cursor values, the cursor context of the DQL and its parameters with entity identifiers), with the `doctrine-orm` feature | `src/Adapter/DoctrineOrmAdapter.php` | DoctrineOrmAdapterTest, DoctrineCursorInvariantTest, UXPaginationExtensionTest (ORM row) |
+| `UXPaginationBundle` (configuration tree and its validation, named paginators and their autowiring aliases, the cursor secret, the adapter tag and priorities, the Twig renderer and themes, the AssetMapper path), `config/services.php`, `config/twig.php` | `src/UXPaginationBundle.php`, `config/*.php` | ConfigurationTest, UXPaginationExtensionTest, CursorSecretLifecycleTest, UXPaginationBundleAssetMapperTest, UXPaginationBundleTest |
 
-Nothing outside this table is claimed. Pending: the Doctrine ORM
-adapter (and its service registration), the kernel integration test,
-and `ComponentWithPaginationTrait`.
+Nothing outside this table is claimed. Pending: the kernel integration
+test and `ComponentWithPaginationTrait`.
 
 ## Known differences from PHP
 
@@ -56,6 +56,8 @@ and `ComponentWithPaginationTrait`.
 | A third-party `PaginationInterface` in the renderer | any object | an object whose class is registered with `register_pagination_class()` | a PHP object value cannot be cast to a Rust trait |
 | Service classes in the container | PHP objects | `register_classes()` adds their constructors to the DI class registry | the DI port builds services from registered Rust constructors |
 | A DBAL `QueryBuilder` source | the builder object, cloned by each call | `DbalQueryBuilderObject`: the connection and a closure that sets up a new builder for each call | DBAL's Rust builder borrows its connection |
-| Database calls of the adapters | synchronous | the async DBAL calls run to the end at their first poll; a driver that suspends gives a `LogicException` | the adapter API is synchronous, as PHP's is; `pdo_sqlite`, `pdo_mysql` and `pdo_pgsql` finish at the first poll |
-| `class_exists(Doctrine\DBAL\Query\QueryBuilder::class)` | the installed packages | the `doctrine-dbal` cargo feature | Rust has no run-time class lookup |
+| An ORM `QueryBuilder` source | the builder object, cloned by each call | the Doctrine bridge's `QueryBuilderObject`: a closure that makes a new builder for each call | the ORM's Rust builder is not `Send`, and services and sources are shared across threads |
+| Test entities (`tests/Fixtures/Entity`) | PHP classes | declared from `tests/data/orm_classes.json` (recorded through PHP's reflection by `oracle/recorders/pagination_orm_classes.php`), with their method bodies in `tests/adapter/orm_support.rs` | Rust has no run-time class declaration |
+| Database calls of the adapters | synchronous | the async DBAL and ORM calls run to the end at their first poll; a driver that suspends gives a `LogicException` | the adapter API is synchronous, as PHP's is; `pdo_sqlite`, `pdo_mysql` and `pdo_pgsql` finish at the first poll |
+| `class_exists(Doctrine\DBAL\Query\QueryBuilder::class)`, `class_exists(Doctrine\ORM\QueryBuilder::class)` | the installed packages | the `doctrine-dbal` and `doctrine-orm` cargo features | Rust has no run-time class lookup |
 | Reflection tests (`#[\SensitiveParameter]`, return types, absent methods) | reflection | `Debug` hides the secret; the compiler checks the signatures | Rust has no reflection |
