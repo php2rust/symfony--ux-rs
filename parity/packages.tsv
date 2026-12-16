@@ -31,3 +31,4 @@ symfony/ux-toolkit	v3.6.0	c3c4b3cac09e9ddb536b55aafb74adedadd71f41	https://githu
 symfony/ux-turbo	v3.6.0	b6417fb7a6c06ac3e9dfe2ec82342ce6ae9857c0	https://github.com/symfony/ux-turbo.git
 symfony/ux-notify	v3.6.0	11e74b5bf50564686082fdd58bedcb7cc45e0c83	https://github.com/symfony/ux-notify.git
 symfony/ux-autocomplete	v3.6.0	4f3e3fe54dea997556642ba5abdd09d48e1e8b45	https://github.com/symfony/ux-autocomplete.git
+symfony/ux-native	v3.6.0	5cc611db4febd776085c479177eeb754db7cd656	https://github.com/symfony/ux-native.git
