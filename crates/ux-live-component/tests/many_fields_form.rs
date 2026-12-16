@@ -52,7 +52,8 @@ impl FormTypeInterface for ComplexFieldType {
             BuilderChild::from("sub_field"),
             Some(text_type::CLASS),
             PhpArray::new(),
-        )
+        )?;
+        Ok(())
     }
 
     fn finish_view(
