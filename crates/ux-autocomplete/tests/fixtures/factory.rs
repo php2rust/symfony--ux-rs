@@ -1,0 +1,158 @@
+//! The fixture factories (zenstruck/foundry `PersistentObjectFactory`
+//! subclasses).
+//!
+//! foundry-rs's Faker has `name()` and `numberBetween()`, not the Lorem
+//! provider: `word()`, `text()` and `paragraph()` give here a random word
+//! or sentence of their own. No test reads those values (the tests that
+//! search give the names they search for).
+//!
+//! Upstream: symfony/ux-autocomplete tests/Fixtures/Factory/CategoryFactory.php tests/Fixtures/Factory/CategoryTagFactory.php tests/Fixtures/Factory/IngredientFactory.php tests/Fixtures/Factory/ProductFactory.php tests/Fixtures/Factory/ProductTagFactory.php
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "factory definitions are shared by the factories' clones (Arc)"
+)]
+
+use std::sync::Arc;
+
+use foundry::persistence::persistent_object_factory::{
+    Attributes, FactoryDefinition, PersistentObjectFactory,
+};
+use php_value::{Object, PhpArray, Thrown, php_array};
+use symfony_uid::Uuid;
+use symfony_uid::value::{Uid, UidValue};
+
+use super::entity::{CATEGORY, CATEGORY_TAG, INGREDIENT, PRODUCT, PRODUCT_TAG};
+
+/// A fixture factory: its class, the class of its objects and its
+/// `defaults()`.
+struct FixtureFactory {
+    factory_class: &'static str,
+    class: &'static str,
+    defaults: fn() -> Result<PhpArray, Thrown>,
+}
+
+impl FactoryDefinition for FixtureFactory {
+    fn factory_class(&self) -> &str {
+        self.factory_class
+    }
+
+    fn class(&self) -> &str {
+        self.class
+    }
+
+    fn defaults(&self) -> Result<Attributes, Thrown> {
+        (self.defaults)().map(Attributes::Array)
+    }
+}
+
+/// Words for [`word`] and [`text`].
+const WORDS: &[&str] = &[
+    "alpha", "bravo", "delta", "echo", "golf", "hotel", "india", "kilo", "lima", "mike", "oscar",
+    "papa", "quebec", "romeo", "sierra", "tango", "victor", "whiskey", "yankee", "zulu",
+];
+
+/// `self::faker()->word()`.
+fn word() -> Result<String, Thrown> {
+    let faker = PersistentObjectFactory::faker()?;
+    let last = i64::try_from(WORDS.len() - 1).unwrap_or(0);
+    let index = usize::try_from(faker.number_between(0, last)).unwrap_or(0);
+    Ok(WORDS[index].to_owned())
+}
+
+/// `self::faker()->text()` and `paragraph()`: a sentence of 4 to 8
+/// words.
+fn text() -> Result<String, Thrown> {
+    let faker = PersistentObjectFactory::faker()?;
+    let count = faker.number_between(4, 8);
+    let mut words = Vec::new();
+    for _ in 0..count {
+        words.push(word()?);
+    }
+    let mut sentence = words.join(" ");
+    if let Some(first) = sentence.get(..1) {
+        sentence = format!("{}{}.", first.to_uppercase(), &sentence[1..]);
+    }
+    Ok(sentence)
+}
+
+/// `CategoryFactory`.
+pub fn category_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\CategoryFactory",
+        class: CATEGORY,
+        defaults: || {
+            let name = PersistentObjectFactory::faker()?.name(None);
+            Ok(php_array! {
+                "name" => name.clone(),
+                "code" => name.replace(' ', "_").to_lowercase(),
+            })
+        },
+    })
+}
+
+/// `CategoryTagFactory`.
+pub fn category_tag_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\CategoryTagFactory",
+        class: CATEGORY_TAG,
+        defaults: || Ok(php_array! { "name" => word()? }),
+    })
+}
+
+/// `IngredientFactory`.
+pub fn ingredient_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\IngredientFactory",
+        class: INGREDIENT,
+        defaults: || {
+            Ok(php_array! {
+                "id" => UidValue::value(Uid::Uuid(Uuid::v4())),
+                "name" => text()?,
+            })
+        },
+    })
+}
+
+/// `ProductFactory`.
+pub fn product_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\ProductFactory",
+        class: PRODUCT,
+        defaults: || {
+            let faker = PersistentObjectFactory::faker()?;
+            Ok(php_array! {
+                "name" => text()?,
+                "category" => PersistentObjectFactory::new(category_factory(), Attributes::default())?
+                    .value(),
+                "price" => faker.number_between(1000, 9999),
+                "description" => text()?,
+            })
+        },
+    })
+}
+
+/// `ProductTagFactory`.
+pub fn product_tag_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\ProductTagFactory",
+        class: PRODUCT_TAG,
+        defaults: || Ok(php_array! { "name" => word()? }),
+    })
+}
+
+/// `$factory::createOne($attributes)`.
+pub fn create_one(factory: Arc<dyn FactoryDefinition>, attributes: PhpArray) -> Object {
+    PersistentObjectFactory::create_one(factory, Attributes::Array(attributes))
+        .unwrap_or_else(|e| panic!("{}: {}", e.class, e.message.to_string_lossy()))
+}
+
+/// `$factory::createMany($number, $attributes)`.
+pub fn create_many(
+    factory: Arc<dyn FactoryDefinition>,
+    number: usize,
+    attributes: PhpArray,
+) -> Vec<Object> {
+    PersistentObjectFactory::create_many(factory, number, Attributes::Array(attributes))
+        .unwrap_or_else(|e| panic!("{}: {}", e.class, e.message.to_string_lossy()))
+}

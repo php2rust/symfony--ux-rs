@@ -1,0 +1,66 @@
+# symfony/ux-autocomplete at 4f3e3fe54dea997556642ba5abdd09d48e1e8b45: upstream file	classes	code lines	status	rust files
+config/routes.php	-	9	ported	crates/ux-autocomplete/src/config/routes.rs
+src/AutocompleteBundle.php	AutocompleteBundle	15	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+src/AutocompleteResults.php	AutocompleteResults	10	ported	crates/ux-autocomplete/src/autocomplete_results.rs
+src/AutocompleteResultsExecutor.php	AutocompleteResultsExecutor	109	ported	crates/ux-autocomplete/src/autocomplete_results_executor.rs
+src/AutocompleterInterface.php	AutocompleterInterface	7	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
+src/AutocompleterRegistry.php	AutocompleterRegistry	17	ported	crates/ux-autocomplete/src/autocompleter_registry.rs
+src/Checksum/ChecksumCalculator.php	ChecksumCalculator	21	ported	crates/ux-autocomplete/src/checksum/checksum_calculator.rs
+src/Controller/AutocompleteController.php	AutocompleteController	77	ported	crates/ux-autocomplete/src/controller/autocomplete_controller.rs
+src/Controller/EntityAutocompleteController.php	EntityAutocompleteController	4	ported	crates/ux-autocomplete/src/controller/autocomplete_controller.rs
+src/DependencyInjection/AutocompleteExtension.php	AutocompleteExtension	186	ported	crates/ux-autocomplete/src/dependency_injection/autocomplete_extension.rs
+src/DependencyInjection/AutocompleteFormTypePass.php	AutocompleteFormTypePass	63	ported	crates/ux-autocomplete/src/dependency_injection/autocomplete_form_type_pass.rs
+src/Doctrine/DoctrineRegistryWrapper.php	DoctrineRegistryWrapper	26	ported	crates/ux-autocomplete/src/doctrine/doctrine_registry_wrapper.rs
+src/Doctrine/EntityMetadata.php	EntityMetadata	53	ported	crates/ux-autocomplete/src/doctrine/entity_metadata.rs
+src/Doctrine/EntityMetadataFactory.php	EntityMetadataFactory	31	ported	crates/ux-autocomplete/src/doctrine/entity_metadata_factory.rs
+src/Doctrine/EntitySearchUtil.php	EntitySearchUtil	96	ported	crates/ux-autocomplete/src/doctrine/entity_search_util.rs
+src/Doctrine/SearchEscaper.php	SearchEscaper	24	ported	crates/ux-autocomplete/src/doctrine/search_escaper.rs
+src/EntityAutocompleterInterface.php	EntityAutocompleterInterface	14	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
+src/Form/AsAutocompleteField.php	AsAutocompleteField	34	ported	crates/ux-autocomplete/src/form/as_autocomplete_field.rs
+src/Form/AsEntityAutocompleteField.php	AsEntityAutocompleteField	5	ported	crates/ux-autocomplete/src/form/as_autocomplete_field.rs
+src/Form/AutocompleteChoiceType.php	AutocompleteChoiceType	40	ported	crates/ux-autocomplete/src/form/autocomplete_choice_type.rs
+src/Form/AutocompleteChoiceTypeExtension.php	AutocompleteChoiceTypeExtension	135	ported	crates/ux-autocomplete/src/form/autocomplete_choice_type_extension.rs
+src/Form/AutocompleteTypeTrait.php	AutocompleteTypeTrait	21	ported	crates/ux-autocomplete/src/form/autocomplete_type_trait.rs
+src/Form/BaseEntityAutocompleteType.php	BaseEntityAutocompleteType	64	ported	crates/ux-autocomplete/src/form/base_entity_autocomplete_type.rs
+src/Form/WrappedAutocompleterTrait.php	WrappedAutocompleterTrait	39	ported	crates/ux-autocomplete/src/form/wrapped_autocompleter_trait.rs
+src/Form/WrappedChoiceTypeAutocompleter.php	WrappedChoiceTypeAutocompleter	55	ported	crates/ux-autocomplete/src/form/wrapped_choice_type_autocompleter.rs
+src/Form/WrappedEntityTypeAutocompleter.php	WrappedEntityTypeAutocompleter	124	ported	crates/ux-autocomplete/src/form/wrapped_entity_type_autocompleter.rs
+src/Maker/MakeAutocompleteField.php	MakeAutocompleteField	164	pending	
+src/Maker/MakerAutocompleteVariables.php	MakerAutocompleteVariables	12	pending	
+src/Maker/skeletons/AutocompleteChoiceField.tpl.php	-	8	pending	
+src/Maker/skeletons/AutocompleteField.tpl.php	-	10	pending	
+src/OptionsAwareAutocompleterInterface.php	OptionsAwareAutocompleterInterface	5	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
+src/OptionsAwareEntityAutocompleterInterface.php	OptionsAwareEntityAutocompleterInterface	5	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
+translations/AutocompleteBundle.ar.php	-	5	pending	
+translations/AutocompleteBundle.bg.php	-	5	pending	
+translations/AutocompleteBundle.ca.php	-	5	pending	
+translations/AutocompleteBundle.cs.php	-	6	pending	
+translations/AutocompleteBundle.da.php	-	5	pending	
+translations/AutocompleteBundle.de.php	-	6	pending	
+translations/AutocompleteBundle.el.php	-	5	pending	
+translations/AutocompleteBundle.en.php	-	6	pending	
+translations/AutocompleteBundle.es.php	-	5	pending	
+translations/AutocompleteBundle.eu.php	-	5	pending	
+translations/AutocompleteBundle.fa.php	-	5	pending	
+translations/AutocompleteBundle.fi.php	-	5	pending	
+translations/AutocompleteBundle.fr.php	-	6	pending	
+translations/AutocompleteBundle.gl.php	-	5	pending	
+translations/AutocompleteBundle.hr.php	-	5	pending	
+translations/AutocompleteBundle.hu.php	-	6	pending	
+translations/AutocompleteBundle.id.php	-	5	pending	
+translations/AutocompleteBundle.it.php	-	6	pending	
+translations/AutocompleteBundle.lb.php	-	5	pending	
+translations/AutocompleteBundle.lt.php	-	5	pending	
+translations/AutocompleteBundle.nl.php	-	6	pending	
+translations/AutocompleteBundle.pl.php	-	6	pending	
+translations/AutocompleteBundle.pt.php	-	5	pending	
+translations/AutocompleteBundle.pt_BR.php	-	5	pending	
+translations/AutocompleteBundle.ro.php	-	5	pending	
+translations/AutocompleteBundle.ru.php	-	5	pending	
+translations/AutocompleteBundle.sk.php	-	6	pending	
+translations/AutocompleteBundle.sl.php	-	5	pending	
+translations/AutocompleteBundle.sr_RS.php	-	5	pending	
+translations/AutocompleteBundle.sv.php	-	5	pending	
+translations/AutocompleteBundle.tr.php	-	6	pending	
+translations/AutocompleteBundle.uk.php	-	5	pending	
+translations/AutocompleteBundle.zh_CN.php	-	5	pending	

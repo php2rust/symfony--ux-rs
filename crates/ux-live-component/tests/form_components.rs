@@ -203,7 +203,8 @@ fn add_blog_post_fields(
             "allow_add" => true,
             "allow_delete" => true,
         },
-    )
+    )?;
+    Ok(())
 }
 
 /// `Tests\Fixtures\Form\BlogPostFormType`.
@@ -248,7 +249,8 @@ impl FormTypeInterface for UserFormType {
             BuilderChild::from("username"),
             Some(text_type::CLASS),
             PhpArray::new(),
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), FormError> {
@@ -315,7 +317,8 @@ impl FormTypeInterface for CommentFormType {
             php_array! {
                 "constraints" => Value::Array(PhpArray::list([not_blank])),
             },
-        )
+        )?;
+        Ok(())
     }
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), FormError> {

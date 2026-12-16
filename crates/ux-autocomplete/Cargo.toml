@@ -1,0 +1,92 @@
+[package]
+name = "symfony-ux-autocomplete"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-autocomplete"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The bundle's services and its compiler pass.
+symfony-dependency-injection = { workspace = true }
+# The package's files under vendor:// (templates, translations).
+symfony-finder = { workspace = true }
+# AutocompleteBundle extends the HTTP kernel's Bundle; the controller's
+# HTTP exceptions.
+symfony-http-kernel = { workspace = true }
+# The controller's request and JSON response.
+symfony-http-foundation = { workspace = true }
+# config/routes.php and the URL generator (the `router` service).
+symfony-routing = { workspace = true, features = ["config"] }
+symfony-framework-bundle = { workspace = true }
+# The form types and the type extension.
+symfony-form = { workspace = true }
+symfony-options-resolver = { workspace = true }
+# BaseEntityAutocompleteType's parent EntityType and the query builder
+# values of its options.
+symfony-doctrine-bridge = { workspace = true }
+# The entity autocompleters: repositories, query builders, metadata.
+php2rust-doctrine-orm = { workspace = true }
+php2rust-doctrine-persistence = { workspace = true }
+php2rust-doctrine-dbal = { workspace = true }
+# SearchEscaper reads the first DQL token.
+php2rust-doctrine-lexer = { workspace = true }
+# The `group_by` and `choice_label`/`choice_value` property paths.
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+# The `security` option (`Security::isGranted()`).
+symfony-security-bundle = { workspace = true }
+# The executor's AccessDeniedException, for the firewall.
+symfony-security-core = { workspace = true }
+# The group labels and the texts of the type extension.
+symfony-translation = { workspace = true }
+symfony-translation-contracts = { workspace = true }
+# EntitySearchUtil's UUID and ULID queries.
+symfony-uid = { workspace = true }
+# ChecksumCalculator: hash_hmac('sha256', ...).
+hmac = { workspace = true }
+sha2 = { workspace = true }
+
+[build-dependencies]
+# The compile-time part of FormExtension and TranslationExtension (the
+# form functions and `trans` in the templates).
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+# The test kernel (tests/test_kernel.rs).
+symfony-config = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+symfony-security-core = { workspace = true }
+symfony-security-http = { workspace = true }
+# The functional tests: requests to the test kernel (`tests/browser.rs`).
+symfony-browser-kit = { workspace = true }
+symfony-dom-crawler = { workspace = true }
+# assertJsonMatches(): JMESPath expressions.
+jmespath = { workspace = true }
+# DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
+doctrine-bundle = { workspace = true }
+foundry = { workspace = true }
+# The fixture entities as the property accessor reflects them.
+symfony-type-info = { workspace = true }
+# The request-handling services symfony-rs does not register yet
+# (tests/kernel_services.rs).
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-event-dispatcher = { workspace = true }
+
+[lints]
+workspace = true
