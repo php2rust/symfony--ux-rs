@@ -15,5 +15,8 @@ mod configuration_builder_test;
 mod configuration_compiler_pass_test;
 mod event_listener;
 mod fixtures;
+mod functional;
+mod kernel_recorded;
 mod support;
+mod test_kernel;
 mod twig;

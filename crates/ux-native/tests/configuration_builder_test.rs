@@ -8,6 +8,7 @@
     reason = "the builder shares its configurations (Arc), as PHP shares objects"
 )]
 
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -155,7 +156,7 @@ fn testBuildEncodesJsonCorrectly(output_dir: OutputDir) {
         }
     ]
 }"#,
-        std::fs::read_to_string(output_dir.path().join("config/ios_v1.json"))
+        fs::read_to_string(output_dir.path().join("config/ios_v1.json"))
             .expect("the configuration file")
     );
 }

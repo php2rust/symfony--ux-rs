@@ -9,6 +9,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_ux_native::event_listener::native_listener::NATIVE_ATTRIBUTE;
 use symfony_ux_native::twig::native_extension::NativeExtension;
+use twig::TwigCallable;
 use twig::extension::Extension;
 
 /// `createExtension($request)`.
@@ -59,7 +60,7 @@ fn testGetFunctionsRegistersUxIsNative() {
     let extension = create_extension(None);
 
     let functions = extension.functions();
-    let function_names: Vec<&[u8]> = functions.iter().map(|f| f.name()).collect();
+    let mut function_names = functions.iter().map(TwigCallable::name);
 
-    assert!(function_names.contains(&&b"ux_is_native"[..]));
+    assert!(function_names.any(|name| name == b"ux_is_native"));
 }

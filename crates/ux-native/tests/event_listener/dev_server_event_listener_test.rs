@@ -13,6 +13,7 @@
     reason = "the builder shares its configurations (Arc), as PHP shares objects"
 )]
 
+use std::env;
 use std::sync::Arc;
 
 use php_value::json::decode_assoc;
@@ -27,7 +28,7 @@ use crate::support::{MAIN_REQUEST, SUB_REQUEST, create_request_event};
 /// `new ConfigurationBuilder(sys_get_temp_dir())`.
 fn builder() -> Arc<ConfigurationBuilder> {
     Arc::new(ConfigurationBuilder::new(
-        std::env::temp_dir().to_string_lossy().into_owned(),
+        env::temp_dir().to_string_lossy().into_owned(),
     ))
 }
 
