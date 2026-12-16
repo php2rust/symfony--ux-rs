@@ -16,13 +16,14 @@ use std::sync::Arc;
 
 use php_value::base64::decode as base64_decode;
 use php_value::json::decode_assoc;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php_value::{Handle, Key, PhpArray, Thrown, Value};
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use symfony_security_core::exception::Error as SecurityError;
 
-use crate::autocomplete_results_executor::AutocompleteResultsExecutor;
+use crate::autocomplete_results_executor::{ACCESS_DENIED_EXCEPTION, AutocompleteResultsExecutor};
 use crate::autocompleter_registry::AutocompleterRegistry;
 use crate::checksum::checksum_calculator::ChecksumCalculator;
 use crate::form::autocomplete_choice_type_extension::CHECKSUM_KEY;
@@ -50,6 +51,17 @@ pub struct AutocompleteController {
 /// A throwable from an exception of the autocomplete code.
 fn throwable(thrown: Thrown) -> Throwable {
     Arc::new(thrown)
+}
+
+/// What the executor throws: its `AccessDeniedException` is Security's,
+/// which the firewall's exception listener handles.
+fn executor_error(thrown: Thrown) -> Throwable {
+    if thrown.class == ACCESS_DENIED_EXCEPTION {
+        return Arc::new(SecurityError::access_denied(
+            thrown.message.to_string_lossy().into_owned(),
+        ));
+    }
+    throwable(thrown)
 }
 
 /// A throwable from another error.
@@ -109,7 +121,7 @@ impl AutocompleteController {
     /// A `NotFoundHttpException` for an unknown alias, a
     /// `BadRequestHttpException` for bad extra options, and what the
     /// autocompleter throws.
-    pub fn invoke(&self, alias: &str, request: &Request) -> Result<Response, Throwable> {
+    pub fn invoke(&self, alias: &str, request: &Handle<Request>) -> Result<Response, Throwable> {
         let Some(autocompleter) = self
             .autocomplete_field_registry
             .get_autocompleter(alias)
@@ -126,7 +138,8 @@ impl AutocompleteController {
         };
 
         if autocompleter.is_options_aware() {
-            let extra_options = self.get_extra_options_from_request(request)?;
+            let extra_options =
+                request.with(|request| self.get_extra_options_from_request(request))?;
             let mut options = PhpArray::new();
             options.insert(Key::from(EXTRA_OPTIONS), Value::Array(extra_options));
             if let Some(result) = autocompleter.set_options(options) {
@@ -134,34 +147,41 @@ impl AutocompleteController {
             }
         }
 
-        let page = request.query().get_int("page", 1).map_err(error)?;
+        let (page, query) = request.with(|request| {
+            let page = request.query().get_int("page", 1).map_err(error)?;
+            let query = request
+                .query()
+                .get("query", Value::from(""))
+                .map_err(error)?
+                .to_php_string()
+                .unwrap_or_default();
+            Ok::<_, Throwable>((page, query))
+        })?;
         let mut next_page = Value::Null;
 
-        let query = request
-            .query()
-            .get("query", Value::from(""))
-            .map_err(error)?
-            .to_php_string()
-            .unwrap_or_default();
         let data = self
             .autocomplete_results_executor
             .fetch_results(&autocompleter, &query.to_string_lossy(), page)
-            .map_err(throwable)?;
+            .map_err(executor_error)?;
 
         if data.has_next_page {
-            let route_params = request
-                .attributes()
-                .all_of("_route_params")
-                .map_err(error)?;
-            let mut page_parameter = PhpArray::new();
-            page_parameter.insert(Key::from("page"), Value::Int(page.saturating_add(1)));
-            let parameters = array_merge(&[&route_params, request.query().all(), &page_parameter]);
+            let (route, parameters) = request.with(|request| {
+                let route_params = request
+                    .attributes()
+                    .all_of("_route_params")
+                    .map_err(error)?;
+                let mut page_parameter = PhpArray::new();
+                page_parameter.insert(Key::from("page"), Value::Int(page.saturating_add(1)));
+                let parameters =
+                    array_merge(&[&route_params, request.query().all(), &page_parameter]);
 
-            let route = request
-                .attributes()
-                .get("_route", Value::Null)
-                .to_php_string()
-                .unwrap_or_default();
+                let route = request
+                    .attributes()
+                    .get("_route", Value::Null)
+                    .to_php_string()
+                    .unwrap_or_default();
+                Ok::<_, Throwable>((route, parameters))
+            })?;
             next_page = Value::from(
                 self.url_generator
                     .generate(&route.to_string_lossy(), parameters)

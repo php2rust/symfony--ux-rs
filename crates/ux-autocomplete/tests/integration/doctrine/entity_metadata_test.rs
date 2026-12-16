@@ -5,6 +5,7 @@
 
 use php_value::compare::loose_equals;
 use php_value::{Key, PhpArray, Value, php_array};
+use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 use symfony_ux_autocomplete::dependency_injection::service_objects::entity_metadata_factory_of;
 use symfony_ux_autocomplete::doctrine::entity_metadata::EntityMetadata;
 
@@ -13,16 +14,18 @@ use crate::fixtures::factory::{create_one, product_factory};
 use crate::foundry::fail;
 use crate::integration::{test_service, with_foundry};
 use crate::test_kernel::Hooks;
-use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 
 const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Integration\\Doctrine\\EntityMetadataTest";
 
 /// `getMetadata()`.
 fn get_metadata(case: &KernelTestCase<Hooks>) -> EntityMetadata {
-    entity_metadata_factory_of(&test_service(case, "ux.autocomplete.entity_metadata_factory"))
-        .expect("an EntityMetadataFactory")
-        .create(PRODUCT)
-        .unwrap_or_else(|e| panic!("{}", fail(&e)))
+    entity_metadata_factory_of(&test_service(
+        case,
+        "ux.autocomplete.entity_metadata_factory",
+    ))
+    .expect("an EntityMetadataFactory")
+    .create(PRODUCT)
+    .unwrap_or_else(|e| panic!("{}", fail(&e)))
 }
 
 /// `$array[$key]`, after `assertArrayHasKey($key, $array)`.
@@ -70,13 +73,20 @@ fn testGetIdValue() {
 fn testGetPropertyDataType() {
     with_foundry(CLASS, |case| {
         let metadata = get_metadata(case);
-        assert_eq!(metadata.get_property_data_type("name").expect("name"), "string");
-        // ORM 3.*  ClassMetadata::MANY_TO_ONE (assertEquals(2, ...))
-        assert!(
-            loose_equals(&Value::Int(2), &Value::from(
-                metadata.get_property_data_type("category").expect("category").as_str()
-            ))
+        assert_eq!(
+            metadata.get_property_data_type("name").expect("name"),
+            "string"
         );
+        // ORM 3.*  ClassMetadata::MANY_TO_ONE (assertEquals(2, ...))
+        assert!(loose_equals(
+            &Value::Int(2),
+            &Value::from(
+                metadata
+                    .get_property_data_type("category")
+                    .expect("category")
+                    .as_str()
+            )
+        ));
     });
 }
 

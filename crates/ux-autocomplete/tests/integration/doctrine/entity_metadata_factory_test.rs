@@ -8,14 +8,17 @@ use crate::fixtures::entity::PRODUCT;
 use crate::foundry::fail;
 use crate::integration::{test_service, with_kernel};
 
-const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Integration\\Doctrine\\EntityMetadataFactoryTest";
+const CLASS: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Integration\\Doctrine\\EntityMetadataFactoryTest";
 
 #[test]
 fn testItSuccessfullyCreatesMetadata() {
     with_kernel(CLASS, |case| {
-        let factory =
-            entity_metadata_factory_of(&test_service(case, "ux.autocomplete.entity_metadata_factory"))
-                .expect("an EntityMetadataFactory");
+        let factory = entity_metadata_factory_of(&test_service(
+            case,
+            "ux.autocomplete.entity_metadata_factory",
+        ))
+        .expect("an EntityMetadataFactory");
         // the return type is EntityMetadata
         factory
             .create(PRODUCT)

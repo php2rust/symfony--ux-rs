@@ -1,4 +1,4 @@
-//! tests/Fixtures/Kernel.php, with its bundles but MakerBundle (no test
+//! tests/Fixtures/Kernel.php, with its bundles but `MakerBundle` (no test
 //! uses it; symfony/maker-bundle has no Rust port), on the classes PHP
 //! declared when `data/kernel.json` was recorded (`scripts/record.sh
 //! autocomplete-kernel`, whose `lib/autocomplete_kernel.php` is the
@@ -11,7 +11,7 @@
 //! tests, and that kernel loads the container they left in the cache
 //! directory (its compilation alone throws: the fixture form types'
 //! autocompleters need `form.factory`; `kernel.json`'s "errors" and
-//! "cached_no_forms" record both). This port builds the container at each
+//! `cached_no_forms` record both). This port builds the container at each
 //! boot, so [`TestKernel::forms`] is what the cached container has.
 //!
 //! Upstream: symfony/ux-autocomplete tests/Fixtures/Kernel.php
@@ -28,6 +28,7 @@ use std::{env, fs, iter, process};
 
 use doctrine_bundle::DoctrineBundle;
 use foundry::ZenstruckFoundryBundle;
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
 use php_value::{Key, PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_config::file_locator_object::FileLocatorObject;
@@ -44,12 +45,14 @@ use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses, Bundle
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
-use symfony_dependency_injection::{Error, ErrorKind, Reference, recorded_classes};
-use symfony_type_info::class_table;
+use symfony_dependency_injection::{
+    Error, ErrorKind, Reference, env_var_classes, recorded_classes, service_locator,
+};
 use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
 use symfony_finder::fs::realpath;
+use symfony_form::dependency_injection::services::form_type_extension_value;
+use symfony_form::extension::validator::types::upload_validator_extension::UploadValidatorExtension;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
@@ -61,7 +64,10 @@ use symfony_http_kernel::kernel::Kernel;
 use symfony_routing::loader::configurator::{AddTrait, RouteTrait, RoutingConfigurator};
 use symfony_routing::loader::php_file_loader::PhpFileLoader as RoutingPhpFileLoader;
 use symfony_security_bundle::SecurityBundle;
+use symfony_translation_contracts::translator_object::TranslatorObject;
+use symfony_twig_bridge::service as twig_bridge_service;
 use symfony_twig_bundle::TwigBundle;
+use symfony_type_info::class_table;
 use symfony_ux_autocomplete::AutocompleteBundle;
 use symfony_ux_autocomplete::config::routes::routes_php;
 use symfony_ux_autocomplete::dependency_injection::autocomplete_form_type_pass::{
@@ -69,7 +75,7 @@ use symfony_ux_autocomplete::dependency_injection::autocomplete_form_type_pass::
 };
 use symfony_ux_autocomplete::dependency_injection::service_objects;
 
-use crate::fixtures;
+use crate::{fixtures, generated, kernel_services};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -189,7 +195,7 @@ fn copy_dir(from: &Path, to: &Path) {
 /// accessor reflects them: an entity object does not carry its class, so
 /// `getName()` (which initializes a lazy ghost) is found here.
 fn declare_entity_reflection() {
-    static DECLARED: std::sync::Once = std::sync::Once::new();
+    static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
         for class in DATA["orm_classes"].as_array().into_iter().flatten() {
             let name = class["name"].as_str().expect("class name");
@@ -200,6 +206,12 @@ fn declare_entity_reflection() {
             for method in class["methods"].as_array().into_iter().flatten() {
                 let mut method_info = MethodInfo::new(method["name"].as_str().expect("name"));
                 method_info.visibility = visibility(&method["visibility"]);
+                // the recording gives the number of required parameters
+                for index in 0..method["required"].as_u64().unwrap_or(0) {
+                    method_info
+                        .parameters
+                        .push(ParameterInfo::new(&format!("arg{index}")));
+                }
                 info = info.method(method_info);
             }
             for property in class["properties"].as_array().into_iter().flatten() {
@@ -218,6 +230,95 @@ fn visibility(json: &Json) -> Visibility {
         Some("private") => Visibility::Private,
         Some("protected") => Visibility::Protected,
         _ => Visibility::Public,
+    }
+}
+
+/// `new UploadValidatorExtension($translator, $translationDomain)`:
+/// symfony-rs ports the extension, but registers no constructor for it
+/// (its form services refuse a translator).
+fn upload_validator_extension(registry: &mut ClassRegistry) {
+    let Some(class) = registry.class(UploadValidatorExtension::CLASS) else {
+        return;
+    };
+    let class = ClassMetadata::clone(&class).with_constructor(|arguments| {
+        let translator = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
+        let translator = TranslatorObject::of(&translator).ok_or_else(|| {
+            Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{}::__construct(): Argument #1 ($translator) must be of type Symfony\\Contracts\\Translation\\TranslatorInterface, {} given",
+                    UploadValidatorExtension::CLASS,
+                    translator.debug_type()
+                ),
+            )
+        })?;
+        let domain = arguments
+            .get(&Key::Int(1))
+            .and_then(Value::to_php_string)
+            .map(|domain| domain.to_string_lossy().into_owned());
+        Ok(form_type_extension_value(Arc::new(UploadValidatorExtension::new(
+            translator, domain,
+        ))))
+    });
+    registry.add_class(class);
+}
+
+/// The form classes that take a translator, and its argument's position.
+const FORM_TRANSLATOR_ARGUMENTS: [(&str, i64); 7] = [
+    (
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+        1,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\FileType",
+        0,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\ColorType",
+        0,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\TransformationFailureExtension",
+        0,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Csrf\\Type\\FormTypeCsrfExtension",
+        3,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\ViolationMapper\\ViolationMapper",
+        1,
+    ),
+    (
+        "Symfony\\Component\\Form\\Extension\\Validator\\Type\\FormTypeValidatorExtension",
+        3,
+    ),
+];
+
+/// The form classes of [`FORM_TRANSLATOR_ARGUMENTS`], made with a `null`
+/// translator: symfony-rs's form classes refuse one (translation is not
+/// ported for them), and this kernel has a translator for the translated
+/// group labels. They translate only their error messages, whose English
+/// texts are the same untranslated (`validators` domain).
+fn form_without_translator(registry: &mut ClassRegistry) {
+    for (name, position) in FORM_TRANSLATOR_ARGUMENTS {
+        let Some(class) = registry.class(name) else {
+            continue;
+        };
+        let Some(constructor) = class.constructor.clone() else {
+            continue;
+        };
+        let class = ClassMetadata::clone(&class).with_constructor(move |arguments| {
+            let mut arguments = arguments.clone();
+            if arguments.get(&Key::Int(position)).is_some() {
+                arguments.insert(position, Value::Null);
+            }
+            if arguments.get(&Key::from("translator")).is_some() {
+                arguments.insert("translator", Value::Null);
+            }
+            constructor.call(&arguments)
+        });
+        registry.add_class(class);
     }
 }
 
@@ -241,8 +342,9 @@ pub fn classes() -> ClassRegistry {
     .expect("orm classes");
     declare_entity_reflection();
     services_resetter(&mut registry);
-    symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
-    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    kernel_services::register(&mut registry);
+    env_var_classes::register_classes(&mut registry);
+    service_locator::register_classes(&mut registry);
     routing_php_file_loader(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
@@ -250,6 +352,8 @@ pub fn classes() -> ClassRegistry {
     service_objects::register_classes(&mut registry);
     fixtures::register_classes(&mut registry);
     form_extension_file(&mut registry);
+    form_without_translator(&mut registry);
+    upload_validator_extension(&mut registry);
     registry
 }
 
@@ -645,14 +749,18 @@ impl MicroKernelSubclass for TestKernel {
 pub fn register_kernel_templates() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        symfony_twig_bridge::service::register_templates("ux-autocomplete kernel", || {
-            crate::generated::fixtures::TEMPLATES
+        twig_bridge_service::register_templates("ux-autocomplete kernel", || {
+            generated::fixtures::TEMPLATES
         });
     });
 }
 
 /// `new Kernel($environment, $debug)`, after [`install()`] and
 /// [`project_dir()`]; `forms` is `false` after `disableForms()`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "upstream's `new Kernel($environment, $debug)` and `disableForms()`"
+)]
 fn kernel(
     environment: &str,
     debug: bool,
@@ -710,8 +818,7 @@ impl KernelTestCaseHooks for Hooks {
         environment: &str,
         debug: bool,
     ) -> Option<Result<BootedKernel>> {
-        (class == KERNEL_CLASS)
-            .then(|| kernel(environment, debug, true, Arc::clone(&self.globals)))
+        (class == KERNEL_CLASS).then(|| kernel(environment, debug, true, Arc::clone(&self.globals)))
     }
 }
 

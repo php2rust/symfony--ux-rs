@@ -40,8 +40,8 @@ fn call_add_search_class(
     search: &str,
     searchable_properties: Option<&[&str]>,
 ) -> Vec<Object> {
-    let registry = ManagerRegistryObject::of(&test_service(case, "doctrine"))
-        .expect("a ManagerRegistry");
+    let registry =
+        ManagerRegistryObject::of(&test_service(case, "doctrine")).expect("a ManagerRegistry");
     let repository = DoctrineRegistryWrapper::new(Some(registry))
         .get_repository(PRODUCT)
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
@@ -49,12 +49,18 @@ fn call_add_search_class(
         .create_query_builder("prod", None)
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
 
-    let search_util = entity_search_util_of(&test_service(case, "ux.autocomplete.entity_search_util"))
-        .expect("an EntitySearchUtil");
-    let searchable_properties: Option<Vec<String>> =
-        searchable_properties.map(|properties| properties.iter().map(|p| (*p).to_owned()).collect());
+    let search_util =
+        entity_search_util_of(&test_service(case, "ux.autocomplete.entity_search_util"))
+            .expect("an EntitySearchUtil");
+    let searchable_properties: Option<Vec<String>> = searchable_properties
+        .map(|properties| properties.iter().map(|p| (*p).to_owned()).collect());
     search_util
-        .add_search_clause(&mut query_builder, search, PRODUCT, searchable_properties.as_deref())
+        .add_search_clause(
+            &mut query_builder,
+            search,
+            PRODUCT,
+            searchable_properties.as_deref(),
+        )
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
 
     let query = query_builder
@@ -98,7 +104,8 @@ fn testItCanSearchOnRelationFields() {
     with_foundry(CLASS, |case| {
         let category1 = create_one(category_factory(), php_array! { "name" => "foods" });
         let category2 = create_one(category_factory(), php_array! { "name" => "toys" });
-        let prod1 = product(php_array! { "name" => "pizza", "category" => Value::Object(category1) });
+        let prod1 =
+            product(php_array! { "name" => "pizza", "category" => Value::Object(category1) });
         let prod2 = product(
             php_array! { "name" => "toy food", "category" => Value::Object(category2.clone()) },
         );

@@ -9,11 +9,15 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod browser;
 mod dependency_injection;
 mod fixtures;
 mod foundry;
+mod functional;
 mod integration;
+mod kernel_controllers;
 mod kernel_recorded;
+mod kernel_services;
 mod test_kernel;
 mod unit;
 

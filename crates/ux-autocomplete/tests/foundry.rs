@@ -8,6 +8,7 @@
     reason = "Foundry's configuration closure and the test share the test case (Rc)"
 )]
 
+use std::ops::Deref;
 use std::rc::Rc;
 
 use foundry::test::factories::{boot_foundry, shutdown_foundry};
@@ -60,6 +61,26 @@ impl FoundryTest {
     /// `case`. The caller holds
     /// [`one_at_a_time`](crate::test_kernel::one_at_a_time).
     pub fn new(class: &'static str, case: &Rc<KernelTestCase<Hooks>>) -> Self {
+        Self::reset_database(class);
+        let case = Rc::clone(case);
+        boot_foundry(move || configuration_service(&case));
+        Self
+    }
+
+    /// The hooks of the test class `class`, for the `WebTestCase` (or
+    /// other wrapper of a `KernelTestCase`) `case`.
+    pub fn web<T>(class: &'static str, case: &Rc<T>) -> Self
+    where
+        T: Deref<Target = KernelTestCase<Hooks>> + 'static,
+    {
+        Self::reset_database(class);
+        let case = Rc::clone(case);
+        boot_foundry(move || configuration_service(&case));
+        Self
+    }
+
+    /// `ResetDatabase`: before the first test and before each test.
+    fn reset_database(class: &'static str) {
         entity::declare();
         let reset = kernel_test_case(class);
         reset_database_before_first_test(
@@ -81,9 +102,6 @@ impl FoundryTest {
             },
         )
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
-        let case = Rc::clone(case);
-        boot_foundry(move || configuration_service(&case));
-        Self
     }
 }
 

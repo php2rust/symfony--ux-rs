@@ -2,6 +2,11 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the test case is shared as Rc, as PHPUnit shares the test case"
+)]
+
 use std::rc::Rc;
 
 use php_value::Value;

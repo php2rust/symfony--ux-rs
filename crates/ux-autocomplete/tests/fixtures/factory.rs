@@ -18,7 +18,7 @@ use std::sync::Arc;
 use foundry::persistence::persistent_object_factory::{
     Attributes, FactoryDefinition, PersistentObjectFactory,
 };
-use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use php_value::{Object, PhpArray, Thrown, php_array};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 
@@ -155,9 +155,4 @@ pub fn create_many(
 ) -> Vec<Object> {
     PersistentObjectFactory::create_many(factory, number, Attributes::Array(attributes))
         .unwrap_or_else(|e| panic!("{}: {}", e.class, e.message.to_string_lossy()))
-}
-
-/// `$entity->getId()`.
-pub fn id(entity: &Object) -> Value {
-    super::entity::get(entity, "id").expect("id")
 }

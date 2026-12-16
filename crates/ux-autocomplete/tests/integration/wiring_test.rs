@@ -3,6 +3,7 @@
 //! Upstream: symfony/ux-autocomplete tests/Integration/WiringTest.php
 
 use php_value::{PhpArray, Value, php_array};
+use symfony_framework_bundle::test::kernel_test_case::TestKernel as BootedKernel;
 use symfony_ux_autocomplete::AutocompleteResults;
 use symfony_ux_autocomplete::dependency_injection::service_objects::{
     autocompleter_of, results_executor_of,
@@ -15,8 +16,6 @@ use crate::fixtures::{
 };
 use crate::foundry::fail;
 use crate::integration::{service, with_foundry};
-use symfony_framework_bundle::test::kernel_test_case::TestKernel as BootedKernel;
-
 use crate::test_kernel::new_kernel;
 
 const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Integration\\WiringTest";
@@ -69,7 +68,8 @@ fn testWiringWithManyResults() {
     with_foundry(CLASS, |_| {
         let kernel = new_kernel(false);
         create_many(product_factory(), 22, PhpArray::new());
-        for (page, count, has_next_page) in [(1, 10, true), (2, 10, true), (3, 2, false), (4, 0, false)]
+        for (page, count, has_next_page) in
+            [(1, 10, true), (2, 10, true), (3, 2, false), (4, 0, false)]
         {
             let data = fetch_results(&kernel, CUSTOM_PRODUCT_AUTOCOMPLETER, page);
             assert_eq!(data.results.len(), count, "page {page}");

@@ -1,5 +1,5 @@
 //! Replays `data/kernel.json` (`scripts/record.sh autocomplete-kernel`):
-//! upstream's `tests/Fixtures/Kernel.php` without MakerBundle, built by
+//! upstream's `tests/Fixtures/Kernel.php` without `MakerBundle`, built by
 //! PHP in the test environment with debug, on the install `composer
 //! install` gives in symfony/ux-autocomplete
 //! (`oracle/autocomplete-kernel/composer.json`). The kernel here builds
@@ -23,6 +23,7 @@ use symfony_framework_bundle::kernel::MicroKernel;
 use symfony_http_kernel::kernel::{Kernel, KernelMethods as _};
 use symfony_ux_autocomplete::dependency_injection::autocomplete_extension;
 
+use crate::fixtures;
 use crate::test_kernel::{
     DATA, PHP_PROJECT_DIR, ROOT, TestKernel, classes, install, one_at_a_time, project_dir,
 };
@@ -33,7 +34,7 @@ fn compile(forms: bool) -> Result<String, (String, String)> {
     let _one = one_at_a_time();
     install();
     project_dir();
-    crate::fixtures::declare();
+    fixtures::declare();
 
     let kernel = AbstractKernel::with_globals(
         "test",
@@ -50,7 +51,7 @@ fn compile(forms: bool) -> Result<String, (String, String)> {
     let mut container = container.lock().unwrap();
     container
         .compile(false)
-        .map_err(|e| (e.class().to_owned(), e.message().to_owned()))?;
+        .map_err(|e| (e.class(), e.message()))?;
     let xml = XmlDumper::new(&mut container).dump_xml().unwrap();
     drop(container);
     // The port reads the package's built JavaScript from the crate's copy

@@ -663,8 +663,9 @@ fn controller_class(class: &'static str) -> Class {
             let handle = as_request(&request).ok_or_else(|| {
                 controller_type_error(class, 2, "request", REQUEST_CLASS, &request)
             })?;
-            let response =
-                handle.with_mut(|request| controller.invoke(&alias.to_string_lossy(), request))?;
+            // the request stays unlocked while the autocompleter runs: it
+            // reads the current request from the request stack
+            let response = controller.invoke(&alias.to_string_lossy(), &handle)?;
             Ok(ControllerResult::Response(Handle::new(response)))
         },
     ))

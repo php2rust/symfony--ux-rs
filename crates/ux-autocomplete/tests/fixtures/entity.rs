@@ -13,8 +13,11 @@ use std::sync::{Arc, Once};
 use foundry::object::instantiator::{Parameter, register_constructor};
 use php_value::{Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::collection_object::{self as collection, ArrayCollectionObject};
-use php2rust_doctrine_orm::object::{Call, EntityObject, invoke, method, register_method};
+use php2rust_doctrine_orm::object::{
+    Call, EntityObject, construct, invoke, method, register_method,
+};
 use php2rust_doctrine_orm::run_now::run_now;
+use symfony_form::php;
 
 /// `Category::class`.
 pub const CATEGORY: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Entity\\Category";
@@ -26,6 +29,14 @@ pub const INGREDIENT: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Entity
 pub const PRODUCT: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Entity\\Product";
 /// `ProductTag::class`.
 pub const PRODUCT_TAG: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Entity\\ProductTag";
+
+/// `new Product()`.
+fn new_product() -> Value {
+    construct(PRODUCT, &[]).map_or_else(
+        |e| panic!("new Product(): {}", e.message.to_string_lossy()),
+        Value::Object,
+    )
+}
 
 /// `$this->$name`.
 pub fn get(this: &Object, name: &str) -> Result<Value, Thrown> {
@@ -83,7 +94,11 @@ fn constructor(class: &str, properties: &'static [&'static str]) {
         "__construct",
         method(move |this, _call| {
             for property in properties {
-                set(this, property, ArrayCollectionObject::value(PhpArray::new()))?;
+                set(
+                    this,
+                    property,
+                    ArrayCollectionObject::value(PhpArray::new()),
+                )?;
             }
             Ok(Value::Null)
         }),
@@ -98,12 +113,7 @@ fn is_this(element: &Value, this: &Object) -> bool {
 /// An adder: `if (!$this->$property->contains($element)) {
 /// $this->$property[] = $element; $element->$inverse($this); }` (no call
 /// when `inverse` is `None`).
-fn adder(
-    class: &str,
-    name: &'static str,
-    property: &'static str,
-    inverse: Option<&'static str>,
-) {
+fn adder(class: &str, name: &'static str, property: &'static str, inverse: Option<&'static str>) {
     register_method(
         class,
         name,
@@ -148,12 +158,7 @@ fn owning_remover(
 
 /// A remover: `$this->$property->removeElement($element)`, then
 /// `$element->$inverse($this)` when it was there and `inverse` is given.
-fn remover(
-    class: &str,
-    name: &'static str,
-    property: &'static str,
-    inverse: Option<&'static str>,
-) {
+fn remover(class: &str, name: &'static str, property: &'static str, inverse: Option<&'static str>) {
     register_method(
         class,
         name,
@@ -174,6 +179,12 @@ fn remover(
 pub fn declare() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
+        // class_exists() for the forms' data_class
+        for class in [CATEGORY, CATEGORY_TAG, INGREDIENT, PRODUCT_TAG] {
+            php::declare_class(class);
+        }
+        // ProductType's data_class: `new Product()` on submit
+        php::register_class(PRODUCT, new_product);
         declare_category();
         declare_category_tag();
         declare_ingredient();

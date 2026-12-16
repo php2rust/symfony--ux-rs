@@ -42,6 +42,8 @@ php2rust-doctrine-lexer = { workspace = true }
 symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 # The `security` option (`Security::isGranted()`).
 symfony-security-bundle = { workspace = true }
+# The executor's AccessDeniedException, for the firewall.
+symfony-security-core = { workspace = true }
 # The group labels and the texts of the type extension.
 symfony-translation = { workspace = true }
 symfony-translation-contracts = { workspace = true }
@@ -81,6 +83,10 @@ doctrine-bundle = { workspace = true }
 foundry = { workspace = true }
 # The fixture entities as the property accessor reflects them.
 symfony-type-info = { workspace = true }
+# The request-handling services symfony-rs does not register yet
+# (tests/kernel_services.rs).
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-event-dispatcher = { workspace = true }
 
 [lints]
 workspace = true

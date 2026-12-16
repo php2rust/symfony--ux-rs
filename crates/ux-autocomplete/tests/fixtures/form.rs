@@ -23,8 +23,7 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_options_resolver::exception::Error as OptionsError;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
-use symfony_ux_autocomplete::form::autocomplete_choice_type;
-use symfony_ux_autocomplete::form::base_entity_autocomplete_type;
+use symfony_ux_autocomplete::form::{autocomplete_choice_type, base_entity_autocomplete_type};
 use symfony_ux_autocomplete::security::SecurityHelper;
 
 use super::autocompleter::{is_granted_unless_test_security, request_stack};
@@ -83,8 +82,7 @@ fn strong_name(arguments: &[Value]) -> Result<Value, Error> {
     let name = call(&entity, "getName", &[])?;
     let name = name
         .to_php_string()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map_or_default(|s| s.to_string_lossy().into_owned());
     Ok(Value::from(format!("<strong>{name}</strong>")))
 }
 
@@ -151,11 +149,13 @@ fn alternate_route_defaults() -> Vec<(&'static str, DefaultValue)> {
         ("class", value(INGREDIENT)),
         (
             "choice_label",
-            value(Callable::new(|arguments| {
-                let ingredient = arguments.first().cloned().unwrap_or(Value::Null);
-                Ok(call(&ingredient, "getName", &[])?)
-            })
-            .to_value()),
+            value(
+                Callable::new(|arguments| {
+                    let ingredient = arguments.first().cloned().unwrap_or(Value::Null);
+                    Ok(call(&ingredient, "getName", &[])?)
+                })
+                .to_value(),
+            ),
         ),
         ("multiple", value(true)),
     ]
@@ -176,14 +176,16 @@ fn category_with_callback_defaults() -> Vec<(&'static str, DefaultValue)> {
         ("placeholder", value("What should we eat?")),
         (
             "choice_value",
-            value(Callable::new(|arguments| {
-                // `$category?->getCode()`
-                match arguments.first() {
-                    None | Some(Value::Null) => Ok(Value::Null),
-                    Some(category) => Ok(call(category, "getCode", &[])?),
-                }
-            })
-            .to_value()),
+            value(
+                Callable::new(|arguments| {
+                    // `$category?->getCode()`
+                    match arguments.first() {
+                        None | Some(Value::Null) => Ok(Value::Null),
+                        Some(category) => Ok(call(category, "getCode", &[])?),
+                    }
+                })
+                .to_value(),
+            ),
         ),
     ]
 }
@@ -434,9 +436,16 @@ impl FormTypeInterface for ProductType {
     }
 }
 
+/// The `defaults()` of a fixture type.
+type Defaults = fn() -> Vec<(&'static str, DefaultValue)>;
+
 /// The fixture types that only set defaults.
-const DEFAULTS_TYPES: [(&str, Parent, fn() -> Vec<(&'static str, DefaultValue)>); 7] = [
-    (ALTERNATE_ROUTE_AUTOCOMPLETE_TYPE, Parent::Entity, alternate_route_defaults),
+const DEFAULTS_TYPES: [(&str, Parent, Defaults); 7] = [
+    (
+        ALTERNATE_ROUTE_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        alternate_route_defaults,
+    ),
     (
         CATEGORY_NO_CHOICE_LABEL_AUTOCOMPLETE_TYPE,
         Parent::Entity,
@@ -453,7 +462,11 @@ const DEFAULTS_TYPES: [(&str, Parent, fn() -> Vec<(&'static str, DefaultValue)>)
         category_with_property_name_defaults,
     ),
     (COLOR_AUTOCOMPLETE_TYPE, Parent::Choice, color_defaults),
-    (INGREDIENT_AUTOCOMPLETE_TYPE, Parent::Entity, ingredient_defaults),
+    (
+        INGREDIENT_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        ingredient_defaults,
+    ),
     (
         PRODUCT_WITH_TAGS_AUTOCOMPLETE_TYPE,
         Parent::Entity,

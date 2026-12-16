@@ -16,6 +16,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind, Result as DiResult};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_ux_autocomplete::AutocompleteResults;
 use symfony_ux_autocomplete::autocompleter_interface::{
     Autocompleter, AutocompleterInterface, EntityAutocompleterInterface,
 };
@@ -24,7 +25,6 @@ use symfony_ux_autocomplete::dependency_injection::service_objects::{
 };
 use symfony_ux_autocomplete::doctrine::entity_search_util::EntitySearchUtil;
 use symfony_ux_autocomplete::security::SecurityHelper;
-use symfony_ux_autocomplete::AutocompleteResults;
 
 use super::entity::{PRODUCT, call};
 use super::{
@@ -183,7 +183,11 @@ impl AutocompleterInterface for InMemoryColorAutocompleter {
             .collect();
         let has_next_page = filtered.len() > offset + MAX_RESULTS;
 
-        Ok(AutocompleteResults::new(page_results, has_next_page, Vec::new()))
+        Ok(AutocompleteResults::new(
+            page_results,
+            has_next_page,
+            Vec::new(),
+        ))
     }
 
     fn is_granted(&self, _security: &SecurityHelper) -> Result<bool, Thrown> {
@@ -254,7 +258,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             )
         }),
         (CUSTOM_ATTRIBUTES_PRODUCT_AUTOCOMPLETER, |a| {
-            new_custom(CUSTOM_ATTRIBUTES_PRODUCT_AUTOCOMPLETER, Variant::Attributes, a)
+            new_custom(
+                CUSTOM_ATTRIBUTES_PRODUCT_AUTOCOMPLETER,
+                Variant::Attributes,
+                a,
+            )
         }),
         (IN_MEMORY_COLOR_AUTOCOMPLETER, |_| {
             Ok(AutocompleterObject::value(
