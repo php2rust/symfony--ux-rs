@@ -86,16 +86,30 @@ pub const PHP_PROJECT_DIR: &str = "/work/upstream/symfony/ux-map";
 /// the classes the kernel's boot creates.
 pub fn classes(r#use: Use) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
-    env_var_classes::register_classes(&mut registry);
-    service_locator::register_classes(&mut registry);
-    event_dispatcher_classes(&mut registry);
-    console_classes(&mut registry);
-    http_client_classes(&mut registry);
-    cache_classes(&mut registry);
-    twig_bundle_classes(&mut registry);
-    stimulus_classes(&mut registry);
-    symfony_ux_twig_component::register_classes(&mut registry);
-    map_classes(&mut registry);
+    // For `Use::Compile`, the constructors of the classes PHP declared
+    // only: some of these functions also declare classes PHP's install
+    // lacks (`Redis` for symfony-cache's `redis` feature, console's
+    // `SuggestMissingPackageSubscriber`), which change what the extensions
+    // register. The booted kernel needs the classes PHP declared after the
+    // recording; it takes only the constructors of the cache's and the
+    // console's classes.
+    let mut implementations = ClassRegistry::new();
+    cache_classes(&mut implementations);
+    console_classes(&mut implementations);
+    let target = if r#use == Use::Compile {
+        &mut implementations
+    } else {
+        &mut registry
+    };
+    env_var_classes::register_classes(target);
+    service_locator::register_classes(target);
+    event_dispatcher_classes(target);
+    http_client_classes(target);
+    twig_bundle_classes(target);
+    stimulus_classes(target);
+    symfony_ux_twig_component::register_classes(target);
+    map_classes(target);
+    registry.adopt_implementations(&implementations);
     if r#use == Use::Compile {
         return registry;
     }

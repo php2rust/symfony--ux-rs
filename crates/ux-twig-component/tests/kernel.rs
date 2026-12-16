@@ -302,7 +302,7 @@ fn component_factory_for(
         "components"
     };
     Ok(ComponentFactory::new(
-        Box::new(ComponentTemplateFinder::new(
+        Arc::new(ComponentTemplateFinder::new(
             FixtureLoader,
             anonymous_template_directory,
         )),

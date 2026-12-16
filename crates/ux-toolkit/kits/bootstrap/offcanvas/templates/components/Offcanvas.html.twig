@@ -1,0 +1,51 @@
+{%- props
+    ## string The unique identifier targeted by offcanvas controls.
+    id,
+    ## 'start'|'end'|'top'|'bottom' The viewport edge from which the panel appears.
+    placement = 'start',
+    ## 'sm'|'md'|'lg'|'xl'|'xxl'|null The breakpoint at which the panel becomes regular content.
+    responsive = null,
+    ## boolean|'static' Whether clicking the backdrop dismisses the panel.
+    backdrop = true,
+    ## boolean Whether the page body remains scrollable while the panel is open.
+    scroll = false,
+    ## boolean Whether pressing Escape dismisses the panel.
+    keyboard = true,
+    ## boolean Whether to display the panel statically.
+    shown = false,
+    ## 'light'|'dark'|null The component-specific Bootstrap color mode.
+    theme = null
+-%}
+{%- set title_id = id ~ '-label' -%}
+{%- do provide('offcanvas.titleId', title_id) -%}
+{%- set base_class = responsive in ['sm', 'md', 'lg', 'xl', 'xxl'] ? 'offcanvas-' ~ responsive : 'offcanvas' -%}
+{%- set classes = html_classes({
+    (base_class): true,
+    ('offcanvas-' ~ placement): placement in ['start', 'end', 'top', 'bottom'],
+    show: shown,
+}) -%}
+{%- set default_attrs = {
+    id: id,
+    class: classes,
+    tabindex: '-1',
+    'aria-labelledby': title_id,
+} -%}
+{%- if shown -%}
+    {%- set default_attrs = default_attrs|merge({style: 'visibility: visible; transform: none;'}) -%}
+{%- endif -%}
+{%- if backdrop is not same as(true) -%}
+    {%- set default_attrs = default_attrs|merge({'data-bs-backdrop': backdrop is same as(false) ? 'false' : 'static'}) -%}
+{%- endif -%}
+{%- if scroll -%}
+    {%- set default_attrs = default_attrs|merge({'data-bs-scroll': 'true'}) -%}
+{%- endif -%}
+{%- if not keyboard -%}
+    {%- set default_attrs = default_attrs|merge({'data-bs-keyboard': 'false'}) -%}
+{%- endif -%}
+{%- if theme is not null -%}
+    {%- set default_attrs = default_attrs|merge({'data-bs-theme': theme}) -%}
+{%- endif -%}
+<div {{ attributes.defaults(default_attrs) }}>
+    {##- The offcanvas structure, typically `Offcanvas:Header` and `Offcanvas:Body`. -#}
+    {%- block content %}{% endblock -%}
+</div>

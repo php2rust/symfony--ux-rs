@@ -1,0 +1,22 @@
+{%- props
+    ## string|null The radio form field name. Falls back to the parent `Menubar:RadioGroup`'s `name` when omitted.
+    name = null,
+    ## string The value submitted when this radio is selected.
+    value = '',
+    ## boolean Whether this radio is initially checked.
+    checked = false
+-%}
+{%- set _menubar_radioGroupName = name ?? inject('menubar.radioGroupName', null) -%}
+<label
+    data-slot="menubar-radio-item"
+    {{ attributes.defaults({
+        class: 'relative flex cursor-default select-none items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden hover:bg-accent hover:text-accent-foreground has-focus-visible:bg-accent has-focus-visible:text-accent-foreground [&_svg:not([class*=size-])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0'|tailwind_classes,
+    }) }}
+>
+    <input type="radio" class="peer sr-only" {% if _menubar_radioGroupName %}name="{{ _menubar_radioGroupName }}"{% endif %} value="{{ value }}" {% if checked %}checked{% endif %}>
+    <span class="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center opacity-0 peer-checked:opacity-100">
+        <twig:ux:icon name="lucide:check" class="size-4" aria-hidden="true" />
+    </span>
+    {##- The label text. -#}
+    {%- block content %}{% endblock -%}
+</label>

@@ -16,6 +16,7 @@ fn create_loader(templates: &[&str]) -> ArrayLoader {
 fn find(finder: &impl ComponentTemplateFinderInterface, name: &str) -> Option<String> {
     finder
         .find_anonymous_component_template(name.as_bytes())
+        .unwrap()
         .map(|t| String::from_utf8(t).unwrap())
 }
 

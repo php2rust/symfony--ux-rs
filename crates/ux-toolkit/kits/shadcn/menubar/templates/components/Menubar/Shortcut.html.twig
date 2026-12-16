@@ -1,0 +1,9 @@
+<span
+    data-slot="menubar-shortcut"
+    {{ attributes.defaults({
+        class: 'ms-auto text-xs tracking-widest text-muted-foreground group-focus/menubar-item:text-accent-foreground'|tailwind_classes,
+    }) }}
+>
+    {##- The shortcut label, e.g. "⌘T". -#}
+    {%- block content %}{% endblock -%}
+</span>

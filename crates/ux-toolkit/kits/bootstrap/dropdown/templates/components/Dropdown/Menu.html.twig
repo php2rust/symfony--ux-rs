@@ -1,0 +1,30 @@
+{%- props
+    ## 'ul'|'div'|'form' The menu container element to render.
+    tag = 'ul',
+    ## boolean Whether to use Bootstrap's dark menu variant.
+    dark = false,
+    ## string|array<string>|null One or more Bootstrap alignment suffixes, such as `end` or `lg-end`.
+    align = null,
+    ## string|null The identifier of the toggle that labels the menu.
+    labelledBy = null
+-%}
+{%- set final_tag = tag in ['ul', 'div', 'form'] ? tag : 'ul' -%}
+{%- set menu_classes = html_classes({
+    'dropdown-menu': true,
+    'dropdown-menu-dark': dark,
+}) -%}
+{%- if align is iterable -%}
+    {%- for alignment in align -%}
+        {%- set menu_classes = menu_classes ~ ' dropdown-menu-' ~ alignment -%}
+    {%- endfor -%}
+{%- elseif align is not null -%}
+    {%- set menu_classes = menu_classes ~ ' dropdown-menu-' ~ align -%}
+{%- endif -%}
+{%- set default_attrs = {class: menu_classes} -%}
+{%- if labelledBy is not null -%}
+    {%- set default_attrs = default_attrs|merge({'aria-labelledby': labelledBy}) -%}
+{%- endif -%}
+<{{ final_tag }} {{ attributes.defaults(default_attrs) }}>
+    {##- The dropdown menu items and custom content. -#}
+    {%- block content %}{% endblock -%}
+</{{ final_tag }}>

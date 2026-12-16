@@ -6,7 +6,7 @@
 //! Upstream: symfony/ux-twig-component tests/Unit/ComponentFactoryTest.php
 
 use std::str;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use php_value::{Key, PhpArray, Value};
 use psr_container::{ContainerInterface, Throwable};
@@ -15,6 +15,7 @@ use symfony_event_dispatcher::EventDispatcher;
 use symfony_property_access::PropertyAccess;
 use symfony_ux_twig_component::component_factory::ComponentFactory;
 use symfony_ux_twig_component::component_template_finder_interface::ComponentTemplateFinderInterface;
+use twig::Error;
 use twig::runtime::escaper::EscaperRuntime;
 
 /// `createMock(ComponentTemplateFinderInterface::class)`, with
@@ -25,10 +26,10 @@ struct TemplateFinder {
 }
 
 impl ComponentTemplateFinderInterface for TemplateFinder {
-    fn find_anonymous_component_template(&self, name: &[u8]) -> Option<Vec<u8>> {
+    fn find_anonymous_component_template(&self, name: &[u8]) -> Result<Option<Vec<u8>>, Error> {
         self.calls.lock().unwrap().push(name.to_vec());
         let mut returns = self.returns.lock().unwrap();
-        (!returns.is_empty()).then(|| returns.remove(0).as_bytes().to_vec())
+        Ok((!returns.is_empty()).then(|| returns.remove(0).as_bytes().to_vec()))
     }
 }
 
@@ -61,9 +62,13 @@ fn config(components: &[(&str, &str)]) -> PhpArray {
     config
 }
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "the factory shares its template finder (Arc), as PHP shares objects"
+)]
 fn factory(finder: TemplateFinder, config: PhpArray, class_map: PhpArray) -> ComponentFactory {
     ComponentFactory::new(
-        Box::new(finder),
+        Arc::new(finder),
         Box::new(Container),
         Box::new(PropertyAccess::create_property_accessor()),
         Box::new(EventDispatcher::new()),

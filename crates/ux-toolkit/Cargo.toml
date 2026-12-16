@@ -1,0 +1,108 @@
+[package]
+name = "symfony-ux-toolkit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-toolkit"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The Markdown extensions and the recipe documentation renderer.
+league-commonmark = { workspace = true }
+# preg_match() of the name checks.
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+# PhpStanTypeValidator.
+phpstan-phpdoc-parser = { workspace = true }
+# OutputFormatter::escape() of DiffHighlighter.
+symfony-console = { workspace = true }
+# The importmap reader and package storage of the kit previews.
+symfony-asset-mapper = { workspace = true }
+# The HTTP client of the GitHub registry.
+symfony-http-client = { workspace = true }
+# `git diff` of InstallCommand.
+symfony-process = { workspace = true }
+# PreviewFilesResource, the bundle's configuration.
+symfony-config = { workspace = true }
+# The bundle's services (UXToolkitBundle, config/services.php).
+symfony-dependency-injection = { workspace = true }
+# AbstractBundle.
+symfony-http-kernel = { workspace = true }
+# The `twig` service of the kit context runner and the doc parser.
+symfony-twig-bridge = { workspace = true }
+# Recipe files and kit recipes.
+symfony-finder = { workspace = true }
+# Path::isRelative(), Path::join(), Filesystem::exists().
+symfony-filesystem = { workspace = true }
+# u()->kebab() and ->snake(), AsciiSlugger.
+symfony-string = { workspace = true }
+# PropsTokenParser and PropsNode.
+symfony-ux-twig-component = { path = "../ux-twig-component" }
+# The template tokenizer and parser.
+twig = { workspace = true }
+# hash('xxh3') of the Markdown tab ids.
+twox-hash = { workspace = true }
+# ZipArchive of the GitHub registry.
+zip = { workspace = true }
+
+[build-dependencies]
+twig = { workspace = true }
+# The kits' templates are compiled with the test kernel's extensions.
+serde_json = { workspace = true }
+symfony-twig-bridge = { workspace = true }
+twig-html-extra = { workspace = true }
+twig-intl-extra = { workspace = true }
+twig-tailwind-extra = { workspace = true }
+
+[dev-dependencies]
+league-commonmark = { workspace = true }
+twig = { workspace = true }
+twox-hash = { workspace = true }
+symfony-console = { workspace = true }
+symfony-asset-mapper = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
+php-value = { workspace = true }
+rstest = { workspace = true }
+tempfile = { workspace = true }
+zip = { workspace = true }
+# Dom\\HTMLDocument of the snapshot tests (the WHATWG HTML parser and serializer).
+scraper = { workspace = true, features = ["deterministic"] }
+ego-tree = { workspace = true }
+# Locale::setDefault() of the functional tests.
+php-intl = { workspace = true }
+php-pcre = { workspace = true }
+# The test kernel (tests/Fixtures/Kernel.php) and the crates whose Rust
+# functions the kits' compiled templates call.
+serde_json = { workspace = true }
+symfony-cache = { workspace = true, features = ["dependency-injection"] }
+symfony-config = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-http-foundation = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-mime = { workspace = true, features = ["dependency-injection"] }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-ux-icons = { path = "../ux-icons", features = ["twig-component"] }
+symfony-ux-twig-component = { path = "../ux-twig-component" }
+twig-extra-bundle = { workspace = true }
+twig-html-extra = { workspace = true }
+twig-intl-extra = { workspace = true }
+twig-tailwind-extra = { workspace = true }
+tailwind-bundle = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+<div
+    data-slot="menubar-menu"
+    data-menubar-target="menu"
+    {{ attributes.defaults({
+        class: 'group/menubar-menu relative'|tailwind_classes,
+    }) }}
+>
+    {##- A `Menubar:Trigger` and a `Menubar:Content`. -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,9 @@
+To lint a Kit in the current directory:
+    <info>php %command.full_name%</info>
+
+Or in another directory:
+    <info>php %command.full_name% ./kits/shadcn</info>
+    <info>php %command.full_name% /path/to/my-kit</info>
+
+Exits 0 when no errors are found (warnings are allowed by default), 1 otherwise.
+Pass <info>--fail-on-warning</info> to also fail on warnings.

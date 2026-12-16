@@ -4,6 +4,7 @@
 //!
 //! Upstream: symfony/ux-twig-component src/ComponentTemplateFinder.php
 
+use twig::Error;
 use twig::loader::Loader;
 
 use crate::component_template_finder_interface::ComponentTemplateFinderInterface;
@@ -45,7 +46,18 @@ fn rtrim_slashes(text: &[u8]) -> &[u8] {
 }
 
 impl<L: Loader> ComponentTemplateFinderInterface for ComponentTemplateFinder<L> {
-    fn find_anonymous_component_template(&self, name: &[u8]) -> Option<Vec<u8>> {
+    fn find_anonymous_component_template(&self, name: &[u8]) -> Result<Option<Vec<u8>>, Error> {
+        Ok(self.find(name))
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == "Symfony\\UX\\TwigComponent\\ComponentTemplateFinder"
+    }
+}
+
+impl<L: Loader> ComponentTemplateFinder<L> {
+    /// `findAnonymousComponentTemplate($name)`.
+    fn find(&self, name: &[u8]) -> Option<Vec<u8>> {
         let replaced: Vec<u8> = name
             .iter()
             .map(|&b| if b == b':' { b'/' } else { b })
