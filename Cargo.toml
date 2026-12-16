@@ -23,6 +23,7 @@ members = [
     "crates/ux-translator",
     "crates/ux-toolkit",
     "crates/ux-notify",
+    "crates/ux-native",
     "crates/ux-turbo",
     "crates/ux-twig-component",
     "crates/ux-vue",

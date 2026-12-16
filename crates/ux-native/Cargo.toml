@@ -1,0 +1,52 @@
+[package]
+name = "symfony-ux-native"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-native"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The bundle's configuration.
+symfony-config = { workspace = true }
+# BuildConfigurationsCommand.
+symfony-console = { workspace = true }
+# The bundle's services and ConfigurationCompilerPass.
+symfony-dependency-injection = { workspace = true }
+# The listeners' Callable.
+symfony-event-dispatcher = { workspace = true }
+# ConfigurationBuilder::build() writes the files.
+symfony-filesystem = { workspace = true }
+# The bundle's directory under vendor://.
+symfony-finder = { workspace = true }
+# Request, JsonResponse, RequestStack, FileNotFoundException.
+symfony-http-foundation = { workspace = true }
+# RequestEvent and the bundle (AbstractBundle).
+symfony-http-kernel = { workspace = true }
+symfony-twig-bridge = { workspace = true }
+# NativeExtension.
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-browser-kit = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-routing = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
