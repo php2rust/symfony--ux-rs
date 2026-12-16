@@ -2,10 +2,7 @@
 //!
 //! Upstream: symfony/ux-autocomplete tests/Integration/WiringTest.php
 
-use std::rc::Rc;
-
 use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_ux_autocomplete::AutocompleteResults;
 use symfony_ux_autocomplete::dependency_injection::service_objects::{
     autocompleter_of, results_executor_of,
@@ -16,22 +13,13 @@ use crate::fixtures::{
     CUSTOM_GROUP_BY_PRODUCT_AUTOCOMPLETER, CUSTOM_GROUP_BY_TRANSLATED_PRODUCT_AUTOCOMPLETER,
     CUSTOM_PRODUCT_AUTOCOMPLETER,
 };
-use crate::foundry::{FoundryTest, fail};
+use crate::foundry::fail;
+use crate::integration::{service, with_foundry};
 use symfony_framework_bundle::test::kernel_test_case::TestKernel as BootedKernel;
 
-use crate::test_kernel::{kernel_test_case, new_kernel, one_at_a_time};
+use crate::test_kernel::new_kernel;
 
 const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Integration\\WiringTest";
-
-/// A service of `kernel`'s container.
-fn service(kernel: &BootedKernel, id: &str) -> Value {
-    kernel
-        .get_container()
-        .expect("getContainer()")
-        .get(id, InvalidBehavior::Exception)
-        .expect(id)
-        .unwrap_or_else(|| panic!("no {id} service"))
-}
 
 /// `$executor->fetchResults($container->get($autocompleter), '', $page)`.
 fn fetch_results(kernel: &BootedKernel, autocompleter: &str, page: i64) -> AutocompleteResults {
@@ -42,16 +30,6 @@ fn fetch_results(kernel: &BootedKernel, autocompleter: &str, page: i64) -> Autoc
     executor
         .fetch_results(&autocompleter, "", page)
         .unwrap_or_else(|e| panic!("{}", fail(&e)))
-}
-
-/// Runs `test` with the database reset and Foundry booted.
-fn with_foundry(test: impl FnOnce()) {
-    let _one = one_at_a_time();
-    let case = Rc::new(kernel_test_case(CLASS));
-    let foundry = FoundryTest::new(CLASS, &case);
-    test();
-    drop(foundry);
-    case.ensure_kernel_shutdown().expect("ensureKernelShutdown()");
 }
 
 /// Two categories and three products of them.
@@ -77,7 +55,7 @@ fn optgroup(value: &str, label: &str) -> PhpArray {
 
 #[test]
 fn testWiringWithoutForm() {
-    with_foundry(|| {
+    with_foundry(CLASS, |_| {
         let kernel = new_kernel(false);
         create_many(product_factory(), 3, PhpArray::new());
         let data = fetch_results(&kernel, CUSTOM_PRODUCT_AUTOCOMPLETER, 1);
@@ -88,7 +66,7 @@ fn testWiringWithoutForm() {
 
 #[test]
 fn testWiringWithManyResults() {
-    with_foundry(|| {
+    with_foundry(CLASS, |_| {
         let kernel = new_kernel(false);
         create_many(product_factory(), 22, PhpArray::new());
         for (page, count, has_next_page) in [(1, 10, true), (2, 10, true), (3, 2, false), (4, 0, false)]
@@ -102,7 +80,7 @@ fn testWiringWithManyResults() {
 
 #[test]
 fn testWiringWithoutFormAndGroupByOption() {
-    with_foundry(|| {
+    with_foundry(CLASS, |_| {
         let kernel = new_kernel(false);
         foods_and_toys();
         let data = fetch_results(&kernel, CUSTOM_GROUP_BY_PRODUCT_AUTOCOMPLETER, 1);
@@ -116,7 +94,7 @@ fn testWiringWithoutFormAndGroupByOption() {
 
 #[test]
 fn testWiringWithoutFormAndTranslatedGroupByOption() {
-    with_foundry(|| {
+    with_foundry(CLASS, |_| {
         let kernel = new_kernel(false);
         foods_and_toys();
         let data = fetch_results(&kernel, CUSTOM_GROUP_BY_TRANSLATED_PRODUCT_AUTOCOMPLETER, 1);
