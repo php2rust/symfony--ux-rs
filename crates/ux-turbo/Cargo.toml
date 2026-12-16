@@ -38,6 +38,10 @@ twig = { workspace = true }
 symfony-twig-bridge = { workspace = true }
 symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
 mercure-bundle = { workspace = true }
+# The Doctrine ORM integration (feature doctrine-orm): BroadcastListener
+# and IdAccessor's identifiers.
+php2rust-doctrine-orm = { workspace = true, optional = true }
+php2rust-doctrine-event-manager = { workspace = true, optional = true }
 # The Mercure hubs and the `mercure()` Twig function.
 mercure = { workspace = true }
 # IdAccessor reads the `id` of entities.
@@ -62,11 +66,17 @@ symfony-http-client = { workspace = true, features = ["dependency-injection"] }
 symfony-routing = { workspace = true, features = ["config"] }
 symfony-twig-bundle = { workspace = true }
 symfony-web-link = { workspace = true }
+# The Doctrine tests (feature doctrine-orm): the in-memory pdo_sqlite
+# connection and the recorded fixture entities.
+php2rust-doctrine-dbal = { workspace = true }
+php2rust-doctrine-orm = { workspace = true }
+php2rust-doctrine-event-manager = { workspace = true }
+symfony-doctrine-bridge = { workspace = true }
 
 [features]
 # The Doctrine ORM integration (`class_exists(DoctrineBundle::class) &&
 # interface_exists(EntityManagerInterface::class)`).
-doctrine-orm = []
+doctrine-orm = ["dep:php2rust-doctrine-orm", "dep:php2rust-doctrine-event-manager"]
 
 [lints]
 workspace = true

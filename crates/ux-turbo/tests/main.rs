@@ -10,8 +10,12 @@
 )]
 
 mod bridge;
+#[cfg(feature = "doctrine-orm")]
+mod broadcaster;
 mod compiler;
 mod dependency_injection;
+#[cfg(feature = "doctrine-orm")]
+mod doctrine;
 mod helper;
 mod kernel_templates;
 mod request;

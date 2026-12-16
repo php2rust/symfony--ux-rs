@@ -5939,6 +5939,9 @@ dependencies = [
 name = "symfony-ux-turbo"
 version = "0.1.0"
 dependencies = [
+ "php2rust-doctrine-dbal",
+ "php2rust-doctrine-event-manager",
+ "php2rust-doctrine-orm",
  "php2rust-symfony-deprecation-contracts 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc)",
  "php2rust-symfony-mercure",
  "php2rust-symfony-mercure-bundle",
@@ -5950,6 +5953,7 @@ dependencies = [
  "symfony-cache",
  "symfony-config",
  "symfony-dependency-injection",
+ "symfony-doctrine-bridge",
  "symfony-dotenv",
  "symfony-event-dispatcher",
  "symfony-expression-language",
