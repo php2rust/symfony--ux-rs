@@ -11,6 +11,8 @@
 
 mod dependency_injection;
 mod fixtures;
+mod foundry;
+mod integration;
 mod kernel_recorded;
 mod test_kernel;
 mod unit;

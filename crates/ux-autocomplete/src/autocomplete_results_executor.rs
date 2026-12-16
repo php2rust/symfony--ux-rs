@@ -6,6 +6,8 @@
 //!
 //! The ORM is async: the executor runs its calls to the end at once
 //! (`run_now()`), as the SQLite and PDO drivers finish when first polled.
+//! It opens the connection before the query is built, because the query's
+//! string literals are quoted by the open driver connection.
 //! A `group_by` is a property path string or a `\Closure`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -22,6 +24,7 @@ use std::sync::Arc;
 
 use php_value::object::Closure;
 use php_value::{Key, PhpArray, Thrown, Value};
+use php2rust_doctrine_orm::exception::from_dbal;
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::pagination::Paginator;
 use symfony_property_access::{Class as AccessClass, PathArg, PropertyAccessorInterface};
@@ -125,10 +128,19 @@ impl AutocompleteResultsExecutor {
             ));
         };
 
-        let mut query_builder = autocompleter.create_filtered_query_builder(
-            &manager_registry.get_repository(&autocompleter.get_entity_class()?)?,
-            query,
-        )?;
+        let repository = manager_registry.get_repository(&autocompleter.get_entity_class()?)?;
+        // The DQL's string literals (`ESCAPE '\\'`) are quoted by the
+        // driver connection, which PHP opens on first use: open it first.
+        let entity_manager = repository.get_entity_manager()?;
+        run_now(async {
+            entity_manager
+                .get_connection()
+                .connect()
+                .await
+                .map(|_| ())
+                .map_err(|e| from_dbal(&e))
+        })?;
+        let mut query_builder = autocompleter.create_filtered_query_builder(&repository, query)?;
 
         // if no max is set, set one
         if query_builder.get_max_results().unwrap_or(0) == 0 {

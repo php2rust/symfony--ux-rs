@@ -44,7 +44,9 @@ use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses, Bundle
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
 use symfony_dependency_injection::{Error, ErrorKind, Reference, recorded_classes};
+use symfony_type_info::class_table;
 use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
 use symfony_finder::fs::realpath;
@@ -183,6 +185,42 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// The fixture entities' methods and properties, as the property
+/// accessor reflects them: an entity object does not carry its class, so
+/// `getName()` (which initializes a lazy ghost) is found here.
+fn declare_entity_reflection() {
+    static DECLARED: std::sync::Once = std::sync::Once::new();
+    DECLARED.call_once(|| {
+        for class in DATA["orm_classes"].as_array().into_iter().flatten() {
+            let name = class["name"].as_str().expect("class name");
+            if !name.starts_with("Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Entity\\") {
+                continue;
+            }
+            let mut info = ClassInfo::new(name);
+            for method in class["methods"].as_array().into_iter().flatten() {
+                let mut method_info = MethodInfo::new(method["name"].as_str().expect("name"));
+                method_info.visibility = visibility(&method["visibility"]);
+                info = info.method(method_info);
+            }
+            for property in class["properties"].as_array().into_iter().flatten() {
+                let property_info = PropertyInfo::new(property["name"].as_str().expect("name"))
+                    .visibility(visibility(&property["visibility"]));
+                info = info.property(property_info);
+            }
+            class_table::declare_class(info);
+        }
+    });
+}
+
+/// A recorded `visibility`.
+fn visibility(json: &Json) -> Visibility {
+    match json.as_str() {
+        Some("private") => Visibility::Private,
+        Some("protected") => Visibility::Protected,
+        _ => Visibility::Public,
+    }
+}
+
 /// The classes PHP declared, the package's files where PHP had them
 /// ([`PHP_PROJECT_DIR`]), with the Rust constructors of the classes the
 /// kernel's boot creates and of the services the tests use.
@@ -201,7 +239,10 @@ pub fn classes() -> ClassRegistry {
             .replace("ROOT/project", PHP_PROJECT_DIR),
     )
     .expect("orm classes");
+    declare_entity_reflection();
     services_resetter(&mut registry);
+    symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
+    symfony_dependency_injection::service_locator::register_classes(&mut registry);
     routing_php_file_loader(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
@@ -645,11 +686,12 @@ fn globals() -> Arc<Mutex<Globals>> {
 }
 
 /// A test class that extends `KernelTestCase`, with `KERNEL_CLASS` set
-/// to `Kernel` (upstream's phpunit.dist.xml); `forms` is `false` for
-/// `WiringTest`'s `createKernel()` (`disableForms()`).
+/// to `Kernel` (upstream's phpunit.dist.xml). `WiringTest`'s
+/// `createKernel()` calls `disableForms()`, but its kernel loads the
+/// container cached with forms (see the module's documentation), so
+/// every kernel here has forms.
 pub struct Hooks {
     class: &'static str,
-    forms: bool,
     globals: Arc<Mutex<Globals>>,
 }
 
@@ -669,7 +711,7 @@ impl KernelTestCaseHooks for Hooks {
         debug: bool,
     ) -> Option<Result<BootedKernel>> {
         (class == KERNEL_CLASS)
-            .then(|| kernel(environment, debug, self.forms, Arc::clone(&self.globals)))
+            .then(|| kernel(environment, debug, true, Arc::clone(&self.globals)))
     }
 }
 
@@ -679,7 +721,6 @@ pub fn kernel_test_case(class: &'static str) -> KernelTestCase<Hooks> {
     KernelTestCase::with_globals(
         Hooks {
             class,
-            forms: true,
             globals: Arc::clone(&globals),
         },
         globals,

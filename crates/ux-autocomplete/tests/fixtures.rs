@@ -2,7 +2,12 @@
 //! [`declare()`] gives the form types, and the Rust constructors of the
 //! services the kernel makes of them ([`register_classes`]).
 //!
-//! Upstream: symfony/ux-autocomplete tests/Fixtures/Form/AlternateRouteAutocompleteType.php
+//! Upstream: none
+
+pub mod autocompleter;
+pub mod entity;
+pub mod factory;
+pub mod form;
 
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_ux_autocomplete::form::as_autocomplete_field::{
@@ -66,5 +71,7 @@ pub fn declare() {
 
 /// The Rust constructors of the fixture services.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let _ = registry;
+    entity::declare();
+    autocompleter::register_classes(registry);
+    form::register_classes(registry);
 }

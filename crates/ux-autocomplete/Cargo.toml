@@ -79,6 +79,8 @@ jmespath = { workspace = true }
 # DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
 doctrine-bundle = { workspace = true }
 foundry = { workspace = true }
+# The fixture entities as the property accessor reflects them.
+symfony-type-info = { workspace = true }
 
 [lints]
 workspace = true
