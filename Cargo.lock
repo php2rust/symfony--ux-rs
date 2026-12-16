@@ -5462,6 +5462,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-autocomplete"
+version = "0.1.0"
+dependencies = [
+ "hmac",
+ "php2rust-doctrine-dbal",
+ "php2rust-doctrine-lexer",
+ "php2rust-doctrine-orm",
+ "php2rust-doctrine-persistence",
+ "php2rust-value",
+ "rstest",
+ "serde_json",
+ "sha2 0.11.3",
+ "symfony-dependency-injection",
+ "symfony-doctrine-bridge",
+ "symfony-filesystem",
+ "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=ad2963dee214fa463467f138395fd1e56f368a3f)",
+ "symfony-form",
+ "symfony-framework-bundle",
+ "symfony-http-foundation",
+ "symfony-http-kernel",
+ "symfony-options-resolver",
+ "symfony-property-access",
+ "symfony-routing",
+ "symfony-security-bundle",
+ "symfony-translation",
+ "symfony-translation-contracts",
+ "symfony-uid",
+]
+
+[[package]]
 name = "symfony-ux-calendar-link"
 version = "0.1.0"
 dependencies = [
