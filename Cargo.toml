@@ -92,9 +92,9 @@ symfony-var-dumper = { git = "https://github.com/php2rust/symfony--symfony-rs", 
 symfony-expression-language = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 # symfony/mercure and symfony/mercure-bundle, for ux-turbo.
 mercure = { package = "php2rust-symfony-mercure", git = "https://github.com/php2rust/symfony--mercure-rs", rev = "aa56d98d27eb7eff9decf87930a7f5d82f185e5f" }
-# The branch of php2rust/symfony--mercure-bundle-rs PR 2 (the run-time
-# services a kernel boot needs); re-pin to its merge commit.
-mercure-bundle = { package = "php2rust-symfony-mercure-bundle", git = "https://github.com/php2rust/symfony--mercure-bundle-rs", rev = "d27fd7d38c1a09531bf03752106db68f0f57325f" }
+# php2rust/symfony--mercure-bundle-rs main (PR 2 merged: the run-time
+# services a kernel boot needs).
+mercure-bundle = { package = "php2rust-symfony-mercure-bundle", git = "https://github.com/php2rust/symfony--mercure-bundle-rs", rev = "d417cee6f44f734a2a63c95a051f7ec1246f8a1b" }
 symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 symfony-clock = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }
 symfony-uid = { git = "https://github.com/php2rust/symfony--symfony-rs", rev = "b6f0cbd631b92e3487a5e12a0481fdffd7e7c9fc" }

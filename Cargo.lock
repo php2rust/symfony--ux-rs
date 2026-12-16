@@ -3136,7 +3136,7 @@ dependencies = [
 [[package]]
 name = "php2rust-symfony-mercure-bundle"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/symfony--mercure-bundle-rs?rev=d27fd7d38c1a09531bf03752106db68f0f57325f#d27fd7d38c1a09531bf03752106db68f0f57325f"
+source = "git+https://github.com/php2rust/symfony--mercure-bundle-rs?rev=d417cee6f44f734a2a63c95a051f7ec1246f8a1b#d417cee6f44f734a2a63c95a051f7ec1246f8a1b"
 dependencies = [
  "php2rust-symfony-mercure",
  "php2rust-twig 0.1.0 (git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623)",
