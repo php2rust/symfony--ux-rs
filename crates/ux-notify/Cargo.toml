@@ -1,0 +1,52 @@
+[package]
+name = "symfony-ux-notify"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-notify"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The bundle's configuration.
+symfony-config = { workspace = true }
+# The bundle's services.
+symfony-dependency-injection = { workspace = true }
+# is_file() of FrameworkBundle's asset_mapper.php, which sees the
+# embedded vendor:// files.
+symfony-finder = { workspace = true }
+# NotifyBundle extends the HTTP kernel's Bundle.
+symfony-http-kernel = { workspace = true }
+# The Mercure hub of NotifyRuntime (HubInterface, ProtocolVersion).
+mercure = { workspace = true }
+mercure-bundle = { workspace = true }
+# StimulusHelper of NotifyRuntime.
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# The `stream_notifications` Twig function and the run-time services'
+# constructors (ExtensionObject, RuntimeObject).
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-config = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
+symfony-console-dependency-injection = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bundle = { workspace = true }
+symfony-web-link = { workspace = true }
+
+[lints]
+workspace = true

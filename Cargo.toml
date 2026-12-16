@@ -21,6 +21,7 @@ members = [
     "crates/ux-router",
     "crates/ux-translator",
     "crates/ux-toolkit",
+    "crates/ux-notify",
     "crates/ux-turbo",
     "crates/ux-twig-component",
     "crates/ux-vue",
