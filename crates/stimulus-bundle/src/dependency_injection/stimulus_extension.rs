@@ -38,6 +38,9 @@ use crate::config::{CONFIG_DIR, php_files};
 /// `StimulusExtension::class`.
 pub const CLASS: &str = "Symfony\\UX\\StimulusBundle\\DependencyInjection\\StimulusExtension";
 
+/// `AssetMapperInterface::class`.
+const ASSET_MAPPER_INTERFACE: &str = "Symfony\\Component\\AssetMapper\\AssetMapperInterface";
+
 /// `__DIR__.'/../../assets/dist'`: this crate's copy of the package's
 /// built JavaScript.
 pub const ASSETS_DIST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/dist");
@@ -96,6 +99,16 @@ impl StimulusExtension {
 
     /// `isAssetMapperAvailable($container)`.
     fn is_asset_mapper_available(container: &ContainerBuilder) -> Result<bool> {
+        // interface_exists(AssetMapperInterface::class): a class the
+        // container's autoloader knows.
+        if container
+            .class_registry()
+            .class(ASSET_MAPPER_INTERFACE)
+            .is_none()
+        {
+            return Ok(false);
+        }
+
         // Before Symfony 8.2, FrameworkBundle provided the AssetMapper configuration.
         let bundles_metadata = container.get_parameter("kernel.bundles_metadata")?;
         let Some(framework_bundle) = isset(&bundles_metadata, "FrameworkBundle") else {
