@@ -10,4 +10,12 @@
 )]
 
 mod dependency_injection;
+mod fixtures;
+mod kernel_recorded;
+mod test_kernel;
 mod unit;
+
+/// The compiled templates (`build.rs`).
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}

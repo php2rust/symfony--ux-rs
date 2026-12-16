@@ -137,6 +137,9 @@ php2rust-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs"
 php2rust-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", rev = "cdceca844af7dedcb99f1a24b6c4234cb2c38b9e" }
 php2rust-doctrine-event-manager = { git = "https://github.com/php2rust/doctrine--event-manager-rs", rev = "6b7b1dc8689e3e58362aaed7c8da9dc87eb80543" }
 foundry = { package = "php2rust-zenstruck-foundry", git = "https://github.com/php2rust/zenstruck--foundry-rs", rev = "460f7e8a0b8cb656ce4394d0ee9421ecd3f4eb26" }
+# JMESPath (mtdowling/jmespath.php in zenstruck/browser's assertJsonMatches())
+# in ux-autocomplete's functional tests: the reference Rust implementation.
+jmespath = { version = "0.5.0", default-features = false }
 # SHA-256 and HMAC-SHA256: hash() and hash_hmac() in ux-pagination's
 # cursor codec (the versions symfony-rs already locks).
 sha2 = { version = "0.11.3", default-features = false }

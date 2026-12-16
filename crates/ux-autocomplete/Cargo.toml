@@ -51,10 +51,34 @@ symfony-uid = { workspace = true }
 hmac = { workspace = true }
 sha2 = { workspace = true }
 
+[build-dependencies]
+# The compile-time part of FormExtension and TranslationExtension (the
+# form functions and `trans` in the templates).
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
 [dev-dependencies]
 rstest = { workspace = true }
 serde_json = { workspace = true }
 symfony-filesystem = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+# The test kernel (tests/test_kernel.rs).
+symfony-config = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+symfony-security-core = { workspace = true }
+symfony-security-http = { workspace = true }
+# The functional tests: requests to the test kernel (`tests/browser.rs`).
+symfony-browser-kit = { workspace = true }
+symfony-dom-crawler = { workspace = true }
+# assertJsonMatches(): JMESPath expressions.
+jmespath = { workspace = true }
+# DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
+doctrine-bundle = { workspace = true }
+foundry = { workspace = true }
 
 [lints]
 workspace = true

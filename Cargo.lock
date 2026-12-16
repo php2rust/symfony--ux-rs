@@ -839,6 +839,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "deunicode"
+version = "1.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "abd57806937c9cc163efc8ea3910e00a62e2aeb0b8119f1793a978088f8f6b04"
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2071,6 +2077,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "875a5a69ac2bab1a891711cf5eccbec1ce0341ea805560dcd90b7a2e925132e8"
 dependencies = [
  "jiff-tzdb 0.1.10",
+]
+
+[[package]]
+name = "jmespath"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "094f2a852a5b9d2fa1a37e9295b3e65ce181b3abf1b16445467b101ca1c4c6e2"
+dependencies = [
+ "serde",
+ "serde_json",
+ "slug",
 ]
 
 [[package]]
@@ -4336,6 +4353,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
+name = "slug"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "882a80f72ee45de3cc9a5afeb2da0331d58df69e4e7d8eeb5d3c7784ae67e724"
+dependencies = [
+ "deunicode",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5466,16 +5493,25 @@ name = "symfony-ux-autocomplete"
 version = "0.1.0"
 dependencies = [
  "hmac",
+ "jmespath",
+ "php2rust-doctrine-bundle",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-lexer",
  "php2rust-doctrine-orm",
  "php2rust-doctrine-persistence",
+ "php2rust-twig 0.1.0 (git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623)",
  "php2rust-value",
+ "php2rust-zenstruck-foundry",
  "rstest",
  "serde_json",
  "sha2 0.11.3",
+ "symfony-browser-kit",
+ "symfony-config",
+ "symfony-console-dependency-injection",
  "symfony-dependency-injection",
  "symfony-doctrine-bridge",
+ "symfony-dom-crawler",
+ "symfony-dotenv",
  "symfony-filesystem",
  "symfony-finder 0.1.0 (git+https://github.com/php2rust/symfony--symfony-rs?rev=ad2963dee214fa463467f138395fd1e56f368a3f)",
  "symfony-form",
@@ -5486,8 +5522,12 @@ dependencies = [
  "symfony-property-access",
  "symfony-routing",
  "symfony-security-bundle",
+ "symfony-security-core",
+ "symfony-security-http",
  "symfony-translation",
  "symfony-translation-contracts",
+ "symfony-twig-bridge",
+ "symfony-twig-bundle",
  "symfony-uid",
 ]
 

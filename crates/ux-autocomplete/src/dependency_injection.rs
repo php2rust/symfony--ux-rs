@@ -5,3 +5,4 @@
 
 pub mod autocomplete_extension;
 pub mod autocomplete_form_type_pass;
+pub mod service_objects;
