@@ -1,10 +1,17 @@
 //! Upstream: symfony/ux-turbo tests/DependencyInjection/TurboExtensionAssetMapperTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the container takes its class registry as Arc"
+)]
+
+use std::sync::Arc;
 use std::{env, process};
 
 use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::ContainerBuilder;
+use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::extension::PrependExtensionInterface;
 use symfony_filesystem::Filesystem;
 use symfony_ux_turbo::dependency_injection::turbo_extension::TurboExtension;
@@ -21,6 +28,13 @@ fn bundle(path: &str) -> Value {
 /// `prepend()` on a container with `kernel.bundles_metadata` `bundles`.
 fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
     let mut container = ContainerBuilder::new();
+    // The PHP test runs with symfony/asset-mapper installed:
+    // interface_exists(AssetMapperInterface::class) is true.
+    let mut registry = (*container.class_registry()).clone();
+    registry.add_class(ClassMetadata::interface(
+        "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+    ));
+    container.set_class_registry(Arc::new(registry));
     container
         .set_parameter("kernel.bundles_metadata", Value::Array(bundles))
         .unwrap();

@@ -66,6 +66,7 @@ impl TurboRuntime {
                 "The Turbo stream transport \"{transport}\" does not exist."
             )));
         };
+        let renderer = renderer?;
         let mut options = PhpArray::new();
         options.insert("private", Value::Bool(private));
         renderer.render(topics, &options)
@@ -116,6 +117,8 @@ impl TurboRuntime {
                 "The Turbo stream transport \"{transport}\" does not exist."
             )));
         };
+
+        let renderer = renderer?;
 
         let topic = match topic {
             Value::Array(topics) => TopicSet::new(topics.clone()).into_value(),

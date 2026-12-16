@@ -2,10 +2,11 @@
 
 #![expect(
     clippy::disallowed_types,
-    reason = "the located renderers are Arc, as the container shares them"
+    reason = "the located renderers are Rc, as the environment shares them"
 )]
 
-use std::sync::{Arc, Mutex};
+use std::rc::Rc;
+use std::sync::Mutex;
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_http_foundation::request_stack::RequestStack;
@@ -68,8 +69,8 @@ fn turbo_frame() -> TurboFrame {
 }
 
 /// A stream source renderer returning `returns`.
-fn stream_source_renderer(returns: &str) -> Arc<StreamSourceRenderer> {
-    Arc::new(StreamSourceRenderer {
+fn stream_source_renderer(returns: &str) -> Rc<StreamSourceRenderer> {
+    Rc::new(StreamSourceRenderer {
         returns: returns.to_owned(),
         ..StreamSourceRenderer::default()
     })
@@ -77,19 +78,19 @@ fn stream_source_renderer(returns: &str) -> Arc<StreamSourceRenderer> {
 
 /// A locator of stream source renderers.
 fn sources(
-    renderers: Vec<(&str, Arc<StreamSourceRenderer>)>,
+    renderers: Vec<(&str, Rc<StreamSourceRenderer>)>,
 ) -> Locator<dyn StreamSourceRendererInterface> {
     Locator::of(
         renderers
             .into_iter()
-            .map(|(id, r)| (id.to_owned(), r as Arc<dyn StreamSourceRendererInterface>))
+            .map(|(id, r)| (id.to_owned(), r as Rc<dyn StreamSourceRendererInterface>))
             .collect(),
     )
 }
 
 /// A locator of listen renderers.
 fn listeners(
-    renderers: Vec<(&str, Arc<ListenRenderer>)>,
+    renderers: Vec<(&str, Rc<ListenRenderer>)>,
 ) -> Locator<dyn TurboStreamListenRendererInterface> {
     Locator::of(
         renderers
@@ -97,7 +98,7 @@ fn listeners(
             .map(|(id, r)| {
                 (
                     id.to_owned(),
-                    r as Arc<dyn TurboStreamListenRendererInterface>,
+                    r as Rc<dyn TurboStreamListenRendererInterface>,
                 )
             })
             .collect(),
@@ -125,7 +126,7 @@ fn testRenderTurboStreamFrom() {
         listeners(Vec::new()),
         "default",
         turbo_frame(),
-        sources(vec![("default", Arc::clone(&renderer))]),
+        sources(vec![("default", Rc::clone(&renderer))]),
     );
     let html = runtime
         .render_turbo_stream_from(&twig(), &Value::from("a_topic"), false, None)
@@ -151,7 +152,7 @@ fn testRenderTurboStreamFromPrivate() {
         listeners(Vec::new()),
         "default",
         turbo_frame(),
-        sources(vec![("default", Arc::clone(&renderer))]),
+        sources(vec![("default", Rc::clone(&renderer))]),
     );
     let html = runtime
         .render_turbo_stream_from(&twig(), &Value::from("a_topic"), true, None)
@@ -206,12 +207,12 @@ fn testRenderTurboStreamFromUnknownTransport() {
 
 #[test]
 fn testRenderTurboStreamListen() {
-    let renderer = Arc::new(ListenRenderer {
+    let renderer = Rc::new(ListenRenderer {
         returns: "rendered-attributes".to_owned(),
         ..ListenRenderer::default()
     });
     let runtime = TurboRuntime::new(
-        listeners(vec![("default", Arc::clone(&renderer))]),
+        listeners(vec![("default", Rc::clone(&renderer))]),
         "default",
         turbo_frame(),
         sources(Vec::new()),
@@ -225,13 +226,13 @@ fn testRenderTurboStreamListen() {
 
 #[test]
 fn testRenderTurboStreamListenWithMultipleHubs() {
-    let renderer1 = Arc::new(ListenRenderer::default());
-    let renderer2 = Arc::new(ListenRenderer {
+    let renderer1 = Rc::new(ListenRenderer::default());
+    let renderer2 = Rc::new(ListenRenderer {
         returns: "rendered-attributes".to_owned(),
         ..ListenRenderer::default()
     });
     let runtime = TurboRuntime::new(
-        listeners(vec![("hub1", renderer1), ("hub2", Arc::clone(&renderer2))]),
+        listeners(vec![("hub1", renderer1), ("hub2", Rc::clone(&renderer2))]),
         "hub1",
         turbo_frame(),
         sources(Vec::new()),
@@ -254,7 +255,7 @@ fn testRenderTurboStreamListenWithMultipleHubs() {
 
 #[test]
 fn testRenderTurboStreamListenWithDifferentsHub() {
-    let renderer = Arc::new(ListenRenderer::default());
+    let renderer = Rc::new(ListenRenderer::default());
     let runtime = TurboRuntime::new(
         listeners(vec![("default", renderer)]),
         "default",

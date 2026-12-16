@@ -11,10 +11,12 @@
 )]
 
 use std::fmt;
-use std::sync::Arc;
+use std::rc::Rc;
+
+use crate::error::Result;
 
 /// A factory of a located service.
-pub type Factory<T> = Arc<dyn Fn() -> Arc<T>>;
+pub type Factory<T> = Rc<dyn Fn() -> Result<Rc<T>>>;
 
 /// `ServiceProviderInterface` of services of type `T`.
 pub struct Locator<T: ?Sized> {
@@ -55,7 +57,7 @@ impl<T: ?Sized> Locator<T> {
 
     /// A locator of services already made.
     #[must_use]
-    pub fn of(services: Vec<(String, Arc<T>)>) -> Self
+    pub fn of(services: Vec<(String, Rc<T>)>) -> Self
     where
         T: 'static,
     {
@@ -63,7 +65,7 @@ impl<T: ?Sized> Locator<T> {
             services
                 .into_iter()
                 .map(|(id, service)| {
-                    let factory: Factory<T> = Arc::new(move || Arc::clone(&service));
+                    let factory: Factory<T> = Rc::new(move || Ok(Rc::clone(&service)));
                     (id, factory)
                 })
                 .collect(),
@@ -76,9 +78,10 @@ impl<T: ?Sized> Locator<T> {
         self.factories.iter().any(|(i, _)| i == id)
     }
 
-    /// `get($id)`: `None` when the locator has no such service.
+    /// `get($id)`: `None` when the locator has no such service, else the
+    /// service or what making it threw.
     #[must_use]
-    pub fn get(&self, id: &str) -> Option<Arc<T>> {
+    pub fn get(&self, id: &str) -> Option<Result<Rc<T>>> {
         self.factories
             .iter()
             .find(|(i, _)| i == id)

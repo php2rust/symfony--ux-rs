@@ -9,8 +9,17 @@
     reason = "test code; a panic is a test failure"
 )]
 
+mod bridge;
 mod compiler;
 mod dependency_injection;
 mod helper;
+mod kernel_templates;
+mod request;
+mod test_kernel;
 mod turbo_frame_request_test;
 mod twig;
+
+/// The templates build.rs compiles.
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}

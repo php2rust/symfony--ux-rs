@@ -5,6 +5,9 @@
 //!
 //! Upstream: symfony/ux-turbo src/Request/RequestListener.php
 
+use symfony_event_dispatcher::{
+    Callable, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
+};
 use symfony_http_foundation::request::Request;
 
 pub use crate::classes::REQUEST_LISTENER as CLASS;
@@ -23,5 +26,25 @@ impl RequestListener {
     )]
     pub fn invoke(self) {
         Request::default().set_format(STREAM_FORMAT, [STREAM_MEDIA_TYPE]);
+    }
+}
+
+impl Callable for RequestListener {
+    fn class(&self) -> &'static str {
+        CLASS
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        _event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), Throwable> {
+        if method.eq_ignore_ascii_case("__invoke") {
+            self.invoke();
+            return Ok(());
+        }
+        Err(UndefinedMethod::error(CLASS, method))
     }
 }

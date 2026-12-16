@@ -25,7 +25,9 @@ fn extension(method: &str) -> String {
     format!("[Symfony\\UX\\Turbo\\Twig\\TwigExtension, {method}]")
 }
 
-/// A function: its name, PHP callable, Rust function and parameters.
+/// A function: its name, PHP callable, Rust function and parameters (the
+/// PHP method's, `Environment $env` included: the compiler skips the
+/// parameters Twig passes itself).
 fn function(name: &str, callable: &str, rust: &str, parameters: Vec<Parameter>) -> TwigCallable {
     TwigCallable::function(name, Some(callable)).rust(&format!("{FUNCTIONS}::{rust}"), parameters)
 }
@@ -56,6 +58,7 @@ pub fn functions() -> Vec<TwigCallable> {
             &runtime("renderTurboStreamFrom"),
             "turbo_stream_from_function",
             vec![
+                Parameter::required("env"),
                 Parameter::required("topics"),
                 Parameter::with_default("private", Attr::Bool(false)),
                 Parameter::optional_null("transport"),
@@ -68,6 +71,7 @@ pub fn functions() -> Vec<TwigCallable> {
             &runtime("renderTurboStreamListen"),
             "turbo_stream_listen_function",
             vec![
+                Parameter::required("env"),
                 Parameter::required("topic"),
                 Parameter::optional_null("transport"),
                 Parameter::array_default("options"),

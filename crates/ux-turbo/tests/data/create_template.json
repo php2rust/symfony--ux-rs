@@ -1,0 +1,244 @@
+{
+    "templates": [
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', private=true, transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('Symfony\\UX\\Turbo\\Tests\\Fixtures\\Book', transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from(book, transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from(['topic_a', 'topic_b'], transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from(book, transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from(['topic_a', 'Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', 'topic_b'], transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', private=true, transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', private=true, transport='v1') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen('a_topic', 'legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen('App\\Entity\\Book', 'legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen(book, 'legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen(['a_topic', 'App\\Entity\\Book', book], 'legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen('a_topic', 'legacy', { withCredentials: true }) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_listen('a_topic', 'v1') }}"
+        ]
+    ],
+    "cases": {
+        "MercureStreamSourceRendererTest::provideTestCases": [
+            [
+                "string topic — public",
+                "{{ turbo_stream_from('a_topic', transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "string topic — private",
+                "{{ turbo_stream_from('a_topic', private=true, transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "class name — single backslash",
+                "{{ turbo_stream_from('Symfony\\UX\\Turbo\\Tests\\Fixtures\\Book', transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=SymfonyUXTurboTestsFixturesBook\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=SymfonyUXTurboTestsFixturesBook\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "class name — double backslash (correct usage)",
+                "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%7Bid%7D\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%7Bid%7D\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "entity topic",
+                "{{ turbo_stream_from(book, transport='legacy') }}",
+                {
+                    "book": {
+                        "Book": 123
+                    }
+                },
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F123\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F123\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "array of topics",
+                "{{ turbo_stream_from(['topic_a', 'topic_b'], transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>"
+            ]
+        ],
+        "MercureStreamSourceRendererTest::provideProtocolV1TestCases": [
+            [
+                "string topic",
+                "{{ turbo_stream_from('a_topic', transport='v1') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=a_topic\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=a_topic\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "entity topic",
+                "{{ turbo_stream_from(book, transport='v1') }}",
+                {
+                    "book": {
+                        "Book": 123
+                    }
+                },
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F123\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F123\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "class name",
+                "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', transport='v1') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "topics and a class name",
+                "{{ turbo_stream_from(['topic_a', 'Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', 'topic_b'], transport='v1') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=topic_a&amp;match=topic_b&amp;match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=topic_a&amp;match=topic_b&amp;match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "private",
+                "{{ turbo_stream_from('a_topic', private=true, transport='v1') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=a_topic\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=a_topic\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "private class name",
+                "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', private=true, transport='v1') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\" private></turbo-mercure-stream-source>"
+            ]
+        ],
+        "TurboStreamListenRendererTest::provideTestCases": [
+            [
+                "0",
+                "{{ turbo_stream_listen('a_topic', 'legacy') }}",
+                [],
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"a_topic\"",
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"a_topic\""
+            ],
+            [
+                "1",
+                "{{ turbo_stream_listen('App\\Entity\\Book', 'legacy') }}",
+                [],
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"AppEntityBook\"",
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"AppEntityBook\""
+            ],
+            [
+                "2",
+                "{{ turbo_stream_listen(book, 'legacy') }}",
+                {
+                    "book": {
+                        "Book": 123
+                    }
+                },
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"https://symfony.com/ux-turbo/Symfony%5CUX%5CTurbo%5CTests%5CFixtures%5CBook/123\"",
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"https://symfony.com/ux-turbo/Symfony%5CUX%5CTurbo%5CTests%5CFixtures%5CBook/123\""
+            ],
+            [
+                "3",
+                "{{ turbo_stream_listen(['a_topic', 'App\\Entity\\Book', book], 'legacy') }}",
+                {
+                    "book": {
+                        "Book": 123
+                    }
+                },
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topics-value=\"[&quot;a_topic&quot;,&quot;AppEntityBook&quot;,&quot;https:\\/\\/symfony.com\\/ux-turbo\\/Symfony%5CUX%5CTurbo%5CTests%5CFixtures%5CBook\\/123&quot;]\"",
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topics-value=\"[&quot;a_topic&quot;,&quot;AppEntityBook&quot;,&quot;https:\\/\\/symfony.com\\/ux-turbo\\/Symfony%5CUX%5CTurbo%5CTests%5CFixtures%5CBook\\/123&quot;]\""
+            ],
+            [
+                "4",
+                "{{ turbo_stream_listen('a_topic', 'legacy', { withCredentials: true }) }}",
+                [],
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"a_topic\" data-symfony--ux-turbo--mercure-turbo-stream-with-credentials-value=\"true\"",
+                "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"a_topic\" data-symfony--ux-turbo--mercure-turbo-stream-with-credentials-value=\"true\""
+            ]
+        ],
+        "MercureStreamSourceRendererTest::testRenderTurboStreamFromFollowsTheHubProtocol": [
+            [
+                "",
+                "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book') }}",
+                [],
+                null,
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>"
+            ]
+        ],
+        "TurboStreamListenRendererTest::testRenderTurboStreamListenDoesNotSupportProtocolV1": [
+            [
+                "",
+                "{{ turbo_stream_listen('a_topic', 'v1') }}",
+                [],
+                null,
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The deprecated turbo_stream_listen() function does not support the Mercure protocol 1.0 spoken by the \"v1\" hub. Use turbo_stream_from() or the <twig:Turbo:Stream:From> Twig component instead.\") in \"__string_template__d151a40a7efd9e112719700ffd3bc4f6\" at line 1."
+                ]
+            ]
+        ]
+    }
+}

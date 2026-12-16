@@ -38,6 +38,9 @@ use symfony_finder::fs;
 
 pub use crate::classes::TURBO_EXTENSION as CLASS;
 use crate::classes::{BROADCASTER_INTERFACE, CONFIGURATION, TURBO_EXTENSION};
+
+/// `AssetMapperInterface::class`.
+const ASSET_MAPPER_INTERFACE: &str = "Symfony\\Component\\AssetMapper\\AssetMapperInterface";
 use crate::config::{CONFIG_DIR, php_files};
 use crate::dependency_injection::configuration::Configuration;
 use crate::stream_source_renderer_interface::CLASS as STREAM_SOURCE_RENDERER_INTERFACE;
@@ -185,6 +188,16 @@ impl TurboExtension {
 
     /// `isAssetMapperAvailable($container)`.
     fn is_asset_mapper_available(container: &ContainerBuilder) -> Result<bool> {
+        // interface_exists(AssetMapperInterface::class): a class the
+        // container's autoloader knows.
+        if container
+            .class_registry()
+            .class(ASSET_MAPPER_INTERFACE)
+            .is_none()
+        {
+            return Ok(false);
+        }
+
         let bundles_metadata = container.get_parameter("kernel.bundles_metadata")?;
         let Some(framework_bundle) = isset(&bundles_metadata, "FrameworkBundle") else {
             return Ok(false);

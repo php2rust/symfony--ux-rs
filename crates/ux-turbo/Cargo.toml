@@ -33,16 +33,35 @@ symfony-http-foundation = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # The `turbo_*` Twig functions.
 twig = { workspace = true }
+# The services as PHP objects: the `twig` service's environment, the
+# event listener, the property accessor and the Mercure hubs.
+symfony-twig-bridge = { workspace = true }
+symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
+mercure-bundle = { workspace = true }
 # The Mercure hubs and the `mercure()` Twig function.
 mercure = { workspace = true }
 # IdAccessor reads the `id` of entities.
-symfony-property-access = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 # The `#[Broadcast]` expressions of the Mercure broadcaster.
 symfony-expression-language = { workspace = true }
 
+[build-dependencies]
+serde_json = { workspace = true }
+twig = { workspace = true }
+
 [dev-dependencies]
 rstest = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+serde_json = { workspace = true }
+symfony-browser-kit = { workspace = true }
+symfony-cache = { workspace = true }
+symfony-dotenv = { workspace = true }
 symfony-filesystem = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-routing = { workspace = true, features = ["config"] }
+symfony-twig-bundle = { workspace = true }
+symfony-web-link = { workspace = true }
 
 [features]
 # The Doctrine ORM integration (`class_exists(DoctrineBundle::class) &&
