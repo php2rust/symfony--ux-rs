@@ -56,7 +56,7 @@ twig-intl-extra = { package = "php2rust-twig-intl-extra", git = "https://github.
 twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "362cc6e082dab977e0970fadd54f20ae9dbccf3b" }
 # tales-from-a-dev/twig-tailwind-extra (`tailwind_merge`,
 # `tailwind_classes` and its bundle), for ux-toolkit's test kernel.
-twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", rev = "60709771fbe7b9e71392ca0a28f8a36743e60d95" }
+twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", rev = "d6aae9d523e9436c03d6bbbf9309257e300674bb" }
 # symfonycasts/tailwind-bundle (`tailwind.builder` and its AssetMapper
 # compiler), for ux-toolkit's preview test kernel.
 tailwind-bundle = { package = "php2rust-symfonycasts-tailwind-bundle", git = "https://github.com/php2rust/symfonycasts--tailwind-bundle-rs", rev = "a21bbe2fa81e327414b84ae416ee6ef825f0654b" }

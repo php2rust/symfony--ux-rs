@@ -2814,7 +2814,7 @@ dependencies = [
 [[package]]
 name = "php2rust-tailwind-merge"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/tales-from-a-dev--tailwind-merge-php-rs?rev=34baa177e72fec3e001d2105890489db07dcdcc0#34baa177e72fec3e001d2105890489db07dcdcc0"
+source = "git+https://github.com/php2rust/tales-from-a-dev--tailwind-merge-php-rs?rev=add21c052adc6390c2ff8f8564fdd2857090efa7#add21c052adc6390c2ff8f8564fdd2857090efa7"
 dependencies = [
  "php2rust-regex",
  "php2rust-value",
@@ -2908,7 +2908,7 @@ dependencies = [
 [[package]]
 name = "php2rust-twig-tailwind-extra"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs?rev=60709771fbe7b9e71392ca0a28f8a36743e60d95#60709771fbe7b9e71392ca0a28f8a36743e60d95"
+source = "git+https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs?rev=d6aae9d523e9436c03d6bbbf9309257e300674bb#d6aae9d523e9436c03d6bbbf9309257e300674bb"
 dependencies = [
  "php2rust-tailwind-merge",
  "php2rust-twig 0.1.0 (git+https://github.com/php2rust/twigphp--Twig-rs?rev=b86307de6f19a24373076b7e1ba0546651ee3623)",
