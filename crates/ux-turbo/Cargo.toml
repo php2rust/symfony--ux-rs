@@ -1,0 +1,33 @@
+[package]
+name = "symfony-ux-turbo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-turbo"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php-value = { workspace = true }
+# The deprecations of `turbo_stream_listen()`, `TopicSet` and the
+# renderer services.
+symfony-deprecation-contracts = { workspace = true }
+# TurboFrame reads the current request; TurboStreamResponse is a
+# Response.
+symfony-http-foundation = { workspace = true }
+# StimulusHelper of TurboStreamListenRenderer, and the argument checks of
+# the Twig functions.
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+# The `turbo_*` Twig functions.
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+
+[lints]
+workspace = true
