@@ -110,7 +110,7 @@ fn assert_called_once_with(
     topic: &Value,
     options: &PhpArray,
 ) {
-    let calls = calls.lock().unwrap();
+    let calls = calls.lock().unwrap().clone();
     assert_eq!(1, calls.len());
     assert!(calls[0].0.identical(topic));
     assert!(Value::Array(calls[0].1.clone()).identical(&Value::Array(options.clone())));

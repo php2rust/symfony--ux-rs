@@ -14,6 +14,14 @@ path = "tests/main.rs"
 
 [dependencies]
 php-value = { workspace = true }
+# The bundle's configuration.
+symfony-config = { workspace = true }
+# The bundle's services.
+symfony-dependency-injection = { workspace = true }
+# The package's files under vendor:// (the bundle's path, config/*.php).
+symfony-finder = { workspace = true }
+# TurboBundle extends the HTTP kernel's Bundle.
+symfony-http-kernel = { workspace = true }
 # The deprecations of `turbo_stream_listen()`, `TopicSet` and the
 # renderer services.
 symfony-deprecation-contracts = { workspace = true }
@@ -25,9 +33,21 @@ symfony-http-foundation = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 # The `turbo_*` Twig functions.
 twig = { workspace = true }
+# The Mercure hubs and the `mercure()` Twig function.
+mercure = { workspace = true }
+# IdAccessor reads the `id` of entities.
+symfony-property-access = { workspace = true }
+# The `#[Broadcast]` expressions of the Mercure broadcaster.
+symfony-expression-language = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
+symfony-filesystem = { workspace = true }
+
+[features]
+# The Doctrine ORM integration (`class_exists(DoctrineBundle::class) &&
+# interface_exists(EntityManagerInterface::class)`).
+doctrine-orm = []
 
 [lints]
 workspace = true

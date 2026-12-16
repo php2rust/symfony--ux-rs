@@ -5,7 +5,13 @@
 //!
 //! Upstream: symfony/ux-turbo src/Twig/TwigExtension.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "Twig runtimes are shared by the environment"
+)]
+
 use std::any::Any;
+use std::rc::Rc;
 
 use php_value::{PhpString, Value};
 use symfony_stimulus_bundle::dto::stimulus_attributes::{
@@ -49,6 +55,11 @@ impl Extension for TwigExtension {
     }
 }
 
+#[expect(
+    clippy::unused_self,
+    clippy::trivially_copy_pass_by_ref,
+    reason = "PHP instance methods of the extension"
+)]
 impl TwigExtension {
     /// Generates a `<meta>` tag to disable caching of a page.
     #[must_use]
@@ -119,7 +130,7 @@ impl TwigExtension {
 
 /// A thrown exception as a Twig error.
 #[must_use]
-pub fn twig_error(error: Error) -> twig::Error {
+pub fn twig_error(error: &Error) -> twig::Error {
     twig::Error::exception(error.class().to_owned(), error.message().to_owned())
 }
 
@@ -141,7 +152,7 @@ fn nullable_string(method: &str, position: usize, name: &str, value: &Value) -> 
 }
 
 /// The runtime of the `turbo_*` functions.
-fn runtime(call: &Call<'_>) -> R<std::rc::Rc<TurboRuntime>> {
+fn runtime(call: &Call<'_>) -> R<Rc<TurboRuntime>> {
     call.env.runtime_of::<TurboRuntime>(RUNTIME)
 }
 
@@ -151,19 +162,11 @@ fn html(string: impl Into<String>) -> Value {
 }
 
 /// The `turbo_is_frame_request` function.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "the signature of a Twig function callable"
-)]
 pub fn turbo_is_frame_request_function(call: &Call<'_>, _arguments: Vec<Value>) -> R {
     Ok(Value::Bool(runtime(call)?.is_turbo_frame_request()))
 }
 
 /// The `turbo_frame_request_id` function.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "the signature of a Twig function callable"
-)]
 pub fn turbo_frame_request_id_function(call: &Call<'_>, _arguments: Vec<Value>) -> R {
     Ok(runtime(call)?
         .get_turbo_frame_request_id()
@@ -185,7 +188,7 @@ pub fn turbo_stream_from_function(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let transport = nullable_string(&m, 4, "transport", &arguments.next().unwrap_or_default())?;
     let html_string = runtime(call)?
         .render_turbo_stream_from(call.env, &topics, private, transport.as_deref())
-        .map_err(twig_error)?;
+        .map_err(|e| twig_error(&e))?;
     Ok(html(html_string))
 }
 
@@ -198,13 +201,13 @@ pub fn turbo_stream_listen_function(call: &Call<'_>, arguments: Vec<Value>) -> R
     let options = array_argument(&m, 4, "options", arguments.next().as_ref())?;
     let html_string = runtime(call)?
         .render_turbo_stream_listen(call.env, &topic, transport.as_deref(), options)
-        .map_err(twig_error)?;
+        .map_err(|e| twig_error(&e))?;
     Ok(html(html_string))
 }
 
 /// The `turbo_exempts_page_from_cache` function.
 #[expect(
-    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
     reason = "the signature of a Twig function callable"
 )]
 pub fn turbo_exempts_page_from_cache_function(_call: &Call<'_>, _arguments: Vec<Value>) -> R {
@@ -213,7 +216,7 @@ pub fn turbo_exempts_page_from_cache_function(_call: &Call<'_>, _arguments: Vec<
 
 /// The `turbo_exempts_page_from_preview` function.
 #[expect(
-    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
     reason = "the signature of a Twig function callable"
 )]
 pub fn turbo_exempts_page_from_preview_function(_call: &Call<'_>, _arguments: Vec<Value>) -> R {
@@ -222,7 +225,7 @@ pub fn turbo_exempts_page_from_preview_function(_call: &Call<'_>, _arguments: Ve
 
 /// The `turbo_page_requires_reload` function.
 #[expect(
-    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
     reason = "the signature of a Twig function callable"
 )]
 pub fn turbo_page_requires_reload_function(_call: &Call<'_>, _arguments: Vec<Value>) -> R {
@@ -234,13 +237,17 @@ fn refresh_arguments(m: &str, arguments: &[Value], names: &[&str]) -> R<Vec<Stri
     names
         .iter()
         .enumerate()
-        .map(|(i, name)| match arguments.get(i) {
-            None => Ok(if *name == "method" {
-                REFRESH_METHOD_REPLACE.to_owned()
-            } else {
-                REFRESH_SCROLL_RESET.to_owned()
-            }),
-            Some(value) => string(m, i + 1, name, value),
+        .map(|(i, name)| {
+            arguments.get(i).map_or_else(
+                || {
+                    Ok(if *name == "method" {
+                        REFRESH_METHOD_REPLACE.to_owned()
+                    } else {
+                        REFRESH_SCROLL_RESET.to_owned()
+                    })
+                },
+                |value| string(m, i + 1, name, value),
+            )
         })
         .collect()
 }
@@ -255,7 +262,7 @@ pub fn turbo_refreshes_with_function(_call: &Call<'_>, arguments: Vec<Value>) ->
     let values = refresh_arguments(&m, &arguments, &["method", "scroll"])?;
     let result = TwigExtension
         .turbo_refreshes_with(&values[0], &values[1])
-        .map_err(twig_error)?;
+        .map_err(|e| twig_error(&e))?;
     Ok(html(result))
 }
 
@@ -269,7 +276,7 @@ pub fn turbo_refresh_method_function(_call: &Call<'_>, arguments: Vec<Value>) ->
     let values = refresh_arguments(&m, &arguments, &["method"])?;
     let result = TwigExtension
         .turbo_refresh_method(&values[0])
-        .map_err(twig_error)?;
+        .map_err(|e| twig_error(&e))?;
     Ok(html(result))
 }
 
@@ -283,6 +290,6 @@ pub fn turbo_refresh_scroll_function(_call: &Call<'_>, arguments: Vec<Value>) ->
     let values = refresh_arguments(&m, &arguments, &["scroll"])?;
     let result = TwigExtension
         .turbo_refresh_scroll(&values[0])
-        .map_err(twig_error)?;
+        .map_err(|e| twig_error(&e))?;
     Ok(html(result))
 }

@@ -9,6 +9,7 @@
 use std::ops::{Deref, DerefMut};
 
 use php_value::{PhpArray, PhpString};
+use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 
@@ -21,7 +22,7 @@ use crate::turbo_bundle::STREAM_MEDIA_TYPE;
 pub struct TurboStreamResponse(Response);
 
 /// An HTTP foundation error as a thrown exception.
-fn http_error(error: &symfony_http_foundation::exception::Error) -> Error {
+fn http_error(error: &HttpError) -> Error {
     Error::new(
         error.class().name(),
         error.message().to_string_lossy().into_owned(),
@@ -59,8 +60,7 @@ impl TurboStreamResponse {
         let mut content = self
             .0
             .get_content()
-            .map(|c| c.as_bytes().to_vec())
-            .unwrap_or_default();
+            .map_or_default(|c| c.as_bytes().to_vec());
         content.extend_from_slice(stream.as_bytes());
         self.0
             .set_content(Some(PhpString::from(content)))

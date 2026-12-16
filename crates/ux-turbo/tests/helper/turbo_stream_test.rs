@@ -75,6 +75,7 @@ fn testRefreshWithId() {
 }
 
 #[test]
+#[expect(clippy::approx_constant, reason = "the upstream test value")]
 fn testCustom() {
     assert_eq!(
         "<turbo-stream action=\"customAction\" targets=\"some[&quot;selector&quot;]\" someAttr=\"someValue\" boolAttr intAttr=\"0\" floatAttr=\"3.14\">\n    <template><div>content</div></template>\n</turbo-stream>",

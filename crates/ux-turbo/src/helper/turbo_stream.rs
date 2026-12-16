@@ -8,6 +8,9 @@
 //!
 //! Upstream: symfony/ux-turbo src/Helper/TurboStream.php
 
+use std::fmt::Write as _;
+
+use php_value::html::htmlspecialchars;
 use php_value::{Key, PhpArray, Value};
 
 use crate::error::{Error, Result, TYPE_ERROR};
@@ -17,7 +20,7 @@ pub const CLASS: &str = "Symfony\\UX\\Turbo\\Helper\\TurboStream";
 
 /// `htmlspecialchars($string)`.
 pub(crate) fn escape(string: &str) -> String {
-    String::from_utf8_lossy(&php_value::html::htmlspecialchars(string.as_bytes())).into_owned()
+    String::from_utf8_lossy(&htmlspecialchars(string.as_bytes())).into_owned()
 }
 
 /// Appends to the element(s) designated by the target CSS selector.
@@ -74,13 +77,15 @@ pub fn after(target: &str, html: &str) -> String {
 /// Initiates a Page Refresh to render new content with morphing.
 #[must_use]
 pub fn refresh(request_id: Option<&str>) -> String {
-    match request_id {
-        None => "<turbo-stream action=\"refresh\"></turbo-stream>".to_owned(),
-        Some(request_id) => format!(
-            "<turbo-stream action=\"refresh\" request-id=\"{}\"></turbo-stream>",
-            escape(request_id)
-        ),
-    }
+    request_id.map_or_else(
+        || "<turbo-stream action=\"refresh\"></turbo-stream>".to_owned(),
+        |request_id| {
+            format!(
+                "<turbo-stream action=\"refresh\" request-id=\"{}\"></turbo-stream>",
+                escape(request_id)
+            )
+        },
+    )
 }
 
 /// The string of a key (`htmlspecialchars($key)` converts an int key).
@@ -111,12 +116,14 @@ pub fn action(action: &str, target: &str, html: &str, attr: &PhpArray) -> Result
     for (key, value) in attr.iter() {
         let key = escape(&key_string(key));
         match value {
-            Value::Null => attr_string.push_str(&format!(" {key}")),
+            Value::Null => {
+                let _ = write!(attr_string, " {key}");
+            }
             Value::Int(_) | Value::Float(_) => {
                 let value = value
                     .to_php_string()
                     .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
-                attr_string.push_str(&format!(" {key}=\"{value}\""));
+                let _ = write!(attr_string, " {key}=\"{value}\"");
             }
             _ => {
                 let Some(value) = value.to_php_string() else {
@@ -128,7 +135,11 @@ pub fn action(action: &str, target: &str, html: &str, attr: &PhpArray) -> Result
                         ),
                     ));
                 };
-                attr_string.push_str(&format!(" {key}=\"{}\"", escape(&value.to_string_lossy())));
+                let _ = write!(
+                    attr_string,
+                    " {key}=\"{}\"",
+                    escape(&value.to_string_lossy())
+                );
             }
         }
     }

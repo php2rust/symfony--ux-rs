@@ -5,6 +5,7 @@
 
 use std::error::Error as StdError;
 use std::fmt;
+use std::result::Result as StdResult;
 
 /// `\InvalidArgumentException`.
 pub const INVALID_ARGUMENT_EXCEPTION: &str = "InvalidArgumentException";
@@ -31,7 +32,7 @@ pub struct Error {
 }
 
 /// A result of the ported code.
-pub type Result<T, E = Error> = std::result::Result<T, E>;
+pub type Result<T, E = Error> = StdResult<T, E>;
 
 impl Error {
     /// `new $class($message)`.
