@@ -21,6 +21,7 @@
 #   scripts/record.sh router-kernel  crates/ux-router/tests/data/kernel.json
 #   scripts/record.sh calendar-link-kernel  crates/ux-calendar-link/tests/data/kernel.json
 #   scripts/record.sh inspector-kernel      crates/ux-inspector/tests/data/kernel.json
+#   scripts/record.sh stimulus-kernel       crates/stimulus-bundle/tests/data/kernel.json
 #   scripts/record.sh cropperjs-kernel      crates/ux-cropperjs/tests/data/kernel.json
 #   scripts/record.sh turbo-kernel          crates/ux-turbo/tests/data/kernel.json
 #   scripts/record.sh notify-kernel         crates/ux-notify/tests/data/kernel.json
@@ -99,6 +100,7 @@ translator_message_parameters() { kernel_install upstream/translator-kernel-vend
 translator_dumper() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/translations_dumper.json translator_dumper.php; }
 router_kernel() { kernel_install upstream/router-kernel-vendor router-kernel; record crates/ux-router/tests/data/kernel.json router_kernel.php; }
 inspector_kernel() { kernel_install upstream/inspector-kernel-vendor inspector-kernel; record crates/ux-inspector/tests/data/kernel.json inspector_kernel.php; }
+stimulus_kernel() { kernel_install upstream/stimulus-kernel-vendor stimulus-kernel; record crates/stimulus-bundle/tests/data/kernel.json stimulus_kernel.php; }
 calendar_link_kernel() { kernel_install upstream/calendar-link-kernel-vendor calendar-link-kernel; record crates/ux-calendar-link/tests/data/kernel.json calendar_link_kernel.php; }
 dropzone_form() { kernel_install upstream/dropzone-kernel-vendor dropzone-kernel; record crates/ux-dropzone/tests/data/dropzone_form.json dropzone_form.php; }
 pagination_kernel() { kernel_install upstream/pagination-kernel-vendor pagination-kernel; record crates/ux-pagination/tests/data/kernel.json pagination_kernel.php; }
@@ -136,6 +138,7 @@ case "${1:-}" in
     router-kernel) router_kernel ;;
     calendar-link-kernel) calendar_link_kernel ;;
     inspector-kernel) inspector_kernel ;;
+    stimulus-kernel) stimulus_kernel ;;
     map-kernel) map_kernel ;;
     pagination-kernel) pagination_kernel ;;
     pagination-orm-classes) pagination_orm_classes ;;
@@ -150,6 +153,6 @@ case "${1:-}" in
     notify-kernel) notify_kernel ;;
     native-kernel) native_kernel ;;
     autocomplete-kernel) autocomplete_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|toolkit-kernel|toolkit-examples|toolkit-preview-kernel|turbo-kernel|turbo-templates|turbo-orm-classes|notify-kernel|autocomplete-kernel|native-kernel|all" >&2; exit 2 ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; stimulus_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|stimulus-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|toolkit-kernel|toolkit-examples|toolkit-preview-kernel|turbo-kernel|turbo-templates|turbo-orm-classes|notify-kernel|autocomplete-kernel|native-kernel|all" >&2; exit 2 ;;
 esac
