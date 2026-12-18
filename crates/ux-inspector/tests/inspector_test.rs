@@ -1,8 +1,8 @@
 //! Port of tests/Integration/InspectorTest.php.
 //!
-//! `testDoesNotRegisterAnAssetMapperPath` is pending: symfony-rs has no
-//! run-time constructors for the `asset_mapper` services, so the kernel
-//! cannot create `test.asset_mapper` to call `getAsset()` on it.
+//! `testDoesNotRegisterAnAssetMapperPath` creates `test.asset_mapper`
+//! with the constructors of `asset_mapper_services` (symfony-rs has none
+//! for the `asset_mapper` services yet).
 //!
 //! `setUp()`'s directory is a new one under the system's temporary one
 //! per test; `tearDown()` shuts the kernel down and removes it.
@@ -29,10 +29,12 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_routing::route_collection::RouteCollectionObject;
+use symfony_asset_mapper::AssetMapperInterface as _;
 use symfony_ux_inspector::controller::inspector_controller::{
     CLASS as INSPECTOR_CONTROLLER, INSPECTOR_JS,
 };
 
+use crate::asset_mapper_services::asset_mapper;
 use crate::inspector_kernel::{InspectorKernel, Options, ROOT, Use, kernel};
 
 /// One kernel at a time: each thread has its own http-kernel program,
@@ -219,6 +221,36 @@ fn testHonorsRoutePrefix() {
     assert!(content(&page).contains("src=\"/tools/_ux/inspector.js\""));
     assert_eq!(200, status(&get(&kernel, "/tools/_ux/inspector.js")));
     assert_eq!(404, status(&get(&kernel, "/_ux/inspector.js")));
+}
+
+#[test]
+fn testDoesNotRegisterAnAssetMapperPath() {
+    // The module is served by a route. Registering an AssetMapper path as
+    // well would put the Inspector in the importmap and load it twice.
+    let _one = one_at_a_time();
+    let mut test = Test::set_up();
+    let kernel = test.kernel(
+        "dev",
+        true,
+        Options {
+            asset_mapper: true,
+            ..Options::default()
+        },
+    );
+    kernel.boot().unwrap();
+
+    let mapper = kernel
+        .get_container()
+        .unwrap()
+        .get("test.asset_mapper", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    assert!(
+        asset_mapper(&mapper)
+            .get_asset(b"@symfony/ux-inspector/inspector.js")
+            .unwrap()
+            .is_none()
+    );
 }
 
 #[rstest]
