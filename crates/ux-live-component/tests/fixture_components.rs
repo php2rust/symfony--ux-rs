@@ -9,13 +9,9 @@ use symfony_ux_live_component::attribute::post_hydrate::PostHydrate;
 use symfony_ux_live_component::attribute::pre_dehydrate::PreDehydrate;
 use symfony_ux_live_component::attribute::pre_re_render::PreReRender;
 use symfony_ux_live_component::attribute::{LiveComponentClass, MethodAttribute};
+use symfony_ux_live_component::default_action_trait::with_default_action;
 
 const NAMESPACE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\";
-
-/// `DefaultActionTrait`: a public `__invoke()`.
-fn default_action_trait(info: ClassInfo) -> ClassInfo {
-    info.method(MethodInfo::new("__invoke").returns("void"))
-}
 
 /// `tests/Fixtures/Component/Component4.php`.
 pub fn component4() -> LiveComponentClass {
@@ -51,13 +47,13 @@ pub fn component4() -> LiveComponentClass {
 
 /// `tests/Fixtures/Component/Component5.php`.
 pub fn component5() -> LiveComponentClass {
-    let info = default_action_trait(ClassInfo::new(&format!("{NAMESPACE}Component5")));
+    let info = with_default_action(ClassInfo::new(&format!("{NAMESPACE}Component5")));
     LiveComponentClass::new(info).extends(&component4())
 }
 
 /// `tests/Fixtures/Component/ComponentWithRepeatedLiveListener.php`.
 pub fn component_with_repeated_live_listener() -> LiveComponentClass {
-    let info = default_action_trait(ClassInfo::new(&format!(
+    let info = with_default_action(ClassInfo::new(&format!(
         "{NAMESPACE}ComponentWithRepeatedLiveListener"
     )))
     .method(MethodInfo::new("onBar").returns("void"))

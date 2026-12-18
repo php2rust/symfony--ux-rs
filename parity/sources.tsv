@@ -231,6 +231,7 @@ crates/ux-icons/src/config/asset_mapper.rs	symfony/ux-icons	config/asset_mapper.
 crates/ux-icons/src/config/services.rs	symfony/ux-icons	config/services.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/config/twig_component.rs	symfony/ux-icons	config/twig_component.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/dependency_injection/ux_icons_extension.rs	symfony/ux-icons	src/DependencyInjection/UXIconsExtension.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/event_listener/warm_icon_cache_on_asset_compile_listener.rs	symfony/ux-icons	src/EventListener/WarmIconCacheOnAssetCompileListener.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/exception/icon_not_found_exception.rs	symfony/ux-icons	src/Exception/IconNotFoundException.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/finder/chain_icon_finder.rs	symfony/ux-icons	src/Finder/ChainIconFinder.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/finder/template_icon_finder.rs	symfony/ux-icons	src/Finder/TemplateIconFinder.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
@@ -248,6 +249,7 @@ crates/ux-icons/src/registry/chain_icon_registry.rs	symfony/ux-icons	src/Registr
 crates/ux-icons/src/registry/iconify_on_demand_registry.rs	symfony/ux-icons	src/Registry/IconifyOnDemandRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/registry/local_svg_icon_registry.rs	symfony/ux-icons	src/Registry/LocalSvgIconRegistry.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/twig/callables.rs	symfony/ux-icons	src/Twig/UXIconExtension.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
+crates/ux-icons/src/twig/ux_icon_component.rs	symfony/ux-icons	src/Twig/UXIconComponent.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/twig/ux_icon_extension.rs	symfony/ux-icons	src/Twig/UXIconExtension.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/twig/ux_icon_runtime.rs	symfony/ux-icons	src/Twig/UXIconRuntime.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
 crates/ux-icons/src/ux_icons_bundle.rs	symfony/ux-icons	src/UXIconsBundle.php	7df597be46d9fb681bdf34dcd5d6102f952db8f4
@@ -383,6 +385,7 @@ crates/ux-live-component/src/component_validator.rs	symfony/ux-live-component	sr
 crates/ux-live-component/src/component_with_form_trait.rs	symfony/ux-live-component	src/ComponentWithFormTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/config/routes.rs	symfony/ux-live-component	config/routes.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/controller/batch_action_controller.rs	symfony/ux-live-component	src/Controller/BatchActionController.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
+crates/ux-live-component/src/default_action_trait.rs	symfony/ux-live-component	src/DefaultActionTrait.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/dependency_injection/compiler/component_default_action_pass.rs	symfony/ux-live-component	src/DependencyInjection/Compiler/ComponentDefaultActionPass.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/dependency_injection/compiler/live_component_pass.rs	symfony/ux-live-component	src/DependencyInjection/Compiler/LiveComponentPass.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50
 crates/ux-live-component/src/dependency_injection/compiler/optional_dependency_pass.rs	symfony/ux-live-component	src/DependencyInjection/Compiler/OptionalDependencyPass.php	088a2b95d6e7c95fd91f5b198d72f5d972fd7b50

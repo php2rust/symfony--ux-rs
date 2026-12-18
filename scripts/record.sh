@@ -6,6 +6,7 @@
 #   scripts/record.sh ux-icons-kernel  crates/ux-icons/tests/data/kernel.json
 #   scripts/record.sh template-icon-finder  crates/ux-icons/tests/data/template_icon_finder.json
 #   scripts/record.sh ux-icons-commands  crates/ux-icons/tests/data/commands.json
+#   scripts/record.sh ux-icons-warm-listener  crates/ux-icons/tests/data/warm_listener.json
 #   scripts/record.sh live-component-hydrator  crates/ux-live-component/tests/data/live_component_hydrator.json
 #   scripts/record.sh live-component-subscriber  crates/ux-live-component/tests/data/live_component_subscriber.json
 #   scripts/record.sh live-component-kernel  crates/ux-live-component/tests/data/kernel.json
@@ -82,6 +83,7 @@ stimulus_bundle() { record crates/stimulus-bundle/tests/data/stimulus_bundle.jso
 twig_component_lexer() { record crates/ux-twig-component/tests/data/component_lexer.json twig_component_lexer.php; }
 ux_icons_kernel() { kernel_install; record crates/ux-icons/tests/data/kernel.json ux_icons_kernel.php; }
 ux_icons_commands() { kernel_install; record crates/ux-icons/tests/data/commands.json ux_icons_commands.php; }
+ux_icons_warm_listener() { kernel_install; record crates/ux-icons/tests/data/warm_listener.json ux_icons_warm_listener.php; }
 live_component_hydrator() { kernel_install; record crates/ux-live-component/tests/data/live_component_hydrator.json live_component_hydrator.php; }
 live_component_subscriber() { kernel_install; record crates/ux-live-component/tests/data/live_component_subscriber.json live_component_subscriber.php; }
 live_component_kernel() { kernel_install upstream/live-kernel-vendor live-kernel; record crates/ux-live-component/tests/data/kernel.json live_component_kernel.php; }
@@ -123,6 +125,7 @@ case "${1:-}" in
     ux-icons-kernel) ux_icons_kernel ;;
     template-icon-finder) template_icon_finder ;;
     ux-icons-commands) ux_icons_commands ;;
+    ux-icons-warm-listener) ux_icons_warm_listener ;;
     live-component-hydrator) live_component_hydrator ;;
     live-component-subscriber) live_component_subscriber ;;
     live-component-kernel) live_component_kernel ;;
@@ -153,6 +156,6 @@ case "${1:-}" in
     notify-kernel) notify_kernel ;;
     native-kernel) native_kernel ;;
     autocomplete-kernel) autocomplete_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; stimulus_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; ux_icons_warm_listener; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; stimulus_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel ;;
     *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|stimulus-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|toolkit-kernel|toolkit-examples|toolkit-preview-kernel|turbo-kernel|turbo-templates|turbo-orm-classes|notify-kernel|autocomplete-kernel|native-kernel|all" >&2; exit 2 ;;
 esac

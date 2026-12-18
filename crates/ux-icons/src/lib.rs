@@ -10,6 +10,7 @@
 pub mod command;
 pub mod config;
 pub mod dependency_injection;
+pub mod event_listener;
 pub mod exception;
 pub mod finder;
 pub mod icon;
