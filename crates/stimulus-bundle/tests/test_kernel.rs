@@ -115,11 +115,10 @@ fn consumer_classes(registry: &mut ClassRegistry) {
                 .or_else(|| arguments.get(&Key::from("stimulusHelper")))
                 .cloned()
                 .unwrap_or_default();
+            // `public StimulusHelper $stimulusHelper`
             assert!(
-                stimulus_helper
-                    .as_object()
-                    .is_some_and(|helper| helper.instance_of(STIMULUS_HELPER)),
-                "a StimulusHelper, {arguments:?} given"
+                stimulus_helper_of(&stimulus_helper).is_some(),
+                "{AUTOWIRED_STIMULUS_HELPER_CONSUMER}::__construct(): Argument #1 ($stimulusHelper) must be of type {STIMULUS_HELPER}"
             );
             Ok(Value::Object(new_object(AutowiredStimulusHelperConsumer {
                 stimulus_helper,
