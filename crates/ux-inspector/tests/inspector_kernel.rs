@@ -69,6 +69,8 @@ use symfony_ux_inspector::dependency_injection::service_objects::declare_control
 use symfony_ux_inspector::register_classes as inspector_classes;
 use symfony_ux_inspector::ux_inspector_bundle::UxInspectorBundle;
 
+use crate::asset_mapper_services;
+
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
 });
@@ -162,6 +164,7 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     container_bag_object::register_classes(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     register_php_file_loader(&mut registry);
+    asset_mapper_services::register_classes(&mut registry);
     registry
 }
 

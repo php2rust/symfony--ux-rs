@@ -16,11 +16,9 @@ module (`assets/dist/inspector.js`, a copy of upstream's built file).
 |---|---|---|
 | `InjectInspectorListener`: which responses get the tags (HTML only, main requests, not excluded paths, not XHR, Turbo frames or streams, downloads, redirections, fragments), where they go (the first real `<head>`/`<body>` pair, raw-text elements skipped, case-insensitive tags), the escaped script URL and `data-config` JSON | `src/EventListener/InjectInspectorListener.php` | InjectInspectorListenerTest (36) |
 | `UXInspectorBundle`: configuration (`enabled`, `pull_tab`, `exclude_paths`, `ignore_selectors`), the services and their arguments, the controller only when enabled, `enabled` false outside debug | `src/UXInspectorBundle.php` | ConfigurationTest (6), UXInspectorExtensionTest (18) |
-| `InspectorRouteLoader`, `config/routes.php` (a `service` route import, with a prefix), `InspectorController` (`BinaryFileResponse`, `private, no-cache`, xxh128 `ETag`, 304), the run-time services of a booted container (`dependency_injection::service_objects`) | `src/Routing/InspectorRouteLoader.php`, `config/routes.php`, `src/Controller/InspectorController.php` | InspectorTest (4 of 5); `kernel_recorded` (the compiled container of upstream's `InspectorKernel` equals PHP's) |
+| `InspectorRouteLoader`, `config/routes.php` (a `service` route import, with a prefix), `InspectorController` (`BinaryFileResponse`, `private, no-cache`, xxh128 `ETag`, 304), the run-time services of a booted container (`dependency_injection::service_objects`) | `src/Routing/InspectorRouteLoader.php`, `config/routes.php`, `src/Controller/InspectorController.php` | InspectorTest (5; testDoesNotRegisterAnAssetMapperPath creates `test.asset_mapper` with the test's constructors of the `asset_mapper` services, `tests/asset_mapper_services.rs`, as symfony-rs has none yet); `kernel_recorded` (the compiled container of upstream's `InspectorKernel` equals PHP's) |
 
-Nothing outside this table is claimed. `InspectorTest::testDoesNotRegisterAnAssetMapperPath`
-is pending: symfony-rs has no run-time constructors for the `asset_mapper`
-services, so the test kernel cannot create them.
+Nothing outside this table is claimed.
 
 ## Known differences from PHP
 

@@ -37,6 +37,23 @@ twig = { workspace = true }
 [dev-dependencies]
 rstest = { workspace = true }
 serde_json = { workspace = true }
+# The test kernels (tests/test_kernel.rs) boot FrameworkBundle and
+# TwigBundle on the classes recorded from PHP (tests/data/kernel.json).
+# StimulusTestKernel's page: the asset mapper's run-time services, the
+# dev server subscriber, the kernel's controller and its route.
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-cache = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+# testFullApplicationLoad's crawler over the page.
+symfony-dom-crawler = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+symfony-http-foundation = { workspace = true }
+symfony-routing = { workspace = true }
+symfony-twig-bundle = { workspace = true }
 
 [lints]
 workspace = true

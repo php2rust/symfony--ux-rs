@@ -1,7 +1,7 @@
 {
     "versions": {
         "__root__": "1.0.0.0",
-        "composer/semver": "3.6.0.0",
+        "composer/semver": "3.6.2.0",
         "php-http/async-client-implementation": null,
         "php-http/client-implementation": null,
         "psr/cache": "3.0.0.0",
@@ -185,6 +185,13 @@
         },
         {
             "name": "Closure",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "Collator",
             "kind": "class",
             "internal": true,
             "parent": null,
@@ -968,6 +975,96 @@
             ]
         },
         {
+            "name": "IntlBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "IntlCalendar",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlChar",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlCodePointBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlBreakIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlDateFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlDatePatternGenerator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "IntlException",
+            "kind": "class",
+            "internal": true,
+            "parent": "Exception",
+            "interfaces": []
+        },
+        {
+            "name": "IntlGregorianCalendar",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlCalendar",
+            "interfaces": []
+        },
+        {
+            "name": "IntlIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Iterator",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "IntlPartsIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlRuleBasedBreakIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IntlBreakIterator",
+            "interfaces": []
+        },
+        {
+            "name": "IntlTimeZone",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "InvalidArgumentException",
             "kind": "class",
             "internal": true,
@@ -1039,10 +1136,24 @@
             "interfaces": []
         },
         {
+            "name": "Locale",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "LogicException",
             "kind": "class",
             "internal": true,
             "parent": "Exception",
+            "interfaces": []
+        },
+        {
+            "name": "MessageFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -1060,6 +1171,20 @@
             "kind": "class",
             "internal": true,
             "parent": "IteratorIterator",
+            "interfaces": []
+        },
+        {
+            "name": "Normalizer",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
+            "name": "NumberFormatter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -2292,6 +2417,17 @@
             "interfaces": []
         },
         {
+            "name": "ResourceBundle",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable",
+                "Countable"
+            ]
+        },
+        {
             "name": "ReturnTypeWillChange",
             "kind": "class",
             "internal": true,
@@ -2561,6 +2697,13 @@
             "kind": "class",
             "internal": true,
             "parent": "SplFileObject",
+            "interfaces": []
+        },
+        {
+            "name": "Spoofchecker",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -10727,6 +10870,1000 @@
             ]
         },
         {
+            "name": "Symfony\\Component\\AssetMapper\\AssetMapperDevServerSubscriber",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/asset-mapper/AssetMapperDevServerSubscriber.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Functions like a controller that returns assets from the asset mapper.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "publicPrefix",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "L2Fzc2V0cy8="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "extensionsMap",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "cacheMapCache",
+                            "type": "?Psr\\Cache\\CacheItemPoolInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "profiler",
+                            "type": "?Symfony\\Component\\HttpKernel\\Profiler\\Profiler",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, string> $extensionsMap\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "onKernelRequest",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onKernelResponse",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSubscribedEvents",
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "a2VybmVsLnJlcXVlc3Q="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "int",
+                                                            0
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "b25LZXJuZWxSZXF1ZXN0"
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "int",
+                                                            1
+                                                        ],
+                                                        [
+                                                            "int",
+                                                            35
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "a2VybmVsLnJlc3BvbnNl"
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "array",
+                                                [
+                                                    [
+                                                        [
+                                                            "int",
+                                                            0
+                                                        ],
+                                                        [
+                                                            "string",
+                                                            "b25LZXJuZWxSZXNwb25zZQ=="
+                                                        ]
+                                                    ],
+                                                    [
+                                                        [
+                                                            "int",
+                                                            1
+                                                        ],
+                                                        [
+                                                            "int",
+                                                            2048
+                                                        ]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getMediaType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "findAssetFromCache",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "pathInfo",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\AssetMapper\\MappedAsset",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "publicPrefix",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "extensionsMap",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "assetMapper",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "cacheMapCache",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Psr\\Cache\\CacheItemPoolInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "profiler",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\HttpKernel\\Profiler\\Profiler",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "EXTENSIONS_MAP",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YWFj"
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vYWFj"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YWJ3"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1hYml3b3Jk"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YXJj"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1mcmVlYXJj"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YXZpZg=="
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvYXZpZg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YXZp"
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8veC1tc3ZpZGVv"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YXp3"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLmFtYXpvbi5lYm9vaw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Ymlu"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vb2N0ZXQtc3RyZWFt"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Ym1w"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvYm1w"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Yno="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1iemlw"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Ynoy"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1iemlwMg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Y2Rh"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1jZGY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Y3No"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1jc2g="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Y3Nz"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9jc3M="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Y3N2"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9jc3Y="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZG9j"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vbXN3b3Jk"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZG9jeA=="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LndvcmRwcm9jZXNzaW5nbWwuZG9jdW1lbnQ="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZW90"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm1zLWZvbnRvYmplY3Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZXB1Yg=="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vZXB1Yit6aXA="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Z3o="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vZ3ppcA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Z2lm"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvZ2lm"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aHRt"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9odG1s"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aHRtbA=="
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9odG1s"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aWNv"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2Uvdm5kLm1pY3Jvc29mdC5pY29u"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aWNz"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9jYWxlbmRhcg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "amFy"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vamF2YS1hcmNoaXZl"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "anBlZw=="
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvanBlZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "anBn"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvanBlZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "anM="
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9qYXZhc2NyaXB0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "anNvbg=="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vanNvbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "anNvbmxk"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vbGQranNvbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bWlk"
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vbWlkaQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bWlkaQ=="
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vbWlkaQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bWpz"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9qYXZhc2NyaXB0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bXAz"
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vbXBlZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bXA0"
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8vbXA0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bXBlZw=="
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8vbXBlZw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "bXBrZw=="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLmFwcGxlLmluc3RhbGxlcit4bWw="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2Rw"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm9hc2lzLm9wZW5kb2N1bWVudC5wcmVzZW50YXRpb24="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2Rz"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm9hc2lzLm9wZW5kb2N1bWVudC5zcHJlYWRzaGVldA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2R0"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm9hc2lzLm9wZW5kb2N1bWVudC50ZXh0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2dh"
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vb2dn"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2d2"
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8vb2dn"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b2d4"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vb2dn"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b3B1cw=="
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vb3B1cw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "b3Rm"
+                                ],
+                                [
+                                    "string",
+                                    "Zm9udC9vdGY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cG5n"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvcG5n"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cGRm"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vcGRm"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cGhw"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1odHRwZC1waHA="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cHB0"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm1zLXBvd2VycG9pbnQ="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cHB0eA=="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLm9wZW54bWxmb3JtYXRzLW9mZmljZWRvY3VtZW50LnByZXNlbnRhdGlvbm1sLnByZXNlbnRhdGlvbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cmFy"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLnJhcg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cnRm"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vcnRm"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2g="
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC1zaA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c3Zn"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2Uvc3ZnK3htbA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dGFy"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24veC10YXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dGlm"
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvdGlmZg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dGlmZg=="
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2UvdGlmZg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dHM="
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8vbXAydA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dHRm"
+                                ],
+                                [
+                                    "string",
+                                    "Zm9udC90dGY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dHh0"
+                                ],
+                                [
+                                    "string",
+                                    "dGV4dC9wbGFpbg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dnNk"
+                                ],
+                                [
+                                    "string",
+                                    "YXBwbGljYXRpb24vdm5kLnZpc2lv"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d2F2"
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vd2F2"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d2ViYQ=="
+                                ],
+                                [
+                                    "string",
+                                    "YXVkaW8vd2VibQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d2VibQ=="
+                                ],
+                                [
+                                    "string",
+                                    "dmlkZW8vd2VibQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d2VicA=="
+                                ],
+                                [
+                                    "string",
+                                    "aW1hZ2Uvd2VicA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d29mZg=="
+                                ],
+                                [
+                                    "string",
+                                    "Zm9udC93b2Zm"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "d29mZjI="
+                                ],
+                                [
+                                    "string",
+                                    "Zm9udC93b2ZmMg=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
             "kind": "interface",
             "internal": false,
@@ -10816,6 +11953,655 @@
             ],
             "properties": [],
             "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\AssetMapper\\Compiler\\AssetCompilerInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/asset-mapper/Compiler/AssetCompilerInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * An asset compiler is responsible for applying any changes to the contents of an asset.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "supports",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Applies any changes to the contents of the asset.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "MISSING_IMPORT_STRICT",
+                    [
+                        "string",
+                        "c3RyaWN0"
+                    ]
+                ],
+                [
+                    "MISSING_IMPORT_WARN",
+                    [
+                        "string",
+                        "d2Fybg=="
+                    ]
+                ],
+                [
+                    "MISSING_IMPORT_IGNORE",
+                    [
+                        "string",
+                        "aWdub3Jl"
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\AssetMapper\\Compiler\\CssAssetUrlCompiler",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/asset-mapper/Compiler/CssAssetUrlCompiler.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\AssetMapper\\Compiler\\AssetCompilerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Resolves url() paths in CSS files.\n *\n * Originally sourced from https://github.com/rails/propshaft/blob/main/lib/propshaft/compiler/css_asset_urls.rb\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "missingImportMode",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "d2Fybg=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supports",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "handleMissingImport",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "e",
+                            "type": "?Throwable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "missingImportMode",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Psr\\Log\\LoggerInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "ASSET_URL_PATTERN",
+                    [
+                        "string",
+                        "ewogICAgKD98CiAgICAodXJsXCgpXHMqK1siJ10/KD8hKD86L3xcI3wlMjN8ZGF0YXxodHRwfC8vKSkoW14iJylccz8jXSsrKSg/Ols/I11bXiInKV0rKyk/WyInXT9ccyorKFwpKQogICAgfAogICAgKEBpbXBvcnRccysrKVsiJ10oPyEoPzovfFwjfCUyM3xkYXRhfGh0dHB8Ly8pKShbXiInKVxzPyNdKyspKD86Wz8jXVteIicpXSsrKT9bIiddCiAgICApCn14"
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\AssetMapper\\Compiler\\JavaScriptImportPathCompiler",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/asset-mapper/Compiler/JavaScriptImportPathCompiler.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\AssetMapper\\Compiler\\AssetCompilerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Resolves import paths in JS files.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "importMapConfigReader",
+                            "type": "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapConfigReader",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "missingImportMode",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                "d2Fybg=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logger",
+                            "type": "?Psr\\Log\\LoggerInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supports",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "makeRelativeForJavaScript",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "handleMissingImport",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "e",
+                            "type": "?Throwable",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "findAssetForBareImport",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "importedModule",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\AssetMapper\\MappedAsset",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "findAssetForRelativeImport",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "importedModule",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\AssetMapper\\MappedAsset",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "importMapConfigReader",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\AssetMapper\\ImportMap\\ImportMapConfigReader",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "missingImportMode",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "logger",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Psr\\Log\\LoggerInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "IMPORT_PATTERN",
+                    [
+                        "string",
+                        "LwogICAgICAgICAgICBeKD86XC9cLy4qKSAgICAgICAgICAgICAgICAgICAgICMgTGluZXMgdGhhdCBzdGFydCB3aXRoIGNvbW1lbnRzCiAgICAgICAgfAogICAgICAgICAgICAoPzoKICAgICAgICAgICAgICAgICcoPzpbXidcXFxuXXxcXC4pKisnICAgIyBTdHJpbmdzIGVuY2xvc2VkIGluIHNpbmdsZSBxdW90ZXMKICAgICAgICAgICAgfAogICAgICAgICAgICAgICAgIig/OlteIlxcXG5dfFxcLikqKyIgICAgICAjIFN0cmluZ3MgZW5jbG9zZWQgaW4gZG91YmxlIHF1b3RlcwogICAgICAgICAgICApCiAgICAgICAgfAogICAgICAgICAgICAoPzogICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBJbXBvcnQgc3RhdGVtZW50cyAoc2NyaXB0IGNhcHR1cmVkKQogICAgICAgICAgICAgICAgaW1wb3J0XHMqCiAgICAgICAgICAgICAgICAgICAgKD86CiAgICAgICAgICAgICAgICAgICAgICAgICg/OlwqXHMqYXNccytcdyt8XHMrW1x3XHN7fSwqXSspCiAgICAgICAgICAgICAgICAgICAgICAgIFxzKmZyb21ccyoKICAgICAgICAgICAgICAgICAgICApPwogICAgICAgICAgICB8CiAgICAgICAgICAgICAgICBleHBvcnRccyoKICAgICAgICAgICAgICAgICAgICAoPzpcKig/OlxzKmFzXHMrXHcrKT98XHtbXn1dKitcfSkKICAgICAgICAgICAgICAgICAgICBccypmcm9tXHMqCiAgICAgICAgICAgIHwKICAgICAgICAgICAgICAgIFxiaW1wb3J0XCgKICAgICAgICAgICAgKQogICAgICAgICAgICBccypbJyJgXShcLlwvW14nImBcbl0rK3woXC5cLlwvKSorW14nImBcbl0rKylbJyJgXVxzKls7XCldCiAgICAgICAgPwogICAgL214dQ=="
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Component\\AssetMapper\\Compiler\\SourceMappingUrlsCompiler",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/asset-mapper/Compiler/SourceMappingUrlsCompiler.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\AssetMapper\\Compiler\\AssetCompilerInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Rewrites already-existing source map URLs to their final digested path.\n *\n * Originally sourced from https://github.com/rails/propshaft/blob/main/lib/propshaft/compiler/source_mapping_urls.rb\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "supports",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compile",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "asset",
+                            "type": "Symfony\\Component\\AssetMapper\\MappedAsset",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "assetMapper",
+                            "type": "Symfony\\Component\\AssetMapper\\AssetMapperInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "SOURCE_MAPPING_PATTERN",
+                    [
+                        "string",
+                        "e14oLy98L1wqKSMgc291cmNlTWFwcGluZ1VSTD0oLitcLm1hcCl9bQ=="
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\AssetMapper\\Compressor\\CompressorInterface",
@@ -85787,6 +87573,13 @@
             ]
         },
         {
+            "name": "Transliterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": []
+        },
+        {
             "name": "Traversable",
             "kind": "interface",
             "internal": true,
@@ -85798,6 +87591,13 @@
             "kind": "class",
             "internal": true,
             "parent": "Error",
+            "interfaces": []
+        },
+        {
+            "name": "UConverter",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
             "interfaces": []
         },
         {
@@ -85977,6 +87777,6 @@
         }
     ],
     "containers": {
-        "InspectorKernel": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<container xmlns=\"http://symfony.com/schema/dic/services\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://symfony.com/schema/dic/services https://symfony.com/schema/dic/services/services-1.0.xsd\">\n  <parameters>\n    <parameter key=\"kernel.project_dir\">/tmp/ux-inspector/b0cf7ccaa8429bc680f5fae173881c15</parameter>\n    <parameter key=\"kernel.environment\">dev</parameter>\n    <parameter key=\"kernel.runtime_environment\">%env(default:kernel.environment:APP_RUNTIME_ENV)%</parameter>\n    <parameter key=\"kernel.runtime_mode\">%env(query_string:default:container.runtime_mode:APP_RUNTIME_MODE)%</parameter>\n    <parameter key=\"kernel.runtime_mode.web\">%env(bool:default::key:web:default:kernel.runtime_mode:)%</parameter>\n    <parameter key=\"kernel.runtime_mode.cli\">%env(not:default:kernel.runtime_mode.web:)%</parameter>\n    <parameter key=\"kernel.runtime_mode.worker\">%env(int:default::key:worker:default:kernel.runtime_mode:)%</parameter>\n    <parameter key=\"kernel.debug\">true</parameter>\n    <parameter key=\"kernel.build_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.cache_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.bundles\" type=\"collection\">\n      <parameter key=\"ServicesBundle\">Symfony\\Component\\HttpKernel\\Bundle\\BundleAdapter</parameter>\n      <parameter key=\"FrameworkBundle\">Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle</parameter>\n      <parameter key=\"UXInspectorBundle\">Symfony\\UX\\Inspector\\UXInspectorBundle</parameter>\n    </parameter>\n    <parameter key=\"kernel.bundles_metadata\" type=\"collection\">\n      <parameter key=\"ServicesBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/vendor/symfony/dependency-injection/Kernel</parameter>\n        <parameter key=\"namespace\">Symfony\\Component\\DependencyInjection\\Kernel</parameter>\n      </parameter>\n      <parameter key=\"FrameworkBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/vendor/symfony/framework-bundle</parameter>\n        <parameter key=\"namespace\">Symfony\\Bundle\\FrameworkBundle</parameter>\n      </parameter>\n      <parameter key=\"UXInspectorBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/project</parameter>\n        <parameter key=\"namespace\">Symfony\\UX\\Inspector</parameter>\n      </parameter>\n    </parameter>\n    <parameter key=\"kernel.container_class\">Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainer</parameter>\n    <parameter key=\".kernel.bundles_definition\" type=\"collection\">\n      <parameter key=\"Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle\" type=\"collection\">\n        <parameter key=\"all\">true</parameter>\n      </parameter>\n    </parameter>\n    <parameter key=\".container.known_envs\" type=\"collection\">\n      <parameter>dev</parameter>\n    </parameter>\n    <parameter key=\"kernel.logs_dir\">ROOT/log</parameter>\n    <parameter key=\"kernel.share_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.charset\">UTF-8</parameter>\n    <parameter key=\"validator.translation_domain\">validators</parameter>\n    <parameter key=\"fragment.renderer.hinclude.global_template\">null</parameter>\n    <parameter key=\"fragment.path\">/_fragment</parameter>\n    <parameter key=\"kernel.secret\">inspector-test</parameter>\n    <parameter key=\"kernel.http_method_override\">false</parameter>\n    <parameter key=\"kernel.allowed_http_method_override\">null</parameter>\n    <parameter key=\"kernel.trust_x_sendfile_type_header\">%env(bool:default::SYMFONY_TRUST_X_SENDFILE_TYPE_HEADER)%</parameter>\n    <parameter key=\"kernel.trusted_hosts\">%env(default::SYMFONY_TRUSTED_HOSTS)%</parameter>\n    <parameter key=\"kernel.default_locale\">en</parameter>\n    <parameter key=\"kernel.enabled_locales\" type=\"collection\"/>\n    <parameter key=\"kernel.error_controller\">error_controller</parameter>\n    <parameter key=\"kernel.trusted_proxies\">%env(default::SYMFONY_TRUSTED_PROXIES)%</parameter>\n    <parameter key=\"kernel.trusted_headers\">%env(default::SYMFONY_TRUSTED_HEADERS)%</parameter>\n    <parameter key=\"debug.file_link_format\">%env(default::SYMFONY_IDE)%</parameter>\n    <parameter key=\"debug.error_handler.throw_at\">-1</parameter>\n    <parameter key=\"debug.container.dump\">ROOT/cache/Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainer.xml</parameter>\n    <parameter key=\"router.request_context.host\">localhost</parameter>\n    <parameter key=\"router.request_context.scheme\">http</parameter>\n    <parameter key=\"router.request_context.base_url\"/>\n    <parameter key=\"router.resource\">kernel::loadRoutes</parameter>\n    <parameter key=\"router.cache_dir\">ROOT/cache</parameter>\n    <parameter key=\"request_listener.http_port\">80</parameter>\n    <parameter key=\"request_listener.https_port\">443</parameter>\n    <parameter key=\"data_collector.templates\" type=\"collection\"/>\n    <parameter key=\"event_dispatcher.event_aliases\" type=\"collection\">\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent\">kernel.controller_arguments</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ControllerEvent\">kernel.controller</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ResponseEvent\">kernel.response</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\FinishRequestEvent\">kernel.finish_request</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\RequestEvent\">kernel.request</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ViewEvent\">kernel.view</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent\">kernel.exception</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\TerminateEvent\">kernel.terminate</parameter>\n    </parameter>\n    <parameter key=\"event_dispatcher.hot_path_events\" type=\"collection\">\n      <parameter>kernel.request</parameter>\n      <parameter>kernel.controller</parameter>\n      <parameter>kernel.controller_arguments</parameter>\n      <parameter>kernel.response</parameter>\n      <parameter>kernel.finish_request</parameter>\n    </parameter>\n  </parameters>\n  <services>\n    <service id=\"service_container\" class=\"Symfony\\Component\\DependencyInjection\\ContainerInterface\" public=\"true\" synthetic=\"true\"/>\n    <service id=\"kernel\" class=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel\" public=\"true\" synthetic=\"true\" autoconfigure=\"true\">\n      <tag name=\"controller.service_arguments\"/>\n      <tag name=\"routing.route_loader\"/>\n    </service>\n    <service id=\"logger\" class=\"Psr\\Log\\NullLogger\">\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"event_dispatcher\" class=\"Symfony\\Component\\EventDispatcher\\EventDispatcher\" public=\"true\">\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"event_dispatcher\">event_dispatcher.dispatcher</tag>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\"/>\n          <argument>__invoke</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"response_listener\"/>\n          <argument>onKernelResponse</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>setDefaultLocale</argument>\n        </argument>\n        <argument>100</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>16</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>onKernelFinishRequest</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"validate_request_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>256</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"disallow_search_engine_index_response_listener\"/>\n          <argument>onResponse</argument>\n        </argument>\n        <argument>-255</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>onControllerArguments</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>logKernelException</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>onKernelException</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>removeCspHeader</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>beforeController</argument>\n        </argument>\n        <argument>-10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>beforeController</argument>\n        </argument>\n        <argument>-10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.view</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments.Symfony\\Component\\HttpKernel\\Attribute\\Cache</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.cache_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response.Symfony\\Component\\HttpKernel\\Attribute\\Cache</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.cache_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments.Symfony\\Component\\HttpKernel\\Attribute\\IsSignatureValid</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.is_signature_valid_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.view.Symfony\\Component\\HttpKernel\\Attribute\\Serialize</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"serialize_controller_result_listener\"/>\n          <argument>onView</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"debug.debug_handlers_listener\"/>\n          <argument>configure</argument>\n        </argument>\n        <argument>2048</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>32</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelFinishRequest</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelException</argument>\n        </argument>\n        <argument>-64</argument>\n      </call>\n    </service>\n    <service id=\"dependency_injection.config.container_parameters_resource_checker\" class=\"Symfony\\Component\\DependencyInjection\\Config\\ContainerParametersResourceChecker\">\n      <tag name=\"config_cache.resource_checker\" priority=\"-980\"/>\n      <argument type=\"service\" id=\"service_container\"/>\n    </service>\n    <service id=\"config.resource.self_checking_resource_checker\" class=\"Symfony\\Component\\Config\\Resource\\SelfCheckingResourceChecker\">\n      <tag name=\"config_cache.resource_checker\" priority=\"-990\"/>\n    </service>\n    <service id=\"services_resetter\" class=\"Symfony\\Component\\DependencyInjection\\ServicesResetter\" public=\"true\">\n      <argument type=\"iterator\">\n        <argument key=\"container.env_var_processor\" type=\"service\" id=\"container.env_var_processor\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"controller.cache_attribute_listener\" type=\"service\" id=\"controller.cache_attribute_listener\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.controller_expression_language\" type=\"service\" id=\"cache.controller_expression_language\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"request_stack\" type=\"service\" id=\"request_stack\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.validator\" type=\"service\" id=\"cache.validator\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.serializer\" type=\"service\" id=\"cache.serializer\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.property_info\" type=\"service\" id=\"cache.property_info\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client.transport\" type=\"service\" id=\"http_client.transport\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client.mock_transport\" type=\"service\" id=\"http_client.mock_transport\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client\" type=\"service\" id=\"http_client.uri_template\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"router.request_context.resetter\" type=\"service\" id=\"router.request_context.resetter\" on-invalid=\"ignore_uninitialized\"/>\n      </argument>\n      <argument type=\"collection\">\n        <argument key=\"container.env_var_processor\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"controller.cache_attribute_listener\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"cache.controller_expression_language\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"request_stack\" type=\"collection\">\n          <argument>?resetRequestFormats</argument>\n        </argument>\n        <argument key=\"cache.app\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.system\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.validator\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.serializer\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.property_info\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.http_client.pool\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"http_client.transport\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"http_client.mock_transport\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"http_client\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"router.request_context.resetter\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n      </argument>\n    </service>\n    <service id=\"container.env_var_processor\" class=\"Symfony\\Component\\DependencyInjection\\EnvVarProcessor\">\n      <tag name=\"container.env_var_processor\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument type=\"service\" id=\"service_container\"/>\n      <argument type=\"tagged_iterator\" tag=\"container.env_var_loader\"/>\n    </service>\n    <service id=\"argument_resolver.backed_enum_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.datetime\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n      <argument>null</argument>\n    </service>\n    <service id=\"argument_resolver.request_payload\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\" lazy=\"true\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\">controller.targeted_value_resolver</tag>\n      <tag name=\"container.error\" message=\"You can neither use &quot;#[MapRequestPayload]&quot; nor &quot;#[MapQueryString]&quot; since the Serializer component is not installed. Try running &quot;composer require symfony/serializer-pack&quot;.\"/>\n    </service>\n    <service id=\"argument_resolver.request_attribute\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.request\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\" priority=\"120\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.session\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\" priority=\"120\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.service\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\" priority=\"-50\">controller.argument_value_resolver</tag>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <tag name=\"container.service_locator\"/>\n          <argument type=\"collection\">\n            <argument key=\"kernel::registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel::registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"kernel::loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n            <argument key=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel::loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n            <argument key=\"kernel:registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"kernel:loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n          </argument>\n        </service>\n      </argument>\n    </service>\n    <service id=\"argument_resolver.default\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\" priority=\"-100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.variadic\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\" priority=\"-150\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.query_parameter_value_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\">controller.targeted_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.header_value_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\">controller.targeted_value_resolver</tag>\n    </service>\n    <service id=\"response_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ResponseListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>UTF-8</argument>\n      <argument>false</argument>\n    </service>\n    <service id=\"locale_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\LocaleListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument>en</argument>\n      <argument type=\"service\" id=\"router\" on-invalid=\"ignore\"/>\n      <argument>false</argument>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"validate_request_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ValidateRequestListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"disallow_search_engine_index_response_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\DisallowRobotsIndexingListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"error_controller\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ErrorController\" public=\"true\">\n      <argument type=\"service\" id=\"http_kernel\"/>\n      <argument>error_controller</argument>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface\">\n          <argument>%env(bool:default::key:web:default:kernel.runtime_mode:)%</argument>\n          <argument type=\"service_closure\" id=\"error_handler.error_renderer.html\"/>\n          <argument type=\"service_closure\" id=\"error_handler.error_renderer.cli\"/>\n          <factory class=\"Symfony\\Bundle\\FrameworkBundle\\ErrorHandler\\ErrorRenderer\\RuntimeModeErrorRendererSelector\" method=\"select\"/>\n        </service>\n      </argument>\n    </service>\n    <service id=\"exception_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ErrorListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"monolog.logger\" channel=\"request\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>error_controller</argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n      <argument>true</argument>\n      <argument type=\"collection\"/>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"kernel.controller_attributes_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ControllerAttributesListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"collection\">\n        <argument key=\"kernel.controller_arguments\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Cache\">true</argument>\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\IsSignatureValid\">true</argument>\n        </argument>\n        <argument key=\"kernel.response\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Cache\">true</argument>\n        </argument>\n        <argument key=\"kernel.view\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Serialize\">true</argument>\n        </argument>\n      </argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"controller.cache_attribute_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\CacheAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"kernel.reset\" method=\"?reset\"/>\n      <argument>null</argument>\n    </service>\n    <service id=\"controller.is_signature_valid_attribute_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\IsSignatureValidAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <argument type=\"service\" id=\"uri_signer\"/>\n    </service>\n    <service id=\"serialize_controller_result_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\SerializeControllerResultAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <argument>null</argument>\n    </service>\n    <service id=\"http_kernel\" class=\"Symfony\\Component\\HttpKernel\\HttpKernel\" public=\"true\">\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\Runner\\Symfony\\HttpKernelRunner\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\Runner\\Symfony\\ResponseRunner\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\SymfonyRuntime\"/>\n      <argument type=\"service\" id=\"event_dispatcher\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\ControllerResolver\">\n          <tag name=\"monolog.logger\" channel=\"request\"/>\n          <argument type=\"service\" id=\"service_container\"/>\n          <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n          <call method=\"allowControllers\">\n            <argument type=\"collection\">\n              <argument>Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController</argument>\n              <argument>Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController</argument>\n            </argument>\n          </call>\n          <call method=\"allowControllers\">\n            <argument type=\"collection\">\n              <argument>Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel</argument>\n              <argument>Symfony\\UX\\Inspector\\Controller\\InspectorController</argument>\n            </argument>\n          </call>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\">\n          <argument type=\"service\">\n            <service class=\"Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadataFactory\"/>\n          </argument>\n          <argument type=\"iterator\">\n            <argument type=\"service\" id=\"argument_resolver.request\"/>\n            <argument type=\"service\" id=\"argument_resolver.session\"/>\n            <argument type=\"service\" id=\"argument_resolver.backed_enum_resolver\"/>\n            <argument type=\"service\" id=\"argument_resolver.datetime\"/>\n            <argument type=\"service\" id=\"argument_resolver.request_attribute\"/>\n            <argument type=\"service\" id=\"argument_resolver.service\"/>\n            <argument type=\"service\" id=\"argument_resolver.default\"/>\n            <argument type=\"service\" id=\"argument_resolver.variadic\"/>\n          </argument>\n          <argument type=\"service\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\" type=\"service_closure\" id=\"argument_resolver.request_payload\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\" type=\"service_closure\" id=\"argument_resolver.query_parameter_value_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\" type=\"service_closure\" id=\"argument_resolver.header_value_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\" type=\"service_closure\" id=\"argument_resolver.request\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\" type=\"service_closure\" id=\"argument_resolver.session\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\" type=\"service_closure\" id=\"argument_resolver.backed_enum_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\" type=\"service_closure\" id=\"argument_resolver.datetime\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\" type=\"service_closure\" id=\"argument_resolver.request_attribute\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\" type=\"service_closure\" id=\"argument_resolver.service\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\" type=\"service_closure\" id=\"argument_resolver.default\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\" type=\"service_closure\" id=\"argument_resolver.variadic\"/>\n              </argument>\n            </service>\n          </argument>\n        </service>\n      </argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"request_stack\" class=\"Symfony\\Component\\HttpFoundation\\RequestStack\" public=\"true\">\n      <tag name=\"kernel.reset\" method=\"resetRequestFormats\" on_invalid=\"ignore\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"cache_warmer\" class=\"Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerAggregate\" public=\"true\">\n      <tag name=\"container.no_preload\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"tagged_iterator\" tag=\"kernel.cache_warmer\"/>\n      <argument>true</argument>\n      <argument>ROOT/cache/Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainerDeprecations.log</argument>\n    </service>\n    <service id=\"uri_signer\" class=\"Symfony\\Component\\HttpFoundation\\UriSigner\" lazy=\"true\">\n      <argument>%kernel.secret%</argument>\n      <argument>_hash</argument>\n      <argument>_expiration</argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"container.get_routing_condition_service\" class=\"Closure\" public=\"true\">\n      <tag name=\"routing.expression_language_function\" function=\"service\"/>\n      <argument type=\"collection\">\n        <argument type=\"service\">\n          <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n            <tag name=\"container.service_locator\"/>\n            <argument type=\"collection\"/>\n          </service>\n        </argument>\n        <argument>get</argument>\n      </argument>\n      <factory class=\"Closure\" method=\"fromCallable\"/>\n    </service>\n    <service id=\"error_handler.error_renderer.html\" class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\">\n      <argument type=\"service\">\n        <service>\n          <argument type=\"service\" id=\"request_stack\"/>\n          <argument>true</argument>\n          <factory class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\" method=\"isDebug\"/>\n        </service>\n      </argument>\n      <argument>UTF-8</argument>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter\">\n          <argument>%env(default::SYMFONY_IDE)%</argument>\n        </service>\n      </argument>\n      <argument>/tmp/ux-inspector/b0cf7ccaa8429bc680f5fae173881c15</argument>\n      <argument type=\"service\">\n        <service>\n          <argument type=\"service\" id=\"request_stack\"/>\n          <factory class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\" method=\"getAndCleanOutputBuffer\"/>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n    </service>\n    <service id=\"error_handler.error_renderer.cli\" class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\CliErrorRenderer\"/>\n    <service id=\"cache.app\" class=\"Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"true\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>5W2g4DSuNY</argument>\n      <argument>0</argument>\n      <argument>ROOT/cache/pools/app</argument>\n      <argument type=\"service\" id=\"cache.default_marshaller\" on-invalid=\"ignore\"/>\n      <call method=\"setLogger\">\n        <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      </call>\n    </service>\n    <service id=\"cache.system\" class=\"Symfony\\Component\\Cache\\Adapter\\AdapterInterface\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"false\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>bwZY8d1OfG</argument>\n      <argument>0</argument>\n      <argument>%container.build_id%</argument>\n      <argument>ROOT/cache/pools/system</argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <factory class=\"Symfony\\Component\\Cache\\Adapter\\AbstractAdapter\" method=\"createSystemCache\"/>\n    </service>\n    <service id=\"cache.default_marshaller\" class=\"Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller\">\n      <argument>null</argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"cache.system_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\"/>\n      </argument>\n    </service>\n    <service id=\"cache.global_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\"/>\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\"/>\n      </argument>\n    </service>\n    <service id=\"cache_pool_clearer.cache_warmer\" class=\"Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\CachePoolClearerCacheWarmer\">\n      <tag name=\"kernel.cache_warmer\" priority=\"64\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"service\" id=\"cache.system_clearer\"/>\n      <argument type=\"collection\">\n        <argument>cache.validator</argument>\n        <argument>cache.serializer</argument>\n      </argument>\n    </service>\n    <service id=\"cache.http_client.pool\" class=\"Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"true\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>60rx4FStBL</argument>\n      <argument>0</argument>\n      <argument>ROOT/cache/pools/app</argument>\n      <argument type=\"service\" id=\"cache.default_marshaller\" on-invalid=\"ignore\"/>\n      <call method=\"setLogger\">\n        <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      </call>\n    </service>\n    <service id=\"debug.error_handler_configurator\" class=\"Symfony\\Component\\HttpKernel\\Debug\\ErrorHandlerConfigurator\" public=\"true\">\n      <tag name=\"monolog.logger\" channel=\"php\"/>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n      <argument>null</argument>\n      <argument>-1</argument>\n      <argument>true</argument>\n      <argument>true</argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"debug.debug_handlers_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\DebugHandlersListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>null</argument>\n      <argument>%env(bool:default::key:web:default:kernel.runtime_mode:)%</argument>\n    </service>\n    <service id=\"routing.loader\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\DelegatingLoader\" public=\"true\">\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\Config\\Loader\\LoaderResolver\">\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\YamlFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\PhpFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\GlobFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\DirectoryLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\ContainerLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n                    <tag name=\"container.service_locator\"/>\n                    <argument type=\"collection\">\n                      <argument key=\"kernel\" type=\"service_closure\" id=\"kernel\"/>\n                      <argument key=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\" type=\"service_closure\" id=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\"/>\n                    </argument>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeServicesLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"collection\"/>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeDirectoryLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                    <tag name=\"routing.loader\" priority=\"-10\"/>\n                    <argument>dev</argument>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeFileLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                    <tag name=\"routing.loader\" priority=\"-10\"/>\n                    <argument>dev</argument>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\Psr4DirectoryLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n        </service>\n      </argument>\n      <argument type=\"collection\">\n        <argument key=\"utf8\">true</argument>\n      </argument>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"router.request_context\" class=\"Symfony\\Component\\Routing\\RequestContext\" constructor=\"fromUri\">\n      <tag name=\"container.hot_path\"/>\n      <argument/>\n      <argument>localhost</argument>\n      <argument>http</argument>\n      <argument>80</argument>\n      <argument>443</argument>\n      <call method=\"setParameters\">\n        <argument type=\"collection\">\n          <argument key=\"_locale\">en</argument>\n        </argument>\n      </call>\n      <configurator service=\"router.request_context.resetter\" method=\"__invoke\"/>\n    </service>\n    <service id=\"router.request_context.resetter\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\RequestContextResetter\">\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"router.cache_warmer\" class=\"Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\RouterCacheWarmer\">\n      <tag name=\"container.service_subscriber\" id=\"router\"/>\n      <tag name=\"kernel.cache_warmer\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <argument>router.cache_warmer</argument>\n          <argument type=\"service\" id=\"service_container\"/>\n          <factory method=\"withContext\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"router\" type=\"service_closure\" id=\"router\"/>\n              </argument>\n            </service>\n          </factory>\n        </service>\n      </argument>\n    </service>\n    <service id=\"router_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\RouterListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"monolog.logger\" channel=\"request\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"router\"/>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument type=\"service\" id=\"router.request_context\" on-invalid=\"ignore\"/>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <argument>/tmp/ux-inspector/b0cf7ccaa8429bc680f5fae173881c15</argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController\" class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController\" public=\"true\">\n      <argument type=\"service\" id=\"router\"/>\n      <argument type=\"service\">\n        <service class=\"int\">\n          <factory service=\"router.request_context\" method=\"getHttpPort\"/>\n        </service>\n      </argument>\n      <argument type=\"service\">\n        <service class=\"int\">\n          <factory service=\"router.request_context\" method=\"getHttpsPort\"/>\n        </service>\n      </argument>\n    </service>\n    <service id=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController\" class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController\" public=\"true\">\n      <argument>null</argument>\n    </service>\n    <service id=\"secrets.env_var_loader\" class=\"Symfony\\Component\\DependencyInjection\\StaticEnvVarLoader\">\n      <tag name=\"container.env_var_loader\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Bundle\\FrameworkBundle\\Secrets\\SodiumVault\">\n          <argument>/tmp/ux-inspector/b0cf7ccaa8429bc680f5fae173881c15/config/secrets/%env(default:kernel.environment:APP_RUNTIME_ENV)%</argument>\n          <argument>%env(base64:default::SYMFONY_DECRYPTION_SECRET)%</argument>\n          <argument>null</argument>\n        </service>\n      </argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\" class=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\">\n      <tag name=\"routing.route_loader\"/>\n      <argument>true</argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Controller\\InspectorController\" class=\"Symfony\\UX\\Inspector\\Controller\\InspectorController\" public=\"true\">\n      <tag name=\"controller.service_arguments\"/>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\" class=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\">\n      <tag name=\"kernel.event_listener\" event=\"kernel.response\" priority=\"-128\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"router\"/>\n      <argument>true</argument>\n      <argument type=\"collection\">\n        <argument key=\"pull_tab\">true</argument>\n        <argument key=\"ignore_selectors\" type=\"collection\"/>\n        <argument key=\"packages\" type=\"collection\">\n          <argument key=\"stimulus\">false</argument>\n          <argument key=\"livecomponent\">false</argument>\n          <argument key=\"turbo\">false</argument>\n        </argument>\n      </argument>\n      <argument type=\"collection\">\n        <argument>/_profiler</argument>\n        <argument>/_wdt</argument>\n        <argument>/_error</argument>\n        <argument>/_fragment</argument>\n      </argument>\n    </service>\n    <service id=\".service_locator.1vYpZ1B\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <tag name=\"container.service_locator\"/>\n      <argument type=\"collection\">\n        <argument key=\"loader\" type=\"service_closure\" id=\".errored..service_locator.1vYpZ1B.Symfony\\Component\\Config\\Loader\\LoaderInterface\"/>\n      </argument>\n    </service>\n    <service id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <argument>kernel::registerContainerConfiguration()</argument>\n      <argument type=\"service\" id=\"service_container\"/>\n      <factory service=\".service_locator.1vYpZ1B\" method=\"withContext\"/>\n    </service>\n    <service id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <argument>kernel::loadRoutes()</argument>\n      <argument type=\"service\" id=\"service_container\"/>\n      <factory service=\".service_locator.1vYpZ1B\" method=\"withContext\"/>\n    </service>\n    <service id=\".errored..service_locator.1vYpZ1B.Symfony\\Component\\Config\\Loader\\LoaderInterface\" class=\"Symfony\\Component\\Config\\Loader\\LoaderInterface\">\n      <tag name=\"container.error\" message=\"Cannot autowire service &quot;.service_locator.1vYpZ1B&quot;: it needs an instance of &quot;Symfony\\Component\\Config\\Loader\\LoaderInterface&quot; but this type has been excluded from autowiring.\"/>\n    </service>\n    <service id=\"cache.app_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\"/>\n      </argument>\n    </service>\n    <service id=\"router\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\Router\" public=\"true\">\n      <tag name=\"monolog.logger\" channel=\"router\"/>\n      <tag name=\"container.service_subscriber\" id=\"routing.loader\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <argument>router.default</argument>\n          <argument type=\"service\" id=\"service_container\"/>\n          <factory method=\"withContext\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"routing.loader\" type=\"service_closure\" id=\"routing.loader\"/>\n              </argument>\n            </service>\n          </factory>\n        </service>\n      </argument>\n      <argument>kernel::loadRoutes</argument>\n      <argument type=\"collection\">\n        <argument key=\"cache_dir\">ROOT/cache</argument>\n        <argument key=\"debug\">true</argument>\n        <argument key=\"generator_class\">Symfony\\Component\\Routing\\Generator\\CompiledUrlGenerator</argument>\n        <argument key=\"generator_dumper_class\">Symfony\\Component\\Routing\\Generator\\Dumper\\CompiledUrlGeneratorDumper</argument>\n        <argument key=\"matcher_class\">Symfony\\Bundle\\FrameworkBundle\\Routing\\RedirectableCompiledUrlMatcher</argument>\n        <argument key=\"matcher_dumper_class\">Symfony\\Component\\Routing\\Matcher\\Dumper\\CompiledUrlMatcherDumper</argument>\n        <argument key=\"strict_requirements\">true</argument>\n        <argument key=\"resource_type\">service</argument>\n      </argument>\n      <argument type=\"service\" id=\"router.request_context\" on-invalid=\"ignore\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBag\">\n          <argument type=\"service\" id=\"service_container\"/>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <argument>en</argument>\n      <call method=\"setConfigCacheFactory\">\n        <argument type=\"service\">\n          <service class=\"Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory\">\n            <argument type=\"tagged_iterator\" tag=\"config_cache.resource_checker\"/>\n          </service>\n        </argument>\n      </call>\n    </service>\n    <service id=\"container.env_var_processors_locator\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\" public=\"true\">\n      <tag name=\"container.service_locator\"/>\n      <argument type=\"collection\">\n        <argument key=\"base64\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"bool\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"not\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"const\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"csv\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"file\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"float\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"int\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"json\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"key\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"url\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"query_string\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"resolve\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"default\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"string\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"trim\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"require\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"enum\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"shuffle\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"defined\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"urlencode\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n      </argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel\" alias=\"kernel\" public=\"true\"/>\n  </services>\n</container>\n"
+        "InspectorKernel": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<container xmlns=\"http://symfony.com/schema/dic/services\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://symfony.com/schema/dic/services https://symfony.com/schema/dic/services/services-1.0.xsd\">\n  <parameters>\n    <parameter key=\"kernel.project_dir\">/tmp/ux-inspector/beb4cf8bcbcf7cbae163e4d103612748</parameter>\n    <parameter key=\"kernel.environment\">dev</parameter>\n    <parameter key=\"kernel.runtime_environment\">%env(default:kernel.environment:APP_RUNTIME_ENV)%</parameter>\n    <parameter key=\"kernel.runtime_mode\">%env(query_string:default:container.runtime_mode:APP_RUNTIME_MODE)%</parameter>\n    <parameter key=\"kernel.runtime_mode.web\">%env(bool:default::key:web:default:kernel.runtime_mode:)%</parameter>\n    <parameter key=\"kernel.runtime_mode.cli\">%env(not:default:kernel.runtime_mode.web:)%</parameter>\n    <parameter key=\"kernel.runtime_mode.worker\">%env(int:default::key:worker:default:kernel.runtime_mode:)%</parameter>\n    <parameter key=\"kernel.debug\">true</parameter>\n    <parameter key=\"kernel.build_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.cache_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.bundles\" type=\"collection\">\n      <parameter key=\"ServicesBundle\">Symfony\\Component\\HttpKernel\\Bundle\\BundleAdapter</parameter>\n      <parameter key=\"FrameworkBundle\">Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle</parameter>\n      <parameter key=\"UXInspectorBundle\">Symfony\\UX\\Inspector\\UXInspectorBundle</parameter>\n    </parameter>\n    <parameter key=\"kernel.bundles_metadata\" type=\"collection\">\n      <parameter key=\"ServicesBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/vendor/symfony/dependency-injection/Kernel</parameter>\n        <parameter key=\"namespace\">Symfony\\Component\\DependencyInjection\\Kernel</parameter>\n      </parameter>\n      <parameter key=\"FrameworkBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/vendor/symfony/framework-bundle</parameter>\n        <parameter key=\"namespace\">Symfony\\Bundle\\FrameworkBundle</parameter>\n      </parameter>\n      <parameter key=\"UXInspectorBundle\" type=\"collection\">\n        <parameter key=\"path\">ROOT/project</parameter>\n        <parameter key=\"namespace\">Symfony\\UX\\Inspector</parameter>\n      </parameter>\n    </parameter>\n    <parameter key=\"kernel.container_class\">Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainer</parameter>\n    <parameter key=\".kernel.bundles_definition\" type=\"collection\">\n      <parameter key=\"Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle\" type=\"collection\">\n        <parameter key=\"all\">true</parameter>\n      </parameter>\n    </parameter>\n    <parameter key=\".container.known_envs\" type=\"collection\">\n      <parameter>dev</parameter>\n    </parameter>\n    <parameter key=\"kernel.logs_dir\">ROOT/log</parameter>\n    <parameter key=\"kernel.share_dir\">ROOT/cache</parameter>\n    <parameter key=\"kernel.charset\">UTF-8</parameter>\n    <parameter key=\"validator.translation_domain\">validators</parameter>\n    <parameter key=\"fragment.renderer.hinclude.global_template\">null</parameter>\n    <parameter key=\"fragment.path\">/_fragment</parameter>\n    <parameter key=\"kernel.secret\">inspector-test</parameter>\n    <parameter key=\"kernel.http_method_override\">false</parameter>\n    <parameter key=\"kernel.allowed_http_method_override\">null</parameter>\n    <parameter key=\"kernel.trust_x_sendfile_type_header\">%env(bool:default::SYMFONY_TRUST_X_SENDFILE_TYPE_HEADER)%</parameter>\n    <parameter key=\"kernel.trusted_hosts\">%env(default::SYMFONY_TRUSTED_HOSTS)%</parameter>\n    <parameter key=\"kernel.default_locale\">en</parameter>\n    <parameter key=\"kernel.enabled_locales\" type=\"collection\"/>\n    <parameter key=\"kernel.error_controller\">error_controller</parameter>\n    <parameter key=\"kernel.trusted_proxies\">%env(default::SYMFONY_TRUSTED_PROXIES)%</parameter>\n    <parameter key=\"kernel.trusted_headers\">%env(default::SYMFONY_TRUSTED_HEADERS)%</parameter>\n    <parameter key=\"debug.file_link_format\">%env(default::SYMFONY_IDE)%</parameter>\n    <parameter key=\"debug.error_handler.throw_at\">-1</parameter>\n    <parameter key=\"debug.container.dump\">ROOT/cache/Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainer.xml</parameter>\n    <parameter key=\"router.request_context.host\">localhost</parameter>\n    <parameter key=\"router.request_context.scheme\">http</parameter>\n    <parameter key=\"router.request_context.base_url\"/>\n    <parameter key=\"router.resource\">kernel::loadRoutes</parameter>\n    <parameter key=\"router.cache_dir\">ROOT/cache</parameter>\n    <parameter key=\"request_listener.http_port\">80</parameter>\n    <parameter key=\"request_listener.https_port\">443</parameter>\n    <parameter key=\"data_collector.templates\" type=\"collection\"/>\n    <parameter key=\"event_dispatcher.event_aliases\" type=\"collection\">\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent\">kernel.controller_arguments</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ControllerEvent\">kernel.controller</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ResponseEvent\">kernel.response</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\FinishRequestEvent\">kernel.finish_request</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\RequestEvent\">kernel.request</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ViewEvent\">kernel.view</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent\">kernel.exception</parameter>\n      <parameter key=\"Symfony\\Component\\HttpKernel\\Event\\TerminateEvent\">kernel.terminate</parameter>\n    </parameter>\n    <parameter key=\"event_dispatcher.hot_path_events\" type=\"collection\">\n      <parameter>kernel.request</parameter>\n      <parameter>kernel.controller</parameter>\n      <parameter>kernel.controller_arguments</parameter>\n      <parameter>kernel.response</parameter>\n      <parameter>kernel.finish_request</parameter>\n    </parameter>\n  </parameters>\n  <services>\n    <service id=\"service_container\" class=\"Symfony\\Component\\DependencyInjection\\ContainerInterface\" public=\"true\" synthetic=\"true\"/>\n    <service id=\"kernel\" class=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel\" public=\"true\" synthetic=\"true\" autoconfigure=\"true\">\n      <tag name=\"controller.service_arguments\"/>\n      <tag name=\"routing.route_loader\"/>\n    </service>\n    <service id=\"logger\" class=\"Psr\\Log\\NullLogger\">\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"event_dispatcher\" class=\"Symfony\\Component\\EventDispatcher\\EventDispatcher\" public=\"true\">\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"event_dispatcher\">event_dispatcher.dispatcher</tag>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\"/>\n          <argument>__invoke</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"response_listener\"/>\n          <argument>onKernelResponse</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>setDefaultLocale</argument>\n        </argument>\n        <argument>100</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>16</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"locale_listener\"/>\n          <argument>onKernelFinishRequest</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"validate_request_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>256</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"disallow_search_engine_index_response_listener\"/>\n          <argument>onResponse</argument>\n        </argument>\n        <argument>-255</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>onControllerArguments</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>logKernelException</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>onKernelException</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"exception_listener\"/>\n          <argument>removeCspHeader</argument>\n        </argument>\n        <argument>-128</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>beforeController</argument>\n        </argument>\n        <argument>-10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>beforeController</argument>\n        </argument>\n        <argument>-10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.view</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"kernel.controller_attributes_listener\"/>\n          <argument>afterController</argument>\n        </argument>\n        <argument>10000</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments.Symfony\\Component\\HttpKernel\\Attribute\\Cache</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.cache_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.response.Symfony\\Component\\HttpKernel\\Attribute\\Cache</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.cache_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.controller_arguments.Symfony\\Component\\HttpKernel\\Attribute\\IsSignatureValid</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"controller.is_signature_valid_attribute_listener\"/>\n          <argument>onKernelControllerAttribute</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.view.Symfony\\Component\\HttpKernel\\Attribute\\Serialize</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"serialize_controller_result_listener\"/>\n          <argument>onView</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"debug.debug_handlers_listener\"/>\n          <argument>configure</argument>\n        </argument>\n        <argument>2048</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelRequest</argument>\n        </argument>\n        <argument>32</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.finish_request</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelFinishRequest</argument>\n        </argument>\n        <argument>0</argument>\n      </call>\n      <call method=\"addListener\">\n        <argument>kernel.exception</argument>\n        <argument type=\"collection\">\n          <argument type=\"service_closure\" id=\"router_listener\"/>\n          <argument>onKernelException</argument>\n        </argument>\n        <argument>-64</argument>\n      </call>\n    </service>\n    <service id=\"dependency_injection.config.container_parameters_resource_checker\" class=\"Symfony\\Component\\DependencyInjection\\Config\\ContainerParametersResourceChecker\">\n      <tag name=\"config_cache.resource_checker\" priority=\"-980\"/>\n      <argument type=\"service\" id=\"service_container\"/>\n    </service>\n    <service id=\"config.resource.self_checking_resource_checker\" class=\"Symfony\\Component\\Config\\Resource\\SelfCheckingResourceChecker\">\n      <tag name=\"config_cache.resource_checker\" priority=\"-990\"/>\n    </service>\n    <service id=\"services_resetter\" class=\"Symfony\\Component\\DependencyInjection\\ServicesResetter\" public=\"true\">\n      <argument type=\"iterator\">\n        <argument key=\"container.env_var_processor\" type=\"service\" id=\"container.env_var_processor\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"controller.cache_attribute_listener\" type=\"service\" id=\"controller.cache_attribute_listener\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.controller_expression_language\" type=\"service\" id=\"cache.controller_expression_language\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"request_stack\" type=\"service\" id=\"request_stack\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.validator\" type=\"service\" id=\"cache.validator\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.serializer\" type=\"service\" id=\"cache.serializer\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.property_info\" type=\"service\" id=\"cache.property_info\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client.transport\" type=\"service\" id=\"http_client.transport\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client.mock_transport\" type=\"service\" id=\"http_client.mock_transport\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"http_client\" type=\"service\" id=\"http_client.uri_template\" on-invalid=\"ignore_uninitialized\"/>\n        <argument key=\"router.request_context.resetter\" type=\"service\" id=\"router.request_context.resetter\" on-invalid=\"ignore_uninitialized\"/>\n      </argument>\n      <argument type=\"collection\">\n        <argument key=\"container.env_var_processor\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"controller.cache_attribute_listener\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"cache.controller_expression_language\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"request_stack\" type=\"collection\">\n          <argument>?resetRequestFormats</argument>\n        </argument>\n        <argument key=\"cache.app\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.system\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.validator\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.serializer\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.property_info\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"cache.http_client.pool\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"http_client.transport\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"http_client.mock_transport\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n        <argument key=\"http_client\" type=\"collection\">\n          <argument>?reset</argument>\n        </argument>\n        <argument key=\"router.request_context.resetter\" type=\"collection\">\n          <argument>reset</argument>\n        </argument>\n      </argument>\n    </service>\n    <service id=\"container.env_var_processor\" class=\"Symfony\\Component\\DependencyInjection\\EnvVarProcessor\">\n      <tag name=\"container.env_var_processor\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument type=\"service\" id=\"service_container\"/>\n      <argument type=\"tagged_iterator\" tag=\"container.env_var_loader\"/>\n    </service>\n    <service id=\"argument_resolver.backed_enum_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.datetime\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n      <argument>null</argument>\n    </service>\n    <service id=\"argument_resolver.request_payload\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\" lazy=\"true\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\">controller.targeted_value_resolver</tag>\n      <tag name=\"container.error\" message=\"You can neither use &quot;#[MapRequestPayload]&quot; nor &quot;#[MapQueryString]&quot; since the Serializer component is not installed. Try running &quot;composer require symfony/serializer-pack&quot;.\"/>\n    </service>\n    <service id=\"argument_resolver.request_attribute\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\" priority=\"100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.request\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\" priority=\"120\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.session\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\" priority=\"120\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.service\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\" priority=\"-50\">controller.argument_value_resolver</tag>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <tag name=\"container.service_locator\"/>\n          <argument type=\"collection\">\n            <argument key=\"kernel::registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel::registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"kernel::loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n            <argument key=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel::loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n            <argument key=\"kernel:registerContainerConfiguration\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\"/>\n            <argument key=\"kernel:loadRoutes\" type=\"service_closure\" id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\"/>\n          </argument>\n        </service>\n      </argument>\n    </service>\n    <service id=\"argument_resolver.default\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\" priority=\"-100\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.variadic\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\" priority=\"-150\">controller.argument_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.query_parameter_value_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\">controller.targeted_value_resolver</tag>\n    </service>\n    <service id=\"argument_resolver.header_value_resolver\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\">\n      <tag name=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\">controller.targeted_value_resolver</tag>\n    </service>\n    <service id=\"response_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ResponseListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>UTF-8</argument>\n      <argument>false</argument>\n    </service>\n    <service id=\"locale_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\LocaleListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument>en</argument>\n      <argument type=\"service\" id=\"router\" on-invalid=\"ignore\"/>\n      <argument>false</argument>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"validate_request_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ValidateRequestListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"disallow_search_engine_index_response_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\DisallowRobotsIndexingListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"error_controller\" class=\"Symfony\\Component\\HttpKernel\\Controller\\ErrorController\" public=\"true\">\n      <argument type=\"service\" id=\"http_kernel\"/>\n      <argument>error_controller</argument>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\ErrorRendererInterface\">\n          <argument>%env(bool:default::key:web:default:kernel.runtime_mode:)%</argument>\n          <argument type=\"service_closure\" id=\"error_handler.error_renderer.html\"/>\n          <argument type=\"service_closure\" id=\"error_handler.error_renderer.cli\"/>\n          <factory class=\"Symfony\\Bundle\\FrameworkBundle\\ErrorHandler\\ErrorRenderer\\RuntimeModeErrorRendererSelector\" method=\"select\"/>\n        </service>\n      </argument>\n    </service>\n    <service id=\"exception_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ErrorListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"monolog.logger\" channel=\"request\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>error_controller</argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n      <argument>true</argument>\n      <argument type=\"collection\"/>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"kernel.controller_attributes_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\ControllerAttributesListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"collection\">\n        <argument key=\"kernel.controller_arguments\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Cache\">true</argument>\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\IsSignatureValid\">true</argument>\n        </argument>\n        <argument key=\"kernel.response\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Cache\">true</argument>\n        </argument>\n        <argument key=\"kernel.view\" type=\"collection\">\n          <argument key=\"Symfony\\Component\\HttpKernel\\Attribute\\Serialize\">true</argument>\n        </argument>\n      </argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"controller.cache_attribute_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\CacheAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"kernel.reset\" method=\"?reset\"/>\n      <argument>null</argument>\n    </service>\n    <service id=\"controller.is_signature_valid_attribute_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\IsSignatureValidAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <argument type=\"service\" id=\"uri_signer\"/>\n    </service>\n    <service id=\"serialize_controller_result_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\SerializeControllerResultAttributeListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <argument>null</argument>\n    </service>\n    <service id=\"http_kernel\" class=\"Symfony\\Component\\HttpKernel\\HttpKernel\" public=\"true\">\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\Runner\\Symfony\\HttpKernelRunner\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\Runner\\Symfony\\ResponseRunner\"/>\n      <tag name=\"container.preload\" class=\"Symfony\\Component\\Runtime\\SymfonyRuntime\"/>\n      <argument type=\"service\" id=\"event_dispatcher\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\ControllerResolver\">\n          <tag name=\"monolog.logger\" channel=\"request\"/>\n          <argument type=\"service\" id=\"service_container\"/>\n          <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n          <call method=\"allowControllers\">\n            <argument type=\"collection\">\n              <argument>Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController</argument>\n              <argument>Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController</argument>\n            </argument>\n          </call>\n          <call method=\"allowControllers\">\n            <argument type=\"collection\">\n              <argument>Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel</argument>\n              <argument>Symfony\\UX\\Inspector\\Controller\\InspectorController</argument>\n            </argument>\n          </call>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\">\n          <argument type=\"service\">\n            <service class=\"Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadataFactory\"/>\n          </argument>\n          <argument type=\"iterator\">\n            <argument type=\"service\" id=\"argument_resolver.request\"/>\n            <argument type=\"service\" id=\"argument_resolver.session\"/>\n            <argument type=\"service\" id=\"argument_resolver.backed_enum_resolver\"/>\n            <argument type=\"service\" id=\"argument_resolver.datetime\"/>\n            <argument type=\"service\" id=\"argument_resolver.request_attribute\"/>\n            <argument type=\"service\" id=\"argument_resolver.service\"/>\n            <argument type=\"service\" id=\"argument_resolver.default\"/>\n            <argument type=\"service\" id=\"argument_resolver.variadic\"/>\n          </argument>\n          <argument type=\"service\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver\" type=\"service_closure\" id=\"argument_resolver.request_payload\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\QueryParameterValueResolver\" type=\"service_closure\" id=\"argument_resolver.query_parameter_value_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestHeaderValueResolver\" type=\"service_closure\" id=\"argument_resolver.header_value_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestValueResolver\" type=\"service_closure\" id=\"argument_resolver.request\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\SessionValueResolver\" type=\"service_closure\" id=\"argument_resolver.session\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\BackedEnumValueResolver\" type=\"service_closure\" id=\"argument_resolver.backed_enum_resolver\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DateTimeValueResolver\" type=\"service_closure\" id=\"argument_resolver.datetime\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestAttributeValueResolver\" type=\"service_closure\" id=\"argument_resolver.request_attribute\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\ServiceValueResolver\" type=\"service_closure\" id=\"argument_resolver.service\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\DefaultValueResolver\" type=\"service_closure\" id=\"argument_resolver.default\"/>\n                <argument key=\"Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\VariadicValueResolver\" type=\"service_closure\" id=\"argument_resolver.variadic\"/>\n              </argument>\n            </service>\n          </argument>\n        </service>\n      </argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"request_stack\" class=\"Symfony\\Component\\HttpFoundation\\RequestStack\" public=\"true\">\n      <tag name=\"kernel.reset\" method=\"resetRequestFormats\" on_invalid=\"ignore\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"cache_warmer\" class=\"Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerAggregate\" public=\"true\">\n      <tag name=\"container.no_preload\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"tagged_iterator\" tag=\"kernel.cache_warmer\"/>\n      <argument>true</argument>\n      <argument>ROOT/cache/Symfony_UX_Inspector_Tests_Fixtures_InspectorKernelDevDebugContainerDeprecations.log</argument>\n    </service>\n    <service id=\"uri_signer\" class=\"Symfony\\Component\\HttpFoundation\\UriSigner\" lazy=\"true\">\n      <argument>%kernel.secret%</argument>\n      <argument>_hash</argument>\n      <argument>_expiration</argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"container.get_routing_condition_service\" class=\"Closure\" public=\"true\">\n      <tag name=\"routing.expression_language_function\" function=\"service\"/>\n      <argument type=\"collection\">\n        <argument type=\"service\">\n          <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n            <tag name=\"container.service_locator\"/>\n            <argument type=\"collection\"/>\n          </service>\n        </argument>\n        <argument>get</argument>\n      </argument>\n      <factory class=\"Closure\" method=\"fromCallable\"/>\n    </service>\n    <service id=\"error_handler.error_renderer.html\" class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\">\n      <argument type=\"service\">\n        <service>\n          <argument type=\"service\" id=\"request_stack\"/>\n          <argument>true</argument>\n          <factory class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\" method=\"isDebug\"/>\n        </service>\n      </argument>\n      <argument>UTF-8</argument>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\FileLinkFormatter\">\n          <argument>%env(default::SYMFONY_IDE)%</argument>\n        </service>\n      </argument>\n      <argument>/tmp/ux-inspector/beb4cf8bcbcf7cbae163e4d103612748</argument>\n      <argument type=\"service\">\n        <service>\n          <argument type=\"service\" id=\"request_stack\"/>\n          <factory class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\HtmlErrorRenderer\" method=\"getAndCleanOutputBuffer\"/>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n    </service>\n    <service id=\"error_handler.error_renderer.cli\" class=\"Symfony\\Component\\ErrorHandler\\ErrorRenderer\\CliErrorRenderer\"/>\n    <service id=\"cache.app\" class=\"Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"true\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>bsSd6lkUhM</argument>\n      <argument>0</argument>\n      <argument>ROOT/cache/pools/app</argument>\n      <argument type=\"service\" id=\"cache.default_marshaller\" on-invalid=\"ignore\"/>\n      <call method=\"setLogger\">\n        <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      </call>\n    </service>\n    <service id=\"cache.system\" class=\"Symfony\\Component\\Cache\\Adapter\\AdapterInterface\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"false\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>rIjGS2mFOR</argument>\n      <argument>0</argument>\n      <argument>%container.build_id%</argument>\n      <argument>ROOT/cache/pools/system</argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <factory class=\"Symfony\\Component\\Cache\\Adapter\\AbstractAdapter\" method=\"createSystemCache\"/>\n    </service>\n    <service id=\"cache.default_marshaller\" class=\"Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller\">\n      <argument>null</argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"cache.system_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\"/>\n      </argument>\n    </service>\n    <service id=\"cache.global_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\"/>\n        <argument key=\"cache.system\" type=\"service\" id=\"cache.system\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\"/>\n      </argument>\n    </service>\n    <service id=\"cache_pool_clearer.cache_warmer\" class=\"Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\CachePoolClearerCacheWarmer\">\n      <tag name=\"kernel.cache_warmer\" priority=\"64\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"service\" id=\"cache.system_clearer\"/>\n      <argument type=\"collection\">\n        <argument>cache.validator</argument>\n        <argument>cache.serializer</argument>\n      </argument>\n    </service>\n    <service id=\"cache.http_client.pool\" class=\"Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter\" public=\"true\">\n      <tag name=\"cache.pool\" pruneable=\"true\"/>\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <argument>V83NbFpaHx</argument>\n      <argument>0</argument>\n      <argument>ROOT/cache/pools/app</argument>\n      <argument type=\"service\" id=\"cache.default_marshaller\" on-invalid=\"ignore\"/>\n      <call method=\"setLogger\">\n        <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      </call>\n    </service>\n    <service id=\"debug.error_handler_configurator\" class=\"Symfony\\Component\\HttpKernel\\Debug\\ErrorHandlerConfigurator\" public=\"true\">\n      <tag name=\"monolog.logger\" channel=\"php\"/>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"null\"/>\n      <argument>null</argument>\n      <argument>-1</argument>\n      <argument>true</argument>\n      <argument>true</argument>\n      <argument>null</argument>\n    </service>\n    <service id=\"debug.debug_handlers_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\DebugHandlersListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument>null</argument>\n      <argument>%env(bool:default::key:web:default:kernel.runtime_mode:)%</argument>\n    </service>\n    <service id=\"routing.loader\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\DelegatingLoader\" public=\"true\">\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\Config\\Loader\\LoaderResolver\">\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\YamlFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\PhpFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\GlobFileLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\DirectoryLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\ContainerLoader\">\n                <tag name=\"routing.loader\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n                    <tag name=\"container.service_locator\"/>\n                    <argument type=\"collection\">\n                      <argument key=\"kernel\" type=\"service_closure\" id=\"kernel\"/>\n                      <argument key=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\" type=\"service_closure\" id=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\"/>\n                    </argument>\n                  </service>\n                </argument>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument>dev</argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeServicesLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"collection\"/>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeDirectoryLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                    <tag name=\"routing.loader\" priority=\"-10\"/>\n                    <argument>dev</argument>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\AttributeFileLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader\">\n                    <tag name=\"routing.loader\" priority=\"-10\"/>\n                    <argument>dev</argument>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n          <call method=\"addLoader\">\n            <argument type=\"service\">\n              <service class=\"Symfony\\Component\\Routing\\Loader\\Psr4DirectoryLoader\">\n                <tag name=\"routing.loader\" priority=\"-10\"/>\n                <argument type=\"service\">\n                  <service class=\"Symfony\\Component\\DependencyInjection\\Kernel\\FileLocator\">\n                    <argument type=\"service\" id=\"kernel\"/>\n                  </service>\n                </argument>\n              </service>\n            </argument>\n          </call>\n        </service>\n      </argument>\n      <argument type=\"collection\">\n        <argument key=\"utf8\">true</argument>\n      </argument>\n      <argument type=\"collection\"/>\n    </service>\n    <service id=\"router.request_context\" class=\"Symfony\\Component\\Routing\\RequestContext\" constructor=\"fromUri\">\n      <tag name=\"container.hot_path\"/>\n      <argument/>\n      <argument>localhost</argument>\n      <argument>http</argument>\n      <argument>80</argument>\n      <argument>443</argument>\n      <call method=\"setParameters\">\n        <argument type=\"collection\">\n          <argument key=\"_locale\">en</argument>\n        </argument>\n      </call>\n      <configurator service=\"router.request_context.resetter\" method=\"__invoke\"/>\n    </service>\n    <service id=\"router.request_context.resetter\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\RequestContextResetter\">\n      <tag name=\"kernel.reset\" method=\"reset\"/>\n      <tag name=\"container.hot_path\"/>\n    </service>\n    <service id=\"router.cache_warmer\" class=\"Symfony\\Bundle\\FrameworkBundle\\CacheWarmer\\RouterCacheWarmer\">\n      <tag name=\"container.service_subscriber\" id=\"router\"/>\n      <tag name=\"kernel.cache_warmer\"/>\n      <tag name=\"container.no_preload\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <argument>router.cache_warmer</argument>\n          <argument type=\"service\" id=\"service_container\"/>\n          <factory method=\"withContext\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"router\" type=\"service_closure\" id=\"router\"/>\n              </argument>\n            </service>\n          </factory>\n        </service>\n      </argument>\n    </service>\n    <service id=\"router_listener\" class=\"Symfony\\Component\\HttpKernel\\EventListener\\RouterListener\">\n      <tag name=\"kernel.event_subscriber\"/>\n      <tag name=\"monolog.logger\" channel=\"request\"/>\n      <tag name=\"container.hot_path\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"router\"/>\n      <argument type=\"service\" id=\"request_stack\"/>\n      <argument type=\"service\" id=\"router.request_context\" on-invalid=\"ignore\"/>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <argument>/tmp/ux-inspector/beb4cf8bcbcf7cbae163e4d103612748</argument>\n      <argument>true</argument>\n    </service>\n    <service id=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController\" class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\RedirectController\" public=\"true\">\n      <argument type=\"service\" id=\"router\"/>\n      <argument type=\"service\">\n        <service class=\"int\">\n          <factory service=\"router.request_context\" method=\"getHttpPort\"/>\n        </service>\n      </argument>\n      <argument type=\"service\">\n        <service class=\"int\">\n          <factory service=\"router.request_context\" method=\"getHttpsPort\"/>\n        </service>\n      </argument>\n    </service>\n    <service id=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController\" class=\"Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController\" public=\"true\">\n      <argument>null</argument>\n    </service>\n    <service id=\"secrets.env_var_loader\" class=\"Symfony\\Component\\DependencyInjection\\StaticEnvVarLoader\">\n      <tag name=\"container.env_var_loader\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Bundle\\FrameworkBundle\\Secrets\\SodiumVault\">\n          <argument>/tmp/ux-inspector/beb4cf8bcbcf7cbae163e4d103612748/config/secrets/%env(default:kernel.environment:APP_RUNTIME_ENV)%</argument>\n          <argument>%env(base64:default::SYMFONY_DECRYPTION_SECRET)%</argument>\n          <argument>null</argument>\n        </service>\n      </argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\" class=\"Symfony\\UX\\Inspector\\Routing\\InspectorRouteLoader\">\n      <tag name=\"routing.route_loader\"/>\n      <argument>true</argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Controller\\InspectorController\" class=\"Symfony\\UX\\Inspector\\Controller\\InspectorController\" public=\"true\">\n      <tag name=\"controller.service_arguments\"/>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\" class=\"Symfony\\UX\\Inspector\\EventListener\\InjectInspectorListener\">\n      <tag name=\"kernel.event_listener\" event=\"kernel.response\" priority=\"-128\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\" id=\"router\"/>\n      <argument>true</argument>\n      <argument type=\"collection\">\n        <argument key=\"pull_tab\">true</argument>\n        <argument key=\"ignore_selectors\" type=\"collection\"/>\n        <argument key=\"packages\" type=\"collection\">\n          <argument key=\"stimulus\">false</argument>\n          <argument key=\"livecomponent\">false</argument>\n          <argument key=\"turbo\">false</argument>\n        </argument>\n      </argument>\n      <argument type=\"collection\">\n        <argument>/_profiler</argument>\n        <argument>/_wdt</argument>\n        <argument>/_error</argument>\n        <argument>/_fragment</argument>\n      </argument>\n    </service>\n    <service id=\".service_locator.1vYpZ1B\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <tag name=\"container.service_locator\"/>\n      <argument type=\"collection\">\n        <argument key=\"loader\" type=\"service_closure\" id=\".errored..service_locator.1vYpZ1B.Symfony\\Component\\Config\\Loader\\LoaderInterface\"/>\n      </argument>\n    </service>\n    <service id=\".service_locator.1vYpZ1B.kernel::registerContainerConfiguration()\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <argument>kernel::registerContainerConfiguration()</argument>\n      <argument type=\"service\" id=\"service_container\"/>\n      <factory service=\".service_locator.1vYpZ1B\" method=\"withContext\"/>\n    </service>\n    <service id=\".service_locator.1vYpZ1B.kernel::loadRoutes()\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n      <argument>kernel::loadRoutes()</argument>\n      <argument type=\"service\" id=\"service_container\"/>\n      <factory service=\".service_locator.1vYpZ1B\" method=\"withContext\"/>\n    </service>\n    <service id=\".errored..service_locator.1vYpZ1B.Symfony\\Component\\Config\\Loader\\LoaderInterface\" class=\"Symfony\\Component\\Config\\Loader\\LoaderInterface\">\n      <tag name=\"container.error\" message=\"Cannot autowire service &quot;.service_locator.1vYpZ1B&quot;: it needs an instance of &quot;Symfony\\Component\\Config\\Loader\\LoaderInterface&quot; but this type has been excluded from autowiring.\"/>\n    </service>\n    <service id=\"cache.app_clearer\" class=\"Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer\" public=\"true\">\n      <tag name=\"cache.pool.clearer\"/>\n      <argument type=\"collection\">\n        <argument key=\"cache.app\" type=\"service\" id=\"cache.app\"/>\n        <argument key=\"cache.http_client.pool\" type=\"service\" id=\"cache.http_client.pool\"/>\n      </argument>\n    </service>\n    <service id=\"router\" class=\"Symfony\\Bundle\\FrameworkBundle\\Routing\\Router\" public=\"true\">\n      <tag name=\"monolog.logger\" channel=\"router\"/>\n      <tag name=\"container.service_subscriber\" id=\"routing.loader\"/>\n      <tag name=\"container.hot_path\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n          <argument>router.default</argument>\n          <argument type=\"service\" id=\"service_container\"/>\n          <factory method=\"withContext\">\n            <service class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\">\n              <tag name=\"container.service_locator\"/>\n              <argument type=\"collection\">\n                <argument key=\"routing.loader\" type=\"service_closure\" id=\"routing.loader\"/>\n              </argument>\n            </service>\n          </factory>\n        </service>\n      </argument>\n      <argument>kernel::loadRoutes</argument>\n      <argument type=\"collection\">\n        <argument key=\"cache_dir\">ROOT/cache</argument>\n        <argument key=\"debug\">true</argument>\n        <argument key=\"generator_class\">Symfony\\Component\\Routing\\Generator\\CompiledUrlGenerator</argument>\n        <argument key=\"generator_dumper_class\">Symfony\\Component\\Routing\\Generator\\Dumper\\CompiledUrlGeneratorDumper</argument>\n        <argument key=\"matcher_class\">Symfony\\Bundle\\FrameworkBundle\\Routing\\RedirectableCompiledUrlMatcher</argument>\n        <argument key=\"matcher_dumper_class\">Symfony\\Component\\Routing\\Matcher\\Dumper\\CompiledUrlMatcherDumper</argument>\n        <argument key=\"strict_requirements\">true</argument>\n        <argument key=\"resource_type\">service</argument>\n      </argument>\n      <argument type=\"service\" id=\"router.request_context\" on-invalid=\"ignore\"/>\n      <argument type=\"service\">\n        <service class=\"Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBag\">\n          <argument type=\"service\" id=\"service_container\"/>\n        </service>\n      </argument>\n      <argument type=\"service\" id=\"logger\" on-invalid=\"ignore\"/>\n      <argument>en</argument>\n      <call method=\"setConfigCacheFactory\">\n        <argument type=\"service\">\n          <service class=\"Symfony\\Component\\Config\\ResourceCheckerConfigCacheFactory\">\n            <argument type=\"tagged_iterator\" tag=\"config_cache.resource_checker\"/>\n          </service>\n        </argument>\n      </call>\n    </service>\n    <service id=\"container.env_var_processors_locator\" class=\"Symfony\\Component\\DependencyInjection\\ServiceLocator\" public=\"true\">\n      <tag name=\"container.service_locator\"/>\n      <argument type=\"collection\">\n        <argument key=\"base64\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"bool\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"not\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"const\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"csv\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"file\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"float\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"int\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"json\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"key\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"url\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"query_string\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"resolve\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"default\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"string\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"trim\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"require\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"enum\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"shuffle\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"defined\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n        <argument key=\"urlencode\" type=\"service_closure\" id=\"container.env_var_processor\"/>\n      </argument>\n    </service>\n    <service id=\"Symfony\\UX\\Inspector\\Tests\\Fixtures\\InspectorKernel\" alias=\"kernel\" public=\"true\"/>\n  </services>\n</container>\n"
     }
 }

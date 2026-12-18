@@ -27,6 +27,7 @@ symfony-routing = { workspace = true, features = ["config"] }
 rstest = { workspace = true }
 scraper = { workspace = true }
 serde_json = { workspace = true }
+symfony-asset-mapper = { workspace = true }
 symfony-cache = { workspace = true }
 symfony-dependency-injection = { workspace = true, features = ["vectors"] }
 symfony-dotenv = { workspace = true }

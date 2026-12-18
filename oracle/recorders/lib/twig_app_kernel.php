@@ -6,9 +6,12 @@
 // directory under sys_get_temp_dir() where the kernel makes its cache
 // and log directories) and, for more than one kernel, $kernels (their
 // short class names) and, for kernels outside tests/Kernel,
-// $kernelNamespace, then includes this file. A kernel whose constructor
-// takes more than ($environment, $debug) is made by $newKernel, a closure
-// given the kernel's class.
+// $kernelNamespace, then includes this file. A package whose directory
+// under upstream/symfony is not ux-$name sets $project. A kernel whose
+// constructor takes more than ($environment, $debug) is made by
+// $newKernel, a closure given the kernel's class. $classKernels makes
+// kernels whose containers are compiled only for the classes they
+// declare.
 // The kernel is built as upstream's tests build it: in the test
 // environment with debug, on the install `composer install` gives in the
 // package (oracle/<name>-kernel/composer.json, installed in
@@ -36,7 +39,7 @@ use Composer\InstalledVersions;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Dumper\XmlDumper;
 
-$project = "/work/upstream/symfony/ux-$name";
+$project ??= "/work/upstream/symfony/ux-$name";
 spl_autoload_register(static function (string $class) use ($project, $namespace): void {
     foreach ([$namespace.'\\Tests\\' => $project.'/tests/', $namespace.'\\' => $project.'/src/'] as $prefix => $dir) {
         if (str_starts_with($class, $prefix)) {
@@ -85,6 +88,16 @@ foreach ($kernels ?? ['TwigAppKernel'] as $kernelName) {
         return $container;
     }, null, $kernelClass);
     $containers[$kernelName] = $root((new XmlDumper($compile($kernel)))->dump());
+}
+
+// $classKernels: closures that make more kernels (other constructor
+// arguments), compiled only for the classes they declare.
+foreach ($classKernels ?? [] as $makeKernel) {
+    $kernel = $makeKernel();
+    \Closure::bind(static function ($kernel): void {
+        $kernel->initializeBundles();
+        $kernel->buildContainer()->compile();
+    }, null, $kernel::class)($kernel);
 }
 
 echo json_encode([
