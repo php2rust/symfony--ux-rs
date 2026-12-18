@@ -119,7 +119,7 @@ fn consumer_classes(registry: &mut ClassRegistry) {
                 stimulus_helper
                     .as_object()
                     .is_some_and(|helper| helper.instance_of(STIMULUS_HELPER)),
-                "a StimulusHelper"
+                "a StimulusHelper, {arguments:?} given"
             );
             Ok(Value::Object(new_object(AutowiredStimulusHelperConsumer {
                 stimulus_helper,
