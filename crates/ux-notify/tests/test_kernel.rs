@@ -392,8 +392,10 @@ fn configure(container: &mut ContainerBuilder, mercure_hub: &str) -> Result<()> 
 
 /// `supportsProtocolVersion()`: whether the installed
 /// symfony/mercure-bundle satisfies `>=0.5` (`InstalledVersions` of the
-/// recorded install).
+/// recorded install, set here: a test can call this before any kernel
+/// is made).
 pub fn supports_protocol_version() -> bool {
+    install();
     let version = composer::get_version("symfony/mercure-bundle")
         .ok()
         .flatten()
