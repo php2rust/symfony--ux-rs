@@ -681,7 +681,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -3059,7 +3059,7 @@ dependencies = [
 [[package]]
 name = "php2rust-league-commonmark"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/league--commonmark-rs?rev=9b535e95a745ab0ec8df80cab32398fa035470ba#9b535e95a745ab0ec8df80cab32398fa035470ba"
+source = "git+https://github.com/php2rust/league--commonmark-rs?rev=236b189513c8095c084e35184361ee6e248512de#236b189513c8095c084e35184361ee6e248512de"
 dependencies = [
  "icu_casemap",
  "icu_locale_core",
