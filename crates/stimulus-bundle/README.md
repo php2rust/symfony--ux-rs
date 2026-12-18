@@ -42,7 +42,7 @@ that renders the template, as the bundle's service wiring does.
 |---|---|---|
 | `StimulusAttributes`: `addController()` (values, classes, outlets), `addAction()` (event names, parameters), `addTarget()`, `addAttribute()`, `__toString()` (names escaped with `html_attr`, values with `html`), `toArray()`, `toEscapedArray()`, `getIterator()`; name normalization (`normalizeControllerName()`, `normalizeEventName()`, `normalizeKeyName()`) and value formatting (JSON for non-scalars, `true`/`false`) | `src/Dto/StimulusAttributes.php` | StimulusAttributesTest (13 tests, 10 provider cases); oracle `normalize_key` (39), `normalize_controller` (10), `normalize_event` (14), `formatted` (24), `scenarios` (20: coercion, `TypeError`s, int-like keys, the `string` return type of `escape()`) |
 | The object as a PHP object: `Stringable`, `IteratorAggregate`, its public methods callable from templates (`.toArray`, `.toEscapedArray`), the filters adding to the same object | `src/Dto/StimulusAttributes.php` | oracle `templates` (`for` loops, method calls, `same object`) |
-| `StimulusHelper`: `createStimulusAttributes()`, with the given environment's escaper or a new environment's | `src/Helper/StimulusHelper.php` | StimulusHelperTest `testCreateStimulusAttributes` |
+| `StimulusHelper`: `createStimulusAttributes()`, with the given environment's escaper or a new environment's; autowired into a service by its class | `src/Helper/StimulusHelper.php` | StimulusHelperTest (2: `testCreateStimulusAttributes`, and `testIsAutowirable` on `StimulusIntegrationTestKernel`) |
 | `StimulusTwigExtension`: the three functions and three filters, `is_safe` `html_attr`, PHP's coercive argument types and `TypeError` texts; compile-time argument errors | `src/Twig/StimulusTwigExtension.php` | StimulusTwigExtensionTest (7 tests, 17 provider cases); oracle `templates` (26: autoescape `html`, `js`, `html_attr`, off; `raw`, `e`; errors) |
 | `UxPackageReader`, `UxPackageMetadata`: the `symfony` key of a UX package's `assets/package.json` or `Resources/assets/package.json` under `<projectDir>/vendor` | `src/Ux/UxPackageReader.php`, `src/Ux/UxPackageMetadata.php` | UxPackageReaderTest (2) |
 | `ControllersMapGenerator`: the enabled controllers of `controllers.json` (fetch mode, `name` overrides, autoimports) and the `*[-_]controller.[jt]s` files of the controller paths (sorted by name, `.ts` skipped beside a `.js`, lazy by a `stimulusFetch: 'lazy'` comment), with upstream's messages | `src/AssetMapper/ControllersMapGenerator.php`, `src/AssetMapper/MappedControllerAsset.php` | ControllersMapGeneratorTest (3) |
@@ -50,9 +50,18 @@ that renders the template, as the bundle's service wiring does.
 | `StimulusLoaderJavaScriptCompiler`: supports the bundle's `assets/dist/controllers.js`; writes the eager imports, the lazy `import()`s (with autoimports through `Promise.all()`), `isApplicationDebug`, and the controllers as dependencies | `src/AssetMapper/StimulusLoaderJavaScriptCompiler.php` | StimulusLoaderJavaScriptCompilerTest (2) |
 | `StimulusExtension`: `load()` (`config/services.php`, the controllers map generator's `controller_paths` and `controllers_json`), `prepend()` (the bundle's `assets/dist` and the excluded patterns, with `AssetMapperBundle` or FrameworkBundle's `Resources/config/asset_mapper.php`), the `stimulus` tree; `StimulusBundle` (its path `vendor://symfony/stimulus-bundle`, `RemoveAssetMapperServicesCompiler`); `config/services.php`; the run-time services of a booted container (`dependency_injection::service_objects`): `stimulus.helper` (escapes with its `twig` service's charset, read when used) and `stimulus.twig_extension` | `src/DependencyInjection/StimulusExtension.php`, `src/DependencyInjection/Compiler/RemoveAssetMapperServicesCompiler.php`, `src/StimulusBundle.php`, `config/services.php` | StimulusExtensionTest (3; 4 cases); ux-live-component's `kernel_recorded` (the compiled container of its test kernel equals PHP's) and Integration LiveComponentExtensionTest |
 
-Nothing outside this table is claimed. Pending: StimulusHelperTest
-`testIsAutowirable` and StimulusControllerLoaderFunctionalTest (they
-boot a kernel).
+| A whole application: `StimulusTestKernel` (FrameworkBundle with AssetMapper, TwigBundle, this bundle) renders `importmap()` with the controllers of the controller paths and of `controllers.json`, their autoimports and the module preloads of the eager ones | `tests/fixtures/StimulusTestKernel.php` | StimulusControllerLoaderFunctionalTest `testFullApplicationLoad` |
+
+Nothing outside this table is claimed. All of the package's tests are
+ported.
+
+The test kernels (`tests/test_kernel.rs`) boot on the classes PHP
+declared when `tests/data/kernel.json` was recorded (`scripts/record.sh
+stimulus-kernel`). symfony-rs does not construct the AssetMapper
+services at run time yet, so `tests/asset_mapper_services.rs` declares
+their constructors (the asset mapper, its compilers, the importmap
+generator and renderer, twig-bridge's `ImportMapRuntime`, and this
+bundle's AssetMapper services), as ux-toolkit's preview kernel does.
 
 ## Known differences from PHP
 
@@ -64,6 +73,7 @@ boot a kernel).
 | `TypeError` texts | name the PHP file and line of the call (`, called in <file> on line <n>`) | without them | compiled templates have no PHP call site; the recorder removes them |
 | `normalizeKeyName()` cache | a static array of normalized names | none | the result is the same; it is an optimization |
 | `ControllersMapGenerator`, `AutoImportLocator` as arguments | classes, mocked in the tests | the traits `ControllersMapInterface` and `LocateAutoImport` | Rust test doubles implement a trait |
+| `StimulusTestKernel`'s cache directory | `tests/fixtures/var/cache`, removed by the test first | a directory under the system's temporary one, removed by the test first | the tests do not write into the crate |
 | The bundle's built JavaScript | `assets/dist/` of the package | a copy of upstream's `assets/dist/controllers.js` and `loader.js` in this crate | the compiler recognizes the file by its path |
 
 The vectors in `tests/data/stimulus_bundle.json` were recorded with PHP
