@@ -49,7 +49,7 @@ const CHAIN_LOADER: &str = "Twig\\Loader\\ChainLoader";
 const ICON_FINDER_INTERFACE: &str = "Symfony\\UX\\Icons\\IconFinderInterface";
 
 /// `Symfony\UX\Icons\Twig\UXIconComponent`.
-pub const UX_ICON_COMPONENT: &str = "Symfony\\UX\\Icons\\Twig\\UXIconComponent";
+pub use crate::twig::ux_icon_component::CLASS as UX_ICON_COMPONENT;
 
 /// The container's `IconRenderer` service, as the runtime's renderer.
 struct ServiceIconRenderer(Object);
@@ -319,13 +319,10 @@ fn new_template_icon_finder(arguments: &PhpArray) -> DiResult<Value> {
 /// `UXIconComponent` (`public string $name;`), as reflection reads it.
 #[cfg(feature = "twig-component")]
 pub fn register_component_class() {
-    use php_value::reflection::{ClassInfo, PropertyInfo};
     use symfony_ux_twig_component::attribute::ComponentClass;
     use symfony_ux_twig_component::dependency_injection::service_objects;
 
-    let mut info = ClassInfo::new(UX_ICON_COMPONENT);
-    let mut name = PropertyInfo::new("name");
-    UX_ICON_COMPONENT.clone_into(&mut name.class);
-    info.properties.push(name);
-    service_objects::register_component_class(ComponentClass::new(info));
+    use crate::twig::ux_icon_component::class_info;
+
+    service_objects::register_component_class(ComponentClass::new(class_info()));
 }

@@ -7,7 +7,7 @@ src/Command/LockIconsCommand.php	LockIconsCommand	85	ported	crates/ux-icons/src/
 src/Command/SearchIconCommand.php	SearchIconCommand	185	ported	crates/ux-icons/src/command/search_icon_command.rs
 src/Command/WarmCacheCommand.php	WarmCacheCommand	37	ported	crates/ux-icons/src/command/warm_cache_command.rs
 src/DependencyInjection/UXIconsExtension.php	UXIconsExtension	193	ported	crates/ux-icons/src/dependency_injection/ux_icons_extension.rs
-src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	pending	
+src/EventListener/WarmIconCacheOnAssetCompileListener.php	WarmIconCacheOnAssetCompileListener	15	ported	crates/ux-icons/src/event_listener/warm_icon_cache_on_asset_compile_listener.rs
 src/Exception/HttpClientNotInstalledException.php	HttpClientNotInstalledException	4	n/a: symfony-http-client is always a dependency, so the HTTP client is always installed	
 src/Exception/IconNotFoundException.php	IconNotFoundException	4	ported	crates/ux-icons/src/exception/icon_not_found_exception.rs
 src/Finder/ChainIconFinder.php	ChainIconFinder	21	ported	crates/ux-icons/src/finder/chain_icon_finder.rs
@@ -25,7 +25,7 @@ src/Registry/CacheIconRegistry.php	CacheIconRegistry	31	ported	crates/ux-icons/s
 src/Registry/ChainIconRegistry.php	ChainIconRegistry	24	ported	crates/ux-icons/src/registry/chain_icon_registry.rs
 src/Registry/IconifyOnDemandRegistry.php	IconifyOnDemandRegistry	26	ported	crates/ux-icons/src/registry/iconify_on_demand_registry.rs
 src/Registry/LocalSvgIconRegistry.php	LocalSvgIconRegistry	49	ported	crates/ux-icons/src/registry/local_svg_icon_registry.rs
-src/Twig/UXIconComponent.php	UXIconComponent	5	pending	
+src/Twig/UXIconComponent.php	UXIconComponent	5	ported	crates/ux-icons/src/twig/ux_icon_component.rs
 src/Twig/UXIconExtension.php	UXIconExtension	12	ported	crates/ux-icons/src/twig/callables.rs crates/ux-icons/src/twig/ux_icon_extension.rs
 src/Twig/UXIconRuntime.php	UXIconRuntime	36	ported	crates/ux-icons/src/twig/ux_icon_runtime.rs
 src/UXIconsBundle.php	UXIconsBundle	9	ported	crates/ux-icons/src/ux_icons_bundle.rs

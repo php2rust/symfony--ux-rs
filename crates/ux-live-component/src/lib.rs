@@ -17,6 +17,7 @@ pub mod component_validator;
 pub mod component_with_form_trait;
 pub mod config;
 pub mod controller;
+pub mod default_action_trait;
 pub mod dependency_injection;
 pub mod event_listener;
 pub mod exception;

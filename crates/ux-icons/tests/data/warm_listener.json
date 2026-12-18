@@ -1,0 +1,14 @@
+{
+    "php": "8.4.5",
+    "cases": [
+        {
+            "name": "warm",
+            "output": "Warming the icon cache...\nIcon cache warmed.\n"
+        },
+        {
+            "name": "error",
+            "error": "RuntimeException: The icon list is not readable.",
+            "output": "Warming the icon cache...\n"
+        }
+    ]
+}

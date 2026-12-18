@@ -37,6 +37,7 @@ mod util;
 mod ux_icon_runtime_test;
 mod ux_icons_bundle_test;
 mod warm_cache_command_test;
+mod warm_icon_cache_on_asset_compile_listener_test;
 
 use std::path::PathBuf;
 
