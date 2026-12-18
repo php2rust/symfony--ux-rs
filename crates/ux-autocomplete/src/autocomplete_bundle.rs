@@ -9,8 +9,12 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/ux-autocomplete src/AutocompleteBundle.php
+//! Upstream: symfony/ux-autocomplete src/AutocompleteBundle.php translations/AutocompleteBundle.ar.php translations/AutocompleteBundle.bg.php translations/AutocompleteBundle.ca.php translations/AutocompleteBundle.cs.php translations/AutocompleteBundle.da.php translations/AutocompleteBundle.de.php translations/AutocompleteBundle.el.php translations/AutocompleteBundle.en.php translations/AutocompleteBundle.es.php translations/AutocompleteBundle.eu.php translations/AutocompleteBundle.fa.php translations/AutocompleteBundle.fi.php translations/AutocompleteBundle.fr.php translations/AutocompleteBundle.gl.php translations/AutocompleteBundle.hr.php translations/AutocompleteBundle.hu.php translations/AutocompleteBundle.id.php translations/AutocompleteBundle.it.php translations/AutocompleteBundle.lb.php translations/AutocompleteBundle.lt.php translations/AutocompleteBundle.nl.php translations/AutocompleteBundle.pl.php translations/AutocompleteBundle.pt.php translations/AutocompleteBundle.pt_BR.php translations/AutocompleteBundle.ro.php translations/AutocompleteBundle.ru.php translations/AutocompleteBundle.sk.php translations/AutocompleteBundle.sl.php translations/AutocompleteBundle.sr_RS.php translations/AutocompleteBundle.sv.php translations/AutocompleteBundle.tr.php translations/AutocompleteBundle.uk.php translations/AutocompleteBundle.zh_CN.php
 
+#![expect(
+    clippy::doc_markdown,
+    reason = "the Upstream line lists file paths (zh_CN, pt_BR, sr_RS)"
+)]
 #![expect(
     clippy::disallowed_types,
     reason = "the bundle's extension is shared (Arc), as the kernel and container hold it"

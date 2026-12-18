@@ -10,7 +10,7 @@ src/ConfigurationBuilder.php	ConfigurationBuilder	39	ported	crates/ux-native/src
 src/ConfigurationCompilerPass.php	ConfigurationCompilerPass	64	ported	crates/ux-native/src/configuration_compiler_pass.rs
 src/EventListener/DevServerEventListener.php	DevServerEventListener	25	ported	crates/ux-native/src/event_listener/dev_server_event_listener.rs
 src/EventListener/NativeListener.php	NativeListener	11	ported	crates/ux-native/src/event_listener/native_listener.rs
-src/Maker/MakeNativeBridgeController.php	MakeNativeBridgeController	76	pending	
-src/Resources/skeleton/bridge_controller.tpl.php	-	1	pending	
+src/Maker/MakeNativeBridgeController.php	MakeNativeBridgeController	76	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
+src/Resources/skeleton/bridge_controller.tpl.php	-	1	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
 src/Twig/NativeExtension.php	NativeExtension	26	ported	crates/ux-native/src/twig/native_extension.rs
 src/UXNativeBundle.php	UXNativeBundle	49	ported	crates/ux-native/src/ux_native_bundle.rs
