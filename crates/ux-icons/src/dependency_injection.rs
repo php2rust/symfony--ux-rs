@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod iconify_services;
 pub mod service_objects;
 pub mod twig_services;
 pub mod ux_icons_extension;

@@ -2,7 +2,8 @@
 //!
 //! A container that creates its services from a class registry (a booted
 //! kernel) gets `IconFactory`, the registries, `IconRenderer`,
-//! `ChainIconFinder`, `IconCacheWarmer` and `WarmCacheCommand`. Each service is a PHP object
+//! `ChainIconFinder`, `IconCacheWarmer` and `WarmCacheCommand` (the Iconify
+//! services and commands are in [`super::iconify_services`]). Each service is a PHP object
 //! ([`IconRegistryObject`], [`IconRendererObject`], [`IconFinderObject`],
 //! [`IconCacheWarmerObject`]) that
 //! the other services and the tests call through `PhpObject` methods or
@@ -196,6 +197,15 @@ impl IconRegistryInterface for ServiceRegistry {
 #[derive(Debug)]
 pub struct ServicePool(PhpFilesAdapterObject);
 
+impl ServicePool {
+    /// The pool of a cache service, if it is a `PhpFilesAdapter`.
+    pub(super) fn of(cache: &Object) -> Option<Self> {
+        cache
+            .downcast_ref::<PhpFilesAdapterObject>()
+            .map(|pool| Self(PhpFilesAdapterObject(pool.0.clone())))
+    }
+}
+
 impl CacheInterface for ServicePool {
     type Item = CacheItem;
 
@@ -250,6 +260,16 @@ impl IconRegistryObject {
         match &self.registry {
             Registry::Cache(registry) => registry.reset(),
             Registry::LocalSvg(_) | Registry::Chain(_) => Ok(()),
+        }
+    }
+}
+
+impl IconRegistryObject {
+    /// The registry of a `LocalSvgIconRegistry` service.
+    pub(super) const fn local_svg(&self) -> Option<&LocalSvgIconRegistry> {
+        match &self.registry {
+            Registry::LocalSvg(registry) => Some(registry),
+            Registry::Chain(_) | Registry::Cache(_) => None,
         }
     }
 }
@@ -510,7 +530,7 @@ fn new_cache_icon_registry(arguments: &PhpArray) -> DiResult<Value> {
         "cache",
         "Symfony\\Contracts\\Cache\\CacheInterface",
     )?;
-    let Some(pool) = cache.downcast_ref::<PhpFilesAdapterObject>() else {
+    let Some(pool) = ServicePool::of(&cache) else {
         return Err(DiError::logic(format!(
             "The Rust CacheIconRegistry takes a PhpFilesAdapter pool, {} given.",
             cache.class()
@@ -519,7 +539,7 @@ fn new_cache_icon_registry(arguments: &PhpArray) -> DiResult<Value> {
     Ok(Value::Object(new_object(IconRegistryObject {
         registry: Registry::Cache(Arc::new(CacheIconRegistry::new(
             ServiceRegistry(inner),
-            ServicePool(PhpFilesAdapterObject(pool.0.clone())),
+            pool,
         ))),
     })))
 }
@@ -549,6 +569,13 @@ fn new_icon_renderer(arguments: &PhpArray) -> DiResult<Value> {
 /// object with an `icons()` method that returns an array or a
 /// `Traversable` of names.
 pub struct ServiceFinder(Object);
+
+impl ServiceFinder {
+    /// The finder service `finder`.
+    pub(super) const fn new(finder: Object) -> Self {
+        Self(finder)
+    }
+}
 
 impl fmt::Debug for ServiceFinder {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -871,4 +898,5 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry.add_class(metadata);
     }
     super::twig_services::register_classes(registry);
+    super::iconify_services::register_classes(registry);
 }
