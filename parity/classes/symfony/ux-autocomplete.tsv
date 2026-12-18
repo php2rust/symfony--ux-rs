@@ -25,42 +25,42 @@ src/Form/BaseEntityAutocompleteType.php	BaseEntityAutocompleteType	64	ported	cra
 src/Form/WrappedAutocompleterTrait.php	WrappedAutocompleterTrait	39	ported	crates/ux-autocomplete/src/form/wrapped_autocompleter_trait.rs
 src/Form/WrappedChoiceTypeAutocompleter.php	WrappedChoiceTypeAutocompleter	55	ported	crates/ux-autocomplete/src/form/wrapped_choice_type_autocompleter.rs
 src/Form/WrappedEntityTypeAutocompleter.php	WrappedEntityTypeAutocompleter	124	ported	crates/ux-autocomplete/src/form/wrapped_entity_type_autocompleter.rs
-src/Maker/MakeAutocompleteField.php	MakeAutocompleteField	164	pending	
-src/Maker/MakerAutocompleteVariables.php	MakerAutocompleteVariables	12	pending	
-src/Maker/skeletons/AutocompleteChoiceField.tpl.php	-	8	pending	
-src/Maker/skeletons/AutocompleteField.tpl.php	-	10	pending	
+src/Maker/MakeAutocompleteField.php	MakeAutocompleteField	164	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
+src/Maker/MakerAutocompleteVariables.php	MakerAutocompleteVariables	12	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
+src/Maker/skeletons/AutocompleteChoiceField.tpl.php	-	8	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
+src/Maker/skeletons/AutocompleteField.tpl.php	-	10	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
 src/OptionsAwareAutocompleterInterface.php	OptionsAwareAutocompleterInterface	5	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
 src/OptionsAwareEntityAutocompleterInterface.php	OptionsAwareEntityAutocompleterInterface	5	ported	crates/ux-autocomplete/src/autocompleter_interface.rs
-translations/AutocompleteBundle.ar.php	-	5	pending	
-translations/AutocompleteBundle.bg.php	-	5	pending	
-translations/AutocompleteBundle.ca.php	-	5	pending	
-translations/AutocompleteBundle.cs.php	-	6	pending	
-translations/AutocompleteBundle.da.php	-	5	pending	
-translations/AutocompleteBundle.de.php	-	6	pending	
-translations/AutocompleteBundle.el.php	-	5	pending	
-translations/AutocompleteBundle.en.php	-	6	pending	
-translations/AutocompleteBundle.es.php	-	5	pending	
-translations/AutocompleteBundle.eu.php	-	5	pending	
-translations/AutocompleteBundle.fa.php	-	5	pending	
-translations/AutocompleteBundle.fi.php	-	5	pending	
-translations/AutocompleteBundle.fr.php	-	6	pending	
-translations/AutocompleteBundle.gl.php	-	5	pending	
-translations/AutocompleteBundle.hr.php	-	5	pending	
-translations/AutocompleteBundle.hu.php	-	6	pending	
-translations/AutocompleteBundle.id.php	-	5	pending	
-translations/AutocompleteBundle.it.php	-	6	pending	
-translations/AutocompleteBundle.lb.php	-	5	pending	
-translations/AutocompleteBundle.lt.php	-	5	pending	
-translations/AutocompleteBundle.nl.php	-	6	pending	
-translations/AutocompleteBundle.pl.php	-	6	pending	
-translations/AutocompleteBundle.pt.php	-	5	pending	
-translations/AutocompleteBundle.pt_BR.php	-	5	pending	
-translations/AutocompleteBundle.ro.php	-	5	pending	
-translations/AutocompleteBundle.ru.php	-	5	pending	
-translations/AutocompleteBundle.sk.php	-	6	pending	
-translations/AutocompleteBundle.sl.php	-	5	pending	
-translations/AutocompleteBundle.sr_RS.php	-	5	pending	
-translations/AutocompleteBundle.sv.php	-	5	pending	
-translations/AutocompleteBundle.tr.php	-	6	pending	
-translations/AutocompleteBundle.uk.php	-	5	pending	
-translations/AutocompleteBundle.zh_CN.php	-	5	pending	
+translations/AutocompleteBundle.ar.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.bg.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.ca.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.cs.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.da.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.de.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.el.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.en.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.es.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.eu.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.fa.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.fi.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.fr.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.gl.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.hr.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.hu.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.id.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.it.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.lb.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.lt.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.nl.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.pl.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.pt.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.pt_BR.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.ro.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.ru.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.sk.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.sl.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.sr_RS.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.sv.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.tr.php	-	6	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.uk.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
+translations/AutocompleteBundle.zh_CN.php	-	5	ported	crates/ux-autocomplete/src/autocomplete_bundle.rs
