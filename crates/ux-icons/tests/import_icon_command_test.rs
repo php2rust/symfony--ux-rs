@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::Path;
 
-use crate::console::{execute_console_command, iconify_online};
+use crate::console::{execute_console_command, icon_dir_lock, iconify_online};
 use crate::test_kernel::PHP_PROJECT_DIR;
 
 const CLASS: &str = "Symfony\\UX\\Icons\\Tests\\Integration\\Command\\ImportIconCommandTest";
@@ -46,6 +46,7 @@ fn testCanImportIcon() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     let expected_file = format!("{}/uiw/dashboard.svg", icon_dir());
     assert!(!Path::new(&expected_file).exists());
@@ -66,6 +67,7 @@ fn testImportInvalidIconName() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     let (status, output) = execute_console_command(CLASS, "ux:icons:import something");
     assert_eq!(1, status, "{output}");
@@ -80,6 +82,7 @@ fn testImportNonExistentIconSet() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     let (status, output) = execute_console_command(CLASS, "ux:icons:import something:invalid");
     assert_eq!(1, status, "{output}");
@@ -94,6 +97,7 @@ fn testImportNonExistentIcon() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     let (status, output) =
         execute_console_command(CLASS, "ux:icons:import lucide:not-existing-icon");
@@ -112,6 +116,7 @@ fn testImportNonExistentIconWithExistentOne() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     let (status, output) = execute_console_command(
         CLASS,

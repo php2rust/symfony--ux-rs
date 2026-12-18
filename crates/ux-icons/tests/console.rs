@@ -5,6 +5,7 @@
 //! Upstream: none
 
 use std::net::{TcpStream, ToSocketAddrs};
+use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use php_value::PhpArray;
@@ -29,6 +30,16 @@ pub fn iconify_online() -> bool {
         eprintln!("skipped: api.iconify.design is not reachable");
     }
     online
+}
+
+/// One test at a time among those that write icons to the kernel's icon
+/// directory (and remove them in their `cleanup()`), as PHPUnit runs one
+/// test at a time.
+pub fn icon_dir_lock() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    // a test that failed holding the lock left its cleanup() to Drop
+    LOCK.clear_poison();
+    LOCK.lock().expect("one icon directory writer at a time")
 }
 
 /// `$this->executeConsoleCommand($command)` in the test class `class`:

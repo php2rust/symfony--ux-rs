@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::Path;
 
-use crate::console::{execute_console_command, iconify_online};
+use crate::console::{execute_console_command, icon_dir_lock, iconify_online};
 use crate::test_kernel::PHP_PROJECT_DIR;
 
 const CLASS: &str = "Symfony\\UX\\Icons\\Tests\\Integration\\Command\\LockIconsCommandTest";
@@ -53,6 +53,7 @@ fn testImportFoundIcons() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     for icon in icons() {
         assert!(!Path::new(&icon).exists(), "{icon}");
@@ -74,6 +75,7 @@ fn testForceImportFoundIcons() {
     if !iconify_online() {
         return;
     }
+    let _icon_dir = icon_dir_lock();
     let _cleanup = Cleanup::new();
     assert_all_icons_imported(&execute_console_command(CLASS, "ux:icons:lock"));
     assert_all_icons_imported(&execute_console_command(CLASS, "ux:icons:lock --force"));
