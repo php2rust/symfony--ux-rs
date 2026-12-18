@@ -50,8 +50,8 @@ use symfony_event_dispatcher::dependency_injection::register_classes as event_di
 use symfony_finder::fs::realpath;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services, routing,
-    secrets, test,
+    FrameworkBundle, cache_warmer as framework_cache_warmer, clock_services, command,
+    http_services, request_services, routing, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -166,7 +166,8 @@ fn consumer_classes(registry: &mut ClassRegistry) {
 /// passes the bundles create by class, of the classes the kernel's boot
 /// creates and of the bundles' services.
 pub fn classes() -> ClassRegistry {
-    let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
+    let recorded = recorded_classes::registry(&DATA["classes"], &ROOT);
+    let mut registry = recorded.clone();
     env_var_classes::register_classes(&mut registry);
     service_locator::register_classes(&mut registry);
     event_dispatcher_classes(&mut registry);
@@ -191,11 +192,16 @@ pub fn classes() -> ClassRegistry {
     secrets::register_classes(&mut registry);
     routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
+    request_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
+    clock_services::register_classes(&mut registry);
     file_locator::register_classes(&mut registry);
     config_run_time::register_classes(&mut registry);
     container_bag_object::register_classes(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    // The recorded static method values (getSubscribedEvents()) the
+    // registrations above replaced.
+    registry.adopt_implementations(&recorded);
     registry.add_function(FunctionMetadata {
         name: "current".to_owned(),
         implementation: Some(Implementation::new(current)),
