@@ -30,7 +30,7 @@ fn crawler(uri: &str) -> Crawler {
     let (status, content) = response.with(|r: &Response| {
         (
             r.get_status_code(),
-            r.get_content().unwrap_or_default().as_bytes().to_vec(),
+            r.get_content().map_or_else(Vec::new, |c| c.as_bytes().to_vec()),
         )
     });
     assert_eq!(
