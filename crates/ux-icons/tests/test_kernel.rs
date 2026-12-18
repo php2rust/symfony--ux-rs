@@ -24,7 +24,9 @@ use symfony_config::composer;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::argument::rewindable_generator::Generator;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
+};
 use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
@@ -143,7 +145,28 @@ pub fn classes() -> ClassRegistry {
     config_run_time::register_classes(&mut registry);
     container_bag_object::register_classes(&mut registry);
     property_access_dependency_injection::register_classes(&mut registry);
+    registry.add_function(FunctionMetadata {
+        name: "current".to_owned(),
+        implementation: Some(Implementation::new(current)),
+        ..FunctionMetadata::default()
+    });
     registry
+}
+
+/// PHP's `current($array)`, the factory of the `http_client` service
+/// (symfony-rs declares no PHP function `current()`): the first element
+/// of the array, `false` for an empty one.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "a container factory function returns a Result"
+)]
+fn current(arguments: &PhpArray) -> Result<Value> {
+    Ok(arguments
+        .values()
+        .next()
+        .and_then(Value::as_array)
+        .and_then(|array| array.values().next().cloned())
+        .unwrap_or(Value::Bool(false)))
 }
 
 /// `new ServicesResetter($resettableServices, $resetMethods)`, which
