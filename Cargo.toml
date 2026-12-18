@@ -167,7 +167,7 @@ serde_json = "1.0.154"
 # xxHash: hash('xxh3', ...) in ux-map (the crate symfony-config uses for xxh128).
 # league/commonmark (php2rust/league--commonmark-rs): the Toolkit's
 # Markdown extensions and recipe documentation renderer.
-league-commonmark = { package = "php2rust-league-commonmark", git = "https://github.com/php2rust/league--commonmark-rs", rev = "9b535e95a745ab0ec8df80cab32398fa035470ba" }
+league-commonmark = { package = "php2rust-league-commonmark", git = "https://github.com/php2rust/league--commonmark-rs", rev = "236b189513c8095c084e35184361ee6e248512de" }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_64"] }
 tempfile = "3.27.0"
 
