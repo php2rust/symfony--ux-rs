@@ -3,7 +3,11 @@
 //! template (`tests/data/stimulus_bundle.json`, recorded by
 //! `oracle/recorders/stimulus_bundle.php`) compiled in an environment with
 //! the extension's callables (`strict_variables`), or why it did not
-//! compile.
+//! compile. And into `kernel_templates.rs`, the templates of
+//! `StimulusTestKernel`'s `twig` service (`tests/fixtures/templates`), in
+//! an environment with the kernel's options (`debug` and
+//! `strict_variables` true, `autoescape` `'name'`), this extension's
+//! callables and twig-bridge's `importmap()`.
 //!
 //! Upstream: none
 
@@ -24,7 +28,9 @@ use std::{env, fs};
 
 use php_value::base64;
 use serde_json::Value as Json;
+use twig::environment::Autoescape;
 use twig::extension::Extension;
+use twig::util::callable_arguments::Parameter;
 use twig::{Environment, EnvironmentOptions, TwigCallable, compiler};
 
 #[path = "src/twig/callables.rs"]
@@ -82,7 +88,72 @@ fn environment() -> Environment {
     Environment::with_options(extensions, options).unwrap()
 }
 
+/// twig-bridge's `ImportMapExtension` as the compiler sees it: its
+/// `importmap()` function.
+struct ImportMapExtension;
+
+impl Extension for ImportMapExtension {
+    fn name(&self) -> &'static str {
+        "Symfony\\Bridge\\Twig\\Extension\\ImportMapExtension"
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        vec![
+            TwigCallable::function(
+                "importmap",
+                Some("[Symfony\\Bridge\\Twig\\Extension\\ImportMapRuntime, importmap]"),
+            )
+            .rust(
+                "::symfony_twig_bridge::extension::import_map_extension::importmap",
+                vec![
+                    Parameter::with_default("entryPoint", twig::node::Attr::Str(b"app".to_vec())),
+                    Parameter::array_default("attributes"),
+                ],
+            )
+            .safe(&["html"]),
+        ]
+    }
+}
+
+/// The kernel's `twig` environment, as the compiler sees it.
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
+)]
+fn kernel_environment() -> Environment {
+    let options = EnvironmentOptions {
+        debug: true,
+        strict_variables: true,
+        autoescape: Autoescape::Name,
+        ..EnvironmentOptions::default()
+    };
+    let extensions: Vec<Rc<dyn Extension>> =
+        vec![Rc::new(StimulusTwigExtension), Rc::new(ImportMapExtension)];
+    Environment::with_options(extensions, options).unwrap()
+}
+
+/// `StimulusTestKernel`'s templates, into `kernel_templates.rs`.
+fn kernel_templates() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/templates");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut sources = Vec::new();
+    let mut entries: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        sources.push((name.into_bytes(), fs::read(&path).unwrap()));
+    }
+    let module = compiler::compile_set(&kernel_environment(), &sources)
+        .unwrap_or_else(|e| panic!("{e}"));
+    let out = Path::new(&env::var("OUT_DIR").unwrap()).join("kernel_templates.rs");
+    fs::write(out, module).unwrap();
+}
+
 fn main() {
+    kernel_templates();
     let data = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/data/stimulus_bundle.json"
