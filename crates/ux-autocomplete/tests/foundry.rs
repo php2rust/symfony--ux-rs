@@ -13,7 +13,7 @@ use std::rc::Rc;
 
 use foundry::test::factories::{boot_foundry, shutdown_foundry};
 use foundry::test::reset_database::{
-    reset_database_before_each_test, reset_database_before_first_test,
+    BootedKernel, reset_database_before_each_test, reset_database_before_first_test,
 };
 use php_value::{Thrown, Value};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
@@ -50,6 +50,18 @@ where
         .map_err(to_thrown)
 }
 
+/// The kernel `getContainer()` boots, with its configuration service.
+fn booted_kernel<H>(case: &KernelTestCase<H>) -> Result<BootedKernel, Thrown>
+where
+    H: KernelTestCaseHooks,
+{
+    let configuration = configuration_service(case)?;
+    let kernel = case
+        .kernel()
+        .ok_or_else(|| Thrown::new("LogicException", "The kernel is not booted.", 0))?;
+    Ok((kernel, configuration))
+}
+
 /// A test case that uses `Factories` and `ResetDatabase`: the database
 /// is reset (`#[BeforeClass]` and `#[Before]`) when it is made, Foundry
 /// is booted for the test case's container, and dropping it shuts
@@ -84,7 +96,7 @@ impl FoundryTest {
         entity::declare();
         let reset = kernel_test_case(class);
         reset_database_before_first_test(
-            || configuration_service(&reset),
+            || booted_kernel(&reset),
             || {
                 reset
                     .ensure_kernel_shutdown()
@@ -94,7 +106,7 @@ impl FoundryTest {
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
         let reset = kernel_test_case(class);
         reset_database_before_each_test(
-            || configuration_service(&reset),
+            || booted_kernel(&reset),
             || {
                 reset
                     .ensure_kernel_shutdown()
