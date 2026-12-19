@@ -267,9 +267,7 @@ impl AutocompleteResultsExecutor {
             .and_then(|object| object.downcast_ref::<Closure>())
             .cloned()
         {
-            return Ok(Box::new(move |arguments: &[Value]| {
-                Ok(closure.call(arguments))
-            }));
+            return Ok(Box::new(move |arguments: &[Value]| closure.call(arguments)));
         }
 
         Err(Thrown::new(
@@ -348,4 +346,23 @@ fn format_result(
         Value::from(autocompleter.get_label(entity)?.as_str()),
     );
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_the_group_by_closure_throws_is_passed_on() {
+        let thrown = Thrown::new("DomainException", "no group", 5);
+        let executor = AutocompleteResultsExecutor::new(None, None, None, None);
+        let group_by = {
+            let thrown = thrown.clone();
+            Value::new_object(Closure::throwing(move |_| Err(thrown.clone())))
+        };
+
+        let callable = executor.group_by_callable(&group_by).unwrap();
+
+        assert_eq!(Some(thrown), callable(&[Value::Null]).err());
+    }
 }

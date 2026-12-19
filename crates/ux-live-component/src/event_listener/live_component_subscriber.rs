@@ -44,7 +44,7 @@ use symfony_http_kernel::event::{
     ControllerEvent, ExceptionEvent, RequestEvent, ResponseEvent, ViewEvent,
 };
 use symfony_http_kernel::exception::{
-    HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of,
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, from_thrown, instance_of,
 };
 use symfony_http_kernel::http_kernel::KernelEvents;
 use symfony_http_kernel::program;
@@ -830,10 +830,7 @@ impl LiveComponentSubscriber {
         let callback: streamed_response::Callback = Arc::new(move || {
             streamed_response::echo(html.clone());
             match &content {
-                Some(Content::Closure(closure)) => {
-                    echo_closure(closure);
-                    Ok(())
-                }
+                Some(Content::Closure(closure)) => echo_closure(closure),
                 Some(Content::File(file)) => {
                     echo_stream(php_stream::fopen(file.get_pathname(), b"r").ok().flatten())
                 }
@@ -958,12 +955,13 @@ impl LiveComponentSubscriber {
 
 /// `$result = $content(); foreach ($result as $chunk) echo $chunk;` (a
 /// closure may echo directly, or return an iterable to be streamed).
-fn echo_closure(closure: &Closure) {
-    if let Value::Array(chunks) = closure.call(&[]) {
+fn echo_closure(closure: &Closure) -> Result<(), streamed_response::Throwable> {
+    if let Value::Array(chunks) = closure.call(&[]).map_err(from_thrown)? {
         for (_, chunk) in chunks.iter() {
             streamed_response::echo(chunk.to_php_string().unwrap_or_default());
         }
     }
+    Ok(())
 }
 
 /// `while (!feof($content)) echo fread($content, 8192);`.
@@ -1044,5 +1042,23 @@ impl Callable for LiveComponentSubscriber {
             ),
             other => Err(UndefinedMethod::error(CLASS, other)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_a_streamed_closure_throws_is_passed_on() {
+        let thrown = Thrown::new("DomainException", "no chunk", 5);
+        let closure = {
+            let thrown = thrown.clone();
+            Closure::throwing(move |_| Err(thrown.clone()))
+        };
+
+        let error = echo_closure(&closure).unwrap_err();
+
+        assert_eq!(Some(&thrown), error.downcast_ref::<Thrown>());
     }
 }
