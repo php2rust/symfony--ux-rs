@@ -128,7 +128,7 @@ psr-container = { git = "https://github.com/php2rust/php-fig--container-rs", rev
 psr-cache = { git = "https://github.com/php2rust/php-fig--cache-rs", rev = "292d8dde742a39692745186d04c6701511151e15" }
 symfony-doctrine-bridge = { git = "https://github.com/php2rust/symfony-rs", rev = "bd0a61ee916a03b898295dce6de6b9bd8977fa2c" }
 # DoctrineBundle and Foundry: upstream's test kernel registers both.
-doctrine-bundle = { package = "php2rust-doctrine-bundle", git = "https://github.com/php2rust/doctrine--DoctrineBundle-rs", rev = "c6c58fc7ef55036d3ac90feae2b4dd82058fab7d" }
+doctrine-bundle = { package = "php2rust-doctrine-bundle", git = "https://github.com/php2rust/doctrine--DoctrineBundle-rs", rev = "f9ee77d04fec7fbb77461f7e2cdcc77da6d1c717" }
 # SearchEscaper of ux-autocomplete reads DQL tokens (the lexer the ORM uses).
 php2rust-doctrine-lexer = { git = "https://github.com/php2rust/doctrine--lexer-rs", rev = "da127be701f24b33c018fd4b1f97d99d1038dcdc" }
 php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", rev = "245bb67c4a24d7031909c7e29679bdb12f61b28c" }
