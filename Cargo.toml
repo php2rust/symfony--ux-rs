@@ -53,11 +53,10 @@ twig-html-extra = { package = "php2rust-twig-html-extra", git = "https://github.
 # twig/intl-extra (`format_date` of the Toolkit kits' calendar), from the
 # same commit, for ux-toolkit's test kernel.
 twig-intl-extra = { package = "php2rust-twig-intl-extra", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "TWIG_A" }
-# twig/extra-bundle (TwigExtraBundle), for ux-toolkit's test kernel: from
-# the commit of php2rust/twigphp--Twig-rs that pins this workspace's
-# symfony-rs (its bundle and extension are symfony-rs types). Its own
-# twig copy stays inside it.
-twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "TWIG_NEXT" }
+# twig/extra-bundle (TwigExtraBundle), for ux-toolkit's test kernel. The
+# patch below gives it this workspace's symfony-rs, whose types its bundle
+# and extension are.
+twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", rev = "TWIG_A" }
 # tales-from-a-dev/twig-tailwind-extra (`tailwind_merge`,
 # `tailwind_classes` and its bundle), for ux-toolkit's test kernel.
 twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", rev = "TWIG_TAILWIND_EXTRA_NEXT" }
