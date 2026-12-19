@@ -9,8 +9,8 @@
     reason = "a browser keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
 
+use foundry::factory::{Attributes, Factory};
 use foundry::persistence::functions::{persist, refresh};
-use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_value::json::decode_assoc;
 use php_value::vectors::phpunit_equals;
 use php_value::{Key, PhpArray, Value, php_array};
@@ -376,13 +376,13 @@ fn testSubmitFormExceptionMessageContainsFieldPathsAndMessages() {
 
 /// `CategoryFixtureEntityFactory::createMany(5)`: the id of the first.
 fn create_categories() -> Value {
-    let categories = PersistentObjectFactory::create_many(
-        category_fixture_entity_factory(),
-        5,
-        Attributes::default(),
-    )
-    .expect("createMany()");
-    categories[0]
+    let categories =
+        Factory::create_many(category_fixture_entity_factory(), 5, Attributes::default())
+            .expect("createMany()");
+    let Value::Object(first) = &categories[0] else {
+        panic!("not an entity");
+    };
+    first
         .call_method("getId", &[])
         .expect("getId()")
         .expect("getId()")

@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
+use foundry::factory::{Attributes, Factory};
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_framework_bundle::test::test_container::TestContainer;
@@ -31,13 +31,13 @@ fn testFormValues() {
     let case = Rc::new(kernel_test_case(CLASS));
     let foundry = FoundryTest::kernel(CLASS, &case);
 
-    let category = PersistentObjectFactory::create_many(
-        category_fixture_entity_factory(),
-        5,
-        Attributes::default(),
-    )
-    .expect("createMany()");
-    let id = category[0]
+    let category =
+        Factory::create_many(category_fixture_entity_factory(), 5, Attributes::default())
+            .expect("createMany()");
+    let Value::Object(first) = &category[0] else {
+        panic!("not an entity");
+    };
+    let id = first
         .call_method("getId", &[])
         .expect("getId()")
         .expect("getId()");

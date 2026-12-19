@@ -15,10 +15,8 @@
 
 use std::sync::Arc;
 
-use foundry::persistence::persistent_object_factory::{
-    Attributes, FactoryDefinition, PersistentObjectFactory,
-};
-use php_value::{Object, PhpArray, Thrown, php_array};
+use foundry::factory::{Attributes, Factory, FactoryDefinition, FactoryKind};
+use php_value::{Object, PhpArray, Thrown, Value, php_array};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 
@@ -35,6 +33,10 @@ struct FixtureFactory {
 impl FactoryDefinition for FixtureFactory {
     fn factory_class(&self) -> &str {
         self.factory_class
+    }
+
+    fn kind(&self) -> FactoryKind {
+        FactoryKind::PersistentObject
     }
 
     fn class(&self) -> &str {
@@ -54,7 +56,7 @@ const WORDS: &[&str] = &[
 
 /// `self::faker()->word()`.
 fn word() -> Result<String, Thrown> {
-    let faker = PersistentObjectFactory::faker()?;
+    let faker = Factory::faker()?;
     let last = i64::try_from(WORDS.len() - 1).unwrap_or(0);
     let index = usize::try_from(faker.number_between(0, last)).unwrap_or(0);
     Ok(WORDS[index].to_owned())
@@ -63,7 +65,7 @@ fn word() -> Result<String, Thrown> {
 /// `self::faker()->text()` and `paragraph()`: a sentence of 4 to 8
 /// words.
 fn text() -> Result<String, Thrown> {
-    let faker = PersistentObjectFactory::faker()?;
+    let faker = Factory::faker()?;
     let count = faker.number_between(4, 8);
     let mut words = Vec::new();
     for _ in 0..count {
@@ -82,7 +84,7 @@ pub fn category_factory() -> Arc<dyn FactoryDefinition> {
         factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\CategoryFactory",
         class: CATEGORY,
         defaults: || {
-            let name = PersistentObjectFactory::faker()?.name(None);
+            let name = Factory::faker()?.name(None);
             Ok(php_array! {
                 "name" => name.clone(),
                 "code" => name.replace(' ', "_").to_lowercase(),
@@ -120,10 +122,10 @@ pub fn product_factory() -> Arc<dyn FactoryDefinition> {
         factory_class: "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Factory\\ProductFactory",
         class: PRODUCT,
         defaults: || {
-            let faker = PersistentObjectFactory::faker()?;
+            let faker = Factory::faker()?;
             Ok(php_array! {
                 "name" => text()?,
-                "category" => PersistentObjectFactory::new(category_factory(), Attributes::default())?
+                "category" => Factory::new(category_factory(), Attributes::default())?
                     .value(),
                 "price" => faker.number_between(1000, 9999),
                 "description" => text()?,
@@ -143,7 +145,8 @@ pub fn product_tag_factory() -> Arc<dyn FactoryDefinition> {
 
 /// `$factory::createOne($attributes)`.
 pub fn create_one(factory: Arc<dyn FactoryDefinition>, attributes: PhpArray) -> Object {
-    PersistentObjectFactory::create_one(factory, Attributes::Array(attributes))
+    Factory::new(factory, Attributes::default())
+        .and_then(|factory| factory.create_object(Attributes::Array(attributes)))
         .unwrap_or_else(|e| panic!("{}: {}", e.class, e.message.to_string_lossy()))
 }
 
@@ -153,6 +156,12 @@ pub fn create_many(
     number: usize,
     attributes: PhpArray,
 ) -> Vec<Object> {
-    PersistentObjectFactory::create_many(factory, number, Attributes::Array(attributes))
+    Factory::create_many(factory, number, Attributes::Array(attributes))
         .unwrap_or_else(|e| panic!("{}: {}", e.class, e.message.to_string_lossy()))
+        .into_iter()
+        .map(|object| match object {
+            Value::Object(object) => object,
+            other => panic!("not an object: {other:?}"),
+        })
+        .collect()
 }

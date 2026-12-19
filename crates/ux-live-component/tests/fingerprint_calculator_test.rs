@@ -13,8 +13,8 @@
 
 use std::rc::Rc;
 
+use foundry::factory::Attributes;
 use foundry::persistence::functions::persist;
-use foundry::persistence::persistent_object_factory::Attributes;
 use php_value::value::same_object;
 use php_value::{PhpArray, Value, php_array};
 use php2rust_doctrine_orm::object::clone_object;
