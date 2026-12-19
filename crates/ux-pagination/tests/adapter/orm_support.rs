@@ -17,7 +17,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, Once};
 
-use dbal_psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use php_value::date_create::date_create;
 use php_value::datetime::DateTime;
 use php_value::ops::to_int;
