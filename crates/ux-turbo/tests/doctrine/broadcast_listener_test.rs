@@ -23,9 +23,9 @@ use super::orm_support::{
 fn listen_to(entity_manager: &SharedEntityManager) -> Arc<CollectingBroadcaster> {
     let broadcaster = Arc::new(CollectingBroadcaster::default());
     let listener = Arc::new(BroadcastListener::new(broadcaster.clone()));
-    entity_manager.with_event_manager(|evm| {
-        evm.add_event_listener(&[events::ON_FLUSH, events::POST_FLUSH], listener);
-    });
+    entity_manager
+        .get_event_manager()
+        .add_event_listener(&[events::ON_FLUSH, events::POST_FLUSH], listener);
     broadcaster
 }
 
