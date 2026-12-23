@@ -12,15 +12,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_dependency_injection::Result as DiResult;
+use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 
 use crate::hydration::HydrationExtensionInterface;
-use crate::hydration::doctrine_entity_hydration_extension::{
-    self, DoctrineEntityHydrationExtension, ManagerForClass, RegistryObject,
-};
 
 /// `HydrationExtensionInterface`.
 const INTERFACE: &str = "Symfony\\UX\\LiveComponent\\Hydration\\HydrationExtensionInterface";
@@ -173,27 +169,48 @@ impl HydrationExtensionInterface for LazyHydrationExtensions {
 }
 
 /// Declares to `registry` the constructors of the extension services.
+#[cfg(feature = "doctrine-orm")]
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let class = doctrine_entity_hydration_extension::CLASS;
-    let metadata = registry
-        .class(class)
-        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
-        .with_constructor(doctrine_extension);
-    registry.add_class(metadata);
+    doctrine::register_class(registry);
 }
 
-/// `new DoctrineEntityHydrationExtension($managerRegistries)`.
-#[expect(clippy::unnecessary_wraps, reason = "the DI constructor signature")]
-fn doctrine_extension(arguments: &PhpArray) -> DiResult<Value> {
-    let registries = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
-    let extension = DoctrineEntityHydrationExtension::new(Box::new(move || {
-        Ok(iterable_values(&registries)?
-            .into_iter()
-            .map(|registry| Arc::new(RegistryObject(registry)) as Arc<dyn ManagerForClass>)
-            .collect())
-    }));
-    Ok(HydrationExtensionObject::value(
-        doctrine_entity_hydration_extension::CLASS,
-        Arc::new(extension),
-    ))
+/// Declares nothing: the one extension service needs Doctrine
+/// (feature `doctrine-orm`).
+#[cfg(not(feature = "doctrine-orm"))]
+pub const fn register_classes(_: &mut ClassRegistry) {}
+
+/// The `DoctrineEntityHydrationExtension` service.
+#[cfg(feature = "doctrine-orm")]
+mod doctrine {
+    use std::sync::Arc;
+
+    use php_value::{Key, PhpArray, Value};
+    use symfony_dependency_injection::Result as DiResult;
+    use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+
+    use super::{HydrationExtensionObject, iterable_values};
+    use crate::hydration::doctrine_entity_hydration_extension::{
+        CLASS, DoctrineEntityHydrationExtension, ManagerForClass, RegistryObject,
+    };
+
+    pub(super) fn register_class(registry: &mut ClassRegistry) {
+        let metadata = registry
+            .class(CLASS)
+            .map_or_else(|| ClassMetadata::class(CLASS), |c| (*c).clone())
+            .with_constructor(extension);
+        registry.add_class(metadata);
+    }
+
+    /// `new DoctrineEntityHydrationExtension($managerRegistries)`.
+    #[expect(clippy::unnecessary_wraps, reason = "the DI constructor signature")]
+    fn extension(arguments: &PhpArray) -> DiResult<Value> {
+        let registries = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
+        let extension = DoctrineEntityHydrationExtension::new(Box::new(move || {
+            Ok(iterable_values(&registries)?
+                .into_iter()
+                .map(|registry| Arc::new(RegistryObject(registry)) as Arc<dyn ManagerForClass>)
+                .collect())
+        }));
+        Ok(HydrationExtensionObject::value(CLASS, Arc::new(extension)))
+    }
 }

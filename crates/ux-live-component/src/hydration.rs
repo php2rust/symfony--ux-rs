@@ -3,6 +3,7 @@
 //!
 //! Upstream: symfony/ux-live-component src/Hydration/HydrationExtensionInterface.php
 
+#[cfg(feature = "doctrine-orm")]
 pub mod doctrine_entity_hydration_extension;
 
 use php_value::{Object, Thrown, Value};

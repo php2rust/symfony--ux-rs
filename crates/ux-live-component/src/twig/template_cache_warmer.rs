@@ -35,6 +35,31 @@ impl fmt::Debug for TemplateCacheWarmer {
     }
 }
 
+/// The map: `hash('xxh128', $item.$secret)` to the template's name, sorted
+/// by name.
+pub(super) fn obscured_names(
+    templates: impl IntoIterator<Item = String>,
+    secret: &str,
+) -> PhpArray {
+    let mut map: Vec<(String, String)> = Vec::new();
+    for item in templates {
+        let hash = twox_hash::XxHash3_128::oneshot(format!("{item}{secret}").as_bytes());
+        let key = format!("{hash:032x}");
+        // $map[$hash] = $item: a key seen before keeps its place
+        match map.iter_mut().find(|(k, _)| *k == key) {
+            Some(entry) => entry.1 = item,
+            None => map.push((key, item)),
+        }
+    }
+    // asort($map): by value, stable
+    map.sort_by(|(_, a), (_, b)| compare(&Value::from(a.as_str()), &Value::from(b.as_str())));
+    let mut array = PhpArray::new();
+    for (key, item) in map {
+        array.insert(Key::from_bytes(key.as_bytes()), Value::from(item));
+    }
+    array
+}
+
 impl TemplateCacheWarmer {
     /// `TemplateCacheWarmer::class`.
     pub const CLASS: &'static str = "Symfony\\UX\\LiveComponent\\Twig\\TemplateCacheWarmer";
@@ -57,22 +82,7 @@ impl TemplateCacheWarmer {
     /// `<buildDir ?? cacheDir>/<cacheFilename>`. Returns the classes to
     /// preload: none.
     pub fn warm_up(&self, cache_dir: &str, build_dir: Option<&str>) -> Result<Vec<String>, Thrown> {
-        let mut map: Vec<(String, String)> = Vec::new();
-        for item in (self.template_iterator)() {
-            let hash = twox_hash::XxHash3_128::oneshot(format!("{item}{}", self.secret).as_bytes());
-            let key = format!("{hash:032x}");
-            // $map[$hash] = $item: a key seen before keeps its place
-            match map.iter_mut().find(|(k, _)| *k == key) {
-                Some(entry) => entry.1 = item,
-                None => map.push((key, item)),
-            }
-        }
-        // asort($map): by value, stable
-        map.sort_by(|(_, a), (_, b)| compare(&Value::from(a.as_str()), &Value::from(b.as_str())));
-        let mut array = PhpArray::new();
-        for (key, item) in map {
-            array.insert(Key::from_bytes(key.as_bytes()), Value::from(item));
-        }
+        let array = obscured_names((self.template_iterator)(), &self.secret);
 
         let cache_file = format!(
             "{}{}{}",
