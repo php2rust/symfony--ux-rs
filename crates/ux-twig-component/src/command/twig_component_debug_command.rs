@@ -20,7 +20,7 @@
     reason = "the service closure is shared (Arc), as console commands are Send; Twig shares its loader (Rc)"
 )]
 
-use std::path::{MAIN_SEPARATOR, Path};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -232,7 +232,9 @@ impl TwigComponentDebugCommand {
                 message: e.to_string(),
             })?;
             let relative_pathname = lossy(template.get_relative_pathname());
-            let mut component = relative_pathname.replace(MAIN_SEPARATOR, ":");
+            // The Finder gives `/` on every system, also where upstream
+            // reads DIRECTORY_SEPARATOR.
+            let mut component = relative_pathname.replace('/', ":");
             // remove file extension ".html.twig"
             component.truncate(component.len().saturating_sub(10));
             let mut path = lossy(template.get_path());
@@ -240,7 +242,7 @@ impl TwigComponentDebugCommand {
             let relative_path = lossy(template.get_relative_path());
             if !relative_path.is_empty() {
                 path.truncate(path.len().saturating_sub(relative_path.len()));
-                path = path.trim_end_matches(MAIN_SEPARATOR).to_owned();
+                path = path.trim_end_matches('/').to_owned();
             }
 
             if let Some((_, namespace)) = dirs.iter().find(|(dir, _)| *dir == path)
