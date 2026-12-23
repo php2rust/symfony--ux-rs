@@ -15,8 +15,13 @@
 
 use std::sync::Arc;
 
-use foundry::factory::{Attributes, Factory, FactoryDefinition, FactoryKind};
+use foundry::factory::{
+    Attributes, FACTORY, Factory, FactoryDefinition, FactoryKind, OBJECT_FACTORY,
+    PERSISTENT_OBJECT_FACTORY,
+};
+use foundry::services::ServiceObject;
 use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 
@@ -141,6 +146,33 @@ pub fn product_tag_factory() -> Arc<dyn FactoryDefinition> {
         class: PRODUCT_TAG,
         defaults: || Ok(php_array! { "name" => word()? }),
     })
+}
+
+/// The factories' services (tagged `foundry.factory`), which Foundry's
+/// `FactoryRegistry` reads as their definitions.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    let factories: [fn() -> Arc<dyn FactoryDefinition>; 5] = [
+        category_factory,
+        category_tag_factory,
+        ingredient_factory,
+        product_factory,
+        product_tag_factory,
+    ];
+    for factory in factories {
+        let class = factory().factory_class().to_owned();
+        let metadata = registry
+            .class(&class)
+            .map_or_else(|| ClassMetadata::class(&class), |c| (*c).clone())
+            .with_constructor(move |_| {
+                let definition = factory();
+                Ok(ServiceObject::value(
+                    definition.factory_class(),
+                    &[FACTORY, OBJECT_FACTORY, PERSISTENT_OBJECT_FACTORY],
+                    definition,
+                ))
+            });
+        registry.add_class(metadata);
+    }
 }
 
 /// `$factory::createOne($attributes)`.
