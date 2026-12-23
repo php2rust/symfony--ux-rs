@@ -165,8 +165,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .map_or_else(|| ClassMetadata::class(&class), |c| (*c).clone())
             .with_constructor(move |_| {
                 let definition = factory();
+                let class = definition.factory_class().to_owned();
                 Ok(ServiceObject::value(
-                    definition.factory_class(),
+                    class,
                     &[FACTORY, OBJECT_FACTORY, PERSISTENT_OBJECT_FACTORY],
                     definition,
                 ))
