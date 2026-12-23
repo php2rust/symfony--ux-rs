@@ -79,7 +79,7 @@ symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 # The query collector of the ORM adapter tests (the logger of
 # php2rust-doctrine-dbal's logging middleware).
-dbal-psr-log = { workspace = true }
+psr-log = { workspace = true }
 rstest = { workspace = true }
 # The deprecations of building the container.
 symfony-deprecation-contracts = { workspace = true }
