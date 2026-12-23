@@ -93,6 +93,28 @@ fn testWithNullableEntity() {
         .assert_contains("Prop1: default");
 }
 
+/// Not an upstream test. The arguments of `hydrate()` are arrays, so
+/// another JSON value is a `TypeError`: status 500, as Symfony Demo answers
+/// in PHP.
+#[test]
+fn request_data_of_another_type_is_a_type_error() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "alternate_route", PhpArray::new());
+    let url = "/_components/alternate_route";
+
+    browser
+        .post_json(url, &php_array! { "props" => "x" }, PhpArray::new())
+        .assert_status(500);
+    for key in ["updated", "propsFromParent"] {
+        let mut data = PhpArray::new();
+        data.insert("props", Value::Array(props.clone()));
+        data.insert(key, Value::from("x"));
+        browser
+            .post_json(url, &data, PhpArray::new())
+            .assert_status(500);
+    }
+}
+
 #[test]
 fn testCanRenderComponentAsHtmlWithAlternateRoute() {
     let browser = Browser::new(CLASS);

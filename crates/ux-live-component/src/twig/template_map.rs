@@ -11,6 +11,8 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::{NullAdapter, PhpArrayAdapter};
 
+use super::template_cache_warmer::obscured_names;
+
 /// `Symfony\UX\LiveComponent\Twig\TemplateMap`.
 #[derive(Debug, Clone)]
 pub struct TemplateMap {
@@ -39,6 +41,16 @@ impl TemplateMap {
                 ),
                 0,
             )),
+        }
+    }
+
+    /// The map that [`TemplateCacheWarmer`](super::TemplateCacheWarmer)
+    /// writes for `templates`, without its file: for a program that has
+    /// its templates built in. Not upstream's.
+    #[must_use]
+    pub fn of_templates(templates: impl IntoIterator<Item = String>, secret: &str) -> Self {
+        Self {
+            map: obscured_names(templates, secret),
         }
     }
 

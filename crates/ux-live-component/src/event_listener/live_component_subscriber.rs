@@ -188,6 +188,22 @@ fn array_entry(array: &PhpArray, key: &str) -> PhpArray {
     }
 }
 
+/// `$data[$key]` as argument `position` (`array $name`) of
+/// `LiveComponentHydrator::hydrate()`: the browser can send any JSON
+/// value.
+fn hydrate_argument(data: &PhpArray, key: &str, position: u8, name: &str) -> HttpResult<PhpArray> {
+    match data.get(&Key::from(key)) {
+        Some(Value::Array(argument)) => Ok(argument.clone()),
+        other => Err(php(
+            PhpClass::TypeError,
+            format!(
+                "Symfony\\UX\\LiveComponent\\LiveComponentHydrator::hydrate(): Argument #{position} (${name}) must be of type array, {} given",
+                other.map_or_else(|| "null".to_owned(), Value::debug_type)
+            ),
+        )),
+    }
+}
+
 /// The `MountedComponent` of the `_mounted_component` attribute.
 fn mounted_of(value: &Value) -> Option<MountedComponentHandle> {
     match value {
@@ -360,7 +376,7 @@ impl LiveComponentSubscriber {
             set_attribute(
                 &request,
                 "actions",
-                Value::Array(array_entry(&data, "actions")),
+                data.get(&Key::from("actions")).cloned().unwrap_or_default(),
             );
             let component = self.container.get(&component_name).map_err(throwable)?;
             let mounted = self.hydrate_component(&component, &component_name, &request)?;
@@ -894,15 +910,12 @@ impl LiveComponentSubscriber {
         request: &RequestHandle,
     ) -> HttpResult<MountedComponentHandle> {
         let data = Self::parse_data_for(request)?;
+        let props = hydrate_argument(&data, "props", 2, "props")?;
+        let updated = hydrate_argument(&data, "updated", 3, "updatedProps")?;
+        let from_parent = hydrate_argument(&data, "propsFromParent", 5, "updatedPropsFromParent")?;
         let component_attributes = self
             .container
-            .hydrate(
-                component,
-                array_entry(&data, "props"),
-                &array_entry(&data, "updated"),
-                component_name,
-                array_entry(&data, "propsFromParent"),
-            )
+            .hydrate(component, props, &updated, component_name, from_parent)
             .map_err(throwable)?;
 
         let mounted = Arc::new(MountedComponent::new(
@@ -916,7 +929,9 @@ impl LiveComponentSubscriber {
         mounted
             .add_extra_metadata(
                 CHILDREN_FINGERPRINTS_METADATA_KEY.as_bytes(),
-                Value::Array(array_entry(&data, "children")),
+                data.get(&Key::from("children"))
+                    .cloned()
+                    .unwrap_or_default(),
             )
             .map_err(|e| php(PhpClass::Error, e.message()))?;
 

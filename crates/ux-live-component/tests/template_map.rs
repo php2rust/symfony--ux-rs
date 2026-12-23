@@ -27,6 +27,12 @@ fn resolves_names_both_ways() {
     let resolved = map.resolve(&name).unwrap();
     let unknown = map.resolve("nope").unwrap_err();
     let unmatched = map.obscured_name("other.html.twig").unwrap_err();
+    let without_file =
+        TemplateMap::of_templates(["components/Counter.html.twig".to_string()], "secret");
+    assert_eq!(
+        without_file.resolve(&name).unwrap(),
+        "components/Counter.html.twig"
+    );
     let _ = fs::remove_dir_all(&dir);
 
     assert_eq!(

@@ -11,12 +11,14 @@ autotests = false
 [[test]]
 name = "integration"
 path = "tests/main.rs"
+required-features = ["doctrine-orm"]
 
 # LiveComponentHydratorTest's provider on the booted kernel (memory: see
 # the file's documentation).
 [[test]]
 name = "hydration"
 path = "tests/hydration_main.rs"
+required-features = ["doctrine-orm"]
 
 [dependencies]
 php-value = { workspace = true }
@@ -63,10 +65,11 @@ symfony-framework-bundle = { workspace = true }
 symfony-twig-bridge = { workspace = true }
 symfony-twig-bundle = { workspace = true }
 twig = { workspace = true }
-# DoctrineEntityHydrationExtension: entities of the Doctrine managers.
-php2rust-doctrine-orm = { workspace = true }
-php2rust-doctrine-persistence = { workspace = true }
-symfony-doctrine-bridge = { workspace = true }
+# DoctrineEntityHydrationExtension: entities of the Doctrine managers
+# (upstream: doctrine/orm and doctrine/persistence, dev dependencies there).
+php2rust-doctrine-orm = { workspace = true, optional = true }
+php2rust-doctrine-persistence = { workspace = true, optional = true }
+symfony-doctrine-bridge = { workspace = true, optional = true }
 # DeterministicTwigIdCalculator: crc32().
 crc32fast = "1.5.6"
 # FingerprintCalculator: base64_encode(hash_hmac('sha256', ...)).
@@ -76,6 +79,14 @@ sha2 = { version = "0.11.2", default-features = false }
 # hash('xxh128'), TemplateCacheWarmer's obscured names (as symfony-rs's
 # cache and config crates hash).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+
+[features]
+# DoctrineEntityHydrationExtension (the `doctrine` service exists).
+doctrine-orm = [
+    "dep:php2rust-doctrine-orm",
+    "dep:php2rust-doctrine-persistence",
+    "dep:symfony-doctrine-bridge",
+]
 
 [build-dependencies]
 serde_json = { workspace = true }
