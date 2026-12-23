@@ -34,6 +34,7 @@ use symfony_dependency_injection::loader::{
     IgnoreErrors, PhpFile, SharedContainer, from_config_error, lock,
 };
 use symfony_filesystem::Path;
+use symfony_finder::fs::realpath;
 use symfony_finder::{Finder, embedded};
 use symfony_http_kernel::bundle::AbstractBundle;
 
@@ -223,9 +224,8 @@ impl UxToolkitBundle {
                         "Cannot preview the kit \"{kit}\": it is neither a kit of the Toolkit nor a directory with a \"manifest.json\" file."
                     )));
                 }
-                let real = fs::canonicalize(String::from_utf8_lossy(&kit_dir).as_ref())
-                    .map_or_else(|_| String::new(), |p| p.to_string_lossy().into_owned());
-                Path::canonicalize(real.as_bytes()).map_err(|e| filesystem_error(&e))?
+                let real = realpath(&kit_dir).unwrap_or_default();
+                Path::canonicalize(&real).map_err(|e| filesystem_error(&e))?
             };
             let kit_dir = String::from_utf8_lossy(&kit_dir).into_owned();
 
