@@ -11,7 +11,6 @@
 //! Upstream: symfony/ux-live-component src/Twig/TemplateCacheWarmer.php
 
 use std::fmt;
-use std::path::MAIN_SEPARATOR;
 
 use php_value::ops::compare;
 use php_value::{Key, PhpArray, Thrown, Value, php_array};
@@ -81,15 +80,14 @@ impl TemplateCacheWarmer {
     /// `warmUp($cacheDir, $buildDir)`: writes the map to
     /// `<buildDir ?? cacheDir>/<cacheFilename>`. Returns the classes to
     /// preload: none.
+    ///
+    /// The separator is `/` where upstream has `DIRECTORY_SEPARATOR`:
+    /// `PhpArrayAdapter` keeps the values it read by file name, and
+    /// `TemplateMap` reads the file with `/`.
     pub fn warm_up(&self, cache_dir: &str, build_dir: Option<&str>) -> Result<Vec<String>, Thrown> {
         let array = obscured_names((self.template_iterator)(), &self.secret);
 
-        let cache_file = format!(
-            "{}{}{}",
-            build_dir.unwrap_or(cache_dir),
-            MAIN_SEPARATOR,
-            self.cache_filename
-        );
+        let cache_file = format!("{}/{}", build_dir.unwrap_or(cache_dir), self.cache_filename);
         PhpArrayAdapter::create(cache_file, NullAdapter::new())
             .warm_up(&php_array!["map" => array])
             .map_err(|e| super::thrown(&e))

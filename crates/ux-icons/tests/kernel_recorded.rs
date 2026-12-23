@@ -18,6 +18,7 @@ use std::sync::{Arc, Mutex};
 use symfony_dependency_injection::dumper::XmlDumper;
 use symfony_dependency_injection::kernel::AbstractKernel;
 use symfony_dotenv::Globals;
+use symfony_finder::fs::realpath;
 use symfony_framework_bundle::kernel::MicroKernel;
 use symfony_http_kernel::kernel::{Kernel, KernelMethods as _};
 
@@ -50,17 +51,52 @@ fn the_compiled_container_is_the_one_php_compiles() {
         xml
     };
     // The port reads the packages' own files from `vendor://`.
-    let xml = xml
-        .to_string_lossy()
+    let expected = DATA["container"].as_str().expect("container");
+    let xml = with_php_project_dir(&xml.to_string_lossy(), expected)
         .replace(PHP_PROJECT_DIR, "ROOT/project")
         .replace(ROOT.as_str(), "ROOT")
         .replace("vendor://", "ROOT/vendor/");
 
-    let expected = DATA["container"].as_str().expect("container");
     if xml != expected {
         let diff = diff_lines(expected, &xml);
         panic!("{} lines differ:\n{}", diff.len(), diff.join("\n"));
     }
+}
+
+/// The dumped XML with PHP's project directory. On Windows the kernel's
+/// `realpath()` gives [`PHP_PROJECT_DIR`] a drive, and the cache pools'
+/// namespaces hash the directory: the drive is removed, and the namespaces
+/// are PHP's.
+fn with_php_project_dir(xml: &str, expected: &str) -> String {
+    if !cfg!(windows) {
+        return xml.to_owned();
+    }
+    let real = realpath(PHP_PROJECT_DIR.as_bytes()).expect("the project directory");
+    let xml = xml.replace(String::from_utf8_lossy(&real).as_ref(), PHP_PROJECT_DIR);
+    let mut recorded = expected.split('\n');
+    let lines: Vec<&str> = xml
+        .split('\n')
+        .map(|line| match recorded.next() {
+            Some(php) if is_pool_namespace(line) && is_pool_namespace(php) => php,
+            _ => line,
+        })
+        .collect();
+    lines.join("\n")
+}
+
+/// Whether the line is an argument that looks like the namespace
+/// `CachePoolPass` makes: 10 characters of a Base64 hash.
+fn is_pool_namespace(line: &str) -> bool {
+    line.trim()
+        .strip_prefix("<argument>")
+        .and_then(|rest| rest.strip_suffix("</argument>"))
+        .is_some_and(|argument| {
+            argument.len() == 10
+                && argument
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'-' | b'_'))
+                && !argument.bytes().all(|c| c.is_ascii_lowercase())
+        })
 }
 
 /// The lines only one side has, `-` for PHP's and `+` for ours (first 80).

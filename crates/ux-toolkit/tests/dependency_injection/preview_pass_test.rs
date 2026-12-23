@@ -36,6 +36,12 @@ impl Drop for OutputDir {
     }
 }
 
+/// The fixture kit's directory with `/`, as `UXToolkitBundle` gives the
+/// kits' directories to the pass on every system.
+fn preview_kit_dir() -> String {
+    fixture_kit_path("preview").replace('\\', "/")
+}
+
 /// `createContainer($tailwindInputs)`.
 fn create_container(output_dir: &OutputDir, tailwind_inputs: Value) -> ContainerBuilder {
     let mut container = ContainerBuilder::new();
@@ -45,7 +51,7 @@ fn create_container(output_dir: &OutputDir, tailwind_inputs: Value) -> Container
     container
         .set_parameter(
             ".ux_toolkit.preview.kit_dirs",
-            php_array!["preview" => fixture_kit_path("preview")],
+            php_array!["preview" => preview_kit_dir()],
         )
         .unwrap();
     let definitions = [
@@ -94,7 +100,7 @@ fn testRebuildsTheContainerWhenAKitChanges() {
 
     PreviewPass.process(&mut container).unwrap();
 
-    let kit_dir = fixture_kit_path("preview");
+    let kit_dir = preview_kit_dir();
     let resources = resources(&container);
     let file = |path: String| FileResource::new(path.as_bytes()).unwrap().to_string();
     let glob = |pattern: &[u8]| {

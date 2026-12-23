@@ -11,7 +11,7 @@ use std::path::Path as StdPath;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use symfony_filesystem::Filesystem;
+use symfony_filesystem::{Filesystem, Path};
 use symfony_ux_toolkit::Error;
 use symfony_ux_toolkit::installer::{AskConfirmation, Installer};
 use symfony_ux_toolkit::kit::{Kit, KitFactory, KitSynchronizer};
@@ -41,6 +41,11 @@ fn create_kit(kit_name: &str) -> Kit {
 /// `static fn () => throw new \BadFunctionCallException($message)`.
 fn never_ask(message: &'static str) -> AskConfirmation<'static> {
     Box::new(move |_, _, _| Err(Error::logic(message)))
+}
+
+/// `Path::join($path, $name)`.
+fn join(path: &str, name: &str) -> String {
+    String::from_utf8(Path::join(&[path.as_bytes(), name.as_bytes()]).unwrap()).unwrap()
 }
 
 fn read(path: impl AsRef<StdPath>) -> Vec<u8> {
@@ -116,10 +121,10 @@ fn testShouldAskIfFileAlreadyExists() {
         .install_recipe(&kit, recipe, tmp_dir, false)
         .unwrap();
 
-    let expected_existing_file = format!("{tmp_dir}/templates/components/Button.html.twig");
-    let expected_new_file = format!(
-        "{}/templates/components/Button.html.twig",
-        recipe.absolute_path
+    let expected_existing_file = join(tmp_dir, "templates/components/Button.html.twig");
+    let expected_new_file = join(
+        &recipe.absolute_path,
+        "templates/components/Button.html.twig",
     );
     assert_eq!(
         *asked_files.borrow(),
