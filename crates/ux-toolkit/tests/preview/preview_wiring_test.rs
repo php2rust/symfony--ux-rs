@@ -18,6 +18,7 @@ use symfony_asset_mapper::import_map::ImportMapConfig as _;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::Result;
 use symfony_filesystem::{Filesystem, MirrorOptions, Path};
+use symfony_finder::fs::realpath;
 use symfony_framework_bundle::test::TestKernel;
 use symfony_ux_toolkit::dependency_injection::asset_mapper_objects::{
     ImportMapConfigObject, SharedImportMapConfig,
@@ -57,10 +58,8 @@ impl Case {
                 b"@import \"tailwindcss\";\n",
             )
             .unwrap();
-        let real = fs::canonicalize(&project_dir).unwrap();
-        let project_dir =
-            String::from_utf8(Path::canonicalize(real.to_string_lossy().as_bytes()).unwrap())
-                .unwrap();
+        let real = realpath(project_dir.as_bytes()).unwrap();
+        let project_dir = String::from_utf8(Path::canonicalize(&real).unwrap()).unwrap();
         Self {
             filesystem,
             project_dir,

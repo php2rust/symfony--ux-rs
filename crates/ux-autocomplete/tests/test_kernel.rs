@@ -94,6 +94,16 @@ pub static ROOT: LazyLock<String> = LazyLock::new(|| {
 /// same one: the cache pools' namespaces hash it (`cache.prefix.seed`).
 pub const PHP_PROJECT_DIR: &str = "/tmp/ux-autocomplete";
 
+/// The directory of the root package's bundle: `realpath()` of
+/// [`PHP_PROJECT_DIR`], as the kernel's `kernel.project_dir` is (on Windows
+/// it has a drive), so the bundle is in the project directory.
+fn bundle_dir() -> String {
+    realpath(PHP_PROJECT_DIR.as_bytes()).map_or_else(
+        || PHP_PROJECT_DIR.to_owned(),
+        |real| String::from_utf8_lossy(&real).into_owned(),
+    )
+}
+
 /// upstream's `tests/Fixtures`, relative to the project directory.
 const FIXTURES: &str = "tests/Fixtures";
 
@@ -372,9 +382,9 @@ fn form_extension_file(registry: &mut ClassRegistry) {
 
 /// `AutocompleteBundle`'s route file, where the kernel's
 /// `@AutocompleteBundle/config/routes.php` import finds it (the bundle's
-/// path is [`PHP_PROJECT_DIR`]).
+/// path is [`bundle_dir()`]).
 fn routes_file() -> String {
-    format!("{PHP_PROJECT_DIR}/config/routes.php")
+    format!("{}/config/routes.php", bundle_dir())
 }
 
 /// `Symfony\Component\Routing\Loader\PhpFileLoader`.
@@ -541,7 +551,7 @@ impl MicroKernelSubclass for TestKernel {
             Arc::new(TwigBundle::new()),
             Arc::new(DoctrineBundle::new()),
             // The root package of upstream's install.
-            Arc::new(AutocompleteBundle::at(PHP_PROJECT_DIR)),
+            Arc::new(AutocompleteBundle::at(&bundle_dir())),
             Arc::new(SecurityBundle::new()),
             Arc::new(ZenstruckFoundryBundle::bundle()),
         ])

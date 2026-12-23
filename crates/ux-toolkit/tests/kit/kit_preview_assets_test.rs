@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use rstest::rstest;
 use symfony_filesystem::{Filesystem, Path};
+use symfony_finder::fs::realpath;
 use symfony_ux_toolkit::kit::{KitFactory, KitSynchronizer};
 use symfony_ux_toolkit::recipe::RecipeSynchronizer;
 use symfony_ux_toolkit::registry::LocalRegistry;
@@ -36,6 +37,10 @@ fn testRecipeInstallsTheControllersItShips(
     #[dirs]
     controllers_dir: PathBuf,
 ) {
+    // On Windows rstest gives a `\\?\` path, which has no `/` and no root
+    // for `Path`.
+    let controllers_dir = realpath(controllers_dir.to_str().unwrap().as_bytes()).unwrap();
+    let controllers_dir = PathBuf::from(String::from_utf8(controllers_dir).unwrap());
     let recipe_dir = controllers_dir.parent().unwrap().parent().unwrap();
     let kit_dir = recipe_dir.parent().unwrap();
     let recipe_name = recipe_dir.file_name().unwrap().to_str().unwrap();
