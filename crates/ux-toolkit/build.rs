@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 use std::rc::Rc;
-use std::{env, fs};
+use std::{env, fs, thread};
 
 use ::twig::environment::Autoescape;
 use ::twig::extension::Extension;
@@ -268,7 +268,17 @@ fn kits_module(root: &Path) -> String {
     code
 }
 
+/// The parser and the compiler recurse deeply, and Windows gives the main
+/// thread 1 MB of stack.
 fn main() {
+    let compiler = thread::Builder::new()
+        .stack_size(64 * 1024 * 1024)
+        .spawn(compile_templates)
+        .unwrap();
+    compiler.join().unwrap();
+}
+
+fn compile_templates() {
     println!("cargo:rerun-if-changed=build.rs");
 
     let markdown = templates("markdown");
