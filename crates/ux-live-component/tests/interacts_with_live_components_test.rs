@@ -17,7 +17,7 @@ use std::fmt::Debug;
 use std::rc::Rc;
 use std::sync::MutexGuard;
 
-use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
+use foundry::factory::{Attributes, Factory};
 use php_value::{Key, Object, PhpArray, PhpString, Value, php_array};
 use symfony_framework_bundle::test::KernelTestCase;
 use symfony_http_foundation::response::Response;
@@ -573,12 +573,8 @@ fn testRenderingIsLazy() {
 #[test]
 fn testCanSubmitForm() {
     let case = Case::with_foundry();
-    PersistentObjectFactory::create_many(
-        category_fixture_entity_factory(),
-        5,
-        Attributes::default(),
-    )
-    .expect("createMany()");
+    Factory::create_many(category_fixture_entity_factory(), 5, Attributes::default())
+        .expect("createMany()");
     let mut component = case.create("form_with_many_different_fields_type", PhpArray::new());
 
     let response = component

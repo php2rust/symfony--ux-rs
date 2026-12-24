@@ -73,5 +73,6 @@ pub fn declare() {
 pub fn register_classes(registry: &mut ClassRegistry) {
     entity::declare();
     autocompleter::register_classes(registry);
+    factory::register_classes(registry);
     form::register_classes(registry);
 }

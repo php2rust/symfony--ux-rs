@@ -17,7 +17,6 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, Once};
 
-use dbal_psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use php_value::date_create::date_create;
 use php_value::datetime::DateTime;
 use php_value::ops::to_int;
@@ -35,6 +34,7 @@ use php2rust_doctrine_orm::object::{
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_doctrine_bridge::form::values::QueryBuilderObject;
 use symfony_doctrine_bridge::test::recorded_classes;
 

@@ -14,11 +14,13 @@ use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::{Arc, Once};
 
+use foundry::factory::{
+    Attributes, FACTORY, Factory, FactoryDefinition, FactoryKind, OBJECT_FACTORY,
+    PERSISTENT_OBJECT_FACTORY,
+};
 use foundry::lazy_value::lazy;
 use foundry::object::instantiator::{Parameter, register_constructor};
-use foundry::persistence::persistent_object_factory::{
-    Attributes, FactoryDefinition, PersistentObjectFactory,
-};
+use foundry::services::ServiceObject;
 use foundry::test::factories::{boot_foundry, shutdown_foundry};
 use foundry::test::reset_database::{
     reset_database_before_each_test, reset_database_before_first_test,
@@ -27,6 +29,7 @@ use php_value::{Object, PhpArray, Thrown, Value, php_array};
 use php2rust_doctrine_orm::object::{
     EntityObject, construct, method, register_method, void_method,
 };
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::Error as DiError;
 use symfony_framework_bundle::test::kernel_test_case::{KernelTestCase, KernelTestCaseHooks};
@@ -44,10 +47,6 @@ pub const CATEGORY: &str =
 /// `User::class`.
 pub const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\User";
 /// `ProductFixtureEntity::class`.
-#[allow(
-    dead_code,
-    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
-)]
 pub const PRODUCT: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
@@ -147,6 +146,10 @@ impl FactoryDefinition for FixtureFactory {
         self.factory_class
     }
 
+    fn kind(&self) -> FactoryKind {
+        FactoryKind::PersistentObject
+    }
+
     fn class(&self) -> &str {
         self.class
     }
@@ -158,7 +161,7 @@ impl FactoryDefinition for FixtureFactory {
 
 /// `self::faker()->name()`.
 fn faker_name() -> Result<PhpArray, Thrown> {
-    let name = PersistentObjectFactory::faker()?.name(None);
+    let name = Factory::faker()?.name(None);
     Ok(php_array! { "name" => name })
 }
 
@@ -172,10 +175,6 @@ pub fn category_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
 }
 
 /// `ProductFixtureEntityFactory`.
-#[allow(
-    dead_code,
-    reason = "used only by tests/hydration_main.rs; an expect would be unfulfilled there"
-)]
 pub fn product_fixture_entity_factory() -> Arc<dyn FactoryDefinition> {
     Arc::new(FixtureFactory {
         factory_class: "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Factory\\ProductFixtureEntityFactory",
@@ -212,6 +211,30 @@ pub fn foreign_key_id_entity_factory() -> Arc<dyn FactoryDefinition> {
             })
         },
     })
+}
+
+/// The Rust constructors of the factories, which are services of the
+/// kernel: Foundry's factory registry gives them to `Factory::new()`.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    for factory in [
+        category_fixture_entity_factory(),
+        composite_id_entity_factory(),
+        foreign_key_id_entity_factory(),
+        product_fixture_entity_factory(),
+    ] {
+        let class = factory.factory_class().to_owned();
+        let metadata = registry
+            .class(&class)
+            .map_or_else(|| ClassMetadata::class(&class), |c| (*c).clone())
+            .with_constructor(move |_| {
+                Ok(ServiceObject::value(
+                    factory.factory_class(),
+                    &[FACTORY, OBJECT_FACTORY, PERSISTENT_OBJECT_FACTORY],
+                    Arc::clone(&factory),
+                ))
+            });
+        registry.add_class(metadata);
+    }
 }
 
 /// `$this->$name = $value` in a method of an entity.

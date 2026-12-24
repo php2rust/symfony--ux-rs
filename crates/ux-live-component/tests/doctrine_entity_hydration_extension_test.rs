@@ -10,7 +10,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
+use foundry::factory::{Attributes, Factory};
 use php_value::value::same_object;
 use php_value::{Key, Value};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
@@ -47,9 +47,9 @@ fn testCompositeId() {
     let case = Rc::new(kernel_test_case(CLASS));
     let _foundry = FoundryTest::kernel(CLASS, &case);
 
-    let composite_id_entity =
-        PersistentObjectFactory::create_one(composite_id_entity_factory(), Attributes::default())
-            .expect("createOne()");
+    let composite_id_entity = Factory::new(composite_id_entity_factory(), Attributes::default())
+        .and_then(|factory| factory.create_object(Attributes::default()))
+        .expect("createOne()");
 
     let extension = extension(&case);
 
@@ -74,7 +74,8 @@ fn testForeignKeyId() {
     let _foundry = FoundryTest::kernel(CLASS, &case);
 
     let foreign_key_id_entity =
-        PersistentObjectFactory::create_one(foreign_key_id_entity_factory(), Attributes::default())
+        Factory::new(foreign_key_id_entity_factory(), Attributes::default())
+            .and_then(|factory| factory.create_object(Attributes::default()))
             .expect("createOne()");
 
     let extension = extension(&case);

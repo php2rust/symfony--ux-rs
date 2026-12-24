@@ -19,8 +19,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
+use foundry::factory::{Attributes, Factory};
 use foundry::persistence::functions::{delete, persist};
-use foundry::persistence::persistent_object_factory::{Attributes, PersistentObjectFactory};
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
 use php_pcre::Pcre;
@@ -2245,13 +2245,8 @@ fn dehydrates_correctly_with_phpdoc_typehint() -> HydrationTest {
 }
 
 fn persisted_entity_deleting_entity_between_dehydration_and_hydration() -> HydrationTest {
-    let product = Value::Object(
-        PersistentObjectFactory::create_one(
-            product_fixture_entity_factory(),
-            Attributes::default(),
-        )
-        .expect("ProductFixtureEntityFactory::createOne()"),
-    );
+    let product = Factory::create_one(product_fixture_entity_factory(), Attributes::default())
+        .expect("ProductFixtureEntityFactory::createOne()");
     let to_delete = product.clone();
     HydrationTest::create(anonymous(
         "DeletingEntity",
