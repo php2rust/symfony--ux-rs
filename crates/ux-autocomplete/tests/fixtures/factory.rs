@@ -15,8 +15,13 @@
 
 use std::sync::Arc;
 
-use foundry::factory::{Attributes, Factory, FactoryDefinition, FactoryKind};
+use foundry::factory::{
+    Attributes, FACTORY, Factory, FactoryDefinition, FactoryKind, OBJECT_FACTORY,
+    PERSISTENT_OBJECT_FACTORY,
+};
+use foundry::services::ServiceObject;
 use php_value::{Object, PhpArray, Thrown, php_array};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 
@@ -141,6 +146,31 @@ pub fn product_tag_factory() -> Arc<dyn FactoryDefinition> {
         class: PRODUCT_TAG,
         defaults: || Ok(php_array! { "name" => word()? }),
     })
+}
+
+/// The Rust constructors of the factories, which are services of the
+/// kernel: Foundry's factory registry gives them to `Factory::new()`.
+pub fn register_classes(registry: &mut ClassRegistry) {
+    for factory in [
+        category_factory(),
+        category_tag_factory(),
+        ingredient_factory(),
+        product_factory(),
+        product_tag_factory(),
+    ] {
+        let class = factory.factory_class().to_owned();
+        let metadata = registry
+            .class(&class)
+            .map_or_else(|| ClassMetadata::class(&class), |c| (*c).clone())
+            .with_constructor(move |_| {
+                Ok(ServiceObject::value(
+                    factory.factory_class(),
+                    &[FACTORY, OBJECT_FACTORY, PERSISTENT_OBJECT_FACTORY],
+                    Arc::clone(&factory),
+                ))
+            });
+        registry.add_class(metadata);
+    }
 }
 
 /// The result of a factory, or a panic with the error it threw.

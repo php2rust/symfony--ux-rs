@@ -86,6 +86,7 @@ use symfony_ux_live_component::twig::TemplateCacheWarmer;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use twig::extension::Extension;
 
+use crate::foundry::register_classes as factory_classes;
 use crate::generated::fixtures;
 use crate::testing_deterministic_id_twig_extension::TestingDeterministicIdTwigExtension;
 use crate::{fixture_normalizers, kernel_components, kernel_services};
@@ -261,6 +262,7 @@ pub fn classes() -> ClassRegistry {
     routing_php_file_loader(&mut registry);
     kernel_services::register(&mut registry);
     fixture_normalizers::register(&mut registry);
+    factory_classes(&mut registry);
     template_cache_warmer(&mut registry);
     // The form, validator, property-info and property-access services.
     validator_files();
