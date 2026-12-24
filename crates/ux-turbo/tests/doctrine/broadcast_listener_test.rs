@@ -10,7 +10,6 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
-use php2rust_doctrine_event_manager::EventListenerRegistry as _;
 use php2rust_doctrine_orm::events;
 use symfony_ux_turbo::broadcaster::doctrine_ids::SharedEntityManager;
 use symfony_ux_turbo::doctrine::broadcast_listener::BroadcastListener;

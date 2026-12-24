@@ -14,11 +14,9 @@ use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::{Arc, Once};
 
+use foundry::factory::{Attributes, Factory, FactoryDefinition, FactoryKind};
 use foundry::lazy_value::lazy;
 use foundry::object::instantiator::{Parameter, register_constructor};
-use foundry::persistence::persistent_object_factory::{
-    Attributes, FactoryDefinition, PersistentObjectFactory,
-};
 use foundry::test::factories::{boot_foundry, shutdown_foundry};
 use foundry::test::reset_database::{
     reset_database_before_each_test, reset_database_before_first_test,
@@ -147,6 +145,10 @@ impl FactoryDefinition for FixtureFactory {
         self.factory_class
     }
 
+    fn kind(&self) -> FactoryKind {
+        FactoryKind::PersistentObject
+    }
+
     fn class(&self) -> &str {
         self.class
     }
@@ -158,7 +160,7 @@ impl FactoryDefinition for FixtureFactory {
 
 /// `self::faker()->name()`.
 fn faker_name() -> Result<PhpArray, Thrown> {
-    let name = PersistentObjectFactory::faker()?.name(None);
+    let name = Factory::faker()?.name(None);
     Ok(php_array! { "name" => name })
 }
 

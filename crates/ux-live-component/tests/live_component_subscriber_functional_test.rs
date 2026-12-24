@@ -11,8 +11,8 @@
 
 use std::str;
 
+use foundry::factory::Attributes;
 use foundry::persistence::functions::persist;
-use foundry::persistence::persistent_object_factory::Attributes;
 use php_date::DateTimeImmutable;
 use php_date::object::DateTime;
 use php_value::{Key, PhpArray, Value, php_array};
