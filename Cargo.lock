@@ -3410,7 +3410,7 @@ dependencies = [
 [[package]]
 name = "php2rust-symfonycasts-tailwind-bundle"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/symfonycasts--tailwind-bundle-rs?branch=main#0318c9f83dcef7da5227d2ba70fabb91492e1e3f"
+source = "git+https://github.com/php2rust/symfonycasts--tailwind-bundle-rs?branch=0.12#ec5b8e8f9031cde20679a8dcbd86fc57164421d8"
 dependencies = [
  "php2rust-symfony-console",
  "php2rust-symfony-deprecation-contracts",
