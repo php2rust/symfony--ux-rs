@@ -4,6 +4,10 @@
 //! normalized routes, and for each case what symfony-routing's
 //! `UrlGenerator` generates or throws.
 //!
+//! The copy is what the upstream test makes in PHP with symfony/routing
+//! 8.1.15 (`UPDATE_FIXTURES=1`): that version refuses "." and ".." path
+//! segments, so two of upstream's 61 cases give an error there.
+//!
 //! Upstream: symfony/ux-router tests/UrlGeneratorParityTest.php
 
 use php_value::json::{
