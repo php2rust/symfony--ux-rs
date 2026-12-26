@@ -56,8 +56,9 @@ twig-extra-bundle = { package = "php2rust-twig-extra-bundle", git = "https://git
 # `tailwind_classes` and its bundle), for ux-toolkit's test kernel.
 twig-tailwind-extra = { package = "php2rust-twig-tailwind-extra", git = "https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs", branch = "main" }
 # symfonycasts/tailwind-bundle (`tailwind.builder` and its AssetMapper
-# compiler), for ux-toolkit's preview test kernel.
-tailwind-bundle = { package = "php2rust-symfonycasts-tailwind-bundle", git = "https://github.com/php2rust/symfonycasts--tailwind-bundle-rs", branch = "main" }
+# compiler), for ux-toolkit's preview test kernel; the branch of the version
+# that upstream's ux-toolkit requires (`^0.12`).
+tailwind-bundle = { package = "php2rust-symfonycasts-tailwind-bundle", git = "https://github.com/php2rust/symfonycasts--tailwind-bundle-rs", branch = "0.12" }
 # psr/log (`LoggerInterface`), for ux-icons' Twig runtime and the logger of
 # the DBAL logging middleware in ux-pagination's ORM adapter tests.
 psr-log = { git = "https://github.com/php2rust/php-fig--log-rs", branch = "main" }

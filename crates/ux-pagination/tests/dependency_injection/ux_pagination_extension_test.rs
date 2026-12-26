@@ -392,8 +392,10 @@ fn testNamedPaginatorsInheritRootConfigurationAndOverrideSelectedValues() {
             .unwrap()
             .to_string()
     );
+    // Upstream expects the name of the other alias, as symfony/dependency-injection
+    // gave it before 8.1.15; from there on both aliases name the service.
     assert_eq!(
-        format!("{PAGINATOR_INTERFACE} $blogPaginator"),
+        id,
         container
             .get_alias(&format!(".{PAGINATOR_INTERFACE} $blog"))
             .unwrap()

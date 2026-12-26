@@ -1472,7 +1472,10 @@
                 "httpPort": 80,
                 "httpsPort": 443
             },
-            "expected": "/files/a/%2E%2E/b/%2E/c"
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"path\" for route \"files\" must not add \".\" or \"..\" segments to the path (\"a/../b/./c\" given) to generate a corresponding URL."
+            }
         },
         {
             "description": "single dot segment",
@@ -1492,7 +1495,10 @@
                 "httpPort": 80,
                 "httpsPort": 443
             },
-            "expected": "/files/%2E"
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"path\" for route \"files\" must not add \".\" or \"..\" segments to the path (\".\" given) to generate a corresponding URL."
+            }
         },
         {
             "description": "encoded slash stays encoded",
