@@ -3,13 +3,13 @@
 //!
 //! A driver whose calls are done when their futures are first polled
 //! (DBAL's `pdo_sqlite`, `pdo_mysql`, `pdo_pgsql`) needs no runtime: this
-//! polls once. A call that suspends is dropped, and the caller gets a
+//! polls once. A call that suspends (a connection with the parameter
+//! `async`) sends nothing to the server, and the caller gets a
 //! `LogicException`.
 //!
 //! Upstream: none
 
-use std::pin::pin;
-use std::task::{Context, Poll, Waker};
+use php2rust_doctrine_dbal::driver::poll_now;
 
 use crate::{Error, Result};
 
@@ -23,15 +23,33 @@ pub const PENDING: &str = "Pagination adapters run database calls synchronously;
 ///
 /// The future's own error, or the `LogicException` when it suspended.
 pub fn run_now<T>(future: impl Future<Output = Result<T>>) -> Result<T> {
-    let mut future = pin!(future);
-    match future
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(result) => result,
-        Poll::Pending => Err(Error::Thrown {
+    poll_now(future).unwrap_or_else(|| {
+        Err(Error::Thrown {
             class: "LogicException".to_owned(),
             message: PENDING.to_owned(),
-        }),
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::future;
+
+    use super::*;
+
+    #[test]
+    fn a_call_that_does_not_wait_gives_its_result() {
+        assert_eq!(run_now(async { Ok(3) }).ok(), Some(3));
+    }
+
+    #[test]
+    fn a_call_that_waits_is_a_logic_exception() {
+        let result = run_now(future::pending::<Result<()>>());
+
+        assert!(matches!(
+            result,
+            Err(Error::Thrown { class, message })
+                if class == "LogicException" && message == PENDING
+        ));
     }
 }
