@@ -26,7 +26,7 @@ fn bundle(path: &str) -> Value {
 
 /// `prepend($bundles)`: the `framework` configs after the extension's
 /// `prepend()` on a container with `kernel.bundles_metadata` `bundles`.
-fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
+fn prepend(bundles: PhpArray) -> Vec<Value> {
     let mut container = ContainerBuilder::new();
     // The PHP test runs with symfony/asset-mapper installed:
     // interface_exists(AssetMapperInterface::class) is true.
@@ -43,9 +43,10 @@ fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
 }
 
 /// `array_values($config[0]['asset_mapper']['paths'])[0]`.
-fn first_path(config: &[PhpArray]) -> Value {
+fn first_path(config: &[Value]) -> Value {
     config[0]
-        .get(&Key::from("asset_mapper"))
+        .as_array()
+        .and_then(|a| a.get(&Key::from("asset_mapper")))
         .and_then(Value::as_array)
         .and_then(|a| a.get(&Key::from("paths")))
         .and_then(Value::as_array)
@@ -93,5 +94,5 @@ fn testPrependsPathsWithLegacyFrameworkBundle() {
 #[case::no_framework_bundle(PhpArray::new())]
 #[case::no_asset_mapper_configuration(php_array!["FrameworkBundle" => bundle(DIR)])]
 fn testDoesNotPrependWithoutAssetMapper(#[case] bundles: PhpArray) {
-    assert_eq!(Vec::<PhpArray>::new(), prepend(bundles));
+    assert_eq!(Vec::<Value>::new(), prepend(bundles));
 }

@@ -4,7 +4,7 @@
 //! Upstream: none
 
 use php_value::{PhpArray, Thrown, Value};
-use symfony_framework_bundle::routing::router_object::RouterObject;
+use symfony_routing::dependency_injection::router_object::RouterObject;
 use symfony_routing::url_generator::ReferenceType;
 
 /// A `UrlGeneratorInterface` service value (the `router`).

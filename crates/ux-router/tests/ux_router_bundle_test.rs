@@ -97,7 +97,7 @@ fn load(debug: bool, config: PhpArray) -> ContainerBuilder {
         .get_container_extension()
         .unwrap()
         .unwrap()
-        .load(&[config], &mut container)
+        .load(&[Value::from(config)], &mut container)
         .unwrap();
     container
 }

@@ -5,6 +5,7 @@
 use php_value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::kernel::KernelInterface as _;
+use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_framework_bundle::test::TestContainer;
 use symfony_twig_bridge::service::ExtensionObject;
 use symfony_ux_chartjs::model::chart::Chart;
@@ -49,15 +50,15 @@ fn testRenderChart() {
     ]);
     chart.set_options(php_array!["showLines" => false]);
 
-    let extension = ExtensionObject::of(
-        &container
-            .get("test.chartjs.twig_extension", InvalidBehavior::Exception)
-            .unwrap()
-            .unwrap_or_default(),
-    )
-    .unwrap()
-    .extension()
-    .unwrap();
+    // Twig's lazy extensions: the container gives the lazy object.
+    let extension = container
+        .get("test.chartjs.twig_extension", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default();
+    let extension = ExtensionObject::of(&initialize_lazy_object(&extension).unwrap())
+        .unwrap()
+        .extension()
+        .unwrap();
     let extension = extension
         .as_any()
         .unwrap()

@@ -144,7 +144,7 @@ impl ExtensionInterface for NotifyExtension {
     }
 
     /// `ConfigurableExtension::load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         let config = self.base.process_configuration(&Configuration, configs)?;
         Self::load_internal(&config, container)
     }
@@ -168,7 +168,7 @@ impl ExtensionInterface for NotifyExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CONFIGURATION.to_owned())
@@ -176,7 +176,7 @@ impl ExtensionInterface for NotifyExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Configuration))

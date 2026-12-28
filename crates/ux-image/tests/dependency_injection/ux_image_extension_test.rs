@@ -42,7 +42,7 @@ fn build_container(config: PhpArray) -> symfony_dependency_injection::Result<Con
     bundle
         .get_container_extension()?
         .expect("an extension")
-        .load(&[config], &mut container)?;
+        .load(&[Value::from(config)], &mut container)?;
     Ok(container)
 }
 

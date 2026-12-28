@@ -84,9 +84,11 @@ symfony-dependency-injection = { git = "https://github.com/php2rust/symfony--sym
 symfony-http-foundation = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-var-dumper = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-expression-language = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-# symfony/mercure and symfony/mercure-bundle, for ux-turbo.
+# symfony/mercure and symfony/mercure-bundle, for ux-notify and ux-turbo.
+# Their upstream installs have no symfony/security-http, so its feature is
+# off here; an application with it turns `security-http` on.
 mercure = { package = "php2rust-symfony-mercure", git = "https://github.com/php2rust/symfony--mercure-rs", branch = "main" }
-mercure-bundle = { package = "php2rust-symfony-mercure-bundle", git = "https://github.com/php2rust/symfony--mercure-bundle-rs", branch = "main" }
+mercure-bundle = { package = "php2rust-symfony-mercure-bundle", git = "https://github.com/php2rust/symfony--mercure-bundle-rs", branch = "main", default-features = false }
 symfony-http-kernel = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-clock = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-uid = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }

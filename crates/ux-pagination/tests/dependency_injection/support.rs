@@ -97,7 +97,8 @@ pub fn build(container: &mut ContainerBuilder) {
 
 /// `$extension->load($configs, $container)`.
 pub fn load(configs: &[PhpArray], container: &mut ContainerBuilder) {
-    get_extension().load(configs, container).unwrap();
+    let configs: Vec<Value> = configs.iter().cloned().map(Value::Array).collect();
+    get_extension().load(&configs, container).unwrap();
 }
 
 /// `$container->compile()`, then the container shared.

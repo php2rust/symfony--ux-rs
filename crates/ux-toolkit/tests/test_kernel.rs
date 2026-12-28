@@ -32,7 +32,7 @@ use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleClasses, BundleInterface, KernelInterface as _, file_locator,
+    AbstractKernel, BundleInterface, KernelInterface as _, file_locator,
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
@@ -47,8 +47,7 @@ use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::Kernel;
@@ -199,14 +198,12 @@ pub fn register_run_time_classes(registry: &mut ClassRegistry) {
     cache_clearer::register_classes(registry);
     debug_handlers_listener::register_classes(registry);
     log::register_classes(registry);
-    framework_cache_warmer::register_classes(registry);
     test::register_classes(registry);
     secrets::register_classes(registry);
     cache_dependency_injection::register_classes(registry);
     logger_object::register_classes(registry);
     services_resetter::register_classes(registry);
     // The services of the `twig` service and of the components it renders.
-    routing::register_classes(registry);
     request_services::register_classes(registry);
     http_services::register_classes(registry);
     command::register_classes(registry);
@@ -368,15 +365,6 @@ impl MicroKernelSubclass for ToolkitTestKernel {
             -100,
         )?;
         Ok(())
-    }
-
-    /// symfony/console is installed.
-    fn bundle_classes(&self) -> BundleClasses {
-        BundleClasses::new().with(
-            symfony_console_dependency_injection::CONSOLE_BUNDLE,
-            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-        )
     }
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {

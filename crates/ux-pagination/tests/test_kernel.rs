@@ -15,7 +15,6 @@
 )]
 
 use std::path::Path;
-use std::rc::Rc;
 use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
 use std::{env, fs, process};
@@ -31,7 +30,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleClasses, BundleInterface, KernelInterface as _, file_locator,
+    AbstractKernel, BundleInterface, KernelInterface as _, file_locator,
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::parameter_bag::container_bag_object;
@@ -47,8 +46,7 @@ use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelS
 use symfony_framework_bundle::resources::config::php_files as framework_php_files;
 use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::Kernel;
@@ -61,16 +59,13 @@ use symfony_routing::loader::configurator::{AddTrait, RouteTrait, RoutingConfigu
 use symfony_routing::loader::php_file_loader::PhpFileLoader as RoutingPhpFileLoader;
 use symfony_stimulus_bundle::dependency_injection::service_objects as stimulus_service_objects;
 use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
-use symfony_twig_bridge::service::{ExtensionObject, register_templates};
+use symfony_twig_bridge::service::register_templates;
 use symfony_twig_bundle::TwigBundle;
 use symfony_ux_live_component::config as live_config;
 use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
-use symfony_ux_pagination::twig::PaginationExtension;
-use symfony_ux_pagination::twig::pagination_extension::PaginationTwigExtension;
 use symfony_ux_pagination::ux_pagination_bundle::UxPaginationBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
-use twig::extension::Extension;
 
 use crate::generated::kernel as templates;
 use crate::integration::{kernel_fixtures, kernel_services};
@@ -172,14 +167,12 @@ pub fn classes() -> ClassRegistry {
     cache_clearer::register_classes(&mut registry);
     debug_handlers_listener::register_classes(&mut registry);
     log::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
     cache_dependency_injection::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
     // The services of the `twig` service and of the components it renders.
-    routing::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
@@ -190,7 +183,6 @@ pub fn classes() -> ClassRegistry {
     stimulus_service_objects::register_classes(&mut registry);
     live_service_objects::register_classes(&mut registry);
     routing_php_file_loader(&mut registry);
-    attribute_extension(&mut registry);
     kernel_fixtures::register(&mut registry);
     kernel_services::register(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
@@ -229,36 +221,6 @@ fn routing_php_file_loader(registry: &mut ClassRegistry) {
                 loader.register(&url, file);
             }
             Ok(LoaderObject::value(loader))
-        });
-    registry.add_class(metadata);
-}
-
-/// `Twig\Extension\AttributeExtension`.
-const ATTRIBUTE_EXTENSION: &str = "Twig\\Extension\\AttributeExtension";
-
-/// `new AttributeExtension($class)` (`AttributeExtensionPass`), which
-/// symfony-rs does not construct: the Twig callables of the
-/// `#[AsTwigFunction]` methods of `$class`, here `PaginationExtension`'s
-/// `ux_pagination`.
-fn attribute_extension(registry: &mut ClassRegistry) {
-    let metadata = registry
-        .class(ATTRIBUTE_EXTENSION)
-        .map_or_else(
-            || ClassMetadata::class(ATTRIBUTE_EXTENSION),
-            |c| (*c).clone(),
-        )
-        .with_constructor(|arguments| {
-            let class = arguments.get(&Key::Int(0)).map_or_else(String::new, text);
-            if class != PaginationExtension::CLASS {
-                return Err(Error::new(
-                    ErrorKind::Other("LogicException".to_owned()),
-                    format!("The class \"{class}\" has no Twig attribute callables here."),
-                ));
-            }
-            Ok(ExtensionObject::value(ATTRIBUTE_EXTENSION, || {
-                let extension: Rc<dyn Extension> = Rc::new(PaginationTwigExtension);
-                Ok(extension)
-            }))
         });
     registry.add_class(metadata);
 }
@@ -451,15 +413,6 @@ impl MicroKernelSubclass for UxPaginationTestKernel {
             )?
             .prefix("/_components", true)?;
         Ok(())
-    }
-
-    /// symfony/console is installed.
-    fn bundle_classes(&self) -> BundleClasses {
-        BundleClasses::new().with(
-            symfony_console_dependency_injection::CONSOLE_BUNDLE,
-            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-        )
     }
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {

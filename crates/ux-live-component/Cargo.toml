@@ -130,6 +130,7 @@ symfony-security-core = { workspace = true }
 symfony-security-http = { workspace = true }
 # DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
 doctrine-bundle = { workspace = true }
+symfony-doctrine-bridge = { workspace = true, features = ["serializer"] }
 foundry = { workspace = true }
 
 [lints]

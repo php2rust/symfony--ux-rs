@@ -42,8 +42,7 @@ use symfony_framework_bundle::test::{
     KernelTestCase, KernelTestCaseHooks, TestKernel as BootedKernel,
 };
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, clock_services, command,
-    http_services, request_services, routing, secrets, test,
+    FrameworkBundle, clock_services, command, http_services, request_services, secrets, test,
 };
 use symfony_http_kernel::kernel::Kernel;
 use symfony_http_kernel::{
@@ -107,10 +106,8 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     log::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
-    routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     command::register_classes(&mut registry);

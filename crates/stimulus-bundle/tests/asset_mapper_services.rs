@@ -313,9 +313,7 @@ const ASSET_MAPPER_CONSTRUCTORS: [(&str, Constructor); 10] = [
             .clone();
         let compiler = AssetMapperCompiler::new(
             compilers,
-            Box::new(move || -> Arc<dyn AssetMapperInterface> {
-                asset_mapper(&closure.invoke(&[]).expect("asset_mapper"))
-            }),
+            Box::new(move || Ok(asset_mapper(&closure.invoke(&[]).expect("asset_mapper")))),
         );
         Ok(Service::value(ASSET_MAPPER_COMPILER, Arc::new(compiler)))
     }),

@@ -22,7 +22,7 @@ fn bundle(path: &str) -> Value {
 /// `prepend($bundles, $uxTranslatorConfig)`: the `framework` configs
 /// after the extension's `prepend()` on a container with
 /// `kernel.bundles_metadata` `bundles` and the `ux_translator` config.
-fn prepend(bundles: PhpArray, ux_translator_config: PhpArray) -> Vec<PhpArray> {
+fn prepend(bundles: PhpArray, ux_translator_config: PhpArray) -> Vec<Value> {
     let mut container = ContainerBuilder::new();
     container
         .set_parameter("kernel.bundles_metadata", Value::Array(bundles))
@@ -33,9 +33,10 @@ fn prepend(bundles: PhpArray, ux_translator_config: PhpArray) -> Vec<PhpArray> {
 }
 
 /// `$config[0]['asset_mapper']['paths']`.
-fn paths(config: &[PhpArray]) -> PhpArray {
+fn paths(config: &[Value]) -> PhpArray {
     config[0]
-        .get(&Key::from("asset_mapper"))
+        .as_array()
+        .and_then(|a| a.get(&Key::from("asset_mapper")))
         .and_then(Value::as_array)
         .and_then(|a| a.get(&Key::from("paths")))
         .and_then(Value::as_array)
@@ -44,7 +45,7 @@ fn paths(config: &[PhpArray]) -> PhpArray {
 }
 
 /// `array_values($config[0]['asset_mapper']['paths'])[0]`.
-fn first_path(config: &[PhpArray]) -> Value {
+fn first_path(config: &[Value]) -> Value {
     paths(config).values().next().cloned().unwrap_or_default()
 }
 
@@ -132,5 +133,5 @@ fn testPrependsPathsWithLegacyFrameworkBundle() {
 #[case::no_framework_bundle(PhpArray::new())]
 #[case::no_asset_mapper_configuration(php_array!["FrameworkBundle" => bundle(DIR)])]
 fn testDoesNotPrependWithoutAssetMapper(#[case] bundles: PhpArray) {
-    assert_eq!(Vec::<PhpArray>::new(), prepend(bundles, PhpArray::new()));
+    assert_eq!(Vec::<Value>::new(), prepend(bundles, PhpArray::new()));
 }

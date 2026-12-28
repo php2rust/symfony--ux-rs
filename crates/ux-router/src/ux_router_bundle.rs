@@ -155,12 +155,7 @@ impl ConfigurableExtensionInterface for UxRouterBundle {
         }
 
         let configuration = Configuration::new(Arc::new(*self), None, EXTENSION_ALIAS);
-        let configs = PhpArray::list(
-            builder
-                .get_extension_config(EXTENSION_ALIAS)
-                .into_iter()
-                .map(Value::Array),
-        );
+        let configs = PhpArray::list(builder.get_extension_config(EXTENSION_ALIAS));
         let config = Processor::new()
             .process_configuration(&configuration, &configs)
             .map_err(|e| from_config_error(&e))?;

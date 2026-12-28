@@ -12,9 +12,9 @@
         "doctrine/deprecations": "1.2.0"
     },
     "conflict": {
-        "symfony/console": "<8.1.15 || >8.1.15",
-        "symfony/string": "<8.1.15 || >8.1.15",
-        "symfony/var-exporter": "<8.1.15 || >8.1.15"
+        "symfony/console": "<8.2.2 || >8.2.2",
+        "symfony/string": "<8.2.2 || >8.2.2",
+        "symfony/var-exporter": "<8.2.2 || >8.2.2"
     },
     "config": {
         "allow-plugins": false,

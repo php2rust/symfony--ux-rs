@@ -267,9 +267,7 @@ impl AutocompleteResultsExecutor {
             .and_then(|object| object.downcast_ref::<Closure>())
             .cloned()
         {
-            return Ok(Box::new(move |arguments: &[Value]| {
-                Ok(closure.call(arguments))
-            }));
+            return Ok(Box::new(move |arguments: &[Value]| closure.call(arguments)));
         }
 
         Err(Thrown::new(

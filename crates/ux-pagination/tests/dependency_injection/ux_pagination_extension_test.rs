@@ -409,9 +409,9 @@ fn testNamedPaginatorInjectionSupportsEveryPublicEntryPoint() {
     build(&mut container);
     get_extension()
         .load(
-            &[php_array![
+            &[Value::from(php_array![
                 "paginators" => php_array!["blog" => php_array!["items_per_page" => 2]],
-            ]],
+            ])],
             &mut container,
         )
         .unwrap();

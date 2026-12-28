@@ -145,7 +145,7 @@ impl ExtensionInterface for VueExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         let config = self.base.process_configuration(self, configs)?;
 
         container
@@ -194,7 +194,7 @@ impl ExtensionInterface for VueExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CLASS.to_owned())
@@ -204,7 +204,7 @@ impl ExtensionInterface for VueExtension {
     /// keeps no configuration state, so a new one is the same tree.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Self::new()))

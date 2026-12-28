@@ -846,10 +846,7 @@ impl LiveComponentSubscriber {
         let callback: streamed_response::Callback = Arc::new(move || {
             streamed_response::echo(html.clone());
             match &content {
-                Some(Content::Closure(closure)) => {
-                    echo_closure(closure);
-                    Ok(())
-                }
+                Some(Content::Closure(closure)) => echo_closure(closure),
                 Some(Content::File(file)) => {
                     echo_stream(php_stream::fopen(file.get_pathname(), b"r").ok().flatten())
                 }
@@ -973,12 +970,16 @@ impl LiveComponentSubscriber {
 
 /// `$result = $content(); foreach ($result as $chunk) echo $chunk;` (a
 /// closure may echo directly, or return an iterable to be streamed).
-fn echo_closure(closure: &Closure) {
-    if let Value::Array(chunks) = closure.call(&[]) {
+fn echo_closure(closure: &Closure) -> Result<(), streamed_response::Throwable> {
+    let result = closure
+        .call(&[])
+        .map_err(|e| -> streamed_response::Throwable { Arc::new(e) })?;
+    if let Value::Array(chunks) = result {
         for (_, chunk) in chunks.iter() {
             streamed_response::echo(chunk.to_php_string().unwrap_or_default());
         }
     }
+    Ok(())
 }
 
 /// `while (!feof($content)) echo fread($content, 8192);`.

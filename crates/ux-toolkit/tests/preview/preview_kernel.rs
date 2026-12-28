@@ -47,7 +47,7 @@ use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses, BundleInterface};
+use symfony_dependency_injection::kernel::{AbstractKernel, BundleInterface};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::recorded_classes;
@@ -292,9 +292,7 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
                 .clone();
             let compiler = AssetMapperCompiler::new(
                 compilers,
-                Box::new(move || -> Arc<dyn AssetMapperInterface> {
-                    asset_mapper(&closure.invoke(&[]).expect("asset_mapper"))
-                }),
+                Box::new(move || Ok(asset_mapper(&closure.invoke(&[]).expect("asset_mapper")))),
             );
             Ok(Service::value(ASSET_MAPPER_COMPILER, Arc::new(compiler)))
         }),
@@ -469,11 +467,15 @@ impl MicroKernelSubclass for PreviewKernel {
         container.extension(
             "framework",
             php_array![
-                "secret" => "S3CRET",
-                "test" => true,
-                "http_method_override" => false,
-                "asset_mapper" => php_array!["paths" => PhpArray::list([Value::from("assets/")])],
+                            "secret" => "S3CRET",
+                            "test" => true,
+                            "http_method_override" => false,
+                            "asset_mapper" => php_array![
+            "paths" => PhpArray::list([Value::from("assets/")]),
+            // As symfony/ux corrected the fixture for AssetMapper 8.2.
+            "missing_import_mode" => "warn",
             ],
+                        ],
             false,
         )?;
 
@@ -533,15 +535,6 @@ impl MicroKernelSubclass for PreviewKernel {
             );
         }
         Ok(())
-    }
-
-    /// symfony/console is installed.
-    fn bundle_classes(&self) -> BundleClasses {
-        BundleClasses::new().with(
-            symfony_console_dependency_injection::CONSOLE_BUNDLE,
-            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-        )
     }
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {

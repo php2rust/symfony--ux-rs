@@ -29,9 +29,7 @@ use symfony_config::composer;
 use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::loader::loader_object::LoaderObject;
-use symfony_console_dependency_injection::{
-    CONSOLE_BUNDLE, ConsoleBundle, register_classes as console_classes,
-};
+use symfony_console_dependency_injection::register_classes as console_classes;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::exception::Result;
@@ -53,8 +51,7 @@ use symfony_finder::fs::realpath;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 use symfony_http_kernel::{
@@ -242,10 +239,8 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     log::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
-    routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
@@ -355,9 +350,9 @@ pub struct AppKernelSubclass {
 impl AppKernelSubclass {
     /// The kernel's subclass, on [`classes()`].
     pub fn new(r#use: Use) -> Self {
-        Self {
-            classes: Arc::new(classes(r#use)),
-            bundle_classes: BundleClasses::new()
+        let classes = Arc::new(classes(r#use));
+        let bundle_classes = FrameworkBundle::installed_component_bundles(
+            BundleClasses::new()
                 .with(SERVICES_BUNDLE, Vec::new(), || {
                     Arc::new(ServicesBundle::bundle())
                 })
@@ -365,12 +360,12 @@ impl AppKernelSubclass {
                     FrameworkBundle::CLASS,
                     FrameworkBundle::required_bundles(),
                     || Arc::new(FrameworkBundle::new(Platform::default())),
-                )
-                // `#[RequiredBundle(ConsoleBundle::class)]` of
-                // `FrameworkBundle`: symfony/console is installed.
-                .with(CONSOLE_BUNDLE, ConsoleBundle::required_bundles(), || {
-                    Arc::new(ConsoleBundle::bundle())
-                }),
+                ),
+            &classes,
+        );
+        Self {
+            classes,
+            bundle_classes,
             r#use,
         }
     }

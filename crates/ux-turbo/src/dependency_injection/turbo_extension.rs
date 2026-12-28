@@ -104,7 +104,7 @@ impl TurboExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
         let config = self
             .base
             .process_configuration(&self.configuration(), configs)?;
@@ -245,7 +245,7 @@ impl ExtensionInterface for TurboExtension {
         TURBO_EXTENSION
     }
 
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -270,7 +270,7 @@ impl ExtensionInterface for TurboExtension {
     /// namespace.
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CONFIGURATION.to_owned())
@@ -278,7 +278,7 @@ impl ExtensionInterface for TurboExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(self.configuration()))

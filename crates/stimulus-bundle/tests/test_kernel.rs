@@ -49,8 +49,7 @@ use symfony_event_dispatcher::dependency_injection::register_classes as event_di
 use symfony_finder::fs::realpath;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, clock_services, command,
-    http_services, request_services, routing, secrets, test,
+    FrameworkBundle, clock_services, command, http_services, request_services, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -182,10 +181,8 @@ pub fn classes() -> ClassRegistry {
     log::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
-    routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     command::register_classes(&mut registry);

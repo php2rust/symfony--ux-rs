@@ -25,7 +25,6 @@ symfony-http-kernel = { workspace = true }
 symfony-http-foundation = { workspace = true }
 # config/routes.php and the URL generator (the `router` service).
 symfony-routing = { workspace = true, features = ["config"] }
-symfony-framework-bundle = { workspace = true }
 # The form types and the type extension.
 symfony-form = { workspace = true }
 symfony-options-resolver = { workspace = true }
@@ -65,6 +64,7 @@ serde_json = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-dependency-injection = { workspace = true, features = ["vectors"] }
 # The test kernel (tests/test_kernel.rs).
+symfony-framework-bundle = { workspace = true }
 symfony-config = { workspace = true }
 symfony-console-dependency-injection = { workspace = true }
 symfony-dotenv = { workspace = true }

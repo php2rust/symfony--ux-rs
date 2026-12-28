@@ -17,7 +17,7 @@ const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
 
 /// `prepend($bundles)`: the `framework` configurations the extension
 /// prepends.
-fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
+fn prepend(bundles: PhpArray) -> Vec<Value> {
     let mut container = ContainerBuilder::new();
     container
         .set_parameter("kernel.bundles_metadata", Value::Array(bundles))
@@ -33,8 +33,11 @@ fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
 }
 
 /// `array_values($config[0]['asset_mapper']['paths'])[0]`.
-fn first_path(config: &[PhpArray]) -> Value {
-    let asset_mapper = config[0].get(&Key::from("asset_mapper")).unwrap();
+fn first_path(config: &[Value]) -> Value {
+    let asset_mapper = config[0]
+        .as_array()
+        .and_then(|a| a.get(&Key::from("asset_mapper")))
+        .unwrap();
     let paths = asset_mapper
         .as_array()
         .unwrap()
@@ -84,5 +87,5 @@ fn testPrependsPathsWithLegacyFrameworkBundle() {
 #[case::no_framework_bundle(PhpArray::new())]
 #[case::no_asset_mapper_configuration(php_array!["FrameworkBundle" => php_array!["path" => DIR]])]
 fn testDoesNotPrependWithoutAssetMapper(#[case] bundles: PhpArray) {
-    assert_eq!(Vec::<PhpArray>::new(), prepend(bundles));
+    assert_eq!(Vec::<Value>::new(), prepend(bundles));
 }

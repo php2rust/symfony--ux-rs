@@ -21,7 +21,7 @@ fn bundle(path: &str) -> Value {
 /// `prepend($bundles)`: the `framework` configs after the bundle's
 /// `prependExtension()` on a container with `kernel.bundles_metadata`
 /// `bundles`.
-fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
+fn prepend(bundles: PhpArray) -> Vec<Value> {
     let mut container = ContainerBuilder::new();
     container
         .set_parameter("kernel.bundles_metadata", Value::Array(bundles))
@@ -31,9 +31,10 @@ fn prepend(bundles: PhpArray) -> Vec<PhpArray> {
 }
 
 /// `$config[0]['asset_mapper']['paths']`.
-fn paths(config: &[PhpArray]) -> PhpArray {
+fn paths(config: &[Value]) -> PhpArray {
     config[0]
-        .get(&Key::from("asset_mapper"))
+        .as_array()
+        .and_then(|a| a.get(&Key::from("asset_mapper")))
         .and_then(Value::as_array)
         .and_then(|a| a.get(&Key::from("paths")))
         .and_then(Value::as_array)
@@ -60,7 +61,7 @@ fn testPrependsPathsWithAssetMapperBundle() {
                 "paths" => php_array![ASSETS_DIST => "@symfony/ux-pagination"],
             ],
         ])
-        .identical(&Value::Array(config[0].clone()))
+        .identical(&config[0])
     );
 }
 
@@ -91,5 +92,5 @@ fn testPrependsPathsWithLegacyFrameworkBundle() {
 #[case::no_framework_bundle(PhpArray::new())]
 #[case::no_asset_mapper_configuration(php_array!["FrameworkBundle" => bundle(DIR)])]
 fn testDoesNotPrependWithoutAssetMapper(#[case] bundles: PhpArray) {
-    assert_eq!(Vec::<PhpArray>::new(), prepend(bundles));
+    assert_eq!(Vec::<Value>::new(), prepend(bundles));
 }
