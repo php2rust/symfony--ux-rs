@@ -6717,6 +6717,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-ux-css"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "php2rust-intl",
+ "php2rust-regex",
+ "php2rust-twig",
+ "php2rust-twig-html-extra",
+ "php2rust-value",
+ "psr-log",
+ "rstest",
+ "tempfile",
+ "twox-hash",
+]
+
+[[package]]
 name = "symfony-ux-dropzone"
 version = "0.1.0"
 dependencies = [

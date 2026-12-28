@@ -9,6 +9,7 @@ members = [
     "crates/ux-imagor-image",
     "crates/ux-chartjs",
     "crates/ux-cropperjs",
+    "crates/ux-css",
     "crates/ux-dropzone",
     "crates/ux-google-map",
     "crates/ux-icons",
@@ -38,6 +39,7 @@ resolver = "3"
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
+indexmap = "2"
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 # The grapheme clusters of an ICU message (`grapheme_str_split()`).

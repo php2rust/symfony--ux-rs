@@ -1,0 +1,30 @@
+[package]
+name = "symfony-ux-css"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-css"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+indexmap = { workspace = true }
+php-intl = { workspace = true }
+php-pcre = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+twig = { workspace = true }
+twig-html-extra = { workspace = true }
+twox-hash = { workspace = true, features = ["xxhash3_128"] }
+
+[dev-dependencies]
+rstest = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
