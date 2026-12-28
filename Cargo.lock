@@ -1425,6 +1425,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hashlink"
+version = "0.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8fe4badf6aa94b0c8888a01da97c6c5b5757556ca683880f3bc77ff3ca3d2aae"
+dependencies = [
+ "hashbrown",
+]
+
+[[package]]
 name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3021,7 +3030,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-dbal"
 version = "0.1.0+4.6.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#34f42cecd7a77080f1e24b462bf18eb54018d11d"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#fcdcf74a0ee335c03ed86c992d601d77bc252cad"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -3105,7 +3114,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#81562ce5ce5953f3065e8b55874f18f968a2dc05"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#70e03f97ba01340ee30769cf7aa74b7be56ffd87"
 dependencies = [
  "md-5 0.11.0",
  "php2rs-compatibility-tools",
@@ -4951,7 +4960,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-dbal"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#34f42cecd7a77080f1e24b462bf18eb54018d11d"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#fcdcf74a0ee335c03ed86c992d601d77bc252cad"
 dependencies = [
  "php2rs-doctrine-dbal",
 ]
@@ -4975,7 +4984,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#81562ce5ce5953f3065e8b55874f18f968a2dc05"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#70e03f97ba01340ee30769cf7aa74b7be56ffd87"
 dependencies = [
  "php2rs-doctrine-orm",
 ]
@@ -5650,6 +5659,7 @@ dependencies = [
  "bitflags",
  "fallible-iterator",
  "fallible-streaming-iterator",
+ "hashlink",
  "libsqlite3-sys",
  "smallvec",
 ]
@@ -7311,7 +7321,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
