@@ -65,7 +65,7 @@ fn testStreamNotifications(#[case] topics: Value, #[case] expected: String) {
 
 #[test]
 fn testStreamNotificationsFromProtocolV1Hub() {
-    // The recorded install has symfony/mercure-bundle 0.6.1: PHP runs the test.
+    // The recorded install has symfony/mercure-bundle 0.7.0: PHP runs the test.
     assert!(supports_protocol_version());
 
     let rendered = render("mercure.hub.v1", &Value::from("/topic/1"), &PhpArray::new());

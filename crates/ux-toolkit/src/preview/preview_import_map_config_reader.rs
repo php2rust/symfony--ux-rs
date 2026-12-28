@@ -101,6 +101,7 @@ impl ImportMapConfig for PreviewImportMapConfigReader {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        _use_esm: bool,
     ) -> ImportMapEntry {
         self.inner.create_remote_entry(
             import_name,
@@ -108,6 +109,8 @@ impl ImportMapConfig for PreviewImportMapConfigReader {
             version,
             package_module_specifier,
             is_entrypoint,
+            // upstream does not pass `$useEsm` on: its default
+            true,
         )
     }
 

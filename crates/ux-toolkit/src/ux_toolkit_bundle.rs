@@ -137,10 +137,7 @@ impl UxToolkitBundle {
         let configuration = Configuration::new(Arc::new(self), None, EXTENSION_ALIAS);
 
         let configs = Value::Array(PhpArray::list(
-            builder
-                .get_extension_config(EXTENSION_ALIAS)
-                .into_iter()
-                .map(Value::Array),
+            builder.get_extension_config(EXTENSION_ALIAS),
         ));
         let configs = builder.get_parameter_bag().resolve_value(&configs, &[])?;
         let configs = builder.resolve_env_placeholders(configs, &EnvFormat::Resolve, None)?;

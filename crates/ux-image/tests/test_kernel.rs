@@ -40,8 +40,7 @@ use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_kernel::kernel::Kernel;
 use symfony_http_kernel::{
@@ -117,14 +116,12 @@ pub fn classes() -> ClassRegistry {
     cache_clearer::register_classes(&mut registry);
     debug_handlers_listener::register_classes(&mut registry);
     log::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
     cache_dependency_injection::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
     // The services of the `twig` service and of the components it renders.
-    routing::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     command::register_classes(&mut registry);

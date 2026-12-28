@@ -66,7 +66,7 @@ impl UXIconsExtension {
     }
 
     /// `ConfigurableExtension::load()` on the shared container.
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
         let merged_config = self.base.process_configuration(self, configs)?;
         load_internal(&merged_config, shared)
     }
@@ -350,7 +350,7 @@ impl ExtensionInterface for UXIconsExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -369,7 +369,7 @@ impl ExtensionInterface for UXIconsExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CLASS.to_owned())
@@ -379,7 +379,7 @@ impl ExtensionInterface for UXIconsExtension {
     /// keeps no configuration state, so a new one is the same tree.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Self::new()))

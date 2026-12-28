@@ -167,7 +167,7 @@ impl ExtensionInterface for CropperjsExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         let config = self.base.process_configuration(&Configuration, configs)?;
 
         container

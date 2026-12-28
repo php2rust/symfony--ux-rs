@@ -142,7 +142,7 @@ impl LiveComponentExtension {
         clippy::too_many_lines,
         reason = "one upstream method, kept in its order"
     )]
-    fn load_container(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load_container(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         container.register_attribute_for_autoconfiguration(
             AS_LIVE_COMPONENT,
             Arc::new(|definition, attribute, _reflector| {
@@ -628,7 +628,7 @@ impl ExtensionInterface for LiveComponentExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         self.load_container(configs, container)
     }
 
@@ -651,7 +651,7 @@ impl ExtensionInterface for LiveComponentExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CLASS.to_owned())
@@ -661,7 +661,7 @@ impl ExtensionInterface for LiveComponentExtension {
     /// keeps no configuration state, so a new one is the same tree.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Self::new()))

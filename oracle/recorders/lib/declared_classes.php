@@ -39,6 +39,14 @@ function visibility(ReflectionMethod|ReflectionProperty $member): string
 /** @return list<array> sorted by name */
 function declared_classes(callable $root): array
 {
+    // The request makes the router's context, its resetter, its loader and
+    // its expression functions, after this recording.
+    class_exists('Symfony\\Component\\Routing\\RequestContext');
+    class_exists('Symfony\\Component\\Routing\\Loader\\DelegatingLoader');
+    if (interface_exists('Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface')) {
+        class_exists('Symfony\\Component\\Routing\\Matcher\\ExpressionLanguageProvider');
+    }
+    class_exists('Symfony\\Component\\Routing\\DependencyInjection\\RequestContextResetter');
     $names = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());
     $seen = [];
     $classes = [];

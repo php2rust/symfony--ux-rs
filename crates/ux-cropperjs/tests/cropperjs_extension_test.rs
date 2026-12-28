@@ -28,7 +28,7 @@ use symfony_ux_cropperjs::register_classes;
 fn load_container(config: PhpArray) -> symfony_dependency_injection::Result<ContainerBuilder> {
     let mut container = ContainerBuilder::new();
     let extension = CropperjsExtension::new();
-    extension.load(&[config], &mut container)?;
+    extension.load(&[Value::from(config)], &mut container)?;
 
     Ok(container)
 }

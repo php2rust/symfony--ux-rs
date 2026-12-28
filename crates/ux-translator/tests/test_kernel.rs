@@ -21,9 +21,7 @@ use serde_json::Value as Json;
 use symfony_cache::dependency_injection::register_classes as cache_classes;
 use symfony_config::composer;
 use symfony_config::loader::LoaderInterface;
-use symfony_console_dependency_injection::{
-    CONSOLE_BUNDLE, ConsoleBundle, register_classes as console_classes,
-};
+use symfony_console_dependency_injection::register_classes as console_classes;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
@@ -40,10 +38,8 @@ use symfony_event_dispatcher::dependency_injection::register_classes as event_di
 use symfony_finder::embedded;
 use symfony_finder::fs::realpath;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
-use symfony_framework_bundle::translation::translator_object;
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
@@ -144,10 +140,8 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     log::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
-    routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
@@ -156,18 +150,23 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     container_bag_object::register_classes(&mut registry);
     // The translator and its loaders.
     translation_classes(&mut registry);
-    translator_object::register_classes(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     registry
 }
 
 /// `vendor/composer/installed.php` of the recorded install: the
-/// versions, and the packages only the root's require-dev reaches.
+/// versions, the packages only the root's require-dev reaches, and the
+/// vendor directory.
 pub fn install() {
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
     composer::set_installed_versions(versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())));
     let dev = DATA["dev"].as_array().expect("dev");
     composer::set_dev_requirements(dev.iter().filter_map(Json::as_str));
+    // The vendor directory of the translator's XLIFF loader.
+    let vendor = format!("{}/vendor", *ROOT);
+    fs::create_dir_all(format!("{vendor}/composer")).expect("vendor/composer");
+    fs::write(format!("{vendor}/composer/installed.json"), "{}").expect("installed.json");
+    composer::set_autoloader_vendors([vendor.into_bytes()]);
 }
 
 /// One of the test kernels.
@@ -222,10 +221,9 @@ pub struct AppKernelSubclass {
 impl AppKernelSubclass {
     /// The kernel's subclass, on [`classes()`].
     pub fn new(which: Which, r#use: Use) -> Self {
-        Self {
-            which,
-            classes: Arc::new(classes(r#use)),
-            bundle_classes: BundleClasses::new()
+        let classes = Arc::new(classes(r#use));
+        let bundle_classes = FrameworkBundle::installed_component_bundles(
+            BundleClasses::new()
                 .with(SERVICES_BUNDLE, Vec::new(), || {
                     Arc::new(ServicesBundle::bundle())
                 })
@@ -233,12 +231,13 @@ impl AppKernelSubclass {
                     FrameworkBundle::CLASS,
                     FrameworkBundle::required_bundles(),
                     || Arc::new(FrameworkBundle::new(Platform::default())),
-                )
-                // `#[RequiredBundle(ConsoleBundle::class)]` of
-                // `FrameworkBundle`: symfony/console is installed.
-                .with(CONSOLE_BUNDLE, ConsoleBundle::required_bundles(), || {
-                    Arc::new(ConsoleBundle::bundle())
-                }),
+                ),
+            &classes,
+        );
+        Self {
+            which,
+            classes,
+            bundle_classes,
             r#use,
             tmp_dir: None,
         }

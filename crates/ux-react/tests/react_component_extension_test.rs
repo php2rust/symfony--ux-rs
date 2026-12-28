@@ -6,6 +6,7 @@ use php_value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::kernel::KernelInterface as _;
+use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_framework_bundle::test::TestContainer;
 use symfony_twig_bridge::service::ExtensionObject;
 use symfony_ux_react::twig::react_component_extension::ReactComponentExtension;
@@ -25,15 +26,15 @@ fn render(props: &PhpArray, options: &PhpArray) -> String {
         .unwrap_or_default();
     let container = TestContainer::from_value(&service_container).expect("test container");
 
-    let extension = ExtensionObject::of(
-        &container
-            .get("test.twig.extension.react", InvalidBehavior::Exception)
-            .unwrap()
-            .unwrap_or_default(),
-    )
-    .unwrap()
-    .extension()
-    .unwrap();
+    // Twig's lazy extensions: the container gives the lazy object.
+    let extension = container
+        .get("test.twig.extension.react", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap_or_default();
+    let extension = ExtensionObject::of(&initialize_lazy_object(&extension).unwrap())
+        .unwrap()
+        .extension()
+        .unwrap();
     let extension = extension
         .as_any()
         .unwrap()

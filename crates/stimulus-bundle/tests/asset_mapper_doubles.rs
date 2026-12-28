@@ -137,6 +137,7 @@ impl ImportMapConfig for ImportMapConfigDouble {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        _use_esm: bool,
     ) -> ImportMapEntry {
         ImportMapEntry::create_remote(
             import_name,

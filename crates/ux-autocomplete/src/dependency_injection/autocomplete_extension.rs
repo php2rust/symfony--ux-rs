@@ -323,7 +323,7 @@ impl ExtensionInterface for AutocompleteExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         Self::register_basic_services(container)?;
 
         if container.will_be_available(

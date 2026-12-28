@@ -24,7 +24,7 @@
 use std::path::Path;
 use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
-use std::{env, fs, iter, process};
+use std::{env, fs, process};
 
 use doctrine_bundle::DoctrineBundle;
 use foundry::ZenstruckFoundryBundle;
@@ -35,18 +35,16 @@ use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::loader::loader_object::LoaderObject;
 use symfony_config::{Error as ConfigError, composer};
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::argument::rewindable_generator::Generator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{AbstractKernel, BundleClasses, BundleInterface};
+use symfony_dependency_injection::kernel::{AbstractKernel, BundleInterface};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
-use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
 use symfony_dependency_injection::{
     Error, ErrorKind, Reference, env_var_classes, recorded_classes, service_locator,
+    services_resetter,
 };
 use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
@@ -351,7 +349,7 @@ pub fn classes() -> ClassRegistry {
     )
     .expect("orm classes");
     declare_entity_reflection();
-    services_resetter(&mut registry);
+    services_resetter::register_classes(&mut registry);
     kernel_services::register(&mut registry);
     env_var_classes::register_classes(&mut registry);
     service_locator::register_classes(&mut registry);
@@ -420,54 +418,6 @@ fn routing_php_file_loader(registry: &mut ClassRegistry) {
     registry.add_class(metadata);
 }
 
-/// `new ServicesResetter($resettableServices, $resetMethods)`: the
-/// services are the container's `RewindableGenerator`, read again on
-/// each `reset()`.
-fn services_resetter(registry: &mut ClassRegistry) {
-    let metadata = registry
-        .class(SERVICES_RESETTER_CLASS)
-        .map_or_else(
-            || ClassMetadata::class(SERVICES_RESETTER_CLASS),
-            |c| (*c).clone(),
-        )
-        .with_constructor(|arguments| {
-            let services = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
-            let counted = services.clone();
-            let generator = RewindableGenerator::with_count_callback(
-                move || -> Generator {
-                    match &services {
-                        Value::Object(o) => o.downcast_ref::<RewindableGenerator>().map_or_else(
-                            || Box::new(iter::empty()) as Generator,
-                            RewindableGenerator::get_iterator,
-                        ),
-                        _ => Box::new(iter::empty()),
-                    }
-                },
-                move || match &counted {
-                    Value::Object(o) => o
-                        .downcast_ref::<RewindableGenerator>()
-                        .map_or(Ok(0), RewindableGenerator::count),
-                    _ => Ok(0),
-                },
-            );
-            let methods = match arguments.get(&Key::Int(1)) {
-                Some(Value::Array(methods)) => methods
-                    .iter()
-                    .map(|(id, methods)| {
-                        let list = match methods {
-                            Value::Array(list) => list.values().map(text).collect(),
-                            other => vec![text(other)],
-                        };
-                        (text(&id.to_value()), list)
-                    })
-                    .collect(),
-                _ => Vec::new(),
-            };
-            Ok(ServicesResetter::new(generator, methods, None).into_value())
-        });
-    registry.add_class(metadata);
-}
-
 /// `(string) $value`.
 fn text(value: &Value) -> String {
     value
@@ -476,14 +426,19 @@ fn text(value: &Value) -> String {
 }
 
 /// `vendor/composer/installed.php` of the recorded install: the
-/// versions, the packages only the root's require-dev reaches, and the
-/// root package (symfony/ux-autocomplete).
+/// versions, the packages only the root's require-dev reaches, the root
+/// package (symfony/ux-autocomplete) and the vendor directory.
 pub fn install() {
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
     composer::set_installed_versions(versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())));
     let dev = DATA["dev"].as_array().expect("dev");
     composer::set_dev_requirements(dev.iter().filter_map(Json::as_str));
     composer::set_root_package("symfony/ux-autocomplete");
+    // The vendor directory of the translator's XLIFF loader.
+    let vendor = format!("{}/vendor", *ROOT);
+    fs::create_dir_all(format!("{vendor}/composer")).expect("vendor/composer");
+    fs::write(format!("{vendor}/composer/installed.json"), "{}").expect("installed.json");
+    composer::set_autoloader_vendors([vendor.into_bytes()]);
     // FrameworkBundle's service files are on disk in PHP's install, where
     // AutocompleteExtension::prepend() finds
     // `Resources/config/asset_mapper.php`; the port embeds them when the
@@ -534,7 +489,6 @@ impl MicroKernelSubclass for TestKernel {
                 .iter()
                 .filter_map(|e| e.as_str().map(str::to_owned))
                 .collect(),
-            ..Platform::default()
         }
     }
 
@@ -739,15 +693,6 @@ impl MicroKernelSubclass for TestKernel {
             )?
             .controller("ux.autocomplete.entity_autocomplete_controller")?;
         Ok(())
-    }
-
-    /// symfony/console is installed.
-    fn bundle_classes(&self) -> BundleClasses {
-        BundleClasses::new().with(
-            symfony_console_dependency_injection::CONSOLE_BUNDLE,
-            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-        )
     }
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {

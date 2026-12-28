@@ -111,7 +111,7 @@ impl ExtensionInterface for ChartjsExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, _configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, _configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         container
             .set_definition(
                 "chartjs.builder",

@@ -79,7 +79,7 @@ impl TwigComponentExtension {
         clippy::too_many_lines,
         reason = "one upstream method, kept in its order"
     )]
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
         let mut container = lock(shared);
         let bundles = container.get_parameter("kernel.bundles")?;
         let twig_bundle = bundles
@@ -408,7 +408,7 @@ impl ExtensionInterface for TwigComponentExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -427,7 +427,7 @@ impl ExtensionInterface for TwigComponentExtension {
 
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CLASS.to_owned())
@@ -437,7 +437,7 @@ impl ExtensionInterface for TwigComponentExtension {
     /// keeps no configuration state, so a new one is the same tree.
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Self::new()))

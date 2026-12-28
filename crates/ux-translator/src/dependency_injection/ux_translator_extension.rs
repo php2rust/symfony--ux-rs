@@ -80,7 +80,7 @@ impl UxTranslatorExtension {
     }
 
     /// `load($configs, $container)`.
-    fn load_shared(&self, configs: &[PhpArray], shared: &SharedContainer) -> Result<()> {
+    fn load_shared(&self, configs: &[Value], shared: &SharedContainer) -> Result<()> {
         let config = self.base.process_configuration(&Configuration, configs)?;
 
         let dir = format!("vendor://{CONFIG_DIR}");
@@ -158,12 +158,7 @@ impl PrependExtensionInterface for UxTranslatorExtension {
             return Ok(());
         }
 
-        let configs = PhpArray::list(
-            container
-                .get_extension_config(&self.get_alias())
-                .into_iter()
-                .map(Value::Array),
-        );
+        let configs = PhpArray::list(container.get_extension_config(&self.get_alias()));
         let config = Processor::new()
             .process_configuration(&Configuration, &configs)
             .map_err(|e| from_config_error(&e))?;
@@ -189,7 +184,7 @@ impl ExtensionInterface for UxTranslatorExtension {
         CLASS
     }
 
-    fn load(&self, configs: &[PhpArray], container: &mut ContainerBuilder) -> Result<()> {
+    fn load(&self, configs: &[Value], container: &mut ContainerBuilder) -> Result<()> {
         with_shared(container, |shared| self.load_shared(configs, shared))
     }
 
@@ -214,7 +209,7 @@ impl ExtensionInterface for UxTranslatorExtension {
     /// namespace.
     fn get_configuration_class(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &mut ContainerBuilder,
     ) -> Option<String> {
         Some(CONFIGURATION.to_owned())
@@ -222,7 +217,7 @@ impl ExtensionInterface for UxTranslatorExtension {
 
     fn get_configuration(
         &self,
-        _config: &[PhpArray],
+        _config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
         Some(Box::new(Configuration))

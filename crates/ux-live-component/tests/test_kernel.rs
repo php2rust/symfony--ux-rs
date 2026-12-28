@@ -19,7 +19,7 @@ use std::path::Path;
 use std::rc::Rc;
 use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
-use std::{env, fs, iter, process};
+use std::{env, fs, process};
 
 use doctrine_bundle::DoctrineBundle;
 use foundry::ZenstruckFoundryBundle;
@@ -32,22 +32,18 @@ use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::loader::loader_object::LoaderObject;
 use symfony_config::{Error as ConfigError, composer};
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::argument::rewindable_generator::Generator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::config::run_time as config_run_time;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{
-    AbstractKernel, BundleClasses, BundleInterface, file_locator,
-};
+use symfony_dependency_injection::kernel::{AbstractKernel, BundleInterface, file_locator};
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
 use symfony_dependency_injection::parameter_bag::container_bag_object;
-use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
 use symfony_dependency_injection::{
     Error, ErrorKind, env_var_classes, logger_object, recorded_classes, service_locator,
+    services_resetter,
 };
 use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
@@ -60,8 +56,7 @@ use symfony_framework_bundle::test::{
     KernelTestCase, KernelTestCaseHooks, TestContainer, TestKernel as BootedKernel,
 };
 use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services,
-    request_services, routing, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, test,
 };
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::Kernel;
@@ -239,14 +234,12 @@ pub fn classes() -> ClassRegistry {
     cache_clearer::register_classes(&mut registry);
     debug_handlers_listener::register_classes(&mut registry);
     log::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
     cache_dependency_injection::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
-    services_resetter(&mut registry);
+    services_resetter::register_classes(&mut registry);
     // The services of the `twig` service and of the components it renders.
-    routing::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
@@ -407,54 +400,6 @@ fn routing_php_file_loader(registry: &mut ClassRegistry) {
 /// `Symfony\Component\Routing\Loader\PhpFileLoader`.
 const ROUTING_PHP_FILE_LOADER: &str = "Symfony\\Component\\Routing\\Loader\\PhpFileLoader";
 
-/// `new ServicesResetter($resettableServices, $resetMethods)`, which
-/// symfony-rs does not register yet: the services are the container's
-/// `RewindableGenerator`, read again on each `reset()`.
-fn services_resetter(registry: &mut ClassRegistry) {
-    let metadata = registry
-        .class(SERVICES_RESETTER_CLASS)
-        .map_or_else(
-            || ClassMetadata::class(SERVICES_RESETTER_CLASS),
-            |c| (*c).clone(),
-        )
-        .with_constructor(|arguments| {
-            let services = arguments.get(&Key::Int(0)).cloned().unwrap_or_default();
-            let counted = services.clone();
-            let generator = RewindableGenerator::with_count_callback(
-                move || -> Generator {
-                    match &services {
-                        Value::Object(o) => o.downcast_ref::<RewindableGenerator>().map_or_else(
-                            || Box::new(iter::empty()) as Generator,
-                            RewindableGenerator::get_iterator,
-                        ),
-                        _ => Box::new(iter::empty()),
-                    }
-                },
-                move || match &counted {
-                    Value::Object(o) => o
-                        .downcast_ref::<RewindableGenerator>()
-                        .map_or(Ok(0), RewindableGenerator::count),
-                    _ => Ok(0),
-                },
-            );
-            let methods = match arguments.get(&Key::Int(1)) {
-                Some(Value::Array(methods)) => methods
-                    .iter()
-                    .map(|(id, methods)| {
-                        let list = match methods {
-                            Value::Array(list) => list.values().map(text).collect(),
-                            other => vec![text(other)],
-                        };
-                        (text(&id.to_value()), list)
-                    })
-                    .collect(),
-                _ => Vec::new(),
-            };
-            Ok(ServicesResetter::new(generator, methods, None).into_value())
-        });
-    registry.add_class(metadata);
-}
-
 /// `TestingDeterministicIdTwigExtension::class`.
 const TESTING_EXTENSION: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\TestingDeterministicIdTwigExtension";
@@ -568,7 +513,6 @@ impl MicroKernelSubclass for TestKernel {
                 .iter()
                 .filter_map(|e| e.as_str().map(str::to_owned))
                 .collect(),
-            ..Platform::default()
         }
     }
 
@@ -822,15 +766,6 @@ impl MicroKernelSubclass for TestKernel {
             .methods(&["GET"])?
             .requirements(&php_array!["pathProp" => "\\w+", "id" => "\\d+"])?;
         Ok(())
-    }
-
-    /// symfony/console is installed.
-    fn bundle_classes(&self) -> BundleClasses {
-        BundleClasses::new().with(
-            symfony_console_dependency_injection::CONSOLE_BUNDLE,
-            symfony_console_dependency_injection::ConsoleBundle::required_bundles(),
-            || Arc::new(symfony_console_dependency_injection::ConsoleBundle::bundle()),
-        )
     }
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {

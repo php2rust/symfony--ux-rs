@@ -1155,7 +1155,7 @@ impl LiveComponentHydrator {
 
         let mut dehydrated_object_values = PhpArray::new();
         let properties = ReflectionExtractor::default()
-            .get_properties(class_type, &Context::default())
+            .get_properties(class_type, &Context::default())?
             .unwrap_or_default();
         for property in properties {
             let property_value = self

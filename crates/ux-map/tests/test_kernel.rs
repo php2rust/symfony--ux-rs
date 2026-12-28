@@ -42,10 +42,7 @@ use symfony_event_dispatcher::dependency_injection::register_classes as event_di
 use symfony_finder::fs::realpath;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::test::TestContainer;
-use symfony_framework_bundle::{
-    FrameworkBundle, cache_warmer as framework_cache_warmer, command, http_services, routing,
-    secrets, test,
-};
+use symfony_framework_bundle::{FrameworkBundle, command, http_services, secrets, test};
 use symfony_http_client::dependency_injection::register_classes as http_client_classes;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 use symfony_http_kernel::{
@@ -119,13 +116,11 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     cache_clearer::register_classes(&mut registry);
     debug_handlers_listener::register_classes(&mut registry);
     log::register_classes(&mut registry);
-    framework_cache_warmer::register_classes(&mut registry);
     test::register_classes(&mut registry);
     secrets::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
     // The services of the `twig` service.
-    routing::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
     file_locator::register_classes(&mut registry);
@@ -200,10 +195,9 @@ pub struct AppKernelSubclass {
 impl AppKernelSubclass {
     /// The kernel's subclass, on [`classes()`].
     pub fn new(which: Which, r#use: Use) -> Self {
-        Self {
-            which,
-            classes: Arc::new(classes(r#use)),
-            bundle_classes: BundleClasses::new()
+        let classes = Arc::new(classes(r#use));
+        let bundle_classes = FrameworkBundle::installed_component_bundles(
+            BundleClasses::new()
                 .with(SERVICES_BUNDLE, Vec::new(), || {
                     Arc::new(ServicesBundle::bundle())
                 })
@@ -212,6 +206,12 @@ impl AppKernelSubclass {
                     FrameworkBundle::required_bundles(),
                     || Arc::new(FrameworkBundle::new(Platform::default())),
                 ),
+            &classes,
+        );
+        Self {
+            which,
+            classes,
+            bundle_classes,
             r#use,
         }
     }

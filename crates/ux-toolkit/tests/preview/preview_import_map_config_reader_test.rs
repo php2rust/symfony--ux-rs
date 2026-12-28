@@ -177,6 +177,7 @@ impl ImportMapConfig for InnerReader {
         version: &[u8],
         package_module_specifier: &[u8],
         is_entrypoint: bool,
+        use_esm: bool,
     ) -> ImportMapEntry {
         self.0.create_remote_entry(
             import_name,
@@ -184,6 +185,7 @@ impl ImportMapConfig for InnerReader {
             version,
             package_module_specifier,
             is_entrypoint,
+            use_esm,
         )
     }
 

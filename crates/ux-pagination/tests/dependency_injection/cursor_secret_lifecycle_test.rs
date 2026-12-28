@@ -33,7 +33,9 @@ fn load_container(kernel_secret: Option<&str>, cursor_secret: Option<&str>) -> C
 
     build(&mut container);
     let config = cursor_secret.map_or_else(Vec::new, |secret| {
-        vec![php_array!["cursor" => php_array!["secret" => secret]]]
+        vec![Value::from(
+            php_array!["cursor" => php_array!["secret" => secret]],
+        )]
     });
     get_extension().load(&config, &mut container).unwrap();
     make_alias_public(&container, PAGINATOR_INTERFACE);

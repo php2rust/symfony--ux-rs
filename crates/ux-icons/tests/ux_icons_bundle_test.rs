@@ -103,7 +103,7 @@ fn build_container(config: PhpArray) -> ContainerBuilder {
     container.set_parameter("kernel.project_dir", DIR).unwrap();
 
     UXIconsExtension::new()
-        .load(&[config], &mut container)
+        .load(&[Value::from(config)], &mut container)
         .unwrap();
 
     container
