@@ -45,6 +45,7 @@ use symfony_dependency_injection::{
     Error, ErrorKind, env_var_classes, logger_object, recorded_classes, service_locator,
     services_resetter,
 };
+use symfony_doctrine_bridge::serializer as doctrine_serializer;
 use symfony_doctrine_bridge::test::recorded_classes as doctrine_recorded_classes;
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::register_classes as event_dispatcher_classes;
@@ -249,6 +250,8 @@ pub fn classes() -> ClassRegistry {
     property_access_dependency_injection::register_classes(&mut registry);
     stimulus_service_objects::register_classes(&mut registry);
     live_service_objects::register_classes(&mut registry);
+    // DoctrineBundle does not declare this constructor yet.
+    doctrine_serializer::register_classes(&mut registry);
     testing_deterministic_id_twig_extension(&mut registry);
     import_map_extension(&mut registry);
     kernel_components::register(&mut registry);
