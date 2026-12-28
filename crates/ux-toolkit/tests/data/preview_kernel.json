@@ -2,7 +2,7 @@
     "versions": {
         "composer/semver": "3.6.2.0",
         "dflydev/dot-access-data": "3.0.3.0",
-        "league/commonmark": "2.11.5.0",
+        "league/commonmark": "2.12.0.0",
         "league/config": "1.2.0.0",
         "nette/schema": "1.4.0.0",
         "nette/utils": "4.1.7.0",
@@ -268,7 +268,7 @@
             "interfaces": []
         },
         {
-            "name": "ComposerAutoloaderInited34590d6ac924cd6607828105b90cac",
+            "name": "ComposerAutoloaderInit69a53b09a40c5df3653c0f95caf8b4b1",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/composer/autoload_real.php",
