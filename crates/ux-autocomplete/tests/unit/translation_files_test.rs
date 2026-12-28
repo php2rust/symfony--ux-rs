@@ -8,7 +8,8 @@ use std::path::PathBuf;
 use php_dom::{Document, LoadOptions, load_xml};
 use php_pcre::Pcre;
 use rstest::rstest;
-use symfony_translation::XliffUtils;
+use symfony_translation::{LoaderInterface as _, XliffFileLoader, XliffUtils};
+use symfony_ux_autocomplete::autocomplete_bundle::{AutocompleteBundle, DIR};
 
 fn load(file_path: &PathBuf) -> Document {
     let source = fs::read(file_path).unwrap();
@@ -55,4 +56,23 @@ fn testTargetsKeepTheirSourcePlaceholders(#[files("translations/*.xlf")] file_pa
             get_placeholders(&text(unit, "target")),
         );
     }
+}
+
+/// The files that the bundle embeds are read as those of a vendor
+/// directory.
+#[test]
+fn the_embedded_translations_are_loaded() {
+    drop(AutocompleteBundle::new());
+
+    let file = format!("vendor://{DIR}/translations/AutocompleteBundle.nl.xlf");
+    let catalogue = XliffFileLoader::default()
+        .load(file.as_bytes(), b"nl", b"AutocompleteBundle")
+        .unwrap();
+
+    assert_eq!(
+        "Geen resultaten gevonden…",
+        catalogue
+            .get(b"No results found", b"AutocompleteBundle")
+            .to_string_lossy()
+    );
 }
