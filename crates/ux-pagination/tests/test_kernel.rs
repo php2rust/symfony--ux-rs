@@ -15,7 +15,6 @@
 )]
 
 use std::path::Path;
-use std::rc::Rc;
 use std::result::Result as StdResult;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once, PoisonError};
 use std::{env, fs, process};
@@ -60,16 +59,13 @@ use symfony_routing::loader::configurator::{AddTrait, RouteTrait, RoutingConfigu
 use symfony_routing::loader::php_file_loader::PhpFileLoader as RoutingPhpFileLoader;
 use symfony_stimulus_bundle::dependency_injection::service_objects as stimulus_service_objects;
 use symfony_stimulus_bundle::stimulus_bundle::StimulusBundle;
-use symfony_twig_bridge::service::{ExtensionObject, register_templates};
+use symfony_twig_bridge::service::register_templates;
 use symfony_twig_bundle::TwigBundle;
 use symfony_ux_live_component::config as live_config;
 use symfony_ux_live_component::dependency_injection::service_objects as live_service_objects;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
-use symfony_ux_pagination::twig::PaginationExtension;
-use symfony_ux_pagination::twig::pagination_extension::PaginationTwigExtension;
 use symfony_ux_pagination::ux_pagination_bundle::UxPaginationBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
-use twig::extension::Extension;
 
 use crate::generated::kernel as templates;
 use crate::integration::{kernel_fixtures, kernel_services};
@@ -187,7 +183,6 @@ pub fn classes() -> ClassRegistry {
     stimulus_service_objects::register_classes(&mut registry);
     live_service_objects::register_classes(&mut registry);
     routing_php_file_loader(&mut registry);
-    attribute_extension(&mut registry);
     kernel_fixtures::register(&mut registry);
     kernel_services::register(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
@@ -226,36 +221,6 @@ fn routing_php_file_loader(registry: &mut ClassRegistry) {
                 loader.register(&url, file);
             }
             Ok(LoaderObject::value(loader))
-        });
-    registry.add_class(metadata);
-}
-
-/// `Twig\Extension\AttributeExtension`.
-const ATTRIBUTE_EXTENSION: &str = "Twig\\Extension\\AttributeExtension";
-
-/// `new AttributeExtension($class)` (`AttributeExtensionPass`), which
-/// symfony-rs does not construct: the Twig callables of the
-/// `#[AsTwigFunction]` methods of `$class`, here `PaginationExtension`'s
-/// `ux_pagination`.
-fn attribute_extension(registry: &mut ClassRegistry) {
-    let metadata = registry
-        .class(ATTRIBUTE_EXTENSION)
-        .map_or_else(
-            || ClassMetadata::class(ATTRIBUTE_EXTENSION),
-            |c| (*c).clone(),
-        )
-        .with_constructor(|arguments| {
-            let class = arguments.get(&Key::Int(0)).map_or_else(String::new, text);
-            if class != PaginationExtension::CLASS {
-                return Err(Error::new(
-                    ErrorKind::Other("LogicException".to_owned()),
-                    format!("The class \"{class}\" has no Twig attribute callables here."),
-                ));
-            }
-            Ok(ExtensionObject::value(ATTRIBUTE_EXTENSION, || {
-                let extension: Rc<dyn Extension> = Rc::new(PaginationTwigExtension);
-                Ok(extension)
-            }))
         });
     registry.add_class(metadata);
 }
