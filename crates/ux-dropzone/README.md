@@ -32,5 +32,4 @@ Nothing outside this table is claimed.
 
 | Area | PHP | This port | Why |
 |---|---|---|---|
-| DropzoneTypeTest `testRenderForm` | fails in PHP 8.4 with Twig 3.30: the expected string has no blank lines, PHP renders those of the form theme | n/a; the rendering equals PHP's recorded one | the upstream test is out of date |
 | The bundle's path | `dirname(__DIR__)` of the installed package | `vendor://symfony/ux-dropzone`, with the embedded form theme | the port has no package directory on disk |

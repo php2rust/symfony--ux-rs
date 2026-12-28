@@ -25,7 +25,7 @@ tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderAttrPassedToTheWidge
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderContainerAttr	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderContainerAttr
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderDataControllerPassedToTheWidget	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderDataControllerPassedToTheWidget
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderDefaultPlaceholder	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderDefaultPlaceholder
-tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderForm	n/a: fails in PHP itself: its expected string has no blank lines, but PHP 8.4 with Twig 3.30 renders the blank lines of templates/form_theme.html.twig; crates/ux-dropzone/tests/dropzone_type_test.rs::the_rendered_form_is_the_one_php_renders compares the form with PHP's recorded rendering	
+tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderForm	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderForm
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderFormMultiple	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderFormMultiple
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderFormMultipleWithMaxFiles	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderFormMultipleWithMaxFiles
 tests/Form/DropzoneTypeTest.php	DropzoneTypeTest::testRenderFormMultipleWithPreviewItemTemplate	ported	crates/ux-dropzone/tests/dropzone_type_test.rs::testRenderFormMultipleWithPreviewItemTemplate
