@@ -95561,7 +95561,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * The STANDARD and DAYLIGHT rules in effect around $reference, each expressed as a yearly\n     * recurring transition so the VTIMEZONE stays valid for open-ended recurrences.\n     *\n     * @return list<list<string>>\n     */",
+                    "doc": "/**\n     * The STANDARD and DAYLIGHT rules in effect at $reference. They start before it, as a rule doesn't apply to\n     * the dates before its onset, and are repeated every year so the VTIMEZONE stays valid for open-ended recurrences.\n     *\n     * @return list<list<string>>\n     */",
                     "attributes": []
                 },
                 {
@@ -95800,6 +95800,20 @@
                     [
                         "int",
                         63072000
+                    ]
+                ],
+                [
+                    "MIN_REFERENCE",
+                    [
+                        "int",
+                        -62072524800
+                    ]
+                ],
+                [
+                    "MAX_REFERENCE",
+                    [
+                        "int",
+                        253339228799
                     ]
                 ],
                 [

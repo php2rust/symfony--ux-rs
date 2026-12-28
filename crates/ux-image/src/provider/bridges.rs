@@ -32,9 +32,14 @@ pub fn defaults() -> Vec<(String, Bridge)> {
             "Symfony\\UX\\Image\\Bridge\\Cloudinary\\CloudinaryProviderFactory",
         ),
         (
+            "imagor",
+            "Symfony\\UX\\Image\\Bridge\\Imagor\\ImagorProviderFactory",
+        ),
+        (
             "imgix",
             "Symfony\\UX\\Image\\Bridge\\Imgix\\ImgixProviderFactory",
         ),
+        ("ipx", "Symfony\\UX\\Image\\Bridge\\Ipx\\IpxProviderFactory"),
         (
             "keycdn",
             "Symfony\\UX\\Image\\Bridge\\KeyCdn\\KeyCdnProviderFactory",

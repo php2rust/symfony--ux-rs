@@ -37,16 +37,6 @@ use Symfony\UX\Toolkit\Tests\Fixtures\PreviewKernel;
 $project = '/tmp/ux-toolkit';
 (new Filesystem())->remove($project);
 (new Filesystem())->mirror('/work/upstream/symfony/ux-toolkit', $project);
-// The fixture as symfony/ux corrected it for AssetMapper 8.2 (commit
-// d22eb965, in v3.9): its strict imports are the default in debug mode, and
-// the test's app.css imports "tailwindcss", which only Tailwind resolves.
-$fixture = $project.'/tests/Fixtures/PreviewKernel.php';
-$source = str_replace("['paths' => ['assets/']]", "['paths' => ['assets/'], 'missing_import_mode' => 'warn']", file_get_contents($fixture), $count);
-if (1 !== $count) {
-    throw new \LogicException('The fixture PreviewKernel.php changed.');
-}
-(new Filesystem())->dumpFile($fixture, $source);
-
 $namespace = 'Symfony\\UX\\Toolkit';
 spl_autoload_register(static function (string $class) use ($project, $namespace): void {
     foreach ([$namespace.'\\Tests\\' => $project.'/tests/', $namespace.'\\' => $project.'/src/'] as $prefix => $dir) {

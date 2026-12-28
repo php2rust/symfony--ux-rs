@@ -1,4 +1,4 @@
-# symfony/ux-imgix-image at c35111b6e9fbe983a7152df678d342d3adda45b5: upstream test	method	status	rust test
+# symfony/ux-imgix-image at 6be27d9b22245d6699b16a9eb3ade04d5dda91aa: upstream test	method	status	rust test
 tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesAutoFormatSupport	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesAutoFormatSupport
 tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsName	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesItsName
 tests/ImgixProviderTest.php	ImgixProviderTest::testItAdvertisesItsSupportedFormats	ported	crates/ux-imgix-image/tests/imgix_provider_test.rs::testItAdvertisesItsSupportedFormats

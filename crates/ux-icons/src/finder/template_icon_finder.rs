@@ -14,6 +14,7 @@
 //!
 //! Upstream: symfony/ux-icons src/Finder/TemplateIconFinder.php
 
+use std::collections::HashSet;
 use std::iter;
 
 use php_pcre::Pcre;
@@ -31,14 +32,18 @@ pub const CLASS: &str = "Symfony\\UX\\Icons\\Finder\\TemplateIconFinder";
 /// `FilesystemLoader`, in the loader chain's order.
 pub type TemplateDirectories = Box<dyn Fn() -> Vec<Vec<String>> + Send + Sync>;
 
-/// `$loader->getPaths()` followed by `$loader->getPaths($namespace)` of
-/// each namespace (the main namespace is one of them, so its paths come
-/// twice, as in PHP).
+/// The distinct paths of the main namespace and of each other one:
+/// `TwigBundle` registers each bundle views directory twice, under `Foo` and
+/// `!Foo`.
 #[must_use]
 pub fn filesystem_loader_paths(loader: &FilesystemLoader) -> Vec<String> {
-    let mut paths = loader.paths(MAIN_NAMESPACE);
-    for namespace in loader.namespaces() {
-        paths.extend(loader.paths(&namespace));
+    let mut paths: Vec<String> = Vec::new();
+    for namespace in iter::once(MAIN_NAMESPACE.to_owned()).chain(loader.namespaces()) {
+        for path in loader.paths(&namespace) {
+            if !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
     }
     paths
 }
@@ -71,8 +76,12 @@ impl TemplateIconFinder {
     }
 
     /// `templateFiles($loader)`: the `*.twig` files of each loader's
-    /// paths.
-    fn template_files(&self) -> Result<Vec<Vec<u8>>, Error> {
+    /// paths. A file in two of the directories comes twice.
+    ///
+    /// # Errors
+    ///
+    /// What the Finder throws.
+    pub fn template_files(&self) -> Result<Vec<Vec<u8>>, Error> {
         let mut files = Vec::new();
         for paths in (self.templates)() {
             if paths.is_empty() {
@@ -86,7 +95,16 @@ impl TemplateIconFinder {
                 .name("*.twig");
             for file in finder.get_iterator().map_err(|e| finder_error(&e))? {
                 let file = file.map_err(|e| finder_error(&e))?;
-                files.push(file.get_pathname().to_vec());
+                let mut file = file.get_pathname().to_vec();
+                if cfg!(windows) {
+                    // a nested template is found with different separators in each of its directories
+                    for byte in &mut file {
+                        if *byte == b'\\' {
+                            *byte = b'/';
+                        }
+                    }
+                }
+                files.push(file);
             }
         }
         Ok(files)
@@ -103,7 +121,13 @@ impl TemplateIconFinder {
             .map_err(|e| Error::Runtime(format!("preg_match_all(): {e}")))?;
 
         // Extract icon names from strings in app templates
+        let mut scanned = HashSet::new();
         for file in self.template_files()? {
+            // a template in two registered directories, or found by two loaders, is yielded twice
+            if !scanned.insert(file.clone()) {
+                continue;
+            }
+
             // file_get_contents() gives false (no match) on failure
             let contents = fs::read(&file).unwrap_or_default();
             let mut offset = 0;

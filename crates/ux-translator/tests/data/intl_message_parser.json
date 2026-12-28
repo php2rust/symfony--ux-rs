@@ -52,6 +52,164 @@
         }
     },
     {
+        "name": "with an emoji before a parameter",
+        "message": "Bravo 😊 {name} !",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Bravo 😊 ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "name",
+                    "location": {
+                        "start": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        },
+                        "end": {
+                            "offset": 14,
+                            "line": 1,
+                            "column": 15
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": " !",
+                    "location": {
+                        "start": {
+                            "offset": 14,
+                            "line": 1,
+                            "column": 15
+                        },
+                        "end": {
+                            "offset": 16,
+                            "line": 1,
+                            "column": 17
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "with a zero in a literal",
+        "message": "0 apples {x}",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "0 apples ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "x",
+                    "location": {
+                        "start": {
+                            "offset": 9,
+                            "line": 1,
+                            "column": 10
+                        },
+                        "end": {
+                            "offset": 12,
+                            "line": 1,
+                            "column": 13
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
+        "name": "with an accented parameter name",
+        "message": "Bonjour {prénom} !",
+        "equals_expected": true,
+        "result": {
+            "val": [
+                {
+                    "type": "literal",
+                    "value": "Bonjour ",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        }
+                    }
+                },
+                {
+                    "type": "argument",
+                    "value": "prénom",
+                    "location": {
+                        "start": {
+                            "offset": 8,
+                            "line": 1,
+                            "column": 9
+                        },
+                        "end": {
+                            "offset": 16,
+                            "line": 1,
+                            "column": 17
+                        }
+                    }
+                },
+                {
+                    "type": "literal",
+                    "value": " !",
+                    "location": {
+                        "start": {
+                            "offset": 16,
+                            "line": 1,
+                            "column": 17
+                        },
+                        "end": {
+                            "offset": 18,
+                            "line": 1,
+                            "column": 19
+                        }
+                    }
+                }
+            ],
+            "err": null
+        }
+    },
+    {
         "name": "with HTML",
         "message": "Hello <b>world</b>!",
         "equals_expected": true,
@@ -2337,23 +2495,25 @@
         "name": "zero identifier",
         "message": "{0}",
         "result": {
-            "val": null,
-            "err": {
-                "kind": "MALFORMED_ARGUMENT",
-                "location": {
-                    "start": {
-                        "offset": 0,
-                        "line": 1,
-                        "column": 1
-                    },
-                    "end": {
-                        "offset": 2,
-                        "line": 1,
-                        "column": 3
+            "val": [
+                {
+                    "type": "argument",
+                    "value": "0",
+                    "location": {
+                        "start": {
+                            "offset": 0,
+                            "line": 1,
+                            "column": 1
+                        },
+                        "end": {
+                            "offset": 3,
+                            "line": 1,
+                            "column": 4
+                        }
                     }
-                },
-                "message": "{0}"
-            }
+                }
+            ],
+            "err": null
         }
     },
     {
@@ -2731,7 +2891,7 @@
         "message": "{n, number, 'abc}",
         "thrown": {
             "class": "TypeError",
-            "message": "Symfony\\UX\\Translator\\Intl\\IntlMessageParser::bumpTo(): Argument #1 ($targetOffset) must be of type int, null given, called in /work/upstream/symfony/ux-translator/src/Intl/IntlMessageParser.php on line 961"
+            "message": "Symfony\\UX\\Translator\\Intl\\IntlMessageParser::bumpTo(): Argument #1 ($targetOffset) must be of type int, null given, called in /work/upstream/symfony/ux-translator/src/Intl/IntlMessageParser.php on line 1012"
         }
     },
     {

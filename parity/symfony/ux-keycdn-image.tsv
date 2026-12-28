@@ -1,4 +1,4 @@
-# symfony/ux-keycdn-image at 21d1b1ffd2874834491322e0e0406d862908bb88: upstream test	method	status	rust test
+# symfony/ux-keycdn-image at c30bfc0f23ad9c44b9784515839042579b8291c0: upstream test	method	status	rust test
 tests/KeyCdnProviderTest.php	KeyCdnProviderTest::testASignedUrlWithoutAnyTransformationCarriesTheTokenAlone	ported	crates/ux-keycdn-image/tests/key_cdn_provider_test.rs::testASignedUrlWithoutAnyTransformationCarriesTheTokenAlone
 tests/KeyCdnProviderTest.php	KeyCdnProviderTest::testAnEmptyAuthorityDsnFailsInDsnItselfNotInTheFactory	ported	crates/ux-keycdn-image/tests/key_cdn_provider_test.rs::testAnEmptyAuthorityDsnFailsInDsnItselfNotInTheFactory
 tests/KeyCdnProviderTest.php	KeyCdnProviderTest::testAnUnsignedUrlWithoutAnyTransformationHasNoQueryString	ported	crates/ux-keycdn-image/tests/key_cdn_provider_test.rs::testAnUnsignedUrlWithoutAnyTransformationHasNoQueryString

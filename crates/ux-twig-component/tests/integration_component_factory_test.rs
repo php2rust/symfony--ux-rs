@@ -12,14 +12,15 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, Value};
 use rstest::rstest;
 use symfony_ux_twig_component::component_factory::ComponentFactory;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::test::interacts_with_twig_components::InteractsWithTwigComponents;
 
 use crate::component_attributes_test::stringable;
-use crate::kernel::Kernel;
+use crate::kernel::{Kernel, component_runtime, twig};
+use crate::mergeable_tokens::mergeable_tokens_of;
 
 /// The fixture components' namespace.
 const NS: &str = "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\Component\\";
@@ -417,4 +418,47 @@ fn testGetComponentWithClassName() {
         .unwrap();
     factory.get(with_slots.as_bytes()).unwrap();
     factory.metadata_for(with_slots.as_bytes()).unwrap();
+}
+
+#[test]
+fn testObjectDefaultValueOfAMountParameterIsNotSharedBetweenMounts() {
+    let kernel = Kernel::boot();
+    let fresh = |component: Object| match property(&component, "fresh") {
+        Value::Object(fresh) => fresh,
+        other => panic!("{other:?}"),
+    };
+    let first = fresh(create_component(
+        kernel.component_factory(),
+        "object_default_mount",
+        PhpArray::new(),
+    ));
+    let second = fresh(create_component(
+        kernel.component_factory(),
+        "object_default_mount",
+        PhpArray::new(),
+    ));
+
+    assert_eq!("stdClass", first.class());
+    assert!(!Arc::ptr_eq(&first, &second));
+}
+
+#[test]
+fn testMergeableObjectPassedToComponentIsKeptAsIs() {
+    let twig = twig();
+    let mergeable = mergeable_tokens_of("c");
+    let mut input = data(&[("propB", "B")]);
+    input.insert("data-foo", Value::Object(mergeable.clone()));
+
+    let attributes = component_runtime(&twig)
+        .renderer()
+        .factory()
+        .create(b"component_a", input)
+        .unwrap()
+        .attributes()
+        .all();
+
+    match attributes.get(&Key::from("data-foo")) {
+        Some(Value::Object(kept)) => assert!(Arc::ptr_eq(&mergeable, kept)),
+        other => panic!("{other:?}"),
+    }
 }

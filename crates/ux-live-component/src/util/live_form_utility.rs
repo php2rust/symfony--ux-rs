@@ -33,6 +33,19 @@ pub fn remove_paths_not_in_data(paths: &[String], data: &PhpArray) -> Vec<String
         .collect()
 }
 
+/// `countValues($values)`: counts the values of a form the way PHP counts
+/// the fields of a request: an empty array counts as one value.
+#[must_use]
+pub fn count_values(values: &PhpArray) -> usize {
+    values
+        .values()
+        .map(|value| match value {
+            Value::Array(values) if !values.is_empty() => count_values(values),
+            _ => 1,
+        })
+        .sum()
+}
+
 /// `doesFormContainAnyErrors($formView)`: a non-empty `errors` var on the
 /// view or on any child.
 #[must_use]

@@ -21,6 +21,81 @@
         },
         {
             "name": "data set #2",
+            "message": "{0} is {1}!",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    0,
+                    {
+                        "type": "string"
+                    }
+                ],
+                [
+                    1,
+                    {
+                        "type": "string"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #3",
+            "message": "{count, plural, one {{count} item} other {{count} items}}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "count",
+                    {
+                        "type": "number"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #4",
+            "message": "{expires, date, short} ({expires})",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "expires",
+                    {
+                        "type": "date"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #5",
+            "message": "{expires} ({expires, date, short})",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "expires",
+                    {
+                        "type": "date"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #6",
+            "message": "{plan, select, free {The {plan} plan} other {A paid plan}}",
+            "equals_expected": true,
+            "parameters": [
+                [
+                    "plan",
+                    {
+                        "type": "string",
+                        "values": [
+                            "free",
+                            "other"
+                        ]
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "data set #7",
             "message": "{framework} is {what}!",
             "equals_expected": true,
             "parameters": [
@@ -39,7 +114,7 @@
             ]
         },
         {
-            "name": "data set #3",
+            "name": "data set #8",
             "message": "I have {numCats, number} cats.",
             "equals_expected": true,
             "parameters": [
@@ -52,7 +127,7 @@
             ]
         },
         {
-            "name": "data set #4",
+            "name": "data set #9",
             "message": "Almost {pctBlack, number, ::percent} of my cats are black.",
             "equals_expected": true,
             "parameters": [
@@ -65,7 +140,7 @@
             ]
         },
         {
-            "name": "data set #5",
+            "name": "data set #10",
             "message": "The price of this bagel is {num, number, ::sign-always compact-short currency/GBP}",
             "equals_expected": true,
             "parameters": [
@@ -78,7 +153,7 @@
             ]
         },
         {
-            "name": "data set #6",
+            "name": "data set #11",
             "message": "Coupon expires at {expires, time, short}",
             "equals_expected": true,
             "parameters": [
@@ -91,7 +166,7 @@
             ]
         },
         {
-            "name": "data set #7",
+            "name": "data set #12",
             "message": "{gender, select,\n    male {He}\n    female {She}\n    other {They}\n} will respond shortly.",
             "equals_expected": true,
             "parameters": [
@@ -109,7 +184,7 @@
             ]
         },
         {
-            "name": "data set #8",
+            "name": "data set #13",
             "message": "{taxableArea, select,\n    yes {An additional {taxRate, number, percent} tax will be collected.}\n    other {No taxes apply.}\n}",
             "equals_expected": true,
             "parameters": [
@@ -132,7 +207,7 @@
             ]
         },
         {
-            "name": "data set #9",
+            "name": "data set #14",
             "message": "{gender_of_host, select,\n    female {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to her party.}\n        =2    {{host} invites {guest} and one other person to her party.}\n        other {{host} invites {guest} and # other people to her party.}\n    }}\n    male {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to his party.}\n        =2    {{host} invites {guest} and one other person to his party.}\n        other {{host} invites {guest} and # other people to his party.}\n    }}\n    other {{num_guests, plural, offset:1\n        =0    {{host} does not give a party.}\n        =1    {{host} invites {guest} to their party.}\n        =2    {{host} invites {guest} and one other person to their party.}\n        other {{host} invites {guest} and # other people to their party.}\n    }}\n}",
             "equals_expected": true,
             "parameters": [

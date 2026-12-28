@@ -9,12 +9,12 @@ use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::loader::configurator::{
-    ContainerConfigurator, abstract_arg, service,
+    ContainerConfigurator, abstract_arg, param, service,
 };
 
 use crate::dependency_injection::service_objects::{
-    PREVIEW_ASSETS_CACHE_WARMER, PREVIEW_ASSETS_GENERATOR, PREVIEW_IMPORT_MAP_CONFIG_READER,
-    PREVIEW_KIT_REGISTRY,
+    PREVIEW_ASSETS_CACHE_WARMER, PREVIEW_ASSETS_GENERATOR, PREVIEW_IMPORT_ALIAS_COMPILER,
+    PREVIEW_IMPORT_MAP_CONFIG_READER, PREVIEW_KIT_REGISTRY,
 };
 
 /// `return static function (ContainerConfigurator $container): void { ... }`.
@@ -39,6 +39,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service("asset_mapper.importmap.remote_package_storage"),
             service("filesystem"),
+            service("asset_mapper.importmap.config_reader"),
+            param(".ux_toolkit.preview.importmap_aliases"),
         ])?;
 
     services
@@ -71,6 +73,15 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             abstract_arg("importmap.php path, set by PreviewPass"),
             service("asset_mapper.importmap.remote_package_storage"),
         ])?;
+
+    services
+        .set(
+            Some(".ux_toolkit.preview.import_alias_compiler"),
+            Some(PREVIEW_IMPORT_ALIAS_COMPILER),
+        )?
+        .args(php_array![param(".ux_toolkit.preview.importmap_aliases")])?
+        // Before the JavaScriptImportPathCompiler, which resolves the imports it rewrites
+        .tag("asset_mapper.compiler", php_array!["priority" => 10])?;
 
     Ok(())
 }

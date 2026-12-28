@@ -7,7 +7,6 @@
 
 use php_value::Value;
 use symfony_filesystem::Filesystem;
-use symfony_filesystem::exception::Error as FilesystemError;
 use symfony_routing::route_collection::RouteCollection;
 
 use crate::error::Error;
@@ -29,14 +28,6 @@ pub struct RoutesDumper {
     route_normalizer: RouteNormalizer,
     type_script_route_printer: TypeScriptRoutePrinter,
     filesystem: Filesystem,
-}
-
-/// A filesystem error as what `Filesystem` throws.
-fn filesystem_error(error: &FilesystemError) -> Error {
-    Error::new(
-        error.class().name(),
-        String::from_utf8_lossy(error.message()).into_owned(),
-    )
 }
 
 impl RoutesDumper {
@@ -119,8 +110,7 @@ impl RoutesDumper {
                     "{HEADER}\nexport const routes = {{\n{definitions}}};\nexport const defaultLocale = {default_locale};\n"
                 )
                 .as_bytes(),
-            )
-            .map_err(|e| filesystem_error(&e))?;
+            )?;
 
         if dump_type_script {
             self.filesystem
@@ -131,12 +121,10 @@ impl RoutesDumper {
                         declarations.concat()
                     )
                     .as_bytes(),
-                )
-                .map_err(|e| filesystem_error(&e))?;
+                )?;
         } else {
             self.filesystem
-                .remove(&[format!("{dump_dir}/index.d.ts").as_bytes()])
-                .map_err(|e| filesystem_error(&e))?;
+                .remove(&[format!("{dump_dir}/index.d.ts").as_bytes()])?;
         }
 
         Ok(())

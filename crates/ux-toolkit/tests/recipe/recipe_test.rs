@@ -295,3 +295,17 @@ fn testGetExamplesFallsBackToDefaultWhenAHeadingHasNoSluggableCharacter() {
 
     assert_eq!(example_ids(&create_recipe_with_doc(&doc)), ["default"]);
 }
+
+#[test]
+fn testShouldFailWhenTheNameContainsAControlCharacter() {
+    assert_error(
+        Recipe::new(
+            "button\x1b[8m",
+            test_dir(),
+            recipe_manifest(RecipeType::Component, "Button"),
+            None,
+        ),
+        INVALID_ARGUMENT,
+        r#"Invalid recipe name "button\x1B[8m"."#,
+    );
+}

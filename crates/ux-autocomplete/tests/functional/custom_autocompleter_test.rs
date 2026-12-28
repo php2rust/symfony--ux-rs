@@ -7,7 +7,7 @@ use symfony_security_core::user::in_memory_user::InMemoryUser;
 
 use crate::browser::Browser;
 use crate::fixtures::factory::{create_many, create_one, product_factory};
-use crate::functional::id;
+use crate::functional::{excluded, id, id_string};
 
 const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Functional\\CustomAutocompleterTest";
 
@@ -124,4 +124,46 @@ fn testItWorksWithCustomRoute() {
         .assert_json_matches("results[0].text", "foo")
         .get("/test/autocomplete/custom_product?query=bar")
         .assert_json_matches("length(results)", 2);
+}
+
+#[test]
+fn testItExcludesTheValuesReadFromTheRequest() {
+    let browser = Browser::new(CLASS);
+    let products = create_many(product_factory(), 3, PhpArray::new());
+    let first = id_string(&products[0]);
+
+    browser
+        .throw_exceptions()
+        .get(&format!(
+            "/test/autocomplete/excluded_values_product?{}",
+            excluded(&[&first])
+        ))
+        .assert_successful()
+        .assert_json_matches("length(results)", 2)
+        .get(&format!(
+            "/test/autocomplete/excluded_values_product?excluded={first}"
+        ))
+        .assert_successful()
+        .assert_json_matches("length(results)", 3);
+}
+
+#[test]
+fn testItCapsTheValuesReadFromTheRequest() {
+    let browser = Browser::new(CLASS);
+    let products = create_many(product_factory(), 3, PhpArray::new());
+
+    // 500 unknown values, then one which is beyond the limit
+    let values: Vec<String> = (100_001..=100_500)
+        .map(|i| i.to_string())
+        .chain([id_string(&products[0])])
+        .collect();
+
+    browser
+        .throw_exceptions()
+        .get(&format!(
+            "/test/autocomplete/excluded_values_product?{}",
+            excluded(&values)
+        ))
+        .assert_successful()
+        .assert_json_matches("length(results)", 3);
 }

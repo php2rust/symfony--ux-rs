@@ -30,6 +30,7 @@ use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind, Result as DiResult};
 
+use super::iconify_services::{ICONIFY_ON_DEMAND_REGISTRY, SharedPrefetch};
 use crate::command::warm_cache_command::{CLASS as WARM_CACHE_COMMAND, WarmCacheCommand};
 use crate::exception::{Error, IconNotFoundException, icon_not_found_exception};
 use crate::finder::chain_icon_finder::ChainIconFinder;
@@ -792,7 +793,7 @@ fn new_chain_icon_finder(arguments: &PhpArray) -> DiResult<Value> {
     ))))
 }
 
-/// `new IconCacheWarmer($registry, $icons)`.
+/// `new IconCacheWarmer($registry, $icons, $iconifyOnDemand, $localIcons)`.
 fn new_icon_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
     let registry = object_argument(
         arguments,
@@ -820,9 +821,36 @@ fn new_icon_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
         "icons",
         ICON_FINDER_INTERFACE,
     )?;
-    Ok(Value::Object(new_object(IconCacheWarmerObject(
-        IconCacheWarmer::new(cache_registry.clone(), ServiceFinder(icons)),
-    ))))
+    let mut warmer = IconCacheWarmer::new(cache_registry.clone(), ServiceFinder(icons));
+    let iconify_on_demand = argument(arguments, 2, "iconifyOnDemand").unwrap_or_default();
+    if !iconify_on_demand.is_null() {
+        let Some(iconify_on_demand) = SharedPrefetch::of(&iconify_on_demand) else {
+            return Err(type_error(
+                ICON_CACHE_WARMER,
+                2,
+                "iconifyOnDemand",
+                &format!("?{ICONIFY_ON_DEMAND_REGISTRY}"),
+                &iconify_on_demand,
+            ));
+        };
+        let local_icons = argument(arguments, 3, "localIcons").unwrap_or_default();
+        let local_registry = local_icons
+            .as_object()
+            .and_then(|object| object.downcast_ref::<IconRegistryObject>())
+            .and_then(IconRegistryObject::local_svg)
+            .cloned();
+        if local_registry.is_none() && !local_icons.is_null() {
+            return Err(type_error(
+                ICON_CACHE_WARMER,
+                3,
+                "localIcons",
+                &format!("?{LOCAL_SVG_ICON_REGISTRY}"),
+                &local_icons,
+            ));
+        }
+        warmer = warmer.with_prefetch(Box::new(iconify_on_demand), local_registry);
+    }
+    Ok(Value::Object(new_object(IconCacheWarmerObject(warmer))))
 }
 
 /// A warmer the container gives: an [`IconCacheWarmerObject`].

@@ -24,8 +24,16 @@ use symfony_form::form_interface::FormRef;
 use symfony_form::form_view::{FormViewRef, view_of};
 use symfony_http_kernel::exception::{HttpArgs, HttpException};
 
-use crate::exception::UNPROCESSABLE_ENTITY_HTTP_EXCEPTION;
-use crate::util::live_form_utility::{does_form_contain_any_errors, remove_paths_not_in_data};
+use crate::exception::{BAD_REQUEST_HTTP_EXCEPTION, UNPROCESSABLE_ENTITY_HTTP_EXCEPTION};
+use crate::util::live_form_utility::{
+    count_values, does_form_contain_any_errors, remove_paths_not_in_data,
+};
+
+/// PHP's default for the `max_input_vars` setting.
+const MAX_INPUT_VARS: usize = 1000;
+
+/// The most fields that a live request can ask to validate.
+const MAX_VALIDATED_FIELDS: usize = 1000;
 
 /// `TranslatableInterface::class`.
 const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatableInterface";
@@ -35,7 +43,8 @@ const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\Translata
 pub enum Error {
     /// What the form throws.
     Form(FormError),
-    /// The `UnprocessableEntityHttpException` of a form that is not valid.
+    /// The `UnprocessableEntityHttpException` of a form that is not valid, or
+    /// the `BadRequestHttpException` of a request with too much data.
     Http(HttpException),
     /// A PHP error (a `form` value that is not a `FormView`).
     Thrown(Thrown),
@@ -71,7 +80,11 @@ impl From<Error> for Thrown {
         match error {
             Error::Form(error) => Self::new(error.class_name(), error.message, error.code),
             Error::Http(error) => Self::new(
-                UNPROCESSABLE_ENTITY_HTTP_EXCEPTION,
+                if error.get_status_code() == 400 {
+                    BAD_REQUEST_HTTP_EXCEPTION
+                } else {
+                    UNPROCESSABLE_ENTITY_HTTP_EXCEPTION
+                },
                 error.get_message().clone(),
                 error.get_code(),
             ),
@@ -263,7 +276,9 @@ pub trait ComponentWithFormTrait {
     /// # Errors
     ///
     /// An `UnprocessableEntityHttpException` with the errors of a form
-    /// that is not valid, or what the form throws.
+    /// that is not valid, a `BadRequestHttpException` for too many values or
+    /// for validated fields that are too many or not strings, or what the
+    /// form throws.
     fn submit_form(&mut self, validate_all: bool) -> Result<(), Error> {
         if self.form_state().form_view.is_some() {
             // Two scenarios can cause this:
@@ -274,6 +289,8 @@ pub trait ComponentWithFormTrait {
             // Since 2.23, we reset the form (preserving its values) to handle case 2 correctly.
             self.reset_form(true)?;
         }
+
+        check_limits(self.form_state())?;
 
         let form = self.get_form()?;
         form.submit(Value::Array(self.form_state().form_values.clone()), true)?;
@@ -376,6 +393,78 @@ pub trait ComponentWithFormTrait {
     }
 }
 
+/// The limits of `submitForm()` for what a live request sends.
+fn check_limits(state: &FormState) -> Result<(), HttpException> {
+    let bad_request = |message: &str| Err(HttpException::bad_request(HttpArgs::message(message)));
+
+    // a live request sends its values as JSON, which "max_input_vars" doesn't limit
+    // like the fields of a regular form
+    if count_values(&state.form_values) > MAX_INPUT_VARS {
+        return bad_request(
+            "The form was sent more values than the \"max_input_vars\" PHP setting allows.",
+        );
+    }
+
+    if state.validated_fields.len() > MAX_VALIDATED_FIELDS {
+        return bad_request("Too many validated fields.");
+    }
+
+    if !state
+        .validated_fields
+        .values()
+        .all(|field| matches!(field, Value::String(_)))
+    {
+        return bad_request("The validated fields must be strings.");
+    }
+
+    Ok(())
+}
+
+/// `isFieldDisabled($view)`: a field can be disabled at the form level (the
+/// `disabled` option) or only in HTML (a `disabled` attribute, e.g. set
+/// through `choice_attr`): browsers do not submit the control in either
+/// case.
+fn is_field_disabled(view: &FormViewRef) -> bool {
+    view.var("disabled").is_truthy()
+        || matches!(view.var("attr"), Value::Array(attributes)
+            if attributes.get(&Key::from("disabled")).is_some_and(Value::is_truthy))
+}
+
+/// The submitted value of an expanded `ChoiceType`. The `value` already
+/// aggregates the checked checkboxes/radios, but browsers never submit
+/// disabled controls, so the values of disabled choices are dropped.
+fn expanded_value(view: &FormViewRef, value: Value, multiple: bool) -> Value {
+    let disabled_values: Vec<Value> = view
+        .children()
+        .iter()
+        .filter(|(_, child)| is_field_disabled(child))
+        .map(|(_, child)| child.var("value"))
+        .collect();
+    // array_diff(): compared as strings
+    let is_disabled = |value: &Value| {
+        disabled_values
+            .iter()
+            .any(|disabled| disabled.to_php_string() == value.to_php_string())
+    };
+    let values = match value {
+        Value::Null => PhpArray::new(),
+        Value::Array(values) => values,
+        value => PhpArray::list([value]),
+    };
+    let mut submitted = values
+        .values()
+        .filter(|value| !is_disabled(value))
+        .cloned()
+        .collect::<Vec<_>>()
+        .into_iter();
+
+    if multiple {
+        Value::Array(PhpArray::list(submitted))
+    } else {
+        submitted.next().unwrap_or_else(|| Value::from(""))
+    }
+}
+
 /// `extractFormValues($formView)`: the values of the form, as the raw POST
 /// data of the form when it is submitted without changes.
 #[must_use]
@@ -407,12 +496,21 @@ pub fn extract_form_values(form_view: &FormViewRef) -> PhpArray {
 
         // <input type="checkbox">
         if has("checked") {
-            let value = if var("checked").is_truthy() {
+            let value = if var("checked").is_truthy() && !is_field_disabled(&child) {
                 var("value")
             } else {
                 Value::Null
             };
             values.insert(name, value);
+            continue;
+        }
+
+        // Expanded ChoiceType - Simulate browser behavior
+        if var("expanded").is_truthy() {
+            values.insert(
+                name,
+                expanded_value(&child, var("value"), var("multiple").is_truthy()),
+            );
             continue;
         }
 

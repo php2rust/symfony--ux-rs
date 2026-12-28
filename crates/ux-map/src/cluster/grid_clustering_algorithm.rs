@@ -26,6 +26,8 @@ impl ClusteringAlgorithmInterface for GridClusteringAlgorithm {
         let grid_size = ops::div(&Value::Int(360), &Value::Int(grid_resolution))?;
         let inv_grid_size = ops::to_float(&ops::div(&Value::Int(1), &grid_size)?);
 
+        let row_size = grid_resolution.wrapping_add(1);
+
         // `$cells[$key]`, in the order the keys were first set.
         let mut cells: Vec<Cluster> = Vec::new();
         let mut index: HashMap<i64, usize> = HashMap::new();
@@ -37,7 +39,7 @@ impl ClusteringAlgorithmInterface for GridClusteringAlgorithm {
             let grid_x = float_to_int((lng + 180.0) * inv_grid_size);
             let grid_y = float_to_int((lat + 90.0) * inv_grid_size);
 
-            let key = shl(grid_x, 16)? | grid_y;
+            let key = grid_y.wrapping_mul(row_size).wrapping_add(grid_x);
 
             if let Some(cluster) = index.get(&key).and_then(|i| cells.get_mut(*i)) {
                 cluster.add_point(*point);

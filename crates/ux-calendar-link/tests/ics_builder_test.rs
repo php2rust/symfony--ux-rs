@@ -365,3 +365,143 @@ fn testRrulePassthrough(builder: IcsBuilder) {
 
     assert!(ics.contains("RRULE:FREQ=WEEKLY;COUNT=10\r\n"));
 }
+
+/// The `BEGIN:(STANDARD|DAYLIGHT)` and `DTSTART` pairs, sorted.
+fn onsets(ics: &str) -> Vec<String> {
+    let lines: Vec<&str> = ics.split("\r\n").collect();
+    let mut onsets: Vec<String> = lines
+        .windows(2)
+        .filter_map(|pair| {
+            let kind = pair[0].strip_prefix("BEGIN:")?;
+            let start = pair[1].strip_prefix("DTSTART:")?;
+            Some(format!("{kind} {start}"))
+        })
+        .collect();
+    onsets.sort();
+    onsets
+}
+
+/// The event of 30 minutes at `start` in `zone`.
+fn standup(start: &str, zone: &str, options: EventOptions) -> CalendarEvent {
+    standup_at(&date(start, zone), options)
+}
+
+/// [`standup`] at `start`.
+fn standup_at(start: &DateTimeImmutable, options: EventOptions) -> CalendarEvent {
+    let end = start.modify("+30 minutes").unwrap();
+    event("Standup", start, &end, options)
+}
+
+#[rstest]
+#[case::summer_time("2026-07-01 09:00", ["DAYLIGHT 20260329T020000", "STANDARD 20251026T030000"])]
+#[case::winter_time("2026-12-01 09:00", ["DAYLIGHT 20260329T020000", "STANDARD 20261025T030000"])]
+#[case::day_of_the_transition("2026-03-29 09:00", ["DAYLIGHT 20260329T020000", "STANDARD 20251026T030000"])]
+fn testVtimezoneRulesStartBeforeTheEvent(
+    builder: IcsBuilder,
+    #[case] start: &str,
+    #[case] expected_onsets: [&str; 2],
+) {
+    let event = standup(start, "Europe/Paris", EventOptions::default());
+
+    assert_eq!(expected_onsets, *onsets(&builder.build(&event).unwrap()));
+}
+
+#[rstest]
+fn testZoneThatStoppedUsingDstEmitsNonRecurringRules(builder: IcsBuilder) {
+    // Iran has not changed the clocks since September 2022
+    let event = standup("2023-06-01 09:00", "Asia/Tehran", EventOptions::default());
+
+    let ics = builder.build(&event).unwrap();
+
+    assert!(
+        ics.contains("BEGIN:STANDARD\r\nDTSTART:20220922T000000\r\nTZOFFSETFROM:+0430\r\nTZOFFSETTO:+0330\r\n"),
+        "{ics}"
+    );
+    assert!(!ics.contains("RRULE"), "{ics}");
+}
+
+#[rstest]
+fn testZoneBeforeItsFirstTransitionStartsWithTheCurrentOffset(builder: IcsBuilder) {
+    // Kazakhstan moved to a single time zone on March 1, 2024
+    let event = standup("2023-06-01 09:00", "Asia/Almaty", EventOptions::default());
+
+    let ics = builder.build(&event).unwrap();
+
+    assert!(
+        ics.contains("BEGIN:STANDARD\r\nDTSTART:20210601T090000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0600\r\n"),
+        "{ics}"
+    );
+    assert!(
+        ics.contains("BEGIN:STANDARD\r\nDTSTART:20240301T000000\r\nTZOFFSETFROM:+0600\r\nTZOFFSETTO:+0500\r\n"),
+        "{ics}"
+    );
+}
+
+#[rstest]
+#[case(99_999_999)]
+#[case(292_277_026_596)]
+fn testVtimezoneOfAFarYearUsesTheRulesOfTheLastFourDigitYears(
+    builder: IcsBuilder,
+    #[case] year: i64,
+) {
+    let start = date("2026-07-01 09:00", "Europe/Paris")
+        .set_date(year, 7, 1)
+        .unwrap();
+    let ics = builder
+        .build(&standup_at(&start, EventOptions::default()))
+        .unwrap();
+
+    assert!(
+        onsets(&ics)
+            .iter()
+            .any(|onset| onset.starts_with("DAYLIGHT 999") && onset.len() == 24),
+        "{ics}"
+    );
+    assert!(ics.contains("RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\n"));
+    assert!(ics.contains("RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\n"));
+}
+
+#[rstest]
+fn testUntilOfAllDayEventIsDate(builder: IcsBuilder) {
+    let event = event(
+        "Trip",
+        &date("2026-05-14", "Europe/Paris"),
+        &date("2026-05-14", "Europe/Paris"),
+        EventOptions {
+            all_day: true,
+            recurrence: Some(
+                CalendarRecurrence::daily(Repeat {
+                    interval: 2,
+                    until: Some(date("2026-05-20", "Europe/Paris")),
+                    ..Repeat::default()
+                })
+                .unwrap(),
+            ),
+            ..EventOptions::default()
+        },
+    );
+
+    let ics = builder.build(&event).unwrap();
+
+    assert!(ics.contains("RRULE:FREQ=DAILY;INTERVAL=2;UNTIL=20260520\r\n"));
+}
+
+#[rstest]
+fn testUntilOfTimedEventIsUtc(builder: IcsBuilder) {
+    let options = EventOptions {
+        recurrence: Some(
+            CalendarRecurrence::daily(Repeat {
+                until: Some(date("2026-05-20 18:00", "Europe/Paris")),
+                ..Repeat::default()
+            })
+            .unwrap(),
+        ),
+        ..EventOptions::default()
+    };
+
+    let ics = builder
+        .build(&standup("2026-05-14 09:00", "Europe/Paris", options))
+        .unwrap();
+
+    assert!(ics.contains("RRULE:FREQ=DAILY;UNTIL=20260520T160000Z\r\n"));
+}

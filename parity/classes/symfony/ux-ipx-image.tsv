@@ -1,0 +1,3 @@
+# symfony/ux-ipx-image at c77a16f843cfc3923311d2191c0d44ded99fe656: upstream file	classes	code lines	status	rust files
+src/IpxProvider.php	IpxProvider	59	ported	crates/ux-ipx-image/src/ipx_provider.rs
+src/IpxProviderFactory.php	IpxProviderFactory	29	ported	crates/ux-ipx-image/src/ipx_provider_factory.rs

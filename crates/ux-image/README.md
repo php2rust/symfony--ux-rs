@@ -1,6 +1,6 @@
 # Symfony UX Image
 
-Private workspace crate: a port of `symfony/ux-image` v3.6.0 (`2045b25e`).
+Private workspace crate: a port of `symfony/ux-image` v3.9.0 (`60c14ec7`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -26,7 +26,7 @@ assert_eq!("/hero.jpg", generator.generate("/hero.jpg", GenerateOptions::default
 | Contract | Source | Evidence |
 |---|---|---|
 | `ImageTransformation`, `Fit`, `Layout`, `ImagePresets` (validation, merge of a preset with given options), `ImageUrlGenerator::generate()` (presets, default quality, the `fit=cover` default, operations checked against the installed and the active provider, formats checked against the provider) | `src/ImageTransformation.php`, `src/Fit.php`, `src/Layout.php`, `src/ImagePresets.php`, `src/ImageUrlGenerator.php` | ImageTransformationTest (6), ImagePresetsTest (13), ImageUrlGeneratorTest (23) |
-| Providers: `Dsn`, `AbstractProviderFactory` (options through symfony/options-resolver), `ProviderResolver::fromString()` (`""` and `"0"` are `null://null`), `NullProvider`, `NullProviderFactory`, `PathEncoder`, the exceptions (`UnsupportedSchemeException` names the bridge to install) | `src/Provider/*.php`, `src/Exception/*.php` | DsnTest (6), AbstractProviderFactoryTest (5), ProviderResolverTest (2), NullProviderTest (1), PathEncoderTest (1), UnsupportedSchemeExceptionTest (3) |
+| Providers: `Dsn`, `AbstractProviderFactory` (options through symfony/options-resolver), `ProviderResolver::fromString()` (`""` and `"0"` are `null://null`), `NullProvider`, `NullProviderFactory`, `PathEncoder`, the exceptions (`UnsupportedSchemeException` names the bridge to install) | `src/Provider/*.php`, `src/Exception/*.php` | DsnTest (7), AbstractProviderFactoryTest (5), ProviderResolverTest (2), NullProviderTest (1), PathEncoderTest (1), UnsupportedSchemeExceptionTest (3) |
 | Renderer: `LayoutResolver` (breakpoints, `sizes`, style), `RenderOptions`, `ImageRenderer::render()` and `renderPicture()`, `RenderedImage` | `src/Renderer/*.php` | LayoutResolverTest (15), RenderOptionsTest (8), ImageRendererTest (36) |
 | Twig: `RenderOptionsFactory`, `ImageMarkup`, `ImageRuntime` (`ux_image`, `ux_picture`, `ux_image_url`), `ImageExtension`, the `Image` and `Picture` components (`ImageProps`, the `#[PostMount]` style normalisation) and their templates | `src/Twig/*.php`, `src/Twig/Components/*.php`, `templates/components/*.html.twig` | RenderOptionsFactoryTest (9), ImageRuntimeTest (23), ImageComponentTest (11) |
 | `UXImageBundle` (configuration tree, `loadExtension()`: the Twig and component services only with TwigBundle and ux-twig-component, one tagged factory per installed bridge), `ProviderNamesPass`, the config files, the run-time services of a booted container (`dependency_injection::service_objects`) | `src/UXImageBundle.php`, `src/DependencyInjection/ProviderNamesPass.php`, `config/*.php` | UXImageExtensionTest (27), UXImageBundleTest (1), BundleInitializationTest (8, on upstream's `TestKernel` recorded by `scripts/record.sh image-kernel`) |

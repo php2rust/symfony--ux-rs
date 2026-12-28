@@ -8,6 +8,7 @@ pub mod autocomplete_choice_type;
 pub mod autocomplete_choice_type_extension;
 pub mod autocomplete_type_trait;
 pub mod base_entity_autocomplete_type;
+pub mod field_value_choice_loader;
 pub mod wrapped_autocompleter_trait;
 pub mod wrapped_choice_type_autocompleter;
 pub mod wrapped_entity_type_autocompleter;

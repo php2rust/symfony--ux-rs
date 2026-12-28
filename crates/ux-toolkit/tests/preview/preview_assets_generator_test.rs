@@ -1,18 +1,24 @@
 //! Upstream: symfony/ux-toolkit tests/Preview/PreviewAssetsGeneratorTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the importmap reader takes its storage as an Arc"
+)]
+
 use std::fs;
+use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 
 use rstest::{fixture, rstest};
-use symfony_asset_mapper::import_map::RemotePackageStorage;
+use symfony_asset_mapper::import_map::{ImportMapConfigReader, RemotePackageStorage};
 use symfony_filesystem::php::touch;
 use symfony_filesystem::{Filesystem, MirrorOptions, Path};
 use symfony_ux_toolkit::kit::{Kit, KitFactory, KitSynchronizer};
-use symfony_ux_toolkit::preview::PreviewAssetsGenerator;
+use symfony_ux_toolkit::preview::{ImportMapAliases, PreviewAssetsGenerator};
 use symfony_ux_toolkit::recipe::RecipeSynchronizer;
 use tempfile::TempDir;
 
-use crate::support::fixture_kit_path;
+use crate::support::{assert_error, fixture_kit_path};
 
 /// The `setUp()` work directory, canonical, removed by `tearDown()`.
 struct WorkDir {
@@ -61,10 +67,41 @@ fn work_dir() -> WorkDir {
     }
 }
 
-fn create_generator() -> PreviewAssetsGenerator {
+/// `createGenerator($importMapAliases)`, with the packages in `vendor_dir`.
+fn generator_in(
+    work_dir: &WorkDir,
+    vendor_dir: &str,
+    import_map_aliases: ImportMapAliases,
+) -> PreviewAssetsGenerator {
     PreviewAssetsGenerator::new(
-        Box::new(RemotePackageStorage::new("/project/assets/vendor")),
+        Box::new(RemotePackageStorage::new(vendor_dir)),
         Filesystem::new(),
+        Box::new(ImportMapConfigReader::new(
+            format!("{}/importmap.php", work_dir.path),
+            Arc::new(RemotePackageStorage::new(vendor_dir)),
+        )),
+        import_map_aliases,
+    )
+}
+
+fn create_generator(work_dir: &WorkDir) -> PreviewAssetsGenerator {
+    generator_in(work_dir, "/project/assets/vendor", ImportMapAliases::new())
+}
+
+/// A generator with the aliases `[$package => $entry]` of one kit.
+fn aliasing_generator(
+    work_dir: &WorkDir,
+    kit_name: &str,
+    aliases: &[(&str, &str)],
+) -> PreviewAssetsGenerator {
+    let aliases = aliases
+        .iter()
+        .map(|(package, entry)| ((*package).to_owned(), (*entry).to_owned()))
+        .collect();
+    generator_in(
+        work_dir,
+        "/project/assets/vendor",
+        ImportMapAliases::from([(kit_name.to_owned(), aliases)]),
     )
 }
 
@@ -72,15 +109,18 @@ fn create_generator() -> PreviewAssetsGenerator {
 fn testGeneratesTailwindEntryFromImportmapDependencies(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview");
 
-    create_generator()
+    create_generator(&work_dir)
         .generate("preview", &kit, &work_dir.output())
         .unwrap();
 
     let dir = &work_dir.path;
     let expected = format!(
-        "@import \"tailwindcss\";
+        "@layer theme, base, components, utilities;
+@import \"tailwindcss/theme.css\" layer(theme);
+@import \"tailwindcss/preflight.css\" layer(base);
 @import \"/project/assets/vendor/tw-animate-css/dist/tw-animate.css\";
 @import \"/project/assets/vendor/widget-lib/dist/widget.css\";
+@import \"tailwindcss/utilities.css\" layer(utilities);
 @import \"{dir}/kits/preview/kit.css\";
 @source \"/project/assets/vendor/flowbite\";
 @source \"{dir}/kits/preview\";
@@ -93,7 +133,7 @@ fn testGeneratesTailwindEntryFromImportmapDependencies(work_dir: WorkDir) {
 fn testGeneratesJavaScriptEntrypointRegisteringControllersInPathOrder(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview");
 
-    create_generator()
+    create_generator(&work_dir)
         .generate("preview", &kit, &work_dir.output())
         .unwrap();
 
@@ -116,7 +156,7 @@ app.register("widget", controller2);
 fn testKitWithoutStylesheetImportsItsCssPackagesFromItsEntrypoint(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview-plain");
 
-    let files = create_generator()
+    let files = create_generator(&work_dir)
         .generate("preview-plain", &kit, &work_dir.output())
         .unwrap();
 
@@ -136,7 +176,7 @@ const app = Application.start();
 fn testNamesTheGeneratedFilesAfterTheGivenKitName(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview");
 
-    let files = create_generator()
+    let files = create_generator(&work_dir)
         .generate("acme", &kit, &work_dir.output())
         .unwrap();
 
@@ -153,7 +193,7 @@ fn testNamesTheGeneratedFilesAfterTheGivenKitName(work_dir: WorkDir) {
 #[rstest]
 fn testDoesNotRewriteUnchangedFiles(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview");
-    let generator = create_generator();
+    let generator = create_generator(&work_dir);
     generator
         .generate("preview", &kit, &work_dir.output())
         .unwrap();
@@ -173,12 +213,10 @@ fn testDoesNotRewriteUnchangedFiles(work_dir: WorkDir) {
 #[rstest]
 fn testGeneratesEvenWhenImportmapPackagesAreNotDownloadedYet(work_dir: WorkDir) {
     let kit = work_dir.copy_fixture_kit("preview");
-    let generator = PreviewAssetsGenerator::new(
-        Box::new(RemotePackageStorage::new(format!(
-            "{}/missing-vendor",
-            work_dir.path
-        ))),
-        Filesystem::new(),
+    let generator = generator_in(
+        &work_dir,
+        &format!("{}/missing-vendor", work_dir.path),
+        ImportMapAliases::new(),
     );
 
     generator
@@ -189,5 +227,99 @@ fn testGeneratesEvenWhenImportmapPackagesAreNotDownloadedYet(work_dir: WorkDir) 
         fs::metadata(format!("{}/ux-toolkit-preview.css", work_dir.output()))
             .unwrap()
             .is_file()
+    );
+}
+
+#[rstest]
+fn testReadsTheFilesOfTheImportmapEntriesAliasingThePackagesOfTheKit(work_dir: WorkDir) {
+    let kit = work_dir.copy_fixture_kit("preview");
+    fs::write(
+        format!("{}/importmap.php", work_dir.path),
+        "<?php return array (
+  'flowbite-4' => array (
+    'version' => '4.0.2',
+    'package_specifier' => 'flowbite/lib/esm/index.js',
+  ),
+  'widget-lib-legacy.css' => array (
+    'path' => './assets/legacy/widget.css',
+    'type' => 'css',
+  ),
+);",
+    )
+    .unwrap();
+    let generator = aliasing_generator(
+        &work_dir,
+        "preview",
+        &[
+            ("flowbite", "flowbite-4"),
+            ("widget-lib/dist/widget.css", "widget-lib-legacy.css"),
+        ],
+    );
+
+    generator
+        .generate("preview", &kit, &work_dir.output())
+        .unwrap();
+
+    let dir = &work_dir.path;
+    let expected = format!(
+        "@layer theme, base, components, utilities;
+@import \"tailwindcss/theme.css\" layer(theme);
+@import \"tailwindcss/preflight.css\" layer(base);
+@import \"/project/assets/vendor/tw-animate-css/dist/tw-animate.css\";
+@import \"{dir}/assets/legacy/widget.css\";
+@import \"tailwindcss/utilities.css\" layer(utilities);
+@import \"{dir}/kits/preview/kit.css\";
+@source \"/project/assets/vendor/flowbite/lib/esm\";
+@source \"{dir}/kits/preview\";
+"
+    );
+    assert_eq!(work_dir.read("ux-toolkit-preview.css"), expected);
+}
+
+#[rstest]
+fn testIgnoresTheAliasesOfOtherKits(work_dir: WorkDir) {
+    let kit = work_dir.copy_fixture_kit("preview");
+    let generator = aliasing_generator(&work_dir, "acme", &[("flowbite", "flowbite-4")]);
+
+    generator
+        .generate("preview", &kit, &work_dir.output())
+        .unwrap();
+
+    assert!(
+        work_dir
+            .read("ux-toolkit-preview.css")
+            .contains("@source \"/project/assets/vendor/flowbite\";")
+    );
+}
+
+#[rstest]
+fn testKitWithoutStylesheetImportsTheImportmapEntriesAliasingItsCssPackages(work_dir: WorkDir) {
+    let kit = work_dir.copy_fixture_kit("preview-plain");
+    let generator = aliasing_generator(
+        &work_dir,
+        "preview-plain",
+        &[("bootstrap/dist/css/bootstrap.min.css", "bootstrap-4.css")],
+    );
+
+    generator
+        .generate("preview-plain", &kit, &work_dir.output())
+        .unwrap();
+
+    assert!(
+        work_dir
+            .read("ux-toolkit-preview-plain.js")
+            .starts_with("import \"bootstrap-4.css\";\n")
+    );
+}
+
+#[rstest]
+fn testRejectsAnAliasMissingFromTheImportmap(work_dir: WorkDir) {
+    let kit = work_dir.copy_fixture_kit("preview");
+    let generator = aliasing_generator(&work_dir, "preview", &[("flowbite", "flowbite-4")]);
+
+    assert_error(
+        generator.generate("preview", &kit, &work_dir.output()),
+        "LogicException",
+        r#"Cannot preview the kit "preview" with the importmap entry "flowbite-4" in place of "flowbite": the importmap has no such entry."#,
     );
 }

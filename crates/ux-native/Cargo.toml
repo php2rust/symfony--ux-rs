@@ -30,6 +30,8 @@ symfony-finder = { workspace = true }
 symfony-http-foundation = { workspace = true }
 # RequestEvent and the bundle (AbstractBundle).
 symfony-http-kernel = { workspace = true }
+# config/routes.php and NativeNavigator.
+symfony-routing = { workspace = true, features = ["dependency-injection"] }
 symfony-twig-bridge = { workspace = true }
 # NativeExtension.
 twig = { workspace = true }
@@ -45,7 +47,6 @@ symfony-dotenv = { workspace = true }
 symfony-event-dispatcher = { workspace = true, features = ["dependency-injection"] }
 symfony-framework-bundle = { workspace = true }
 symfony-http-client = { workspace = true, features = ["dependency-injection"] }
-symfony-routing = { workspace = true }
 tempfile = { workspace = true }
 
 [lints]

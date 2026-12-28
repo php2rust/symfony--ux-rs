@@ -3,25 +3,38 @@
 //!
 //! Upstream: symfony/ux-toolkit src/Installer/Installer.php
 
-use std::fmt;
+use std::{fmt, fs};
 
+use php_value::path::{dirname_str, realpath};
 use symfony_filesystem::Filesystem;
 use symfony_filesystem::path::Path;
 
 use crate::exception::{Error, Result};
-use crate::installer::{InstallationReport, Pool, PoolResolver};
+use crate::file::File;
+use crate::installer::{
+    ComponentNameRewriter, InstallationDirectories, InstallationReport, Pool, PoolResolver,
+    StimulusIdentifierRewriter,
+};
 use crate::kit::Kit;
 use crate::recipe::Recipe;
 use crate::recipe::recipe::join;
 
-/// `\Closure(string $question, string $existingFile, string $newFile): bool`:
+/// `\Closure(string $question, string $existingFile, string $newContents): bool`:
 /// whether to overwrite an existing file that differs from the recipe's.
-pub type AskConfirmation<'a> = Box<dyn FnMut(&str, &str, &str) -> Result<bool> + 'a>;
+pub type AskConfirmation<'a> = Box<dyn FnMut(&str, &str, &[u8]) -> Result<bool> + 'a>;
+
+/// A file to install, with its absolute source and destination.
+struct FileCopy {
+    installed_file: File,
+    source_absolute_path_name: String,
+    destination_absolute_path_name: String,
+}
 
 /// `final class Installer`.
 pub struct Installer<'a> {
     filesystem: Filesystem,
     ask_confirmation: AskConfirmation<'a>,
+    directories: InstallationDirectories,
     pool_resolver: PoolResolver,
 }
 
@@ -29,16 +42,22 @@ impl fmt::Debug for Installer<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Installer")
             .field("filesystem", &self.filesystem)
+            .field("directories", &self.directories)
             .finish_non_exhaustive()
     }
 }
 
 impl<'a> Installer<'a> {
-    /// `new Installer($filesystem, $askConfirmation)`.
-    pub fn new(filesystem: Filesystem, ask_confirmation: AskConfirmation<'a>) -> Self {
+    /// `new Installer($filesystem, $askConfirmation, $directories)`.
+    pub fn new(
+        filesystem: Filesystem,
+        ask_confirmation: AskConfirmation<'a>,
+        directories: InstallationDirectories,
+    ) -> Self {
         Self {
             filesystem,
             ask_confirmation,
+            directories,
             pool_resolver: PoolResolver,
         }
     }
@@ -47,7 +66,8 @@ impl<'a> Installer<'a> {
     ///
     /// # Errors
     ///
-    /// A `\RuntimeException` for a path that escapes its directory, the
+    /// A `\RuntimeException` for a path that escapes its directory or that a
+    /// symbolic link leads out of the target directory, the
     /// errors of the pool, of the filesystem and of the confirmation.
     pub fn install_recipe(
         &mut self,
@@ -57,47 +77,44 @@ impl<'a> Installer<'a> {
         force: bool,
     ) -> Result<InstallationReport> {
         let pool = self.pool_resolver.resolve_for_recipe(kit, recipe)?;
-        self.handle_pool(pool, destination_path, force)
+        self.handle_pool(pool, kit, destination_path, force)
     }
 
     fn handle_pool(
         &mut self,
         pool: Pool,
+        kit: &Kit,
         destination_path: &str,
         force: bool,
     ) -> Result<InstallationReport> {
+        let copies = self.resolve_copies(&pool, destination_path)?;
+
         let mut installed_files = Vec::new();
+        let component_name_rewriter =
+            ComponentNameRewriter::for_kit(kit, &self.directories.get_component_name_prefix())?;
+        let stimulus_identifier_rewriter = StimulusIdentifierRewriter::for_kit(
+            kit,
+            &self.directories.get_stimulus_identifier_prefix(),
+        )?;
 
-        for (recipe_absolute_path, files) in pool.get_files() {
-            for (_, file) in files {
-                let source_absolute_path_name =
-                    join(&[recipe_absolute_path, &file.source_relative_path_name])?;
-                let destination_absolute_path_name =
-                    join(&[destination_path, &file.destination_relative_path_name])?;
+        for copy in copies {
+            let source = &copy.source_absolute_path_name;
+            let mut contents = self
+                .filesystem
+                .read_file(source.as_bytes())
+                .map_err(|e| Error::filesystem(&e))?;
+            if has_extension(source, ".twig") {
+                contents = rewrite(contents, |contents| {
+                    stimulus_identifier_rewriter.rewrite(&component_name_rewriter.rewrite(contents))
+                });
+            } else if has_extension(source, ".js") {
+                contents = rewrite(contents, |contents| {
+                    stimulus_identifier_rewriter.rewrite(contents)
+                });
+            }
 
-                // Last-line defense: even though RecipeManifest and File already reject paths
-                // escaping their directory, re-check the fully resolved paths right before the
-                // filesystem read/write, so the copy can never land outside its base directory.
-                if !is_base_path(recipe_absolute_path, &source_absolute_path_name)? {
-                    return Err(Error::runtime(format!(
-                        "Refusing to read \"{}\": source escapes the recipe directory.",
-                        file.source_relative_path_name
-                    )));
-                }
-                if !is_base_path(destination_path, &destination_absolute_path_name)? {
-                    return Err(Error::runtime(format!(
-                        "Refusing to write \"{}\": destination escapes the target directory.",
-                        file.destination_relative_path_name
-                    )));
-                }
-
-                if self.copy_file(
-                    &source_absolute_path_name,
-                    &destination_absolute_path_name,
-                    force,
-                )? {
-                    installed_files.push(file.clone());
-                }
+            if self.write_file(&contents, &copy.destination_absolute_path_name, force)? {
+                installed_files.push(copy.installed_file);
             }
         }
 
@@ -110,9 +127,60 @@ impl<'a> Installer<'a> {
         })
     }
 
-    fn copy_file(
+    /// Resolves and checks the paths of every file of the pool.
+    fn resolve_copies(&self, pool: &Pool, destination_path: &str) -> Result<Vec<FileCopy>> {
+        let mut copies = Vec::new();
+        for (source_absolute_path, files) in pool.get_files() {
+            for (_, file) in files {
+                let installed_file = File::new(
+                    file.source_relative_path_name.as_str(),
+                    self.directories
+                        .resolve(&file.destination_relative_path_name)?,
+                )?;
+                let source_absolute_path_name = join(&[
+                    source_absolute_path,
+                    &installed_file.source_relative_path_name,
+                ])?;
+                let destination_absolute_path_name = join(&[
+                    destination_path,
+                    &installed_file.destination_relative_path_name,
+                ])?;
+
+                // Last-line defense: even though the manifests and File already reject paths
+                // escaping their directory, re-check the fully resolved paths of every file
+                // before the first filesystem read/write, so that a refused file leaves the project untouched.
+                if !is_base_path(source_absolute_path, &source_absolute_path_name)? {
+                    return Err(Error::runtime(format!(
+                        "Refusing to read \"{}\": source escapes the kit or recipe directory.",
+                        installed_file.source_relative_path_name
+                    )));
+                }
+                if !is_base_path(destination_path, &destination_absolute_path_name)? {
+                    return Err(Error::runtime(format!(
+                        "Refusing to write \"{}\": destination escapes the target directory.",
+                        installed_file.destination_relative_path_name
+                    )));
+                }
+                if !is_written_inside(destination_path, &destination_absolute_path_name)? {
+                    return Err(Error::runtime(format!(
+                        "Refusing to write \"{}\": a symbolic link leads it out of the target directory.",
+                        installed_file.destination_relative_path_name
+                    )));
+                }
+
+                copies.push(FileCopy {
+                    installed_file,
+                    source_absolute_path_name,
+                    destination_absolute_path_name,
+                });
+            }
+        }
+        Ok(copies)
+    }
+
+    fn write_file(
         &mut self,
-        source_absolute_path_name: &str,
+        contents: &[u8],
         destination_absolute_path_name: &str,
         force: bool,
     ) -> Result<bool> {
@@ -125,54 +193,62 @@ impl<'a> Installer<'a> {
                 .filesystem
                 .read_file(destination_absolute_path_name.as_bytes())
                 .map_err(|e| Error::filesystem(&e))?;
-            let new = self
-                .filesystem
-                .read_file(source_absolute_path_name.as_bytes())
-                .map_err(|e| Error::filesystem(&e))?;
-            if existing == new {
+            if existing == contents {
                 return Ok(true);
             }
 
             let question = format!(
                 "File \"{destination_absolute_path_name}\" already exists. Do you want to overwrite it?"
             );
-            if !(self.ask_confirmation)(
-                &question,
-                destination_absolute_path_name,
-                source_absolute_path_name,
-            )? {
+            if !(self.ask_confirmation)(&question, destination_absolute_path_name, contents)? {
                 return Ok(false);
             }
         }
 
         self.filesystem
-            .copy(
-                source_absolute_path_name.as_bytes(),
-                destination_absolute_path_name.as_bytes(),
-                true,
-            )
+            .dump_file(destination_absolute_path_name.as_bytes(), contents)
             .map_err(|e| Error::filesystem(&e))?;
 
         Ok(true)
     }
 }
 
-/// `Path::isBasePath($basePath, $ofPath)`: whether `of_path` is
-/// `base_path` or inside it, both canonicalized. symfony-rs's
-/// `symfony_filesystem::path::Path` does not have it yet; this follows
-/// symfony/filesystem's documented behaviour.
-fn is_base_path(base_path: &str, of_path: &str) -> Result<bool> {
-    let base_path = Path::canonicalize(base_path.as_bytes()).map_err(|e| Error::filesystem(&e))?;
-    let of_path = Path::canonicalize(of_path.as_bytes()).map_err(|e| Error::filesystem(&e))?;
+/// `str_ends_with($path, $extension)`.
+fn has_extension(path: &str, extension: &str) -> bool {
+    path.ends_with(extension)
+}
 
-    // Append slashes to prevent false positives
-    let mut of_path = of_path;
-    of_path.push(b'/');
-    let mut base_path = base_path;
-    while base_path.last() == Some(&b'/') {
-        base_path.pop();
+/// The contents a rewriter gives for a text file; a file that is not UTF-8
+/// stays as it is.
+fn rewrite(contents: Vec<u8>, rewriter: impl Fn(&str) -> String) -> Vec<u8> {
+    if let Ok(text) = str::from_utf8(&contents) {
+        return rewriter(text).into_bytes();
     }
-    base_path.push(b'/');
+    contents
+}
 
-    Ok(of_path.starts_with(&base_path))
+/// `Path::isBasePath($basePath, $ofPath)`.
+fn is_base_path(base_path: &str, of_path: &str) -> Result<bool> {
+    Path::is_base_path(base_path.as_bytes(), of_path.as_bytes()).map_err(|e| Error::filesystem(&e))
+}
+
+/// `isWrittenInside($directory, $path)`: `Path::isBasePath()` compares
+/// strings, while writing a file follows the symbolic links on its path.
+fn is_written_inside(directory: &str, path: &str) -> Result<bool> {
+    let directory = Path::canonicalize(directory.as_bytes()).map_err(|e| Error::filesystem(&e))?;
+    let Some(real_directory) = realpath(&directory) else {
+        // The directory does not exist yet, so no link can lead out of it
+        return Ok(true);
+    };
+
+    let mut path = path.to_owned();
+    while fs::symlink_metadata(&path).is_err() {
+        path = dirname_str(&path);
+    }
+
+    // realpath() fails on a dangling link, whose target the write would create
+    let Some(real_path) = realpath(path.as_bytes()) else {
+        return Ok(false);
+    };
+    Path::is_base_path(&real_directory, &real_path).map_err(|e| Error::filesystem(&e))
 }

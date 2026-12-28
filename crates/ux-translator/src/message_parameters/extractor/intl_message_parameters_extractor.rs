@@ -19,6 +19,10 @@ pub const CLASS: &str =
 
 /// `final class IntlMessageParametersExtractor`: the parameters of an
 /// ICU message (the `+intl-icu` domains).
+///
+/// Upstream keeps the parameters of
+/// each message, so that it parses a message of two locales once; the
+/// result is the same without that.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct IntlMessageParametersExtractor;
 
@@ -46,7 +50,8 @@ impl ExtractorInterface for IntlMessageParametersExtractor {
             match node {
                 Element::Literal { .. } | Element::Pound { .. } => {}
                 Element::Argument { value, .. } => {
-                    parameters.set(name(&value), Parameter::String { values: None });
+                    // the same argument can have a format somewhere else, like in "{count, plural, other {{count} items}}"
+                    parameters.set_default(name(&value), Parameter::String { values: None });
                 }
                 Element::Number { value, .. } => parameters.set(name(&value), Parameter::Number),
                 Element::Date { value, .. } | Element::Time { value, .. } => {

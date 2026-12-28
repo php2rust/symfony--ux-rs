@@ -1,11 +1,9 @@
 //! Port of `Symfony\UX\Translator\Intl\Utils`: the code point classes of
-//! the message parser, and its identifier matcher.
+//! the message parser.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/ux-translator src/Intl/Utils.php
-
-use symfony_string::UnicodeString;
 
 /// `isAlpha($codepoint)`: an ASCII letter (lower and uppercase).
 #[must_use]
@@ -109,27 +107,4 @@ pub fn from_code_point(code_points: &[u32]) -> String {
         .iter()
         .filter_map(|&c| char::from_u32(c))
         .collect()
-}
-
-/// `matchIdentifierAtIndex($s, $index)`: the first code points of the
-/// grapheme clusters from `index` up to a white space or pattern syntax
-/// one.
-///
-/// As upstream, the index moves by 2 after a code point above
-/// U+FFFF (a UTF-16 surrogate pair in the JavaScript original), which
-/// skips the next cluster.
-#[must_use]
-pub fn match_identifier_at_index(s: &UnicodeString, mut index: i64) -> String {
-    let mut matched = Vec::new();
-
-    while let Some(&c) = s.code_points_at(index).first() {
-        if is_white_space(c) || is_pattern_syntax(c) {
-            break;
-        }
-
-        matched.push(c);
-        index += if c >= 0x10000 { 2 } else { 1 };
-    }
-
-    from_code_point(&matched)
 }

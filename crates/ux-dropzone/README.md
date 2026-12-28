@@ -1,6 +1,6 @@
 # Symfony UX Dropzone
 
-Private workspace crate: a port of `symfony/ux-dropzone` v3.6.0 (`a1a4a1c1`).
+Private workspace crate: a port of `symfony/ux-dropzone` v3.9.0 (`7b159197`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -23,7 +23,7 @@ assert_eq!("dropzone", DropzoneType.get_block_prefix());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `DropzoneType`: a `FileType` (`getParent()`) with the `dropzone` block prefix; the `attr` placeholder (`Drag and drop or browse`) and `remove_label` (`Remove`, a string) defaults; the `multiple` and `remove_label` view variables; its form theme, rendered by twig-bridge's `FormExtension` | `src/Form/DropzoneType.php`, `templates/form_theme.html.twig` | DropzoneTypeTest `testRenderFormMultiple`; the rendering of both of DropzoneTypeTest's forms equals PHP's (`dropzone_form.json`) |
+| `DropzoneType`: a `FileType` (`getParent()`) with the `dropzone` block prefix; the `placeholder`, `remove_label`, `max_files`, `accept_message` and `max_files_message` options (the deprecated placeholder in `attr`), the check of the number of files, the `container_attr` and other view variables; its form theme, rendered by twig-bridge's `FormExtension` | `src/Form/DropzoneType.php`, `templates/form_theme.html.twig` | DropzoneTypeTest (42; 1 n/a); the rendering of both of DropzoneTypeTest's forms equals PHP's (`dropzone_form.json`) |
 | `DropzoneExtension`: `load()` (`form.dropzone`, tagged `form.type`), `prepend()` (the `@Dropzone/form_theme.html.twig` form theme with `TwigBundle`; the package's `assets/dist` as `@symfony/ux-dropzone`, with `AssetMapperBundle` or FrameworkBundle's `Resources/config/asset_mapper.php`); `DropzoneBundle`; the run-time service of a booted container (`dependency_injection::service_objects`) | `src/DependencyInjection/DropzoneExtension.php`, `src/DropzoneBundle.php` | DropzoneExtensionAssetMapperTest (3; 4 cases); DropzoneBundleTest `testBootKernel` (3 kernels), `testFormThemeMerging`; `kernel_recorded` (the compiled containers of upstream's `EmptyAppKernel`, `FrameworkAppKernel` and `TwigAppKernel` equal PHP's) |
 
 Nothing outside this table is claimed.

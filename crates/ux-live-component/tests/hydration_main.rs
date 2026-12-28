@@ -39,7 +39,7 @@ mod deterministic_twig_id_calculator_test {
     use twig::runtime::{Call, R};
 
     thread_local! {
-        static CALCULATOR: DeterministicTwigIdCalculator = DeterministicTwigIdCalculator::new();
+        static CALCULATOR: DeterministicTwigIdCalculator = DeterministicTwigIdCalculator::default();
     }
 
     /// `getIdForTest()`.

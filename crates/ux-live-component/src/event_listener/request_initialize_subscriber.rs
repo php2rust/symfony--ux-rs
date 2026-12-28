@@ -22,13 +22,14 @@ use symfony_event_dispatcher::{
     UndefinedMethod,
 };
 use symfony_http_foundation::request_stack::RequestStack;
+use symfony_property_access::PropertyAccessorInterface;
 use symfony_property_access::exception::Class as AccessClass;
-use symfony_property_access::{PathArg, PropertyAccessorInterface};
 use symfony_ux_twig_component::event::post_mount_event::PostMountEvent;
 use twig::Error;
 
 use crate::metadata::live_component_metadata_factory::Error as MetadataError;
 use crate::service_locator::LiveServiceLocator;
+use crate::util::live_prop_writer::LivePropWriter;
 
 /// The class.
 pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\EventListener\\RequestInitializeSubscriber";
@@ -113,15 +114,11 @@ impl RequestInitializeSubscriber {
         let request_data =
             request.with(|request| extractor.extract(request, &metadata, component))?;
 
-        let mut target = Value::Object(component.clone());
+        let prop_writer = LivePropWriter::new(&*self.property_accessor);
         for (name, value) in request_data.iter() {
             let name = name.to_value();
             let name = ops::to_string(&name)?.to_string_lossy().into_owned();
-            match self.property_accessor.set_value(
-                &mut target,
-                PathArg::String(&name),
-                value.clone(),
-            ) {
+            match prop_writer.write(component, &name, value.clone()) {
                 // what the component throws is not a PropertyAccess exception
                 Err(e) if matches!(e.class, AccessClass::Php(_)) => {
                     return Err(e.to_thrown().into());

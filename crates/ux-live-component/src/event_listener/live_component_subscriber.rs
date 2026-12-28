@@ -24,11 +24,12 @@
 use std::any::Any;
 use std::fmt;
 use std::fmt::Write as _;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php_value::json::decode_assoc;
 use php_value::object::Closure;
 use php_value::stream::{self as php_stream, Resource};
+use php_value::url::rawurldecode;
 use php_value::{Handle, Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -41,7 +42,8 @@ use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::{
-    ControllerEvent, ExceptionEvent, RequestEvent, ResponseEvent, ViewEvent,
+    ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, RequestEvent, ResponseEvent,
+    ViewEvent,
 };
 use symfony_http_kernel::exception::{
     HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of,
@@ -52,14 +54,17 @@ use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::mounted_component::{MountedComponent, MountedComponentHandle};
 
-use crate::attribute::as_live_component::AsLiveComponent;
 use crate::attribute::live_arg::LiveArg;
-use crate::exception::http_exception;
+use crate::exception::{bad_request, http_exception};
 use crate::live_response::{CLASS as LIVE_RESPONSE, Content, LiveResponse};
 use crate::metadata::live_component_metadata_factory::live_component_class;
 
 /// The class.
 pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\EventListener\\LiveComponentSubscriber";
+
+/// `LIVE_REQUEST_ATTRIBUTE`: set on the request once it is known to be a
+/// live component request.
+pub const LIVE_REQUEST_ATTRIBUTE: &str = "_live_request";
 
 /// `InterceptChildComponentRenderSubscriber::CHILDREN_FINGERPRINTS_METADATA_KEY`.
 pub const CHILDREN_FINGERPRINTS_METADATA_KEY: &str = "children_fingerprints";
@@ -71,6 +76,7 @@ const DOWNLOAD_FILENAME_HEADER: &str = "X-Live-Download-Filename";
 const DOWNLOAD_TYPE_HEADER: &str = "X-Live-Download-Type";
 const DOWNLOAD_URL_HEADER: &str = "X-Live-Download-Url";
 const REMOVE_HEADER: &str = "X-Live-Remove";
+const NO_RENDER_HEADER: &str = "X-Live-No-Render";
 
 /// `MethodNotAllowedHttpException` and the other exceptions of
 /// `symfony/http-kernel`, as the event dispatcher carries them.
@@ -116,12 +122,38 @@ pub trait LiveComponentContainer: Send + Sync {
         name: &str,
         props_from_parent: PhpArray,
     ) -> Result<ComponentAttributes, Thrown>;
+
+    /// `LiveComponentMetadataFactory::isActionAllowed($component, $action)`.
+    ///
+    /// # Errors
+    ///
+    /// What building the metadata factory throws.
+    fn is_action_allowed(&self, component: &Object, action: &str) -> Result<bool, Thrown>;
+
+    /// `LiveComponentMetadataFactory::preReRenderMethods($component)`.
+    ///
+    /// # Errors
+    ///
+    /// What building the metadata factory throws.
+    fn pre_re_render_methods(&self, component: &Object) -> Result<Vec<String>, Thrown>;
+
+    /// `renderRootElement($mounted)`: an empty `div` with the live
+    /// attributes of the component (`LiveControllerAttributesCreator`, the
+    /// escaper of the `twig` service).
+    ///
+    /// # Errors
+    ///
+    /// What the component factory and the attributes creator throw.
+    fn render_root_element(&self, mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown>;
 }
 
 /// `class LiveComponentSubscriber`.
 pub struct LiveComponentSubscriber {
     container: Arc<dyn LiveComponentContainer>,
     test_mode: bool,
+    /// `$calledControllers`: the mounted components whose controller is
+    /// called, once all its controller attributes are checked.
+    called_controllers: Mutex<Vec<Weak<MountedComponent>>>,
 }
 
 impl fmt::Debug for LiveComponentSubscriber {
@@ -139,6 +171,16 @@ fn throwable(thrown: Thrown) -> Throwable {
         Some(http) => Arc::new(http),
         None => Arc::new(thrown),
     }
+}
+
+/// The list of a lock that a panic left poisoned: it holds no broken
+/// state.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a list of weak references cannot be left half changed"
+)]
+fn poisoned<G>(error: PoisonError<G>) -> G {
+    error.into_inner()
 }
 
 /// A `\RuntimeException` or another exception of PHP.
@@ -241,17 +283,40 @@ impl LiveComponentSubscriber {
         Self {
             container,
             test_mode,
+            called_controllers: Mutex::default(),
         }
+    }
+
+    /// `$this->calledControllers[$mounted] = true`, or `unset()` of it.
+    fn mark_called(&self, mounted: &MountedComponentHandle, called: bool) {
+        let mounted = Arc::downgrade(mounted);
+        let mut controllers = self.called_controllers.lock().unwrap_or_else(poisoned);
+        controllers.retain(|known| known.strong_count() > 0 && !known.ptr_eq(&mounted));
+        if called {
+            controllers.push(mounted);
+        }
+    }
+
+    /// `isset($this->calledControllers[$mounted])`.
+    fn is_called(&self, mounted: &MountedComponentHandle) -> bool {
+        let mounted = Arc::downgrade(mounted);
+        self.called_controllers
+            .lock()
+            .unwrap_or_else(poisoned)
+            .iter()
+            .any(|known| known.ptr_eq(&mounted))
     }
 
     /// `getSubscribedServices()`.
     #[must_use]
-    pub const fn get_subscribed_services() -> [&'static str; 4] {
+    pub const fn get_subscribed_services() -> [&'static str; 6] {
         [
             "Symfony\\UX\\TwigComponent\\ComponentRenderer",
             "Symfony\\UX\\TwigComponent\\ComponentFactory",
             "Symfony\\UX\\LiveComponent\\LiveComponentHydrator",
             "Symfony\\UX\\LiveComponent\\Metadata\\LiveComponentMetadataFactory",
+            "Symfony\\UX\\LiveComponent\\Util\\LiveControllerAttributesCreator",
+            "Twig\\Environment",
         ]
     }
 
@@ -268,6 +333,12 @@ impl LiveComponentSubscriber {
             (
                 KernelEvents::CONTROLLER,
                 Subscription::Prioritized("onKernelController", 10),
+            ),
+            // lowest priority so that the controller attributes, like
+            // #[IsGranted], are checked first
+            (
+                KernelEvents::CONTROLLER_ARGUMENTS,
+                Subscription::Prioritized("onKernelControllerArguments", i64::MIN),
             ),
             (KernelEvents::VIEW, Subscription::Method("onKernelView")),
             (
@@ -290,12 +361,18 @@ impl LiveComponentSubscriber {
     /// `NotFoundHttpException` for an unknown component or one that is
     /// not live, `MethodNotAllowedHttpException` for an action that is not
     /// a POST, and what decoding the request data and hydrating throw.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "follows the order of upstream's method"
+    )]
     pub fn on_kernel_request(&self, event: &RequestEvent) -> HttpResult<()> {
         let request = event.get_request().clone();
 
         if !self.is_live_component_request(&request)? {
             return Ok(());
         }
+
+        set_attribute(&request, LIVE_REQUEST_ATTRIBUTE, Value::Bool(true));
 
         if has_attribute(&request, "_controller") {
             return Ok(());
@@ -322,16 +399,41 @@ impl LiveComponentSubscriber {
             Err(e) => return Err(throwable(e)),
         };
 
+        let not_found = |message: String| -> Throwable {
+            Arc::new(HttpException::not_found(HttpArgs::message(message)))
+        };
+
+        // metadataFor() also accepts class names, but URLs must use the
+        // name of the component
+        let name = metadata
+            .name()
+            .map_err(|e| php(PhpClass::Error, e.message()))?;
+        if name.as_bytes() != component_name.as_bytes() {
+            return Err(not_found(format!(
+                "Component \"{component_name}\" not found."
+            )));
+        }
+
         if !metadata.get("live", Value::Bool(false)).is_truthy() {
             let class = metadata
                 .class()
                 .map_err(|e| php(PhpClass::Error, e.message()))?;
-            return Err(Arc::new(HttpException::not_found(HttpArgs::message(
-                format!(
-                    "\"{}\" ({component_name}) is not a Live Component.",
-                    class.to_string_lossy()
-                ),
-            ))));
+            return Err(not_found(format!(
+                "\"{}\" ({component_name}) is not a Live Component.",
+                class.to_string_lossy()
+            )));
+        }
+
+        let route = metadata.get("route", Value::from("ux_live_component"));
+        let requested_route = match attribute(&request, "_canonical_route", Value::Null) {
+            Value::Null => attribute(&request, "_route", Value::Null),
+            canonical => canonical,
+        };
+        if !route.identical(&requested_route) {
+            return Err(not_found(format!(
+                "Component \"{component_name}\" is only served by route \"{}\".",
+                text(&route)
+            )));
         }
 
         let service_id = || -> HttpResult<String> {
@@ -342,6 +444,19 @@ impl LiveComponentSubscriber {
         };
 
         if action == "get" {
+            // "get" is the default value of the route: written in the URL,
+            // it would make a second URL for the component
+            let path_info = request
+                .with_mut(Request::get_path_info)
+                .map_err(foundation)?;
+            if rawurldecode(path_info.as_bytes())
+                .ends_with(format!("/{component_name}/get").as_bytes())
+            {
+                return Err(not_found(format!(
+                    "Component \"{component_name}\" not found."
+                )));
+            }
+
             let default_action = text(&metadata.get("default_action", Value::from("__invoke")));
             let default_action = default_action.trim_matches(|c| c == '(' || c == ')');
 
@@ -402,6 +517,10 @@ impl LiveComponentSubscriber {
     /// `[$component, $action]`, `NotFoundHttpException` for an action
     /// that is not allowed, `MethodNotAllowedHttpException` for a GET of
     /// a POST-only component, and what hydrating throws.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "follows the order of upstream's method"
+    )]
     pub fn on_kernel_controller(&self, event: &ControllerEvent) -> HttpResult<()> {
         let request = event.get_request();
 
@@ -429,11 +548,11 @@ impl LiveComponentSubscriber {
         };
         let mut component = component;
 
-        let class = live_component_class(component.class());
         if !attribute(&request, "_component_default_action", Value::Bool(false)).is_truthy()
-            && !class
-                .as_ref()
-                .is_some_and(|class| AsLiveComponent::is_action_allowed(class, &action))
+            && !self
+                .container
+                .is_action_allowed(&component, &action)
+                .map_err(throwable)?
         {
             return Err(Arc::new(HttpException::not_found(HttpArgs::message(
                 format!(
@@ -459,10 +578,19 @@ impl LiveComponentSubscriber {
         };
 
         // $requestMethod 'post' allows POST requests only
-        // $requestMethod 'get' allows GET and POST requests.
-        if is_method(&request, "get")? && request_method == "post" {
+        // $requestMethod 'get' allows GET, HEAD and POST requests.
+        let allowed_methods: &[&str] = if request_method == "post" {
+            &["POST"]
+        } else {
+            &["GET", "HEAD", "POST"]
+        };
+        let method = request.with_mut(Request::get_method).map_err(foundation)?;
+        if !allowed_methods
+            .iter()
+            .any(|allowed| allowed.as_bytes() == method.as_bytes())
+        {
             return Err(Arc::new(HttpException::method_not_allowed(
-                [request_method.to_ascii_uppercase()],
+                allowed_methods,
                 HttpArgs::default(),
             )));
         }
@@ -488,6 +616,8 @@ impl LiveComponentSubscriber {
                     .controller(&Value::Array(pair))
                     .ok_or_else(not_valid)?;
                 event.set_controller(controller, None);
+                // the controller attributes of this action are not checked yet
+                self.mark_called(&mounted, false);
             }
         } else {
             let name = text(&attribute(&request, "_component_name", Value::Null));
@@ -497,12 +627,14 @@ impl LiveComponentSubscriber {
 
         // read the action arguments from the request, unless they're
         // already set (batch sub-requests)
-        let action_arguments = match attribute(&request, "_component_action_args", Value::Null) {
-            Value::Array(arguments) if has_attribute(&request, "_component_action_args") => {
-                arguments
+        let sent = array_entry(&Self::parse_data_for(&request)?, "args");
+        let action_arguments = if has_attribute(&request, "_component_action_args") {
+            match attribute(&request, "_component_action_args", Value::Null) {
+                Value::Array(arguments) => arguments,
+                _ => PhpArray::new(),
             }
-            _ if has_attribute(&request, "_component_action_args") => PhpArray::new(),
-            _ => array_entry(&Self::parse_data_for(&request)?, "args"),
+        } else {
+            sent
         };
         // extra variables to be made available to the controller
         // (for "actions" only)
@@ -518,6 +650,30 @@ impl LiveComponentSubscriber {
         Ok(())
     }
 
+    /// `onKernelControllerArguments($event)`: the controller is called
+    /// next.
+    ///
+    /// # Errors
+    ///
+    /// What reading the request's `Accept` header throws.
+    pub fn on_kernel_controller_arguments(
+        &self,
+        event: &ControllerArgumentsEvent,
+    ) -> HttpResult<()> {
+        let request = event.get_request();
+
+        if !self.is_live_component_request(&request)?
+            || attribute(&request, "_is_live_batch_action", Value::Null).is_truthy()
+        {
+            return Ok(());
+        }
+
+        if let Some(mounted) = mounted_of(&attribute(&request, "_mounted_component", Value::Null)) {
+            self.mark_called(&mounted, true);
+        }
+        Ok(())
+    }
+
     /// `parseDataFor($request)`: the live request data (`props`,
     /// `updated`, `args`, `actions`, `children`, `propsFromParent`), read
     /// once from the query string (a GET) or the `data` body field.
@@ -526,23 +682,17 @@ impl LiveComponentSubscriber {
             let has_props = request.with(|r| r.query().has("props"));
             let live_request_data = if has_props {
                 let mut data = PhpArray::new();
-                data.insert(
-                    "props",
-                    Value::Array(Self::parse_json_from_query(request, "props")?),
-                );
-                data.insert(
-                    "updated",
-                    Value::Array(Self::parse_json_from_query(request, "updated")?),
-                );
+                data.insert("props", Self::parse_json_from_query(request, "props")?);
+                data.insert("updated", Self::parse_json_from_query(request, "updated")?);
                 data.insert("args", Value::Array(PhpArray::new()));
                 data.insert("actions", Value::Array(PhpArray::new()));
                 data.insert(
                     "children",
-                    Value::Array(Self::parse_json_from_query(request, "children")?),
+                    Self::parse_json_from_query(request, "children")?,
                 );
                 data.insert(
                     "propsFromParent",
-                    Value::Array(Self::parse_json_from_query(request, "propsFromParent")?),
+                    Self::parse_json_from_query(request, "propsFromParent")?,
                 );
                 data
             } else {
@@ -586,6 +736,8 @@ impl LiveComponentSubscriber {
                 data
             };
 
+            Self::assert_live_request_data_is_valid(&live_request_data)?;
+
             set_attribute(
                 request,
                 "_live_request_data",
@@ -597,6 +749,36 @@ impl LiveComponentSubscriber {
             Value::Array(data) => Ok(data),
             _ => Ok(PhpArray::new()),
         }
+    }
+
+    /// The checks of `parseDataFor()`: `props`, `updated`, `children` and
+    /// `propsFromParent` are arrays, and each child has a fingerprint and
+    /// a tag.
+    fn assert_live_request_data_is_valid(data: &PhpArray) -> HttpResult<()> {
+        for key in ["props", "updated", "children", "propsFromParent"] {
+            let value = data.get(&Key::from(key)).unwrap_or(&Value::Null);
+            if !matches!(value, Value::Array(_)) {
+                return Err(throwable(bad_request(format!(
+                    "The \"{key}\" data must be an array, \"{}\" given.",
+                    value.debug_type()
+                ))));
+            }
+        }
+
+        for child in array_entry(data, "children").values() {
+            let has_string = |key: &str| {
+                child
+                    .as_array()
+                    .and_then(|child| child.get(&Key::from(key)))
+                    .is_some_and(|value| matches!(value, Value::String(_)))
+            };
+            if !has_string("fingerprint") || !has_string("tag") {
+                return Err(throwable(bad_request(
+                    "Each child must have a \"fingerprint\" and a \"tag\" string.",
+                )));
+            }
+        }
+        Ok(())
     }
 
     /// `onKernelView($event)`.
@@ -622,9 +804,12 @@ impl LiveComponentSubscriber {
         if !event.is_main_request() {
             // sub-request (batch): the render happens later, so hand the
             // directive up
-            if live_response.is_some() {
-                set_attribute(&request, "_live_response", controller_result);
-            }
+            let directive = if live_response.is_some() {
+                controller_result
+            } else {
+                Value::Null
+            };
+            set_attribute(&request, "_live_response", directive);
             event.set_response(response(Vec::new(), Vec::new())?);
 
             return Ok(());
@@ -669,7 +854,7 @@ impl LiveComponentSubscriber {
         if !is_method(request, "post")? {
             return Err(php(
                 PhpClass::LogicException,
-                "A LiveResponse can only be returned from a POST request. A GET is replayable (prefetch, crawlers), which downloading a file or removing a component is not.",
+                "A LiveResponse can only be returned from a POST request. A GET is replayable (prefetch, crawlers), so it cannot ask for a download, a removal or a skipped render.",
             ));
         }
 
@@ -706,6 +891,12 @@ impl LiveComponentSubscriber {
         else {
             return Ok(());
         };
+
+        // a 422 thrown before the controller, by an argument resolver or a
+        // controller attribute, must not render the component
+        if !self.is_called(&mounted) {
+            return Ok(());
+        }
 
         event.set_response(self.create_response(&mounted, None)?);
         Ok(())
@@ -764,13 +955,29 @@ impl LiveComponentSubscriber {
     ) -> HttpResult<ResponseHandle> {
         let component = mounted.component().clone();
 
-        if let Some(class) = live_component_class(component.class()) {
-            for method in AsLiveComponent::pre_re_render_methods(&class) {
-                component
-                    .call_method(&method.name, &[])
-                    .unwrap_or(Ok(Value::Null))
-                    .map_err(throwable)?;
-            }
+        for method in self
+            .container
+            .pre_re_render_methods(&component)
+            .map_err(throwable)?
+        {
+            component
+                .call_method(&method, &[])
+                .unwrap_or(Ok(Value::Null))
+                .map_err(throwable)?;
+        }
+
+        if live_response.is_some_and(LiveResponse::is_no_render) {
+            // an empty element carries the live attributes, with the new
+            // props and the events, and the browser keeps its HTML
+            return response(
+                self.container
+                    .render_root_element(mounted)
+                    .map_err(throwable)?,
+                vec![
+                    ("Content-Type", HTML_CONTENT_TYPE.to_owned()),
+                    (NO_RENDER_HEADER, "1".to_owned()),
+                ],
+            );
         }
 
         let html = self.container.render(mounted).map_err(throwable)?;
@@ -936,9 +1143,9 @@ impl LiveComponentSubscriber {
     }
 
     /// `parseJsonFromQuery($request, $key)`.
-    fn parse_json_from_query(request: &RequestHandle, key: &str) -> HttpResult<PhpArray> {
+    fn parse_json_from_query(request: &RequestHandle, key: &str) -> HttpResult<Value> {
         if !request.with(|r| r.query().has(key)) {
-            return Ok(PhpArray::new());
+            return Ok(Value::Array(PhpArray::new()));
         }
 
         let json = request
@@ -949,15 +1156,7 @@ impl LiveComponentSubscriber {
             512,
             false,
         ) {
-            Ok(Value::Array(array)) => Ok(array),
-            // json_decode(): array return type
-            Ok(other) => Err(php(
-                PhpClass::TypeError,
-                format!(
-                    "{CLASS}::parseJsonFromQuery(): Return value must be of type array, {} returned",
-                    other.debug_type()
-                ),
-            )),
+            Ok(value) => Ok(value),
             Err(e) => Err(foundation(FoundationError::with_previous(
                 FoundationClass::Json,
                 format!("Invalid JSON on query string \"{key}\"."),
@@ -1046,6 +1245,12 @@ impl Callable for LiveComponentSubscriber {
                 || Err(type_error(ControllerEvent::CLASS)),
                 |event| self.on_kernel_controller(event).map_err(boxed),
             ),
+            "onKernelControllerArguments" => event
+                .downcast_mut::<ControllerArgumentsEvent>()
+                .map_or_else(
+                    || Err(type_error(ControllerArgumentsEvent::CLASS)),
+                    |event| self.on_kernel_controller_arguments(event).map_err(boxed),
+                ),
             "onKernelView" => event.downcast_mut::<ViewEvent>().map_or_else(
                 || Err(type_error(ViewEvent::CLASS)),
                 |event| self.on_kernel_view(event).map_err(boxed),

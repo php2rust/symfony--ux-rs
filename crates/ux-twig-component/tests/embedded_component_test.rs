@@ -147,3 +147,43 @@ fn testANonEmbeddedComponentCanRenderParentBlocksAsFallback() {
         &render("non_embedded_component_blocks_with_fallback.html.twig"),
     );
 }
+
+#[test]
+fn testBlockCanBeUsedViaTheOuterBlocksInsideATwigEmbed() {
+    assert_string_contains_string_ignoring_indentation(
+        "<div>Hello world!</div>",
+        &render("embedded_component_blocks_outer_blocks_inside_twig_embed.html.twig"),
+    );
+}
+
+#[test]
+fn testOuterBlocksCanBePassedDownALongChainOfComponents() {
+    assert_string_contains_string_ignoring_indentation(
+        "<leaf>1[2[3[4[5[6[7[8[top]]]]]]]]</leaf>",
+        &render("embedded_component_blocks_outer_blocks_long_chain.html.twig"),
+    );
+}
+
+#[test]
+fn testOuterBlocksCanBeReadThroughAnotherVariableInANestedComponent() {
+    assert_string_contains_string_ignoring_indentation(
+        "<wrap><box>[wrap foo override]</box>|wrap foo override</wrap>",
+        &render("embedded_component_blocks_outer_blocks_alias.html.twig"),
+    );
+}
+
+#[test]
+fn testAnOuterBlockNameCanBeRenderedByTheTemplateOfANestedComponent() {
+    assert_string_contains_string_ignoring_indentation(
+        "<wrap><show>page foo|show content</show>|wrap foo</wrap>",
+        &render("embedded_component_blocks_outer_blocks_name_as_prop.html.twig"),
+    );
+}
+
+#[test]
+fn testAnOuterBlockNameCanBeRenderedThroughComponentsThatDoNotReadOuterBlocks() {
+    assert_string_contains_string_ignoring_indentation(
+        "<wrap><box><show>page foo|show content</show></box>|wrap foo</wrap>",
+        &render("embedded_component_blocks_outer_blocks_name_through_chain.html.twig"),
+    );
+}

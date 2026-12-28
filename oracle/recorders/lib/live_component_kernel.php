@@ -15,12 +15,15 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
     use Symfony\Component\DependencyInjection\Compiler\PassConfig;
     use Symfony\Component\DependencyInjection\ContainerBuilder;
     use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+    use Symfony\Component\HttpFoundation\Request;
     use Symfony\Component\HttpFoundation\Response;
     use Symfony\Component\HttpKernel\Kernel as BaseKernel;
     use Symfony\Component\Security\Core\User\InMemoryUser;
     use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
     use Symfony\UX\LiveComponent\LiveComponentBundle;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Component\Component1;
+    use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\AliasedEntity;
+    use Symfony\UX\LiveComponent\Tests\Fixtures\Entity\AliasedEntityInterface;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Serializer\Entity2Normalizer;
     use Symfony\UX\LiveComponent\Tests\Fixtures\Serializer\MoneyNormalizer;
     use Symfony\UX\StimulusBundle\StimulusBundle;
@@ -44,6 +47,17 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
         public function index(): Response
         {
             return new Response('index');
+        }
+
+        public function submitCsrfForm(Request $request): Response
+        {
+            // a real application has a session started: the stateless CSRF strategy is stored in it
+            $request->getSession()->set('started', true);
+
+            $form = $this->container->get('test.service_container')->get('form.factory')->create();
+            $form->handleRequest($request);
+
+            return new Response('', $form->isSubmitted() && $form->isValid() ? 200 : 422);
         }
 
         public function renderTemplate(string $template, ?Environment $twig = null): Response
@@ -111,6 +125,17 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                 ],
             ]);
 
+            if ('stateful_csrf' === $this->environment) {
+                $c->extension('framework', ['csrf_protection' => ['enabled' => true]]);
+            }
+
+            if ('stateless_csrf' === $this->environment) {
+                $c->extension('framework', [
+                    'csrf_protection' => ['enabled' => true, 'stateless_token_ids' => ['submit']],
+                    'form' => ['csrf_protection' => ['token_id' => 'submit']],
+                ]);
+            }
+
             $c->extension('twig', [
                 'default_path' => '%kernel.project_dir%/tests/Fixtures/templates',
             ]);
@@ -165,6 +190,9 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
                             'alias' => 'XML',
                         ],
                     ],
+                    'resolve_target_entities' => [
+                        AliasedEntityInterface::class => AliasedEntity::class,
+                    ],
                 ],
             ];
 
@@ -200,9 +228,12 @@ namespace Symfony\UX\LiveComponent\Tests\Fixtures {
             $routes->add('template', '/render-template/{template}')->controller('kernel::renderTemplate');
             $routes->add('render_namespaced_template', '/render-namespaced-template/{template}')->controller('kernel::renderNamespacedTemplate');
             $routes->add('homepage', '/')->controller('kernel::index');
+            $routes->add('submit_csrf_form', '/submit-csrf-form')->controller('kernel::submitCsrfForm')->methods(['POST']);
             $routes->add('alternate_live_route', '/alt/{_live_component}/{_live_action}')->defaults(['_live_action' => 'get']);
             $routes->add('localized_route', '/locale/{_locale}/{_live_component}/{_live_action}')->defaults(['_live_action' => 'get']);
+            $routes->add('route_defaults_live_route', '/route-defaults/{_live_component}/{_live_action}')->defaults(['_live_action' => 'get', '_scope' => 'storefront']);
             $routes->add('route_with_prop', '/route_with_prop/{pathProp}')->methods(['GET'])->requirements(['pathProp' => '\w+']);
+            $routes->add('post_route_with_prop', '/post_route_with_prop/{pathProp}')->methods(['POST']);
             $routes->add('route_with_alias_prop', '/route_with_alias_prop/{pathAlias}')->requirements(['pathAlias' => '\w+']);
             $routes->add('route_with_two_props', '/route_with_two_props/{pathProp}/{pathAlias}')->methods(['GET'])->requirements(['pathProp' => '\w+', 'pathAlias' => '\w+']);
             $routes->add('route_with_two_path_params_but_one_prop', '/route_with_two_path_params_but_one_prop/{pathProp}/{id}')->methods(['GET'])->requirements(['pathProp' => '\w+', 'id' => '\d+']);

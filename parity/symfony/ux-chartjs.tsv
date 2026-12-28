@@ -1,4 +1,4 @@
-# symfony/ux-chartjs at 723fac2957c9d8274cc8d0bedcf4d8ae47df9324: upstream test	method	status	rust test
+# symfony/ux-chartjs at c1d7ad46bba1742961ba846c61dbf9794f40fb02: upstream test	method	status	rust test
 tests/ChartjsBundleTest.php	ChartjsBundleTest::testBootKernel	ported	crates/ux-chartjs/tests/chartjs_bundle_test.rs::testBootKernel
 tests/DependencyInjection/ChartjsExtensionAssetMapperTest.php	ChartjsExtensionAssetMapperTest::testDoesNotPrependWithoutAssetMapper	ported	crates/ux-chartjs/tests/chartjs_extension_asset_mapper_test.rs::testDoesNotPrependWithoutAssetMapper
 tests/DependencyInjection/ChartjsExtensionAssetMapperTest.php	ChartjsExtensionAssetMapperTest::testPrependsPathsWithAssetMapperBundle	ported	crates/ux-chartjs/tests/chartjs_extension_asset_mapper_test.rs::testPrependsPathsWithAssetMapperBundle

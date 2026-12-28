@@ -1,6 +1,6 @@
 # Symfony UX Cropper.js
 
-Private workspace crate: a port of `symfony/ux-cropperjs` v3.6.0 (`215a6cd7`).
+Private workspace crate: a port of `symfony/ux-cropperjs` v3.9.1 (`e4bc7b49`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -26,8 +26,8 @@ assert_eq!("cropper", CropperType.get_block_prefix());
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `Crop`: `getCroppedImage()` and `getCroppedThumbnail()` (decode the file, crop by the `x`/`y`/`width`/`height` options, scale down to the maximum size, turn clockwise by `rotate`, encode by the file extension and quality), `getOptions()`, `setOptions()`, `setDefaultOptions()`, `setCroppedMaxSize()`; `Cropper::createCrop()` | `src/Model/Crop.php`, `src/Factory/Cropper.php`, `src/Factory/CropperInterface.php`, `src/Intervention/InterventionImage.php` | CropTest (9, GD driver) |
-| `CropperType`: the hidden `options` child with the Stimulus controller, the public URL and the JSON cropper.js options; the `cropperjs` class and no `data-controller` on the compound form's view; the `public_url` (required, a string), `cropper_options`, `label` and `data_class` (`Crop`) options; the `cropper` block prefix, rendered by twig-bridge's form themes | `src/Form/CropperType.php` | CropperTypeTest (2) |
+| `Crop`: `getCroppedImage()` and `getCroppedThumbnail()` (decode the file, crop by the `x`/`y`/`width`/`height` options, scale down to the maximum size, turn clockwise by `rotate`, encode by the file extension and quality), `getOptions()`, `setOptions()`, `setDefaultOptions()`, `setCroppedMaxSize()`; `Cropper::createCrop()` | `src/Model/Crop.php`, `src/Factory/Cropper.php`, `src/Factory/CropperInterface.php`, `src/Intervention/InterventionImage.php` | CropTest (17, GD driver) |
+| `CropperType`: the hidden `options` child with the Stimulus controller, the public URL and the JSON cropper.js options; the `cropperjs` class and no `data-controller` on the compound form's view; the `public_url` (required, a string), `cropper_options`, `label` and `data_class` (`Crop`) options; the `cropper` block prefix, rendered by twig-bridge's form themes | `src/Form/CropperType.php` | CropperTypeTest (4) |
 | `Configuration` (`driver`: `gd`, `imagick` or `vips`, `gd` by default; `driver_service`); `CropperjsExtension`: `load()` (`form.cropper`, `cropper.image_manager` made by `ImageManager::usingDriver()` of the driver class or service, `cropper`, the `CropperInterface` alias; the vips driver refused without intervention/image-driver-vips), `prepend()` (the package's `assets/dist` as `@symfony/ux-cropperjs`, with `AssetMapperBundle` or FrameworkBundle's `Resources/config/asset_mapper.php`); `CropperjsBundle`; the run-time services of a booted container (`dependency_injection::service_objects`) | `src/DependencyInjection/Configuration.php`, `src/DependencyInjection/CropperjsExtension.php`, `src/CropperjsBundle.php` | ConfigurationTest (3; 5 cases); CropperjsExtensionTest (5); CropperjsExtensionAssetMapperTest (3; 4 cases); CropperjsBundleTest `testBootKernel` (3 kernels); `kernel_recorded` (the compiled containers of upstream's `EmptyAppKernel`, `FrameworkAppKernel` and `TwigAppKernel` equal PHP's) |
 
 Nothing outside this table is claimed.

@@ -9,6 +9,7 @@
     reason = "a browser keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
 )]
 
+use php_value::json::encode;
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 
@@ -160,10 +161,10 @@ fn testItRendersNewPropWhenFingerprintDoesNotMatch() {
     )));
     // new props are JUST the "textLength" + a checksum for it specifically
     assert!(content.contains(&format!(
-        "<li data-live-name-value=\"todo_item\" id=\"{TODO_ITEM_DETERMINISTIC_PREFIX_EMBEDDED}0\" data-live-fingerprint-value=\"sMvvf7q68tz/Cuk+vDeisDiq+7YPWzT+WZFzI37dGHY=\" data-live-props-updated-from-parent-value=\"{{&quot;textLength&quot;:18,&quot;@checksum&quot;:&quot;ojeSrSewiB7nh7\\/xJgEdQcYdY4B4CAisZL3DMOEUuuA=&quot;}}\" data-live-preserve=\"true\"></li>"
+        "<li data-live-name-value=\"todo_item\" id=\"{TODO_ITEM_DETERMINISTIC_PREFIX_EMBEDDED}0\" data-live-fingerprint-value=\"sMvvf7q68tz/Cuk+vDeisDiq+7YPWzT+WZFzI37dGHY=\" data-live-props-updated-from-parent-value=\"{{&quot;textLength&quot;:18,&quot;@checksum&quot;:&quot;fs2eYX\\/7hDlEYz4xS1LRSY0feINIpkl8VfKD2gfiBEo=&quot;}}\" data-live-preserve=\"true\"></li>"
     )), "{content}");
     assert!(content.contains(&format!(
-        "<li data-live-name-value=\"todo_item\" id=\"{TODO_ITEM_DETERMINISTIC_PREFIX}1\" data-live-fingerprint-value=\"8AooEz36WYQyxj54BCaDm/jKbcdDdPDLaNO4/49bcQk=\" data-live-props-updated-from-parent-value=\"{{&quot;textLength&quot;:10,&quot;@checksum&quot;:&quot;d54Y+mZ2hLyt4Ap8kfIy2ekPPvqjpqSy5dUJ7yjbEVk=&quot;}}\" data-live-preserve=\"true\"></li>"
+        "<li data-live-name-value=\"todo_item\" id=\"{TODO_ITEM_DETERMINISTIC_PREFIX}1\" data-live-fingerprint-value=\"8AooEz36WYQyxj54BCaDm/jKbcdDdPDLaNO4/49bcQk=\" data-live-props-updated-from-parent-value=\"{{&quot;textLength&quot;:10,&quot;@checksum&quot;:&quot;BImBcmZcmAC51wRYM5oJ+qnLJgwYrsNHdWdryd56reg=&quot;}}\" data-live-preserve=\"true\"></li>"
     )), "{content}");
 }
 
@@ -292,4 +293,107 @@ fn testItRejectsInvalidChildTag(#[case] tag: &str) {
         browser.status() >= 400,
         "Invalid child tag {tag:?} must be rejected."
     );
+}
+
+#[test]
+fn testItKeepsTheCustomIdWhenFingerprintDoesNotMatch() {
+    let browser = Browser::new(CLASS);
+    // the ids set in todo_list.html.twig, with fingerprints that do not match
+    let ids = ["todo-item-1", "todo-item-2", "todo-item-3"];
+    let fingerprints = ids.map(|id| (id.to_owned(), "wrong fingerprint"));
+    let url = build_url_for_todo_list_component(&browser, &fingerprints, true);
+
+    browser
+        .visit(&url)
+        .assert_successful()
+        .assert_element_count("ul li", 3)
+        .assert_not_contains("todo item");
+    for id in ids {
+        browser.assert_see_element(&format!(
+            "li#{id}[data-live-preserve][data-live-props-updated-from-parent-value]"
+        ));
+    }
+}
+
+#[test]
+fn testItRendersNonLiveComponentsSharingALineWithALiveChild() {
+    let browser = Browser::new(CLASS);
+    let component = browser.mount_component(
+        "todo_list_with_sibling",
+        php_array! {
+            "items" => php_array![
+                php_array! { "text" => "wake up" },
+                php_array! { "text" => "take a nap" },
+            ],
+        },
+    );
+    let props = json_encode(&browser.dehydrate_component(&component));
+    let url = format!(
+        "/_components/todo_list_with_sibling?{}",
+        http_build_query(&[("props", props)])
+    );
+
+    let found = browser
+        .visit(&url)
+        .crawler()
+        .filter("[data-live-name-value=\"todo_item\"]")
+        .expect("filter");
+    let mut children = PhpArray::new();
+    for at in 0..found.count() {
+        let child = found.eq(i64::try_from(at).unwrap());
+        let attr = |name: &str| child.attr(name, None).expect("attr").expect("attribute");
+        children.insert(
+            attr("id").as_str(),
+            Value::Array(php_array! {
+                "fingerprint" => attr("data-live-fingerprint-value"),
+                "tag" => "li",
+            }),
+        );
+    }
+
+    browser
+        .visit(&format!(
+            "{url}&{}",
+            http_build_query(&[("children", json_encode(&children))])
+        ))
+        .assert_successful()
+        .assert_element_count("ul > div", 2)
+        .assert_element_count("ul > li[data-live-preserve]", 2);
+}
+
+/// `provideMalformedChildren()`: `[$id => $entry]`.
+fn child(entry: impl Into<Value>) -> Value {
+    Value::Array(php_array! { format!("{TODO_ITEM_DETERMINISTIC_PREFIX}0") => entry.into() })
+}
+
+#[rstest]
+#[case::children_is_a_string(Value::from("foo"))]
+#[case::children_is_an_integer(Value::Int(1))]
+#[case::entry_is_a_string(child("foo"))]
+#[case::fingerprint_is_missing(child(php_array! { "tag" => "li" }))]
+#[case::fingerprint_is_an_array(
+    child(php_array! { "fingerprint" => php_array!["foo"], "tag" => "li" })
+)]
+#[case::tag_is_missing(child(php_array! { "fingerprint" => "anything" }))]
+#[case::tag_is_an_array(
+    child(php_array! { "fingerprint" => "anything", "tag" => php_array!["li"] })
+)]
+fn testItRejectsMalformedChildrenPayloadWithABadRequest(#[case] children: Value) {
+    let browser = Browser::new(CLASS);
+    let component = browser.mount_component(
+        "todo_list",
+        php_array! {
+            "items" => php_array![php_array! { "text" => "wake up" }],
+            "includeDataLiveId" => false,
+        },
+    );
+    let props = browser.dehydrate_component(&component);
+    let children = encode(&children, 0, 512).unwrap().json.unwrap();
+
+    browser
+        .visit(&format!(
+            "/_components/todo_list?{}",
+            http_build_query(&[("props", json_encode(&props)), ("children", children)])
+        ))
+        .assert_status(400);
 }

@@ -8,8 +8,9 @@ use symfony_ux_toolkit::kit::lint::checker::{
 use symfony_ux_toolkit::kit::lint::{
     KitCheckerInterface, KitLinter, LintIssue, LintReport, LintSeverity,
 };
+use symfony_ux_toolkit::kit::{Kit, KitManifest};
 
-use crate::support::load_fixture_kit;
+use crate::support::{KitFiles, fixture_kit_path, load_fixture_kit};
 
 fn lint(kit_name: &str, checker: Box<dyn KitCheckerInterface>) -> LintReport {
     KitLinter::new(vec![checker])
@@ -49,6 +50,35 @@ fn testMissingRecipeManifestCheckerDetectsOrphanDirectory() {
     assert_eq!(issues.len(), 1);
     assert_eq!(issues[0].recipe.as_deref(), Some("orphan"));
     assert_eq!(issues[0].severity, LintSeverity::Error);
+}
+
+#[test]
+fn testMissingRecipeManifestCheckerIgnoresTheKitFilesDirectories() {
+    let kit_files = KitFiles::new();
+    let linter = KitLinter::new(vec![
+        Box::new(MissingRecipeManifestChecker),
+        Box::new(CopyFilesExistenceChecker),
+    ]);
+
+    let report = linter.lint(&kit_files.kit()).unwrap();
+
+    assert_eq!(report.get_issues().len(), 0, "{:?}", report.get_issues());
+}
+
+#[test]
+fn testCopyFilesExistenceCheckerDetectsMissingKitDirectory() {
+    let manifest = KitManifest::from_json(
+        r#"{"name": "kit", "description": "A kit", "license": "MIT", "homepage": "https://example.com", "copy-files": {"assets/missing/": "assets/missing/"}}"#,
+    )
+    .unwrap();
+    let kit = Kit::new(fixture_kit_path("with-kit-files"), manifest).unwrap();
+
+    let issues = CopyFilesExistenceChecker.check(&kit).unwrap();
+
+    assert_eq!(issues.len(), 1);
+    assert_eq!(issues[0].category, "copy-files.missing");
+    assert_eq!(issues[0].recipe, None);
+    assert_eq!(issues[0].file.as_deref(), Some("assets/missing/"));
 }
 
 #[test]
@@ -177,6 +207,7 @@ fn assert_single_warning(issues: &[&LintIssue], recipe: &str, expected: Option<(
 #[case::merge_ok_declared_used_filter("merge-ok", None)]
 #[case::icon_fn_ok_declared_used_fn("icon-fn-ok", None)]
 #[case::icon_tag_ok_declared_used_tag("icon-tag-ok", None)]
+#[case::attr_ok_declared_used_fn("attr-ok", None)]
 #[case::map_ok_declared_used("map-ok", None)]
 #[case::provide_ok_declared_used("provide-ok", None)]
 #[case::inject_ok_declared_used("inject-ok", None)]
@@ -199,6 +230,10 @@ fn assert_single_warning(issues: &[&LintIssue], recipe: &str, expected: Option<(
 #[case::tailwind_merge_used_but_undeclared(
     "merge-undeclared",
     Some(("composer.symbol-undeclared", "tailwind_merge"))
+)]
+#[case::html_attr_fn_used_but_undeclared(
+    "attr-undeclared",
+    Some(("composer.symbol-undeclared", "html_attr("))
 )]
 #[case::twig_ux_icon_used_but_undeclared(
     "icon-tag-undeclared",

@@ -91,6 +91,17 @@ impl InterceptChildComponentRenderSubscriber {
     ///
     /// What the id calculator and the partial renderer throw.
     pub fn pre_component_created(&self, event: &mut PreCreateForRenderEvent) -> Result<(), Error> {
+        // only live components have a fingerprint to compare
+        if !self
+            .container
+            .component_factory()?
+            .metadata_for(event.name())?
+            .get("live", Value::Bool(false))
+            .is_truthy()
+        {
+            return Ok(());
+        }
+
         // if there is already a component, that's a parent. Else, this is not a child.
         let Some(parent_component) = self.component_stack.current_live_component()? else {
             return Ok(());
@@ -103,19 +114,28 @@ impl InterceptChildComponentRenderSubscriber {
         let child_fingerprints =
             parent_component.extra_metadata(CHILDREN_FINGERPRINTS_METADATA_KEY.as_bytes())?;
 
+        // no child of this parent can match, no need to compute an id
+        if !child_fingerprints.is_truthy() {
+            return Ok(());
+        }
+
         // get the deterministic id for this child, but without incrementing the counter yet
-        let deterministic_id = match event.input_props().get(&Key::from("id")) {
-            Some(id) if !id.is_null() => text(id)?,
-            _ => {
-                let key = match event.input_props().get(&Key::from(KEY_PROP_NAME)) {
-                    None | Some(Value::Null) => None,
-                    Some(key) => Some(text(key)?),
-                };
-                self.container
-                    .deterministic_id_calculator()?
-                    .calculate_deterministic_id(false, key.as_deref())
-                    .map_err(Error::from)?
-            }
+        let explicit_id = event
+            .input_props()
+            .get(&Key::from("id"))
+            .filter(|id| !id.is_null());
+        let has_explicit_id = explicit_id.is_some();
+        let deterministic_id = if let Some(id) = explicit_id {
+            text(id)?
+        } else {
+            let key = match event.input_props().get(&Key::from(KEY_PROP_NAME)) {
+                None | Some(Value::Null) => None,
+                Some(key) => Some(text(key)?),
+            };
+            self.container
+                .deterministic_id_calculator()?
+                .calculate_deterministic_id(false, key.as_deref())
+                .map_err(Error::from)?
         };
 
         let fingerprint = match &child_fingerprints {
@@ -134,10 +154,16 @@ impl InterceptChildComponentRenderSubscriber {
         // in a loop of children being rendered on the same line
         // we need to do this because this component will *not* ever hit
         // AddLiveAttributesSubscriber where the counter is normally incremented
-        self.container
-            .deterministic_id_calculator()?
-            .calculate_deterministic_id(true, None)
-            .map_err(Error::from)?;
+        let calculator = self.container.deterministic_id_calculator()?;
+        if has_explicit_id {
+            calculator
+                .calculate_deterministic_id(true, None)
+                .map_err(Error::from)?;
+        } else {
+            calculator
+                .increment_last_calculated_id()
+                .map_err(Error::from)?;
+        }
 
         let rendered = self
             .container
@@ -157,8 +183,9 @@ impl InterceptChildComponentRenderSubscriber {
 
     /// `getSubscribedServices()`.
     #[must_use]
-    pub const fn get_subscribed_services() -> [&'static str; 2] {
+    pub const fn get_subscribed_services() -> [&'static str; 3] {
         [
+            "Symfony\\UX\\TwigComponent\\ComponentFactory",
             "Symfony\\UX\\LiveComponent\\Twig\\DeterministicTwigIdCalculator",
             "Symfony\\UX\\LiveComponent\\Util\\ChildComponentPartialRenderer",
         ]

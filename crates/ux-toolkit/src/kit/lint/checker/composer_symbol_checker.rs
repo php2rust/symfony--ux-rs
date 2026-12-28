@@ -51,6 +51,13 @@ const REQUIRES: &[(&str, &[Requirement])] = &[
         ],
     ),
     (
+        "html_attr(",
+        &[
+            ("twig/extra-bundle", None),
+            ("twig/html-extra", Some("3.24")),
+        ],
+    ),
+    (
         "tailwind_merge",
         &[("tales-from-a-dev/twig-tailwind-extra", None)],
     ),

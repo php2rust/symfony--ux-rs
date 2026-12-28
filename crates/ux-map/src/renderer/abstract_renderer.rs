@@ -4,13 +4,15 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/ux-map src/Renderer/AbstractRenderer.php
+//! Upstream: symfony/ux-map src/Renderer/AbstractRenderer.php src/Renderer/JsonList.php
 
 #![expect(
     clippy::disallowed_types,
     reason = "options and services are shared (Arc), as PHP shares objects"
 )]
 
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
 use php_value::json::{self, EncodeFailure, JSON_THROW_ON_ERROR};
@@ -157,75 +159,132 @@ impl AbstractRenderer {
         ))
     }
 
-    /// `getMapAttributes($map)`.
+    /// `getMapAttributes($map)`: the elements are the encoded JSON lists of
+    /// `Renderer\JsonList`, which the Stimulus attributes take as they are.
     fn get_map_attributes(&self, map: &Map) -> Result<PhpArray, Error> {
         let mut attrs = map.to_array()?;
+        // `$icons`: the index of each SVG, by its HTML
+        let mut icons = PhpArray::new();
+        // `$generatedIcons`, by name, width and height
+        let mut generated_icons: HashMap<PhpString, PhpString> = HashMap::new();
 
         for property in ELEMENTS {
             let Value::Array(elements) = args::get(&attrs, property) else {
                 continue;
             };
-            let mut computed = PhpArray::new();
-            for (key, element) in elements.iter() {
-                let mut element_attrs = element.clone();
-                if property == "markers" {
-                    self.generate_icon_html(&mut element_attrs)?;
-                }
-                if let Value::Array(array) = &mut element_attrs {
-                    array.insert("@id", Value::String(compute_id(element)?));
-                }
-                computed.insert(key.clone(), element_attrs);
+            let mut items = Vec::with_capacity(elements.len());
+            for element in elements.values() {
+                let marker = if property == "markers" {
+                    self.with_generated_icon(element, &mut icons, &mut generated_icons)?
+                } else {
+                    None
+                };
+                items.push(match marker {
+                    Some(marker) => encode(&marker, Some(&hash(&json_encode(element)?)))?,
+                    None => encode(element, None)?,
+                });
             }
-            attrs.insert(property, Value::Array(computed));
+            attrs.insert(property, json_list(&items));
+        }
+
+        if !icons.is_empty() {
+            attrs.insert(
+                "icons",
+                Value::Array(PhpArray::list(icons.keys().map(|html| match html {
+                    Key::Int(i) => Value::Int(*i),
+                    Key::Str(html) => Value::String(html.clone()),
+                }))),
+            );
         }
 
         Ok(attrs)
     }
 
-    /// Adds `_generated_html` to a marker whose icon is a UX icon.
-    fn generate_icon_html(&self, marker: &mut Value) -> Result<(), Error> {
+    /// The marker with the index of its SVG as `_generated_html`, or `None`
+    /// for a marker without a UX icon. Markers overwhelmingly share the
+    /// same icon, so each SVG is written once.
+    fn with_generated_icon(
+        &self,
+        marker: &Value,
+        icons: &mut PhpArray,
+        generated_icons: &mut HashMap<PhpString, PhpString>,
+    ) -> Result<Option<Value>, Error> {
         let Value::Array(marker) = marker else {
-            return Ok(());
+            return Ok(None);
         };
         let Value::Array(mut icon) = args::get(marker, "icon") else {
-            return Ok(());
+            return Ok(None);
         };
         let is_ux_icon = matches!(
             args::get(&icon, "type"),
             Value::String(s) if s.as_bytes() == IconType::UxIcon.value().as_bytes()
         );
         if !is_ux_icon {
-            return Ok(());
+            return Ok(None);
         }
 
         let name = string(&args::get(&icon, "name"))?;
-        let html = self.ux_icon_renderer.render(
-            &name.to_string_lossy(),
-            &php_array![
-                "width" => args::get(&icon, "width"),
-                "height" => args::get(&icon, "height"),
-            ],
-        )?;
-        icon.insert("_generated_html", Value::String(PhpString::from(html)));
+        let width = args::get(&icon, "width");
+        let height = args::get(&icon, "height");
+        let icon_key = PhpString::from(
+            [
+                name.as_bytes(),
+                string(&width)?.as_bytes(),
+                string(&height)?.as_bytes(),
+            ]
+            .join(&b'|'),
+        );
+        let html = match generated_icons.entry(icon_key) {
+            Entry::Occupied(html) => html.into_mut(),
+            Entry::Vacant(entry) => entry.insert(PhpString::from(self.ux_icon_renderer.render(
+                &name.to_string_lossy(),
+                &php_array!["width" => width, "height" => height],
+            )?)),
+        };
+
+        let html = Key::from_bytes(html.as_bytes());
+        let index = icons.get(&html).cloned().unwrap_or_else(|| {
+            let index = Value::Int(i64::try_from(icons.len()).unwrap_or(i64::MAX));
+            icons.insert(html, index.clone());
+            index
+        });
+        icon.insert("_generated_html", index);
+        let mut marker = marker.clone();
         marker.insert("icon", Value::Array(icon));
-        Ok(())
+        Ok(Some(Value::Array(marker)))
     }
 }
 
-/// `hash('xxh3', json_encode($array, \JSON_THROW_ON_ERROR))`.
-fn compute_id(array: &Value) -> Result<PhpString, Error> {
-    let json = match json::encode(array, JSON_THROW_ON_ERROR, JSON_DEPTH) {
-        Ok(encoded) => encoded.json.unwrap_or_default(),
-        Err(EncodeFailure::Thrown(thrown)) => return Err(thrown.into()),
-        Err(EncodeFailure::Json { error, .. }) => {
-            return Err(Error::new("JsonException", error.message()));
-        }
-    };
+/// `$encode($element, $id)`: the JSON of an element, with its `@id` (by
+/// default the hash of the JSON) appended.
+fn encode(element: &Value, id: Option<&str>) -> Result<Vec<u8>, Error> {
+    let mut json = json_encode(element)?;
+    let id = id.map_or_else(|| hash(&json), str::to_owned);
+    json.pop();
+    json.extend_from_slice(format!(",\"@id\":\"{id}\"}}").as_bytes());
+    Ok(json)
+}
 
-    Ok(PhpString::from(format!(
-        "{:016x}",
-        XxHash3_64::oneshot(json.as_bytes())
-    )))
+/// `(string) new JsonList($items)`: a list of already encoded JSON objects.
+fn json_list(items: &[Vec<u8>]) -> Value {
+    let mut json = vec![b'['];
+    json.extend_from_slice(&items.join(&b','));
+    json.push(b']');
+    Value::String(PhpString::from(json))
+}
+
+/// `json_encode($value, \JSON_THROW_ON_ERROR)`.
+fn json_encode(value: &Value) -> Result<Vec<u8>, Error> {
+    match json::encode(value, JSON_THROW_ON_ERROR, JSON_DEPTH) {
+        Ok(encoded) => Ok(encoded.json.unwrap_or_default().into()),
+        Err(EncodeFailure::Thrown(thrown)) => Err(thrown.into()),
+        Err(EncodeFailure::Json { error, .. }) => Err(Error::new("JsonException", error.message())),
+    }
+}
+
+/// `hash('xxh3', $json)`.
+fn hash(json: &[u8]) -> String {
+    format!("{:016x}", XxHash3_64::oneshot(json))
 }
 
 /// An array key as a string.

@@ -1,4 +1,4 @@
-# symfony/ux-vue at 4736e0f77e919e65e1bec22fafe3e5d76e4db318: upstream test	method	status	rust test
+# symfony/ux-vue at a7309f075d2e1c1f3dc70d48ba0ca59621a4735c: upstream test	method	status	rust test
 tests/AssetMapper/VueControllerLoaderAssetCompilerTest.php	VueControllerLoaderAssetCompilerTest::testCompileDynamicallyAddsContents	ported	crates/ux-vue/tests/vue_controller_loader_asset_compiler_test.rs::testCompileDynamicallyAddsContents
 tests/DependencyInjection/VueExtensionAssetMapperTest.php	VueExtensionAssetMapperTest::testDoesNotPrependWithoutAssetMapper	ported	crates/ux-vue/tests/vue_extension_asset_mapper_test.rs::testDoesNotPrependWithoutAssetMapper
 tests/DependencyInjection/VueExtensionAssetMapperTest.php	VueExtensionAssetMapperTest::testPrependsPathsWithAssetMapperBundle	ported	crates/ux-vue/tests/vue_extension_asset_mapper_test.rs::testPrependsPathsWithAssetMapperBundle

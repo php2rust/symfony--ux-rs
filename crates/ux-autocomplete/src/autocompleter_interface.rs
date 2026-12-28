@@ -1,6 +1,7 @@
 //! Port of the autocompleter interfaces.
 //!
 //! `AutocompleterInterface`, `OptionsAwareAutocompleterInterface`,
+//! `ExcludedValuesAwareAutocompleterInterface`,
 //! `EntityAutocompleterInterface` and
 //! `OptionsAwareEntityAutocompleterInterface` are the classes that have
 //! an "autocomplete" endpoint.
@@ -13,7 +14,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/ux-autocomplete src/AutocompleterInterface.php src/OptionsAwareAutocompleterInterface.php src/EntityAutocompleterInterface.php src/OptionsAwareEntityAutocompleterInterface.php
+//! Upstream: symfony/ux-autocomplete src/AutocompleterInterface.php src/OptionsAwareAutocompleterInterface.php src/ExcludedValuesAwareAutocompleterInterface.php src/EntityAutocompleterInterface.php src/OptionsAwareEntityAutocompleterInterface.php
 
 #![expect(
     clippy::disallowed_types,
@@ -23,7 +24,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_orm::entity_repository::EntityRepository;
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 
@@ -41,6 +42,10 @@ pub const ENTITY_AUTOCOMPLETER_INTERFACE: &str =
 /// `OptionsAwareEntityAutocompleterInterface::class`.
 pub const OPTIONS_AWARE_ENTITY_AUTOCOMPLETER_INTERFACE: &str =
     "Symfony\\UX\\Autocomplete\\OptionsAwareEntityAutocompleterInterface";
+
+/// `ExcludedValuesAwareAutocompleterInterface::class`.
+pub const EXCLUDED_VALUES_AWARE_AUTOCOMPLETER_INTERFACE: &str =
+    "Symfony\\UX\\Autocomplete\\ExcludedValuesAwareAutocompleterInterface";
 
 /// `interface AutocompleterInterface`: results without Doctrine ORM.
 pub trait AutocompleterInterface: Send + Sync + fmt::Debug {
@@ -69,6 +74,17 @@ pub trait AutocompleterInterface: Send + Sync + fmt::Debug {
     fn set_options(&self, _options: PhpArray) -> Option<Result<(), Thrown>> {
         None
     }
+
+    /// `$this instanceof ExcludedValuesAwareAutocompleterInterface`: the
+    /// class can exclude some values (e.g. the already selected ones) from
+    /// its results, before paginating them.
+    fn is_excluded_values_aware(&self) -> bool {
+        false
+    }
+
+    /// `ExcludedValuesAwareAutocompleterInterface::setExcludedValues($values)`,
+    /// not called for a class that does not implement it.
+    fn set_excluded_values(&self, _values: Vec<PhpString>) {}
 }
 
 /// `interface EntityAutocompleterInterface`: results from Doctrine ORM
@@ -143,6 +159,17 @@ pub trait EntityAutocompleterInterface: Send + Sync + fmt::Debug {
     fn set_options(&self, _options: PhpArray) -> Option<Result<(), Thrown>> {
         None
     }
+
+    /// `$this instanceof ExcludedValuesAwareAutocompleterInterface`: the
+    /// class can exclude some values (e.g. the already selected ones) from
+    /// its results, before paginating them.
+    fn is_excluded_values_aware(&self) -> bool {
+        false
+    }
+
+    /// `ExcludedValuesAwareAutocompleterInterface::setExcludedValues($values)`,
+    /// not called for a class that does not implement it.
+    fn set_excluded_values(&self, _values: Vec<PhpString>) {}
 }
 
 /// `AutocompleterInterface|EntityAutocompleterInterface`.
@@ -182,6 +209,25 @@ impl Autocompleter {
         match self {
             Self::Generic(autocompleter) => autocompleter.set_options(options),
             Self::Entity(autocompleter) => autocompleter.set_options(options),
+        }
+    }
+
+    /// `instanceof ExcludedValuesAwareAutocompleterInterface`.
+    #[must_use]
+    pub fn is_excluded_values_aware(&self) -> bool {
+        match self {
+            Self::Generic(autocompleter) => autocompleter.is_excluded_values_aware(),
+            Self::Entity(autocompleter) => autocompleter.is_excluded_values_aware(),
+        }
+    }
+
+    /// `setExcludedValues($values)`: the values to exclude, as returned in
+    /// the "value" key of the results. Nothing for an autocompleter that is
+    /// not aware of them.
+    pub fn set_excluded_values(&self, values: Vec<PhpString>) {
+        match self {
+            Self::Generic(autocompleter) => autocompleter.set_excluded_values(values),
+            Self::Entity(autocompleter) => autocompleter.set_excluded_values(values),
         }
     }
 }

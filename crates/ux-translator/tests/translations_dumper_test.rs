@@ -12,11 +12,12 @@
 use std::fs;
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
 use serde_json::{Value as Json, json};
 use symfony_translation::message_catalogue::MessageCatalogue;
 use symfony_translation::{ArrayLoader, Translator};
+use symfony_ux_translator::error::Error;
 use symfony_ux_translator::translations_dumper::{DumpOptions, TranslationsDumper};
 
 /// The recording.
@@ -48,12 +49,12 @@ fn key(value: &Json) -> Key {
 
 /// A PHP array from `[key, value]` pairs (`value` is a string or more
 /// pairs).
-fn php_array(pairs: &Json) -> PhpArray {
+fn pairs_array(pairs: &Json) -> PhpArray {
     let mut array = PhpArray::new();
     for pair in pairs.as_array().expect("pairs") {
         let value = match &pair[1] {
             Json::String(string) => Value::string(string.as_str()),
-            nested => Value::Array(php_array(nested)),
+            nested => Value::Array(pairs_array(nested)),
         };
         array.insert(key(&pair[0]), value);
     }
@@ -69,7 +70,7 @@ fn catalogues(case: &Json) -> Vec<MessageCatalogue> {
         .map(|catalogue| {
             MessageCatalogue::new(
                 catalogue["locale"].as_str().expect("locale"),
-                php_array(&catalogue["messages"]),
+                pairs_array(&catalogue["messages"]),
             )
         })
         .collect()
@@ -92,6 +93,7 @@ fn options(case: &Json) -> DumpOptions {
         included_domains: strings("includedDomains"),
         excluded_domains: strings("excludedDomains"),
         keys_patterns: strings("keysPatterns"),
+        ..DumpOptions::default()
     }
 }
 
@@ -236,5 +238,255 @@ fn the_dump_is_the_one_php_writes(#[case] name: &str, dump_dir: tempfile::TempDi
     assert_eq!(
         dump(&catalogues(case), &options(case), &dump_dir),
         outcome(case)
+    );
+}
+
+/// A catalogue of one domain.
+fn catalogue(locale: &str, domain: &str, id: &str, message: &str) -> MessageCatalogue {
+    MessageCatalogue::new(locale, php_array![domain => php_array![id => message]])
+}
+
+/// The two catalogues of `testDump` (`getMessageCatalogues()`).
+#[fixture]
+fn message_catalogues() -> Vec<MessageCatalogue> {
+    catalogues(recorded("testDump"))
+}
+
+/// The dump directory: what a test reads there after `dump()`.
+struct Dumped(tempfile::TempDir);
+
+impl Dumped {
+    /// `$translationsDumper->dump(...)`.
+    fn dump(&self, catalogues: &[MessageCatalogue], options: &DumpOptions) -> Result<(), Error> {
+        TranslationsDumper::default().dump(
+            catalogues,
+            self.0.path().to_str().expect("a UTF-8 path"),
+            options,
+        )
+    }
+
+    /// `file_get_contents()`, or `None` when the file does not exist.
+    fn file(&self, name: &str) -> Option<String> {
+        fs::read_to_string(self.0.path().join(name)).ok()
+    }
+}
+
+/// A dump directory of its own.
+#[fixture]
+fn dumped(dump_dir: tempfile::TempDir) -> Dumped {
+    Dumped(dump_dir)
+}
+
+/// `defaultLocale: $locale`.
+fn default_locale(locale: &str) -> DumpOptions {
+    DumpOptions {
+        default_locale: locale.to_owned(),
+        ..DumpOptions::default()
+    }
+}
+
+#[rstest]
+fn testDumpDefaultLocale(dumped: Dumped, message_catalogues: Vec<MessageCatalogue>) {
+    dumped
+        .dump(&message_catalogues, &default_locale("fr_FR"))
+        .unwrap();
+
+    assert!(
+        dumped
+            .file("index.js")
+            .unwrap()
+            .contains("\nexport const defaultLocale = \"fr_FR\";\n")
+    );
+    assert!(
+        dumped
+            .file("index.d.ts")
+            .unwrap()
+            .contains("\nexport declare const defaultLocale: LocaleType;\n")
+    );
+}
+
+#[rstest]
+fn testDumpDefaultLocaleWithoutTypeScript(
+    dumped: Dumped,
+    message_catalogues: Vec<MessageCatalogue>,
+) {
+    let options = DumpOptions {
+        dump_type_script: false,
+        ..default_locale("fr")
+    };
+    dumped.dump(&message_catalogues, &options).unwrap();
+
+    assert!(
+        dumped
+            .file("index.js")
+            .unwrap()
+            .contains("\nexport const defaultLocale = \"fr\";\n")
+    );
+    assert_eq!(None, dumped.file("index.d.ts"));
+}
+
+#[rstest]
+fn testDumpOneFilePerLocale(dumped: Dumped) {
+    let translator =
+        Translator::new("de_AT", None, None, false, PhpArray::new()).expect("a translator");
+    translator.set_fallback_locales(&["en"]).unwrap();
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the translator's loaders are shared (Arc)"
+    )]
+    translator.add_loader("array", Arc::new(ArrayLoader));
+    let resources = [
+        (
+            php_array![
+                "symfony.great" => "Symfony is awesome!",
+                "symfony.what" => "Symfony is %what%!",
+                "english.only" => "English only",
+            ],
+            "en",
+            None,
+        ),
+        (
+            php_array!["apples.count" => "{count, plural, one {# apple} other {# apples}}"],
+            "en",
+            Some("messages+intl-icu"),
+        ),
+        (
+            php_array![
+                "symfony.great" => "Symfony ist großartig!",
+                "symfony.what" => "Symfony ist %what%!",
+                "german.only" => "Nur Deutsch",
+            ],
+            "de",
+            None,
+        ),
+        (
+            php_array!["symfony.great" => "Symfony ist leiwand!"],
+            "de_AT",
+            None,
+        ),
+    ];
+    for (messages, locale, domain) in resources {
+        translator
+            .add_resource("array", Value::Array(messages), locale, domain)
+            .unwrap();
+    }
+
+    let catalogues =
+        ["de_AT", "de", "en"].map(|locale| translator.get_catalogue(Some(locale)).unwrap());
+    dumped.dump(&catalogues, &default_locale("en")).unwrap();
+
+    assert_eq!(
+        Some(include_str!("data/locales/de_AT.js")),
+        dumped.file("locales/de_AT.js").as_deref()
+    );
+    assert_eq!(
+        Some(include_str!("data/locales/en.js")),
+        dumped.file("locales/en.js").as_deref()
+    );
+    assert!(dumped.file("locales/de.js").is_some());
+    assert_eq!(
+        Some(include_str!("data/locales/de_AT.d.ts")),
+        dumped.file("locales/de_AT.d.ts").as_deref()
+    );
+}
+
+#[rstest]
+fn testDumpLocalesLoader(dumped: Dumped) {
+    let catalogues = [
+        catalogue("en", "messages", "symfony.great", "Symfony is awesome!"),
+        catalogue("fr_FR", "messages", "symfony.great", "Symfony est génial !"),
+    ];
+    dumped.dump(&catalogues, &default_locale("fr_FR")).unwrap();
+
+    assert_eq!(
+        Some(include_str!("data/locales/loader.js")),
+        dumped.file("loader.js").as_deref()
+    );
+    assert_eq!(
+        Some(include_str!("data/locales/loader.d.ts")),
+        dumped.file("loader.d.ts").as_deref()
+    );
+}
+
+#[rstest]
+fn testDumpLocalesWithoutTypeScript(dumped: Dumped) {
+    let catalogues = [catalogue(
+        "en",
+        "messages",
+        "symfony.great",
+        "Symfony is awesome!",
+    )];
+    dumped.dump(&catalogues, &DumpOptions::default()).unwrap();
+
+    let options = DumpOptions {
+        dump_type_script: false,
+        ..DumpOptions::default()
+    };
+    dumped.dump(&catalogues, &options).unwrap();
+
+    assert!(dumped.file("loader.js").is_some());
+    assert!(dumped.file("locales/en.js").is_some());
+    assert_eq!(None, dumped.file("loader.d.ts"));
+    assert_eq!(None, dumped.file("locales/en.d.ts"));
+}
+
+#[rstest]
+fn testDumpRemovesTheFilesOfLocalesNoLongerDumped(
+    dumped: Dumped,
+    message_catalogues: Vec<MessageCatalogue>,
+) {
+    dumped
+        .dump(&message_catalogues, &DumpOptions::default())
+        .unwrap();
+    assert!(dumped.file("locales/fr.js").is_some());
+
+    let catalogues = [catalogue(
+        "en",
+        "messages",
+        "symfony.great",
+        "Symfony is awesome!",
+    )];
+    dumped.dump(&catalogues, &DumpOptions::default()).unwrap();
+
+    assert!(dumped.file("locales/en.js").is_some());
+    assert_eq!(None, dumped.file("locales/fr.js"));
+}
+
+#[rstest]
+fn testDumpTypesTheParametersOfTheLastLocale(dumped: Dumped) {
+    let id = "mixed.parameters";
+    let catalogues = [
+        catalogue("en", "messages", id, "Hello %who%!"),
+        catalogue("fr", "messages", id, "Bonjour %qui%, %count% messages"),
+    ];
+    dumped.dump(&catalogues, &DumpOptions::default()).unwrap();
+
+    assert!(dumped.file("index.d.ts").unwrap().contains(
+        "\"mixed.parameters\": Message<{ 'messages': { parameters: { '%qui%': string, '%count%': number } } }, 'en'|'fr'>;"
+    ));
+}
+
+#[rstest]
+fn testDumpFailsOnAnInvalidIntlMessageOfAnyLocale(dumped: Dumped) {
+    let domain = "messages+intl-icu";
+    let catalogues = [
+        catalogue("en", domain, "broken", "{count, plural, one {#}"),
+        catalogue(
+            "fr",
+            domain,
+            "broken",
+            "{count, plural, one {# élément} other {# éléments}}",
+        ),
+    ];
+    let error = dumped
+        .dump(&catalogues, &DumpOptions::default())
+        .unwrap_err();
+
+    assert_eq!(
+        (
+            "Exception",
+            "Error while extracting parameters from message \"{count, plural, one {#}\" in domain \"messages+intl-icu\" and locale \"en\"."
+        ),
+        (error.class.as_str(), error.message.as_str())
     );
 }

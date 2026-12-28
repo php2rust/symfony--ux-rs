@@ -106,6 +106,7 @@ impl From<&str> for Content {
 
 /// `final class LiveResponse`.
 #[derive(Debug, Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "the flags of the PHP class")]
 pub struct LiveResponse {
     /// `$content`.
     pub content: Option<Content>,
@@ -118,6 +119,7 @@ pub struct LiveResponse {
     /// `$url`.
     pub url: Option<String>,
     remove: bool,
+    no_render: bool,
 }
 
 impl LiveResponse {
@@ -129,6 +131,7 @@ impl LiveResponse {
             size: None,
             url: None,
             remove: false,
+            no_render: false,
         }
     }
 
@@ -138,6 +141,22 @@ impl LiveResponse {
     pub const fn remove() -> Self {
         let mut response = Self::new();
         response.remove = true;
+        response
+    }
+
+    /// `LiveResponse::noRender()`: updates the state of the component
+    /// without rendering its template.
+    ///
+    /// Only an empty element is sent back, with the live attributes of the
+    /// root element: the new props and the usual `LiveComponent` events. The
+    /// HTML on the page is not updated until the next render, so the action
+    /// should only change state that the template does not show. Fields bound
+    /// with `data-model` are still updated by the browser. Child components do
+    /// not get new props from the parent until the parent renders.
+    #[must_use]
+    pub const fn no_render() -> Self {
+        let mut response = Self::new();
+        response.no_render = true;
         response
     }
 
@@ -230,6 +249,7 @@ impl LiveResponse {
             size: size.or(deduced_size),
             url: None,
             remove: false,
+            no_render: false,
         })
     }
 
@@ -245,6 +265,13 @@ impl LiveResponse {
     pub const fn is_remove(&self) -> bool {
         self.remove
     }
+
+    /// `isNoRender()`: whether only an empty element with the live
+    /// attributes is sent back, instead of the rendered template.
+    #[must_use]
+    pub const fn is_no_render(&self) -> bool {
+        self.no_render
+    }
 }
 
 /// `LiveResponse` as the PHP object a `LiveAction` returns (the
@@ -255,7 +282,7 @@ impl PhpObject for LiveResponse {
     }
 
     /// `(array) $liveResponse`: the public properties (a `$content` that
-    /// is not a string as `null`) and the private `$remove`.
+    /// is not a string as `null`) and the private `$remove` and `$noRender`.
     fn properties(&self) -> PhpArray {
         let optional =
             |value: Option<&String>| value.map_or(Value::Null, |v| Value::from(v.as_str()));
@@ -276,6 +303,10 @@ impl PhpObject for LiveResponse {
         array.insert(
             format!("\0{CLASS}\0remove").as_str(),
             Value::Bool(self.remove),
+        );
+        array.insert(
+            format!("\0{CLASS}\0noRender").as_str(),
+            Value::Bool(self.no_render),
         );
         array
     }

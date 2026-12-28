@@ -3,6 +3,8 @@
 //! Upstream: symfony/ux-pagination tests/Adapter/CursorValuesTraitTest.php
 
 use php_value::Value;
+use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{Ulid, Uuid};
 use symfony_ux_pagination::adapter::cursor_values::{compare_tuples, extract_cursor_values};
 
 use crate::support::{TestObject, assert_error, assoc, date, std_class};
@@ -98,6 +100,27 @@ fn testExtractNormalizesDateTimeFromGetter() {
 }
 
 #[test]
+fn testExtractNormalizesUids() {
+    let id = Uuid::from_string(b"0192e4a5-7b6c-7d8e-9f01-23456789abcd").unwrap();
+    let reference = Ulid::from_string(b"01JB2AAYVC7Z4DMQ5W5DSJ1QGC").unwrap();
+
+    assert_eq!(
+        vec![
+            Value::from("0192e4a5-7b6c-7d8e-9f01-23456789abcd"),
+            Value::from("01JB2AAYVC7Z4DMQ5W5DSJ1QGC"),
+        ],
+        extract_cursor_values(
+            &assoc(&[
+                ("id", UidValue::value(Uid::Uuid(id))),
+                ("reference", UidValue::value(Uid::Ulid(reference))),
+            ]),
+            &["id", "reference"]
+        )
+        .unwrap()
+    );
+}
+
+#[test]
 fn testExtractRejectsNull() {
     assert_error(
         extract_cursor_values(&assoc(&[("field", Value::Null)]), &["field"]),
@@ -132,7 +155,7 @@ fn testExtractThrowsForUnsupportedValueType() {
     assert_error(
         extract_cursor_values(&assoc(&[("field", std_class())]), &["field"]),
         "RuntimeException",
-        "must be scalar or \\DateTimeInterface",
+        "must be scalar, \\DateTimeInterface or a Symfony UID",
     );
 }
 

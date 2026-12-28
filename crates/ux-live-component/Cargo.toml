@@ -57,6 +57,8 @@ symfony-ux-twig-component = { path = "../ux-twig-component" }
 # KernelTestCase) and the crawler of the responses.
 symfony-browser-kit = { workspace = true }
 symfony-dom-crawler = { workspace = true }
+# LiveRequestCsrfTokenManager.
+symfony-security-csrf = { workspace = true }
 # TestLiveComponent::actingAs(): the user KernelBrowser::loginUser() logs in.
 symfony-security-core = { workspace = true }
 symfony-framework-bundle = { workspace = true }
@@ -131,6 +133,7 @@ symfony-security-http = { workspace = true }
 # DoctrineBundle and ZenstruckFoundryBundle in the test kernel.
 doctrine-bundle = { workspace = true }
 symfony-doctrine-bridge = { workspace = true, features = ["serializer"] }
+symfony-uid = { workspace = true }
 foundry = { workspace = true }
 
 [lints]

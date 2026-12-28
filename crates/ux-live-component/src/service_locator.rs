@@ -16,6 +16,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
+use symfony_ux_twig_component::component_factory::ComponentFactory;
 use twig::Error;
 
 use crate::live_component_hydrator::LiveComponentHydrator;
@@ -35,6 +36,15 @@ fn not_found(id: &str) -> Error {
 
 /// The live services of the calling thread.
 pub trait LiveServiceLocator: Send + Sync {
+    /// `ComponentFactory` (symfony/ux-twig-component).
+    ///
+    /// # Errors
+    ///
+    /// When the locator does not have it.
+    fn component_factory(&self) -> Result<ComponentFactory, Error> {
+        Err(not_found("Symfony\\UX\\TwigComponent\\ComponentFactory"))
+    }
+
     /// `LiveComponentMetadataFactory`.
     ///
     /// # Errors

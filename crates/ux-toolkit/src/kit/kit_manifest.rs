@@ -31,16 +31,19 @@ pub struct KitManifest {
     /// `$icon`: the path, relative to the kit root, to an SVG icon of the
     /// kit.
     pub icon: Option<String>,
+    /// `$copyFiles`: kit-global files (e.g. fonts), installed with every
+    /// recipe; sources to destinations, in order.
+    pub copy_files: Vec<(String, String)>,
 }
 
 impl KitManifest {
     /// `new KitManifest($name, $description, $license, $homepage)`, with
-    /// no dependency, color or icon.
+    /// no dependency, color, icon or file.
     ///
     /// # Errors
     ///
-    /// An `\InvalidArgumentException` for an invalid kit name or homepage
-    /// URL.
+    /// An `\InvalidArgumentException` for an invalid kit name, homepage URL
+    /// or copy-files entry.
     pub fn new(
         name: impl Into<String>,
         description: impl Into<String>,
@@ -55,6 +58,7 @@ impl KitManifest {
             Vec::new(),
             None,
             None,
+            Vec::new(),
         )
     }
 
@@ -63,6 +67,7 @@ impl KitManifest {
     /// # Errors
     ///
     /// As [`Self::new`].
+    #[expect(clippy::too_many_arguments, reason = "one per manifest property")]
     pub fn with(
         name: String,
         description: String,
@@ -71,8 +76,10 @@ impl KitManifest {
         dependencies: Vec<Dependency>,
         color: Option<String>,
         icon: Option<String>,
+        copy_files: Vec<(String, String)>,
     ) -> Result<Self> {
         Assert::kit_name(&name)?;
+        Assert::copy_files(&copy_files)?;
         if !filter_validate_url(&homepage) {
             return Err(Error::invalid_argument(format!(
                 "Invalid homepage URL \"{homepage}\"."
@@ -87,6 +94,7 @@ impl KitManifest {
             dependencies,
             color,
             icon,
+            copy_files,
         })
     }
 
@@ -129,6 +137,9 @@ impl KitManifest {
             .map(|value| json_data::string_argument(value, CONSTRUCT, 8, "icon"))
             .transpose()?;
 
+        let copy_files =
+            json_data::copy_files_argument(json_data::get(&data, "copy-files"), CONSTRUCT, 9)?;
+
         Self::with(
             name,
             description,
@@ -137,6 +148,7 @@ impl KitManifest {
             dependencies,
             color,
             icon,
+            copy_files,
         )
     }
 }

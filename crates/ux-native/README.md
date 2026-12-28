@@ -1,6 +1,6 @@
 # Symfony UX Native
 
-Private workspace crate: a port of `symfony/ux-native` v3.6.0 (`5cc611db`).
+Private workspace crate: a port of `symfony/ux-native` v3.9.0 (`3642b893`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -26,6 +26,7 @@ controller), so nothing of it is copied.
 | `NativeExtension` (Twig): `isNative()` and the `ux_is_native()` function | `src/Twig/NativeExtension.php` | NativeExtensionTest (5) |
 | `BuildConfigurationsCommand` (`ux:native:build-configs`) | `src/Command/BuildConfigurationsCommand.php` | Command\BuildConfigurationsCommandTest (2) |
 | `UXNativeBundle`: the `output_dir` configuration (default `%kernel.project_dir%/public`), `config/services.php`, `config/debug.php` when `kernel.debug` is true, the compiler pass and the autoconfiguration of `#[AsNativeConfigurationProvider]`; the run-time services of a booted container (`service_objects`) | `src/UXNativeBundle.php`, `config/*.php` | Functional\BuildConfigurationsCommandTest (4, on upstream's `AppKernel`); `kernel_recorded` (the compiled container of `AppKernel` equals PHP's) |
+| `NativeNavigator`: `isNative()`, `redirect()`, `redirectOrBack()`, `redirectOrGo()` (the historical locations of Hotwire Native; a referer of another origin is ignored) | `src/Navigation/*.php` | NavigationTest (3), NativeNavigatorTest (6) |
 
 Nothing outside this table is claimed.
 

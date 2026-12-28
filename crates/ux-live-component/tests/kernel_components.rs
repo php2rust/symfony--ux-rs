@@ -22,8 +22,10 @@ use php_value::vectors::decode;
 use php_value::{Handle, Key, Object, PhpArray, PhpString, Thrown, Value, php_array};
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
+use symfony_http_kernel::controller::as_request;
 use symfony_security_core::user::user_interface::user_of;
 use symfony_type_info::class_table;
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
@@ -534,11 +536,132 @@ fn with_actions_bodies() -> Vec<(&'static str, Body)> {
             }),
         ),
         ("redirect", redirect_home(&[])),
+        ("deny", Arc::new(|_, _| response("Denied.", 403))),
         (
             "exception",
             Arc::new(|_, _| Err(Thrown::new("RuntimeException", "Exception message", 0))),
         ),
     ]
+}
+
+/// `new Response($content, $status)`, as a method returns it.
+pub fn response(content: &str, status: i64) -> Result<Value, Thrown> {
+    let response = Response::new(
+        Some(PhpString::from(content)),
+        status,
+        ResponseHeaderBag::empty(),
+    )
+    .map_err(|e| Thrown::new("InvalidArgumentException", e.to_string(), 0))?;
+    Ok(Value::new_object(ResponseValue(Handle::new(response))))
+}
+
+/// `NoRenderComponent::$preReRenderCalls`.
+pub static NO_RENDER_PRE_RE_RENDER_CALLS: AtomicI64 = AtomicI64::new(0);
+
+/// `NoRenderComponent`: each action increments `$count`; all but
+/// `incrementAndRender()` return a [`LiveResponse`].
+fn no_render_bodies() -> Vec<(&'static str, Body)> {
+    vec![
+        (
+            "increment",
+            Arc::new(|store, _| {
+                add("count", None)(store, &[])?;
+                Ok(Value::new_object(LiveResponse::no_render()))
+            }),
+        ),
+        (
+            "incrementWithEvents",
+            Arc::new(|store, _| {
+                add("count", None)(store, &[])?;
+                let count = || store.get("count").unwrap_or_default();
+                let tools = Tools(store);
+                tools.emit("countIncremented", php_array! { "count" => count() }, None);
+                tools
+                    .dispatch_browser_event("count:incremented", php_array! { "count" => count() });
+                Ok(Value::new_object(LiveResponse::no_render()))
+            }),
+        ),
+        ("incrementAndRender", add("count", None)),
+        (
+            "incrementAndDownload",
+            Arc::new(|store, _| {
+                add("count", None)(store, &[])?;
+                LiveResponse::download_url("/downloads/report.csv").map(Value::new_object)
+            }),
+        ),
+        (
+            "beforeReRender",
+            Arc::new(|_, _| {
+                NO_RENDER_PRE_RE_RENDER_CALLS.fetch_add(1, Ordering::SeqCst);
+                Ok(Value::Null)
+            }),
+        ),
+    ]
+}
+
+/// `RouteDefaults::capture(Request $request)`: the route and its `_scope`
+/// default, from the request's attributes.
+fn capture_route() -> Body {
+    Arc::new(|store, arguments| {
+        let request = arguments
+            .first()
+            .and_then(as_request)
+            .expect("capture() gets the request");
+        for (property, attribute) in [("route", "_route"), ("scope", "_scope")] {
+            let value = request.with(|r| r.attributes().get(attribute, Value::Null));
+            store.set(property, value);
+        }
+        Ok(Value::Null)
+    })
+}
+
+/// `WithActionsNamedLikeMutators`: `$this->calledActions[] = __FUNCTION__`
+/// in each action; `getScore()` returns 50, `modifyCost()` its prop.
+fn named_like_mutators_bodies() -> Vec<(&'static str, Body)> {
+    fn called(name: &'static str, result: Value) -> (&'static str, Body) {
+        let body = move |store: &PropertyStore, _: &[Value]| {
+            let mut called = match store.get("calledActions") {
+                Some(Value::Array(called)) => called,
+                _ => PhpArray::new(),
+            };
+            // a list always has its next index free
+            let _ = called.push(Value::from(name));
+            store.set("calledActions", Value::Array(called));
+            Ok(result.clone())
+        };
+        (name, Arc::new(body))
+    }
+    [
+        "addCategory",
+        "removeCategory",
+        "setPrice",
+        "rate",
+        "addTAG",
+        "removeTAG",
+        "setDISCOUNT",
+        "setCost",
+    ]
+    .into_iter()
+    .map(|name| called(name, Value::Null))
+    .chain([
+        called("getScore", Value::Int(50)),
+        (
+            "modifyCost",
+            Arc::new(|_, arguments| Ok(arguments.first().cloned().unwrap_or_default())),
+        ),
+    ])
+    .collect()
+}
+
+/// `sprintf('note %d: ...', $this->noteId)`.
+fn note(secret: &'static str) -> Vec<(&'static str, Body)> {
+    vec![(
+        "getNote",
+        Arc::new(move |store, _| {
+            let id = store.get("noteId").as_ref().map_or(0, to_int);
+            Ok(Value::from(format!("note {id}: {secret}")))
+        }),
+    )]
 }
 
 /// `RemoveComponent::$preReRenderCalls`.
@@ -634,7 +757,19 @@ fn bodies(short_name: &str) -> Vec<(&'static str, Body)> {
             ("onNumber1Updated", calculate_total()),
         ],
         "ComponentWithEmit" => emit_bodies(),
-        "WithSecurity" => vec![("setUsername", set_username())],
+        "WithSecurity" => vec![
+            ("setUsername", set_username()),
+            ("goToPage", Arc::new(|_, _| Ok(Value::Null))),
+        ],
+        "NoRenderComponent" => no_render_bodies(),
+        "NoRenderFromDefaultActionComponent" => vec![(
+            "__invoke",
+            Arc::new(|_, _| Ok(Value::new_object(LiveResponse::no_render()))),
+        )],
+        "RouteDefaults" => vec![("capture", capture_route())],
+        "WithActionsNamedLikeMutators" => named_like_mutators_bodies(),
+        "WithAdminOnlyClass" => note("admin-only-class-secret"),
+        "WithAdminOnlyDefaultAction" => note("admin-only-default-action-secret"),
         _ => download_components::bodies(short_name),
     }
 }

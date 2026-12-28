@@ -43,7 +43,7 @@
         "symfony/routing": "8.2.2.0",
         "symfony/service-contracts": "3.8.1.0",
         "symfony/service-implementation": null,
-        "symfony/stimulus-bundle": "3.6.0.0",
+        "symfony/stimulus-bundle": "3.9.0.0",
         "symfony/translation-contracts": "3.8.1.0",
         "symfony/twig-bridge": "8.2.1.0",
         "symfony/twig-bundle": "8.2.1.0",

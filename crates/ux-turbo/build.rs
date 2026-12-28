@@ -8,7 +8,9 @@
 //!   Environment($loader)`: no extension, default options.
 //! - `kernel`: the strings the kernel tests give `createTemplate()`
 //!   (`tests/data/create_template.json`), compiled by an environment with
-//!   the bundle's Twig functions and the options of upstream's test
+//!   the bundle's Twig functions, ux-twig-component's
+//!   `ComponentExtension` and `ComponentLexer` (for the
+//!   `<twig:Turbo:Stream:From>` tags, whose template is compiled too) and the options of upstream's test
 //!   kernel (`TwigBundle` with debug: `strict_variables`, `autoescape`
 //!   `name`).
 //!
@@ -30,11 +32,46 @@ use std::path::Path;
 use std::rc::Rc;
 use std::{env, fs};
 
-use twig::extension::Extension;
-use twig::{Autoescape, Environment, EnvironmentOptions, TwigCallable, compiler};
+use ::twig::extension::Extension;
+use ::twig::{Autoescape, Environment, EnvironmentOptions, TwigCallable, compiler};
 
 #[path = "src/twig/callables.rs"]
+mod turbo_callables;
+
+#[path = "../ux-twig-component/src/twig/callables.rs"]
 mod callables;
+#[path = "../ux-twig-component/src/twig/component_extension.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_extension;
+#[path = "../ux-twig-component/src/twig/component_lexer.rs"]
+mod component_lexer;
+#[path = "../ux-twig-component/src/twig/component_node.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_node;
+#[path = "../ux-twig-component/src/twig/component_token_parser.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod component_token_parser;
+#[path = "../ux-twig-component/src/twig/props_node.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod props_node;
+#[path = "../ux-twig-component/src/twig/props_token_parser.rs"]
+#[expect(dead_code, reason = "the build script only compiles templates")]
+mod props_token_parser;
+#[path = "../ux-twig-component/src/twig/twig_pre_lexer.rs"]
+mod twig_pre_lexer;
+
+/// The ux-twig-component modules as that crate names them
+/// (`crate::twig::...`).
+mod twig {
+    #[expect(
+        clippy::redundant_pub_crate,
+        reason = "the modules are private to the build script, so `pub` cannot re-export them"
+    )]
+    pub(crate) use super::{
+        callables, component_extension, component_lexer, component_node, component_token_parser,
+        props_node, props_token_parser, twig_pre_lexer,
+    };
+}
 
 /// The bundle's `TwigExtension`, as the compiler sees it.
 struct TurboExtension;
@@ -45,7 +82,7 @@ impl Extension for TurboExtension {
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        callables::functions()
+        turbo_callables::functions()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {
@@ -60,14 +97,20 @@ impl Extension for TurboExtension {
     reason = "twig's Environment takes its extensions as Rc<dyn Extension>, as PHP shares them"
 )]
 fn kernel_environment() -> Environment {
-    let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(TurboExtension)];
+    let extensions: Vec<Rc<dyn Extension>> = vec![
+        Rc::new(twig::component_extension::ComponentExtension::default()),
+        Rc::new(TurboExtension),
+    ];
     let options = EnvironmentOptions {
         debug: true,
         strict_variables: true,
         autoescape: Autoescape::Name,
         ..EnvironmentOptions::default()
     };
-    Environment::with_options(extensions, options).unwrap()
+    let mut env = Environment::with_options(extensions, options).unwrap();
+    let lexer = twig::component_lexer::ComponentLexer::lexer(&env);
+    env.set_lexer(lexer);
+    env
 }
 
 /// The `kernel` module: the strings of `create_template.json`.
@@ -87,7 +130,14 @@ fn kernel_module(root: &Path) -> String {
             )
         })
         .collect();
-    let module = compiler::compile_set_with(&kernel_environment(), &[], &strings, true)
+    let component = root.join("templates/components/Stream/From.html.twig");
+    println!("cargo:rerun-if-changed={}", component.display());
+    println!("cargo:rerun-if-changed=../ux-twig-component/src/twig");
+    let sources = [(
+        b"@Turbo/components/Stream/From.html.twig".to_vec(),
+        fs::read(component).unwrap(),
+    )];
+    let module = compiler::compile_set_with(&kernel_environment(), &sources, &strings, true)
         .unwrap_or_else(|e| panic!("{e}"));
     format!(
         "#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]\npub mod kernel {{\n{module}\n}}\n"

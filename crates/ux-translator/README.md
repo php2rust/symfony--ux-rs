@@ -1,6 +1,6 @@
 # Symfony UX Translator
 
-Private workspace crate: a port of `symfony/ux-translator` v3.6.0 (`a4447d4d`).
+Private workspace crate: a port of `symfony/ux-translator` v3.9.1 (`d8f13738`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -25,9 +25,9 @@ assert_eq!(2, parameters.iter().count());
 | Contract | Source | Evidence |
 |---|---|---|
 | `IntlMessageParser` (with `ErrorKind`, `Location`, `Position`, `SkeletonType`, `Type`, `Utils`): the AST of an ICU message, and its errors | `src/Intl/*.php` | IntlMessageParserTest (2 tests); the AST or error of 52 messages equals PHP's (`intl.json`) |
-| `MessageParametersExtractor`, `IntlMessageParametersExtractor`, `TypeScriptMessageParametersPrinter` | `src/MessageParameters/**/*.php` | their tests (3); 44 cases equal PHP's (`message_parameters.json`) |
-| `TranslationsDumper::dump()`: `index.js` and `index.d.ts` (locale fallbacks, messages, parameter types), included and excluded domains, keys patterns, and their errors | `src/TranslationsDumper.php` | TranslationsDumperTest (11 tests); 33 dumps equal PHP's (`dumper.json`) |
-| `TranslationsCacheWarmer` (`isOptional()`, `warmUp()`) and `WarmCacheCommand` | `src/CacheWarmer/TranslationsCacheWarmer.php`, `src/Command/WarmCacheCommand.php` | TranslationsCacheWarmerTest, WarmCacheCommandTest; functional WarmCacheCommandTest |
+| `MessageParametersExtractor`, `IntlMessageParametersExtractor`, `TypeScriptMessageParametersPrinter` | `src/MessageParameters/**/*.php` | MessageParametersExtractorTest (1), IntlMessageParametersExtractorTest (3), TypeScriptMessageParametersPrinterTest (1); 44 cases equal PHP's (`message_parameters.json`) |
+| `TranslationsDumper::dump()`: `index.js` and `index.d.ts` (locale fallbacks, messages, parameter types), included and excluded domains, keys patterns, and their errors | `src/TranslationsDumper.php` | TranslationsDumperTest (18 tests); 33 dumps equal PHP's (`dumper.json`) |
+| `TranslationsCacheWarmer` (`isOptional()`, `warmUp()`) and `WarmCacheCommand` | `src/CacheWarmer/TranslationsCacheWarmer.php`, `src/Command/WarmCacheCommand.php` | TranslationsCacheWarmerTest, WarmCacheCommandTest; functional WarmCacheCommandTest, CacheWarmupCommandTest (1) |
 | `Configuration`, `UxTranslatorExtension` (`load()`, `prepend()`: the `@symfony/ux-translator` asset path and the `var/translations` dump directory), the services (`config/services.php`), `UxTranslatorBundle`; the run-time services of a booted container (`dependency_injection::service_objects`) | `src/DependencyInjection/*.php`, `config/services.php`, `src/UxTranslatorBundle.php` | UxTranslatorExtensionAssetMapperTest (5); UxTranslatorBundleTest (2 kernels); DumpEnabledLocalesTest, DumpOnContainerBuildTest (2); `kernel_recorded` (the compiled containers of upstream's `EmptyAppKernel` and `FrameworkAppKernel` equal PHP's) |
 
 Nothing outside this table is claimed.

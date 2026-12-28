@@ -153,6 +153,29 @@ fn testNonFiniteFloatIsRejectedBeforeEncoding() {
 }
 
 #[test]
+fn testOutOfRangeFloatLiteralInTokenIsRejected() {
+    let codec = codec("application-secret");
+    let token = codec
+        .encode(&[Value::Int(12)], true, "order-a", "products")
+        .unwrap();
+    let json = base64::decode(token.replace('-', "+").replace('_', "/").as_bytes());
+    let json = String::from_utf8(json).unwrap();
+    assert!(json.contains("\"values\":[12]"));
+    let token = base64::encode(
+        json.replace("\"values\":[12]", "\"values\":[1e999]")
+            .as_bytes(),
+    )
+    .replace('+', "-")
+    .replace('/', "_");
+
+    assert_error(
+        codec.decode(token.trim_end_matches('='), "order-a", "products"),
+        "InvalidArgumentException",
+        "Invalid cursor value.",
+    );
+}
+
+#[test]
 fn testInvalidBase64IsRejectedBeforeDecoding() {
     assert_error(
         codec("secret").decode("*", "order-a", "products"),

@@ -41,9 +41,12 @@ pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\EventListener\\LiveUrlSubsc
 /// `LiveUrlSubscriber::URL_HEADER`.
 const URL_HEADER: &str = "X-Live-Url";
 
-/// `Symfony\Component\Routing\Exception\ResourceNotFoundException`.
-const RESOURCE_NOT_FOUND: &str =
-    "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException";
+/// `LiveUrlSubscriber::HTML_CONTENT_TYPE`.
+const HTML_CONTENT_TYPE: &str = "application/vnd.live-component+html";
+
+/// The namespace of `Symfony\Component\Routing\Exception\ExceptionInterface`
+/// and of the exceptions that implement it.
+const ROUTING_EXCEPTION: &str = "Symfony\\Component\\Routing\\Exception\\";
 
 /// `class LiveUrlSubscriber`.
 pub struct LiveUrlSubscriber {
@@ -133,6 +136,13 @@ impl LiveUrlSubscriber {
         let request = event.get_request().clone();
         if !event.is_main_request()
             || !event.get_response().with(Response::is_successful)
+            // only the render of the component carries its URL, not a redirect or the
+            // error page of a denied request
+            || !event.get_response().with(|r| {
+                r.headers()
+                    .get("Content-Type", None)
+                    .is_some_and(|t| t.as_bytes().starts_with(HTML_CONTENT_TYPE.as_bytes()))
+            })
             || !request.with(|r| r.attributes().has("_live_component"))
             || !request.with(|r| r.attributes().has("_mounted_component"))
         {
@@ -160,13 +170,20 @@ impl LiveUrlSubscriber {
 
         let (path_props, query_props) = self.extract_url_live_props(&mounted)?;
 
+        if path_props.is_empty() && query_props.is_empty() {
+            return Ok(());
+        }
+
         let new_url =
             self.generate_new_live_url(previous_live_url.as_bytes(), &path_props, &query_props)?;
         event
             .get_response()
             .with_mut(|r| {
                 r.headers_mut()
-                    .set(URL_HEADER.as_bytes(), PhpString::from(new_url), true)
+                    .set(URL_HEADER.as_bytes(), PhpString::from(new_url), true)?;
+                // the header is built from the URL of the page, so a shared cache must
+                // not serve it to other pages
+                r.set_vary(URL_HEADER, false).map(|_| ())
             })
             .map_err(|e| {
                 Error::exception(e.class().name(), e.message().to_string_lossy().into_owned())
@@ -262,7 +279,7 @@ impl LiveUrlSubscriber {
             match generated {
                 Ok(url) => new_url = url,
                 // reuse the previous URL path
-                Err(e) if e.class == RESOURCE_NOT_FOUND => {}
+                Err(e) if e.class.starts_with(ROUTING_EXCEPTION) => {}
                 Err(e) => return Err(e.into()),
             }
         }

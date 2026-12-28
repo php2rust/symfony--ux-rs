@@ -1,6 +1,6 @@
 # Symfony UX Inspector
 
-Private workspace crate: a port of `symfony/ux-inspector` v3.6.0 (`50b3f3d3`).
+Private workspace crate: a port of `symfony/ux-inspector` v3.9.0 (`d7ef57f0`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

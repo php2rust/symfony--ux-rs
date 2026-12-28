@@ -3,7 +3,7 @@
 //! tests/Fixtures/Factory, and the methods of the fixture entities that
 //! the factories and the tests call.
 //!
-//! Upstream: symfony/ux-live-component tests/Fixtures/Factory/CategoryFixtureEntityFactory.php tests/Fixtures/Factory/CompositeIdEntityFactory.php tests/Fixtures/Factory/ForeignKeyIdEntityFactory.php tests/Fixtures/Factory/ProductFixtureEntityFactory.php
+//! Upstream: symfony/ux-live-component tests/Fixtures/Factory/CategoryFixtureEntityFactory.php tests/Fixtures/Factory/CompositeIdEntityFactory.php tests/Fixtures/Factory/ForeignKeyIdEntityFactory.php tests/Fixtures/Factory/ProductFixtureEntityFactory.php tests/Fixtures/Factory/UuidIdEntityFactory.php
 
 #![expect(
     clippy::disallowed_types,
@@ -26,14 +26,19 @@ use foundry::test::reset_database::{
     reset_database_before_each_test, reset_database_before_first_test,
 };
 use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
+use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::object::{
     EntityObject, construct, method, register_method, void_method,
 };
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::Error as DiError;
+use symfony_doctrine_bridge::form::values::ObjectManagerObject;
 use symfony_framework_bundle::test::kernel_test_case::{KernelTestCase, KernelTestCaseHooks};
 use symfony_framework_bundle::test::test_container::TestContainer;
+use symfony_uid::Uuid;
+use symfony_uid::value::{Uid, UidValue};
 
 use crate::test_kernel::{Hooks, kernel_test_case};
 
@@ -50,8 +55,16 @@ pub const USER: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\Use
 pub const PRODUCT: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity";
 const COMPOSITE_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\CompositeIdEntity";
+/// `TodoItemFixtureEntity::class`.
+pub const TODO_ITEM: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\TodoItemFixtureEntity";
+/// `TodoListFixtureEntity::class`.
+pub const TODO_LIST: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\TodoListFixtureEntity";
 const FOREIGN_KEY_ID: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ForeignKeyIdEntity";
+/// `UuidIdEntity::class`.
+pub const UUID_ID: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\UuidIdEntity";
 
 /// A thrown error as a test failure.
 fn fail(e: &Thrown) -> String {
@@ -213,6 +226,15 @@ pub fn foreign_key_id_entity_factory() -> Arc<dyn FactoryDefinition> {
     })
 }
 
+/// `UuidIdEntityFactory`.
+pub fn uuid_id_entity_factory() -> Arc<dyn FactoryDefinition> {
+    Arc::new(FixtureFactory {
+        factory_class: "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Factory\\UuidIdEntityFactory",
+        class: UUID_ID,
+        defaults: || Ok(PhpArray::new()),
+    })
+}
+
 /// The Rust constructors of the factories, which are services of the
 /// kernel: Foundry's factory registry gives them to `Factory::new()`.
 pub fn register_classes(registry: &mut ClassRegistry) {
@@ -221,6 +243,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         composite_id_entity_factory(),
         foreign_key_id_entity_factory(),
         product_fixture_entity_factory(),
+        uuid_id_entity_factory(),
     ] {
         let class = factory.factory_class().to_owned();
         let metadata = registry
@@ -235,6 +258,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             });
         registry.add_class(metadata);
     }
+}
+
+/// The entity manager of the `doctrine` service of a test kernel.
+pub fn entity_manager(case: &KernelTestCase<Hooks>) -> Arc<dyn EntityManagerInterface> {
+    let doctrine = case
+        .with_test_container(|container| container.get("doctrine", InvalidBehavior::Exception))
+        .expect("doctrine")
+        .expect("doctrine");
+    let manager = doctrine
+        .as_object()
+        .and_then(|doctrine| doctrine.call_method("getManager", &[]))
+        .expect("getManager()")
+        .expect("getManager()");
+    ObjectManagerObject::entity_manager_of(&manager).expect("an EntityManagerInterface")
 }
 
 /// `$this->$name = $value` in a method of an entity.
@@ -281,6 +318,63 @@ pub fn declare_entity_methods() {
             FOREIGN_KEY_ID,
             "__construct",
             void_method(|this, call| set(this, "id", call.argument(0))),
+        );
+
+        // UuidIdEntity::__construct()
+        register_constructor(UUID_ID, Vec::new());
+        register_method(
+            UUID_ID,
+            "__construct",
+            void_method(|this, _call| set(this, "id", UidValue::value(Uid::Uuid(Uuid::v4())))),
+        );
+
+        // TodoItemFixtureEntity::__construct(?string $name = null), its accessors
+        register_method(
+            TODO_ITEM,
+            "__construct",
+            void_method(|this, call| set(this, "name", call.argument(0))),
+        );
+        register_method(
+            TODO_ITEM,
+            "getTodoList",
+            method(|this, _call| get(this, "todoList")),
+        );
+        register_method(
+            TODO_ITEM,
+            "setTodoList",
+            method(|this, call| {
+                set(this, "todoList", call.argument(0))?;
+                Ok(Value::Object(Arc::clone(this)))
+            }),
+        );
+        register_method(
+            TODO_ITEM,
+            "getName",
+            method(|this, _call| get(this, "name")),
+        );
+        register_method(
+            TODO_ITEM,
+            "setName",
+            void_method(|this, call| set(this, "name", call.argument(0))),
+        );
+
+        // TodoListFixtureEntity::__construct(string $listTitle = ''), getTodoItems()
+        register_method(
+            TODO_LIST,
+            "__construct",
+            void_method(|this, call| {
+                set(this, "listTitle", call.argument(0))?;
+                set(
+                    this,
+                    "todoItems",
+                    ArrayCollectionObject::value(PhpArray::new()),
+                )
+            }),
+        );
+        register_method(
+            TODO_LIST,
+            "getTodoItems",
+            method(|this, _call| get(this, "todoItems")),
         );
 
         // CategoryFixtureEntity::getId(), getName(), setName(string $name)

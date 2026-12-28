@@ -49,6 +49,18 @@ fn names(dependencies: &PhpArray, kind: &str) -> Result<Vec<String>> {
     Ok(names)
 }
 
+/// `splitVersion($package)`: splits "package@version", "@scope/package" or
+/// "@scope/package@version" into its name and its version.
+fn split_version(package: &str) -> Result<(&str, Option<ConstraintVersion>)> {
+    match package.rfind('@').filter(|position| *position != 0) {
+        Some(position) => Ok((
+            &package[..position],
+            Some(ConstraintVersion::new(&package[position + 1..])?),
+        )),
+        None => Ok((package, None)),
+    }
+}
+
 impl DependencyParser {
     /// `parse($dependencies, $allowRecipe)`: `dependencies` is the raw
     /// `dependencies` object, or `None` when absent; `allow_recipe` is
@@ -80,7 +92,7 @@ impl DependencyParser {
             // format: "package:version"
             let dependency = match package.split_once(':') {
                 Some((name, version)) => {
-                    PhpPackageDependency::new(name, Some(ConstraintVersion::new(version)))?
+                    PhpPackageDependency::new(name, Some(ConstraintVersion::new(version)?))?
                 }
                 None => PhpPackageDependency::new(package, None)?,
             };
@@ -88,20 +100,16 @@ impl DependencyParser {
         }
 
         for package in names(dependencies, "npm")? {
-            // format: "package@version", "@scope/package", "@scope/package@version"
-            let dependency = match package.rfind('@').filter(|position| *position != 0) {
-                Some(position) => NpmPackageDependency::new(
-                    &package[..position],
-                    Some(ConstraintVersion::new(&package[position + 1..])),
-                )?,
-                None => NpmPackageDependency::new(package, None)?,
-            };
-            parsed.push(Dependency::NpmPackage(dependency));
+            let (name, version) = split_version(&package)?;
+            parsed.push(Dependency::NpmPackage(NpmPackageDependency::new(
+                name, version,
+            )?));
         }
 
         for package in names(dependencies, "importmap")? {
+            let (name, version) = split_version(&package)?;
             parsed.push(Dependency::ImportmapPackage(
-                ImportmapPackageDependency::new(package),
+                ImportmapPackageDependency::new(name, version)?,
             ));
         }
 

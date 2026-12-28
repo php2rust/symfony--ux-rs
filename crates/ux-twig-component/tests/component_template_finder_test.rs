@@ -6,7 +6,7 @@
 use rstest::rstest;
 use symfony_ux_twig_component::component_template_finder::ComponentTemplateFinder;
 use symfony_ux_twig_component::component_template_finder_interface::ComponentTemplateFinderInterface;
-use twig::loader::ArrayLoader;
+use twig::loader::{ArrayLoader, FilesystemLoader};
 
 /// `createLoader()`: each template named after itself.
 fn create_loader(templates: &[&str]) -> ArrayLoader {
@@ -212,5 +212,62 @@ fn testFindTemplateFromExternalBundleWithPrecedence() {
     assert_eq!(
         Some("@Acme/components/Menu.html.twig".to_owned()),
         find(&finder, "Acme:Menu")
+    );
+}
+
+#[rstest]
+#[case::parent_segment("../admin/panel")]
+#[case::parent_segment_alone("..")]
+#[case::colon_separated_parent_segment("a:..:b")]
+#[case::leading_colon_separated_parent_segment("..:admin:panel")]
+#[case::trailing_parent_segment("a:..")]
+#[case::slash_separated_parent_segment("a/../b")]
+#[case::backslash_separated_parent_segment(r"..\admin\panel")]
+#[case::leading_slash("/x")]
+#[case::leading_colon(":x")]
+#[case::slash_only("/")]
+fn testDoNotFindTemplateOutsideOfTheComponentsDirectory(#[case] name: &str) {
+    let loader = create_loader(&[
+        "components/../admin/panel.html.twig",
+        "components/a/../b.html.twig",
+        "components/b.html.twig",
+        "components//x.html.twig",
+        "components/x.html.twig",
+        "admin/panel.html.twig",
+    ]);
+    let finder = ComponentTemplateFinder::new(loader, "components");
+
+    assert_eq!(None, find(&finder, name));
+}
+
+#[rstest]
+fn testDoNotFindTemplateOutsideOfTheComponentsDirectoryWithFilesystemLoader() {
+    let loader = FilesystemLoader::new(
+        [concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/templates"
+        )],
+        None,
+    )
+    .unwrap();
+    let finder = ComponentTemplateFinder::new(loader, "components");
+
+    assert_eq!(None, find(&finder, "../base"));
+}
+
+#[rstest]
+fn testFindTemplateWithDotsInSegment() {
+    let finder = ComponentTemplateFinder::new(
+        create_loader(&["components/a..b.html.twig", "components/a/.b.html.twig"]),
+        "components",
+    );
+
+    assert_eq!(
+        Some("components/a..b.html.twig".to_owned()),
+        find(&finder, "a..b")
+    );
+    assert_eq!(
+        Some("components/a/.b.html.twig".to_owned()),
+        find(&finder, "a:.b")
     );
 }

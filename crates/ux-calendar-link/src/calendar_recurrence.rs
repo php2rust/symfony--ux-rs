@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/ux-calendar-link src/CalendarRecurrence.php
 
+use std::borrow::Cow;
+
 use php_date::{DateTimeImmutable, DateTimeZone};
 
 use crate::exception::{Error, Result};
@@ -12,10 +14,11 @@ use crate::exception::{Error, Result};
 pub const CLASS: &str = "Symfony\\UX\\CalendarLink\\CalendarRecurrence";
 
 /// `final class CalendarRecurrence`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CalendarRecurrence {
     /// `$rrule`.
     pub rrule: String,
+    until: Option<DateTimeImmutable>,
 }
 
 /// The arguments of the factories: `interval` (default 1), `count`,
@@ -87,6 +90,30 @@ impl CalendarRecurrence {
         Self::from_parts("YEARLY", repeat)
     }
 
+    /// `getRrule($allDay)` (`@internal`): the rule for an event, whose
+    /// `UNTIL` must be a date when `DTSTART` is a date
+    /// (<https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.10>).
+    #[must_use]
+    pub fn get_rrule(&self, all_day: bool) -> Cow<'_, str> {
+        let Some(until) = self.until.as_ref().filter(|_| all_day) else {
+            return Cow::Borrowed(&self.rrule);
+        };
+        let until = format!("UNTIL={}", until.format("Ymd"));
+        // preg_replace('/UNTIL=[^;]+/', ...)
+        let parts: Vec<&str> = self
+            .rrule
+            .split(';')
+            .map(|part| {
+                if part.starts_with("UNTIL=") {
+                    &until
+                } else {
+                    part
+                }
+            })
+            .collect();
+        Cow::Owned(parts.join(";"))
+    }
+
     fn from_parts(frequency: &str, repeat: Repeat) -> Result<Self> {
         let Repeat {
             interval,
@@ -123,10 +150,10 @@ impl CalendarRecurrence {
             parts.push(format!("COUNT={count}"));
         }
 
-        if let Some(until) = until {
+        if let Some(until) = &until {
             parts.push(format!(
                 "UNTIL={}",
-                DateTimeImmutable::create_from_interface(&until)
+                until
                     .set_timezone(&DateTimeZone::utc())
                     .format("Ymd\\THis\\Z")
             ));
@@ -134,6 +161,7 @@ impl CalendarRecurrence {
 
         Ok(Self {
             rrule: parts.join(";"),
+            until,
         })
     }
 }

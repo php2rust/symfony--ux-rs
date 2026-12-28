@@ -171,23 +171,34 @@ impl BlockStack {
         Ok(new_blocks)
     }
 
+    /// `passThrough($blocks)`: only the blocks an earlier conversion
+    /// renamed.
+    #[must_use]
+    pub fn pass_through(blocks: &Blocks) -> Blocks {
+        let mut passed_through_blocks = Blocks::new();
+        for (block_name, block) in blocks.iter() {
+            if block_name.starts_with(OUTER_BLOCK_PREFIX) {
+                passed_through_blocks.insert(block_name, block.clone());
+            }
+        }
+        passed_through_blocks
+    }
+
     /// `__call($name, $arguments)` (`outerBlocks.<name>`): the new name of
     /// the outer block `name` for the template that calls it, or
     /// [`OUTER_BLOCK_FALLBACK_NAME`].
     ///
     /// # Errors
     ///
-    /// PHP's `TypeError` when no template is on the call stack.
+    /// None in PHP; a poisoned lock.
     pub fn call(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
         self.call_with(name, &backtrace())
     }
 
     /// [`Self::call`] with this call stack.
     fn call_with(&self, name: &[u8], backtrace: &[TemplateFrame<'_>]) -> Result<Vec<u8>, Error> {
-        let calling_embedded_template_index =
-            Self::find_calling_embedded_template_index(backtrace)?;
-        let host_embedded_template_index =
-            Self::find_host_embedded_template_index_from_caller(backtrace);
+        let (calling_embedded_template_index, host_embedded_template_index) =
+            Self::find_calling_and_host_embedded_template_indexes(backtrace);
 
         Ok(self
             .stack
@@ -221,16 +232,12 @@ impl BlockStack {
             .unwrap_or(0)
     }
 
-    fn find_calling_embedded_template_index(backtrace: &[TemplateFrame<'_>]) -> Result<i64, Error> {
-        backtrace.first().map(|trace| trace.index).ok_or_else(|| {
-            Error::exception(
-                "TypeError",
-                "Symfony\\UX\\TwigComponent\\BlockStack::findCallingEmbeddedTemplateIndex(): Return value must be of type int, none returned",
-            )
-        })
-    }
-
-    fn find_host_embedded_template_index_from_caller(backtrace: &[TemplateFrame<'_>]) -> i64 {
+    /// The index of the template calling `outerBlocks`, and the index of
+    /// the embedded template that has the outer block definition.
+    fn find_calling_and_host_embedded_template_indexes(
+        backtrace: &[TemplateFrame<'_>],
+    ) -> (i64, i64) {
+        let calling_embedded_template_index = backtrace.first().map_or(0, |trace| trace.index);
         let mut block_caller_stack: Vec<TemplateFrame<'_>> = Vec::new();
         let mut renderer: Option<TemplateFrame<'_>> = None;
 
@@ -257,11 +264,11 @@ impl BlockStack {
 
             // This is the first template that's not part of the callstack,
             // so it's the template that has the outer block definition.
-            return trace.index;
+            return (calling_embedded_template_index, trace.index);
         }
 
         // If the component is not an embedded one, just return 0, so the fallback content (aka nothing) is used.
-        0
+        (calling_embedded_template_index, 0)
     }
 }
 
@@ -317,8 +324,8 @@ mod tests {
     #[case::renderer_skipped(&[frame(b"embed", 3), frame(b"renderer", 0), frame(b"renderer", 0), frame(b"embed", 3), frame(b"host", 5)], 5)]
     fn host_from_caller(#[case] backtrace: &[TemplateFrame<'static>], #[case] expected: i64) {
         assert_eq!(
-            BlockStack::find_host_embedded_template_index_from_caller(backtrace),
-            expected
+            BlockStack::find_calling_and_host_embedded_template_indexes(backtrace),
+            (backtrace[0].index, expected)
         );
     }
 
@@ -349,8 +356,11 @@ mod tests {
     }
 
     #[rstest]
-    fn call_without_a_template_is_a_type_error() {
-        let error = BlockStack::new().call_with(b"content", &[]).unwrap_err();
-        assert_eq!(error.class(), "TypeError");
+    fn call_without_a_template_falls_back() {
+        let stack = BlockStack::new();
+        assert_eq!(
+            stack.call_with(b"content", &[]).unwrap(),
+            OUTER_BLOCK_FALLBACK_NAME
+        );
     }
 }

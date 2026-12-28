@@ -210,6 +210,22 @@ fn testLivePropsWithUrlMapping() {
 }
 
 #[test]
+fn testLivePropsDeclaredInParentClass() {
+    let mut command_tester = create_command_tester();
+    let (status, display) =
+        command_tester.execute(php_array! { "name" => "with_inherited_live_props" });
+
+    assert_eq!(0, status, "{display}");
+
+    table_display_check(&display);
+    assert!(
+        display.contains("string $query = \"shoes\" (writable: true)"),
+        "{display}"
+    );
+    assert!(display.contains("int $page = 1"), "{display}");
+}
+
+#[test]
 fn testWithLiveListeners() {
     let mut command_tester = create_command_tester();
     let (status, display) = command_tester.execute(php_array! { "name" => "component2" });

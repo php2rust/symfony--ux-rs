@@ -7,7 +7,7 @@
 //! Upstream: symfony/ux-live-component tests/Integration/LivePropInheritanceTest.php
 
 use php_value::reflection::{ClassInfo, MethodInfo};
-use php_value::{Value, php_array};
+use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_type_info::type_resolver::TypeResolver;
@@ -95,6 +95,8 @@ fn find_prop_metadata(class: &FixtureClass, prop_name: &str) -> Option<LivePropM
         Box::new(NoComponents),
         Box::new(ReflectionExtractor::default()),
         TypeResolver::create(None),
+        None,
+        PhpArray::new(),
     );
     factory
         .create_prop_metadatas(&class.info)

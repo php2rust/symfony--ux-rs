@@ -2,13 +2,35 @@
 //! a booted `TestKernel`, against the live api.iconify.design (each test
 //! is skipped without it).
 //!
+//! `testIgnoresTheFinderNamesThatAreNotIconNames` is of
+//! tests/Unit/Command/LockIconsCommandTest.php.
+//!
 //! Upstream: symfony/ux-icons tests/Integration/Command/LockIconsCommandTest.php
+
+#![expect(
+    clippy::disallowed_types,
+    reason = "the command shares its icon registry (Arc)"
+)]
 
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
+
+use php_value::{PhpArray, php_array};
+use rstest::rstest;
+use symfony_cache::NullAdapter;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_http_client::{MockHttpClient, ResponseFactory};
+use symfony_ux_icons::command::lock_icons_command::LockIconsCommand;
+use symfony_ux_icons::icon_factory::IconFactory;
+use symfony_ux_icons::iconify::Iconify;
+use symfony_ux_icons::registry::local_svg_icon_registry::LocalSvgIconRegistry;
+use tempfile::TempDir;
 
 use crate::console::{execute_console_command, icon_dir_lock, iconify_online};
+use crate::iconify_test::returned;
 use crate::test_kernel::PHP_PROJECT_DIR;
+use crate::util::InMemoryIconFinder;
 
 const CLASS: &str = "Symfony\\UX\\Icons\\Tests\\Integration\\Command\\LockIconsCommandTest";
 
@@ -95,4 +117,56 @@ fn assert_all_icons_imported((status, output): &(i64, String)) {
     ] {
         assert!(output.contains(expected), "{expected}: {output}");
     }
+}
+
+#[rstest]
+fn testIgnoresTheFinderNamesThatAreNotIconNames() {
+    let dir = TempDir::with_prefix("ux_icons_lock_").unwrap();
+    let icons = dir.path().join("assets/icons");
+    fs::create_dir_all(&icons).unwrap();
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(|_, url, _| {
+        if url.ends_with(b"/collections") {
+            let tabler = php_array![
+                "name" => "Tabler",
+                "license" => php_array!["title" => "MIT"],
+                "height" => 24,
+            ];
+            return Ok(returned(php_array!["tabler" => tabler]));
+        }
+
+        let icons = php_array![
+            "home" => php_array!["body" => "<path d=\"M5 12H3\"/>"],
+            "../../../templates/logo" => php_array!["body" => "<path d=\"M0 0\"/>"],
+        ];
+        Ok(returned(php_array!["icons" => icons]))
+    }));
+    let iconify = Iconify::new(
+        NullAdapter::new(),
+        IconFactory::new(),
+        "https://example.com",
+        Some(client),
+        None,
+    );
+    let command = LockIconsCommand::command(
+        Box::new(iconify),
+        Arc::new(LocalSvgIconRegistry::new(
+            IconFactory::new(),
+            icons.to_string_lossy(),
+            Vec::new(),
+        )),
+        Box::new(InMemoryIconFinder::new(&[
+            "tabler:home",
+            "tabler:../../../templates/logo",
+        ])),
+        PhpArray::new(),
+        PhpArray::new(),
+    )
+    .unwrap();
+
+    CommandTester::new(command)
+        .execute(PhpArray::new(), ExecuteOptions::default())
+        .unwrap();
+
+    assert!(icons.join("tabler/home.svg").exists());
+    assert!(!dir.path().join("templates/logo.svg").exists());
 }

@@ -8,20 +8,21 @@
 use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_form::callable::Callable;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_form::form_interface::FormRef;
 
 use crate::security::SecurityHelper;
 
-/// The trait's state: the form type, the factory, the options and the
-/// form once it is made.
+/// The trait's state: the form type, the factory, the options, the
+/// excluded values and the form once it is made.
 pub struct WrappedForm {
     form_type: String,
     form_factory: FormFactoryRef,
     form: Mutex<Option<FormRef>>,
     options: Mutex<PhpArray>,
+    excluded_values: Mutex<Vec<PhpString>>,
 }
 
 impl fmt::Debug for WrappedForm {
@@ -50,6 +51,7 @@ impl WrappedForm {
             form_factory,
             form: Mutex::new(None),
             options: Mutex::new(PhpArray::new()),
+            excluded_values: Mutex::new(Vec::new()),
         }
     }
 
@@ -58,7 +60,7 @@ impl WrappedForm {
     /// # Errors
     ///
     /// A `LogicException` once the form is made.
-    pub fn set_options(&self, options: PhpArray) -> Result<(), Thrown> {
+    pub fn set_options(&self, mut options: PhpArray) -> Result<(), Thrown> {
         if lock(&self.form).is_some() {
             return Err(Thrown::new(
                 "LogicException",
@@ -66,13 +68,38 @@ impl WrappedForm {
                 0,
             ));
         }
+        // the extra options of a request always contain their checksum: an
+        // empty array means that the request has none
+        let extra_options = Key::from("extra_options");
+        if matches!(options.get(&extra_options), Some(Value::Array(extra)) if extra.is_empty()) {
+            options.remove(&extra_options);
+        }
         *lock(&self.options) = options;
         Ok(())
     }
 
-    /// `reset()`: the next call makes the form again.
+    /// `setExcludedValues($values)`.
+    pub fn set_excluded_values(&self, values: Vec<PhpString>) {
+        *lock(&self.excluded_values) = values;
+    }
+
+    /// `$this->excludedValues`.
+    #[must_use]
+    pub fn excluded_values(&self) -> Vec<PhpString> {
+        lock(&self.excluded_values).clone()
+    }
+
+    /// `$this->formType`.
+    #[must_use]
+    pub fn form_type(&self) -> &str {
+        &self.form_type
+    }
+
+    /// `reset()`: the next call makes the form again, without excluded
+    /// values.
     pub fn reset(&self) {
         *lock(&self.form) = None;
+        lock(&self.excluded_values).clear();
     }
 
     /// `isGranted($security)`: the form's `security` option, with the

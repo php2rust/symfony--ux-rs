@@ -30,11 +30,6 @@ pub struct Icon {
     attributes: PhpArray,
 }
 
-/// `$` of a PCRE pattern without `D`: the end, or before a final `\n`.
-fn without_final_newline(s: &str) -> &str {
-    s.strip_suffix('\n').unwrap_or(s)
-}
-
 /// `[a-z0-9]+(-[a-z0-9]+)*`.
 fn is_slug(s: &str) -> bool {
     !s.is_empty()
@@ -44,11 +39,6 @@ fn is_slug(s: &str) -> bool {
                     .bytes()
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
         })
-}
-
-/// `ctype_alnum($text)`: a non-empty string of ASCII letters and digits.
-fn ctype_alnum(text: &[u8]) -> bool {
-    !text.is_empty() && text.iter().all(u8::is_ascii_alphanumeric)
 }
 
 impl Icon {
@@ -85,18 +75,18 @@ impl Icon {
 
     /// `Icon::isValidId($id)`: slugs of lowercase letters, numbers and
     /// hyphens, separated by double hyphens
-    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(--[a-z0-9]+(-[a-z0-9]+)*)*$#`).
+    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(--[a-z0-9]+(-[a-z0-9]+)*)*$#D`).
     #[must_use]
     pub fn is_valid_id(id: &str) -> bool {
-        without_final_newline(id).split("--").all(is_slug)
+        id.split("--").all(is_slug)
     }
 
     /// `Icon::isValidName($name)`: slugs of lowercase letters, numbers and
     /// hyphens, separated by colons
-    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(:[a-z0-9]+(-[a-z0-9]+)*)*$#`).
+    /// (`#^([a-z0-9]+(-[a-z0-9]+)*)(:[a-z0-9]+(-[a-z0-9]+)*)*$#D`).
     #[must_use]
     pub fn is_valid_name(name: &str) -> bool {
-        without_final_newline(name).split(':').all(is_slug)
+        name.split(':').all(is_slug)
     }
 
     /// `new Icon($innerSvg, $attributes)`.
@@ -172,7 +162,12 @@ impl Icon {
             };
             let name = name.as_bytes();
 
-            if !ctype_alnum(name) && !name.contains(&b'-') {
+            // '/^[a-zA-Z0-9_:.@-]+$/D'
+            let valid = !name.is_empty()
+                && name.iter().all(|byte| {
+                    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b':' | b'.' | b'@' | b'-')
+                });
+            if !valid {
                 return Err(Error::InvalidArgument(format!(
                     "Invalid attribute name \"{}\".",
                     String::from_utf8_lossy(name)

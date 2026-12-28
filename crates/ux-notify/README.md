@@ -1,6 +1,6 @@
 # Symfony UX Notify
 
-Private workspace crate: a port of `symfony/ux-notify` v3.6.0 (`11e74b5b`).
+Private workspace crate: a port of `symfony/ux-notify` v3.9.0 (`4d947dd1`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

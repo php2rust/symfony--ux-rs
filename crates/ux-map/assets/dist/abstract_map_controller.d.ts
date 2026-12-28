@@ -94,6 +94,7 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
     rectangles: ArrayConstructor;
     options: ObjectConstructor;
     extra: ObjectConstructor;
+    icons: ArrayConstructor;
   };
   centerValue: Point | null;
   zoomValue: number | null;
@@ -107,6 +108,7 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
   rectanglesValue: Array<RectangleDefinition<BridgeRectangleOptions, BridgeInfoWindowOptions>>;
   optionsValue: MapOptions;
   extraValue: Record<string, unknown>;
+  iconsValue: Array<string>;
   hasCenterValue: boolean;
   hasZoomValue: boolean;
   hasMinZoomValue: boolean;
@@ -119,6 +121,7 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
   hasRectanglesValue: boolean;
   hasOptionsValue: boolean;
   hasExtraValue: boolean;
+  hasIconsValue: boolean;
   protected map: BridgeMap;
   protected markers: Map<string, BridgeMarker>;
   protected polygons: Map<string, BridgePolygon>;
@@ -126,7 +129,9 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
   protected circles: Map<string, BridgeCircle>;
   protected rectangles: Map<string, BridgeRectangle>;
   protected infoWindows: Array<BridgeInfoWindow>;
+  private infoWindowsByElement;
   private isConnected;
+  private initialValues;
   private createMarker;
   private createPolygon;
   private createPolyline;
@@ -142,11 +147,11 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
   abstract zoomValueChanged(): void;
   abstract minZoomValueChanged(): void;
   abstract maxZoomValueChanged(): void;
-  markersValueChanged(): void;
-  polygonsValueChanged(): void;
-  polylinesValueChanged(): void;
-  circlesValueChanged(): void;
-  rectanglesValueChanged(): void;
+  markersValueChanged(value?: typeof this.markersValue): void;
+  polygonsValueChanged(value?: typeof this.polygonsValue): void;
+  polylinesValueChanged(value?: typeof this.polylinesValue): void;
+  circlesValueChanged(value?: typeof this.circlesValue): void;
+  rectanglesValueChanged(value?: typeof this.rectanglesValue): void;
   protected abstract doCreateMap({ definition }: {
     definition: MapDefinition<MapOptions, BridgeMapOptions>;
   }): BridgeMap;
@@ -179,6 +184,7 @@ export default abstract class export_default<MapOptions, BridgeMapOptions, Bridg
     definition: Icon;
     element: BridgeMarker;
   }): void;
+  private resolveMarkerIcons;
   private createDrawingFactory;
   private onDrawChanged;
 }

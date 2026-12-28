@@ -18,6 +18,7 @@
 
 use symfony_string::UnicodeString;
 use symfony_string::abstract_string::AbstractString;
+use unicode_segmentation::UnicodeSegmentation as _;
 
 use crate::error::Error;
 use crate::intl::location::Location;
@@ -175,6 +176,9 @@ pub struct IntlMessageParser {
     /// The message, as `$this->message->toString()` gives it.
     text: Vec<u8>,
     message_length: i64,
+    /// `$codePoints`: the first code point of each grapheme cluster, by
+    /// the offsets the parser walks on (none for a `ByteString`).
+    code_points: Vec<u32>,
     position: Position,
     requires_other_clause: bool,
 }
@@ -182,11 +186,6 @@ pub struct IntlMessageParser {
 /// `\Exception` with `message`.
 fn exception(message: String) -> Error {
     Error::new("Exception", message)
-}
-
-/// `$a ?? $b` on a code point list's first entry.
-const fn first(code_points: &[u32]) -> Option<u32> {
-    code_points.first().copied()
 }
 
 impl IntlMessageParser {
@@ -201,8 +200,19 @@ impl IntlMessageParser {
         let message_length = unicode
             .as_ref()
             .map_or(message.len(), AbstractString::length);
+        // A UnicodeString normalizes its content, and every offset below refers to that form.
+        let code_points = unicode
+            .as_ref()
+            .and_then(|_| str::from_utf8(&text).ok())
+            .map_or_default(|text| {
+                text.graphemes(true)
+                    .filter_map(|cluster| cluster.chars().next())
+                    .map(u32::from)
+                    .collect()
+            });
         Self {
             message: unicode,
+            code_points,
             text,
             message_length: i64::try_from(message_length).unwrap_or(i64::MAX),
             position: Position::new(0, 1, 1),
@@ -274,9 +284,7 @@ impl IntlMessageParser {
                 continue;
             }
 
-            if let Some(unquoted) = self.try_parse_unquoted(nesting_level, parent_arg_type)?
-                && is_truthy(&unquoted)
-            {
+            if let Some(unquoted) = self.try_parse_unquoted(nesting_level, parent_arg_type) {
                 value.push_str(&unquoted);
                 continue;
             }
@@ -363,29 +371,34 @@ impl IntlMessageParser {
         Ok(Some(utils::from_code_point(&code_points)))
     }
 
-    /// `tryParseUnquoted($nestingLevel, $parentArgType)`.
-    fn try_parse_unquoted(
-        &mut self,
-        nesting_level: i64,
-        parent_arg_type: &str,
-    ) -> Result<Option<String>, Error> {
-        if self.is_eof() {
-            return Ok(None);
+    /// `tryParseUnquoted($nestingLevel, $parentArgType)`: the text up to
+    /// the next character that the parser reads on its own.
+    fn try_parse_unquoted(&mut self, nesting_level: i64, parent_arg_type: &str) -> Option<String> {
+        let start = usize::try_from(self.position.offset).unwrap_or(usize::MAX);
+        let stops_at_pound = matches!(parent_arg_type, "plural" | "selectordinal");
+        let rest = self.code_points.get(start..).unwrap_or_default();
+        let length = rest
+            .iter()
+            .enumerate()
+            .position(|(index, &ch)| {
+                60 == ch /* `<` */
+                    || 123 == ch /* `{` */
+                    || (stops_at_pound && 35 == ch/* `#` */)
+                    || (125 == ch /* `}` */ && nesting_level > 0)
+                    // The caller already declined to parse a quote at the first character.
+                    || (39 == ch /* `'` */ && index > 0)
+            })
+            .unwrap_or(rest.len());
+        if length == 0 {
+            return None;
         }
-        let ch = self.char()?;
 
-        if 60 == ch /* `<` */
-            || 123 == ch /* `{` */
-            || (35 == ch /* `#` */
-                && ("plural" == parent_arg_type || "selectordinal" == parent_arg_type))
-            || (125 == ch /* `}` */ && nesting_level > 0)
-        {
-            return Ok(None);
+        let unquoted = &rest[..length];
+        for &ch in unquoted {
+            self.position.advance(ch);
         }
 
-        self.bump()?;
-
-        Ok(Some(utils::from_code_point(&[ch])))
+        Some(utils::from_code_point(unquoted))
     }
 
     /// `parseArgument($nestingLevel, $expectingCloseTag)`.
@@ -415,7 +428,7 @@ impl IntlMessageParser {
 
         // argument name
         let value = self.parse_identifier_if_possible()?.0;
-        if !is_truthy(&value) {
+        if value.is_empty() {
             return Ok(Err(self.error(
                 error_kind::MALFORMED_ARGUMENT,
                 Location::new(opening_brace_position, self.position),
@@ -476,10 +489,21 @@ impl IntlMessageParser {
         let starting_position = self.position;
 
         let start_offset = self.position.offset;
-        let value = match &self.message {
-            Some(message) => utils::match_identifier_at_index(message, start_offset),
-            None => return Err(undefined_code_points_at()),
-        };
+        if self.message.is_none() {
+            return Err(undefined_code_points_at());
+        }
+        let mut offset = start_offset;
+        let mut code_points = Vec::new();
+        while let Some(code) = self.code_point(offset) {
+            if utils::is_white_space(code) || utils::is_pattern_syntax(code) {
+                break;
+            }
+
+            code_points.push(code);
+            offset += if code >= 0x10000 { 2 } else { 1 };
+        }
+
+        let value = utils::from_code_point(&code_points);
         let end_offset =
             start_offset + i64::try_from(UnicodeString::new(&value).length()).unwrap_or(i64::MAX);
 
@@ -523,7 +547,7 @@ impl IntlMessageParser {
                 // {name, number, style}
                 //              ^-------^
                 self.bump_space()?;
-                let style_and_location: Option<(String, Location)> = if self.bump_if(",")? {
+                let style_and_location: Option<(String, Location)> = if self.bump_if(',')? {
                     self.bump_space()?;
 
                     let style_start_position = self.position;
@@ -630,7 +654,7 @@ impl IntlMessageParser {
                 let type_end_position = self.position;
                 self.bump_space()?;
 
-                if !self.bump_if(",")? {
+                if !self.bump_if(',')? {
                     return Ok(Err(self.error(
                         error_kind::EXPECT_SELECT_ARGUMENT_OPTIONS,
                         Location::new(type_end_position, type_end_position),
@@ -650,7 +674,7 @@ impl IntlMessageParser {
 
                 let plural_offset = if "select" != arg_type && "offset" == identifier_and_location.0
                 {
-                    if !self.bump_if(":")? {
+                    if !self.bump_if(':')? {
                         return Ok(Err(self.error(
                             error_kind::EXPECT_PLURAL_ARGUMENT_OFFSET_VALUE,
                             Location::new(self.position, self.position),
@@ -813,7 +837,7 @@ impl IntlMessageParser {
         loop {
             if selector.is_empty() {
                 let start_position = self.position;
-                if "select" != parent_arg_type && self.bump_if("=")? {
+                if "select" != parent_arg_type && self.bump_if('=')? {
                     // Try parse `={number}` selector
                     if let Err(error) = self.try_parse_decimal_integer(
                         error_kind::EXPECT_PLURAL_ARGUMENT_SELECTOR,
@@ -849,7 +873,7 @@ impl IntlMessageParser {
             //     ^----------^
             self.bump_space()?;
             let opening_brace_position = self.position;
-            if !self.bump_if("{")? {
+            if !self.bump_if('{')? {
                 return Ok(Err(self.error(
                     if "select" == parent_arg_type {
                         error_kind::EXPECT_SELECT_ARGUMENT_SELECTOR_FRAGMENT
@@ -920,9 +944,9 @@ impl IntlMessageParser {
         let mut sign = 1;
         let starting_position = self.position;
 
-        if self.bump_if("+")? {
+        if self.bump_if('+')? {
             // no-op
-        } else if self.bump_if("-")? {
+        } else if self.bump_if('-')? {
             sign = -1;
         }
 
@@ -971,14 +995,19 @@ impl IntlMessageParser {
             return Err(Error::new("OutOfBoundsException", String::new()));
         }
 
-        let Some(message) = &self.message else {
+        if self.message.is_none() {
             return Err(undefined_code_points_at());
-        };
-        first(&message.code_points_at(offset)).ok_or_else(|| {
+        }
+        self.code_point(offset).ok_or_else(|| {
             exception(format!(
                 "Offset {offset} is at invalid UTF-16 code unit boundary."
             ))
         })
+    }
+
+    /// `$this->codePoints[$offset] ?? null`.
+    fn code_point(&self, offset: i64) -> Option<u32> {
+        self.code_points.get(usize::try_from(offset).ok()?).copied()
     }
 
     /// `error($kind, $location)`.
@@ -996,36 +1025,20 @@ impl IntlMessageParser {
             return Ok(());
         }
         let code = self.char()?;
-        if 10 == code
-        /* '\n' */
-        {
-            self.position.line += 1;
-            self.position.column = 1;
-        } else {
-            self.position.column += 1;
-        }
-        self.position.offset += 1;
+        self.position.advance(code);
         Ok(())
     }
 
-    /// `bumpIf($prefix)`: past `prefix` (an ASCII string) if the message
-    /// continues with it.
-    fn bump_if(&mut self, prefix: &str) -> Result<bool, Error> {
-        let Some(message) = &self.message else {
+    /// `bumpIf($prefix)`: past `prefix` (one ASCII character) if the
+    /// message continues with it.
+    fn bump_if(&mut self, prefix: char) -> Result<bool, Error> {
+        if self.code_point(self.position.offset) != Some(u32::from(prefix)) {
             return Ok(false);
-        };
-        if message
-            .slice(self.position.offset, None)
-            .starts_with_str(prefix.as_bytes())
-        {
-            for _ in 0..prefix.len() {
-                self.bump()?;
-            }
-
-            return Ok(true);
         }
 
-        Ok(false)
+        self.bump()?;
+
+        Ok(true)
     }
 
     /// `bumpUntil($pattern)`. `indexOf()` gives `null` when the pattern
@@ -1093,12 +1106,7 @@ impl IntlMessageParser {
         }
 
         let code = self.char()?;
-        let Some(message) = &self.message else {
-            return Err(undefined_code_points_at());
-        };
-        Ok(first(&message.code_points_at(
-            self.position.offset + if code >= 0x10000 { 2 } else { 1 },
-        )))
+        Ok(self.code_point(self.position.offset + if code >= 0x10000 { 2 } else { 1 }))
     }
 }
 
@@ -1110,11 +1118,6 @@ fn undefined_code_points_at() -> Error {
         "Call to undefined method Symfony\\Component\\String\\ByteString::codePointsAt()"
             .to_owned(),
     )
-}
-
-/// PHP's truthiness of a string: not `''` and not `'0'`.
-fn is_truthy(value: &str) -> bool {
-    !value.is_empty() && value != "0"
 }
 
 /// The PHP array key a string becomes: a decimal integer string is the

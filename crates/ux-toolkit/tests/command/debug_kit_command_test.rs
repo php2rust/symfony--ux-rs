@@ -124,3 +124,41 @@ fn testShouldBeAbleToDebugFixtureKitWithManyDependencies() {
         ],
     );
 }
+
+#[test]
+#[cfg_attr(
+    windows,
+    ignore = "Windows does not allow \"<\" and \">\" in file names"
+)]
+fn testShouldPrintTheStringsOfAKitLiterally() {
+    let temp = tempfile::Builder::new()
+        .prefix("ux_toolkit_test_")
+        .tempdir()
+        .unwrap();
+    let kit_path = temp.path().to_str().unwrap();
+    for (file, contents) in [
+        (
+            "manifest.json",
+            r#"{"name": "kit", "description": "Kit", "license": "<comment>MIT</comment>", "homepage": "https://ux.symfony.com/"}"#,
+        ),
+        (
+            "<info>notice/manifest.json",
+            r#"{"type": "component", "name": "Notice", "copy-files": {"ui/": "templates/components/"}}"#,
+        ),
+        (
+            "<info>notice/ui/<comment>Notice.html.twig",
+            "<div>Notice</div>\n",
+        ),
+    ] {
+        Filesystem::new()
+            .dump_file(format!("{kit_path}/{file}").as_bytes(), contents.as_bytes())
+            .unwrap();
+    }
+
+    let (status, output) = execute(kit_path.to_owned());
+
+    assert_eq!(status, 0, "{output}");
+    assert_output_contains(&output, &["License    <comment>MIT</comment>"]);
+    assert_output_contains(&output, &["Recipe: \"<info>notice\""]);
+    assert_output_contains(&output, &["ui/<comment>Notice.html.twig"]);
+}

@@ -38,7 +38,7 @@ pub struct DoctrineDbalAdapter;
 type Builder<'c> = QueryBuilder<'c, Connection>;
 
 /// What a DBAL call threw, passed on.
-fn thrown(e: &Exception) -> Error {
+pub(super) fn thrown(e: &Exception) -> Error {
     Error::Thrown {
         class: e.class().to_owned(),
         message: e.message().to_string_lossy().into_owned(),

@@ -65,6 +65,30 @@ pub fn optional_array_argument<'a>(
         .transpose()
 }
 
+/// The value passed to the `array $copyFiles` parameter of a manifest:
+/// sources to destinations, in order (none for a missing value).
+pub fn copy_files_argument(
+    value: Option<&Value>,
+    function: &str,
+    n: usize,
+) -> Result<Vec<(String, String)>> {
+    let Some(array) = optional_array_argument(value, function, n, "copyFiles")? else {
+        return Ok(Vec::new());
+    };
+    array
+        .iter()
+        .map(|(source, destination)| {
+            let destination = string_argument(
+                destination,
+                "Symfony\\UX\\Toolkit\\Assert::pathHasNoControlCharacters",
+                1,
+                "path",
+            )?;
+            Ok((key_string(source), destination))
+        })
+        .collect()
+}
+
 /// A key of a decoded object as PHP sees it (a numeric key is an int).
 pub fn key_string(key: &Key) -> String {
     match key {

@@ -61,3 +61,33 @@ fn testFormValuesRebuildAfterFormChanges() {
         .assert_successful()
         .assert_contains("Has Error: no");
 }
+
+/// Posts `validatedFields` for a new `validating_component`: 400.
+fn validated_fields_are_rejected(fields: impl IntoIterator<Item = Value>) {
+    let browser = Browser::new(CLASS);
+    let props = browser
+        .dehydrate_component(&browser.mount_component("validating_component", PhpArray::new()));
+
+    browser
+        .post_json(
+            "/_components/validating_component",
+            &php_array! {
+                "props" => props,
+                "updated" => php_array! {
+                    "validatedFields" => Value::Array(PhpArray::list(fields)),
+                },
+            },
+            PhpArray::new(),
+        )
+        .assert_status(400);
+}
+
+#[test]
+fn testTooManyValidatedFieldsAreRejected() {
+    validated_fields_are_rejected((1..=1001).map(|i| Value::from(format!("field{i}"))));
+}
+
+#[test]
+fn testNonStringValidatedFieldIsRejected() {
+    validated_fields_are_rejected([Value::Array(php_array!["name"])]);
+}

@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
-use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
+use symfony_dependency_injection::{ContainerBuilder, ParameterBag, Reference};
 use symfony_ux_twig_component::dependency_injection::twig_component_extension::TwigComponentExtension;
 use symfony_ux_twig_component::{component_attributes, register_classes};
 
@@ -147,5 +147,43 @@ fn testSafeClassPassIntegration(mut container: ContainerBuilder) {
     assert_eq!(
         php_array![php_array!["strategy" => "html"]],
         def.tag("twig.safe_class")
+    );
+}
+
+/// The cache of the component properties, their third argument.
+fn component_properties_cache(container: &ContainerBuilder) -> Value {
+    container
+        .get_definition("ux.twig_component.component_properties")
+        .unwrap()
+        .argument(2)
+        .unwrap()
+}
+
+#[rstest]
+fn testComponentPropertiesAreNotCachedInDebugMode(mut container: ContainerBuilder) {
+    container.set_parameter("kernel.debug", true).unwrap();
+    load(
+        &mut container,
+        php_array!["defaults" => PhpArray::new(), "anonymous_template_directory" => "components/"],
+    );
+    compile_container(&mut container);
+
+    assert_eq!(Value::Null, component_properties_cache(&container));
+}
+
+#[rstest]
+fn testComponentPropertiesAreCachedInProduction(mut container: ContainerBuilder) {
+    container.set_parameter("kernel.debug", false).unwrap();
+    load(
+        &mut container,
+        php_array!["defaults" => PhpArray::new(), "anonymous_template_directory" => "components/"],
+    );
+    compile_container(&mut container);
+
+    let cache = component_properties_cache(&container);
+
+    assert_eq!(
+        Some("cache.ux.twig_component"),
+        Reference::from_value(&cache).map(Reference::id)
     );
 }

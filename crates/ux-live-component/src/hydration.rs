@@ -26,4 +26,15 @@ pub trait HydrationExtensionInterface {
     ///
     /// What the extension throws.
     fn dehydrate(&self, object: &Object) -> Result<Value, Thrown>;
+
+    /// `DoctrineEntityHydrationExtension::dehydrateForFingerprint($object)`,
+    /// for the extension that is one: the fingerprint calculator asks it
+    /// in place of `dehydrate()`. `None` for any other extension.
+    ///
+    /// # Errors
+    ///
+    /// What the extension throws.
+    fn dehydrate_for_fingerprint(&self, _object: &Object) -> Result<Option<Value>, Thrown> {
+        Ok(None)
+    }
 }

@@ -6271,6 +6271,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-error-handler"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#abbf71466b0a86cc40eab5e13d495c1a5350e990"
+dependencies = [
+ "php2rs-rustfony-error-handler",
+]
+
+[[package]]
 name = "symfony-event-dispatcher"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#abbf71466b0a86cc40eab5e13d495c1a5350e990"
@@ -6423,6 +6431,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-security-csrf"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#abbf71466b0a86cc40eab5e13d495c1a5350e990"
+dependencies = [
+ "php2rs-rustfony-security-csrf",
+]
+
+[[package]]
 name = "symfony-security-http"
 version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#abbf71466b0a86cc40eab5e13d495c1a5350e990"
@@ -6532,6 +6548,8 @@ dependencies = [
  "php2rust-doctrine-lexer",
  "php2rust-doctrine-orm",
  "php2rust-doctrine-persistence",
+ "php2rust-dom",
+ "php2rust-regex",
  "php2rust-twig",
  "php2rust-value",
  "php2rust-zenstruck-foundry",
@@ -6663,6 +6681,7 @@ dependencies = [
  "symfony-property-info",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-type-info",
  "symfony-validator",
 ]
 
@@ -6670,6 +6689,7 @@ dependencies = [
 name = "symfony-ux-dropzone"
 version = "0.1.0"
 dependencies = [
+ "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
  "rstest",
@@ -6685,10 +6705,16 @@ dependencies = [
  "symfony-form",
  "symfony-framework-bundle",
  "symfony-http-client",
+ "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-options-resolver",
+ "symfony-property-access",
+ "symfony-property-info",
+ "symfony-translation",
+ "symfony-translation-contracts",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-validator",
 ]
 
 [[package]]
@@ -6737,6 +6763,7 @@ dependencies = [
  "symfony-ux-icons",
  "symfony-ux-twig-component",
  "symfony-var-exporter",
+ "tempfile",
 ]
 
 [[package]]
@@ -6762,6 +6789,21 @@ dependencies = [
  "symfony-twig-bridge",
  "symfony-twig-bundle",
  "symfony-ux-twig-component",
+]
+
+[[package]]
+name = "symfony-ux-imagor-image"
+version = "0.1.0"
+dependencies = [
+ "hmac",
+ "php2rust-value",
+ "rstest",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "symfony-dependency-injection",
+ "symfony-options-resolver",
+ "symfony-ux-image",
 ]
 
 [[package]]
@@ -6798,6 +6840,17 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-routing",
+]
+
+[[package]]
+name = "symfony-ux-ipx-image"
+version = "0.1.0"
+dependencies = [
+ "php2rust-value",
+ "rstest",
+ "symfony-dependency-injection",
+ "symfony-options-resolver",
+ "symfony-ux-image",
 ]
 
 [[package]]
@@ -6867,12 +6920,14 @@ dependencies = [
  "symfony-routing",
  "symfony-security-bundle",
  "symfony-security-core",
+ "symfony-security-csrf",
  "symfony-security-http",
  "symfony-serializer",
  "symfony-stimulus-bundle",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-ux-twig-component",
  "symfony-validator",
  "twox-hash",
@@ -6967,8 +7022,11 @@ name = "symfony-ux-pagination"
 version = "0.1.0"
 dependencies = [
  "hmac",
+ "php2rs-doctrine-deprecations",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-orm",
+ "php2rust-dom",
+ "php2rust-regex",
  "php2rust-symfony-deprecation-contracts",
  "php2rust-twig",
  "php2rust-value",
@@ -6994,10 +7052,12 @@ dependencies = [
  "symfony-property-info",
  "symfony-routing",
  "symfony-stimulus-bundle",
+ "symfony-translation",
  "symfony-translation-contracts",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
  "symfony-type-info",
+ "symfony-uid",
  "symfony-ux-live-component",
  "symfony-ux-twig-component",
 ]
@@ -7120,12 +7180,14 @@ dependencies = [
  "symfony-translation",
  "symfony-translation-contracts",
  "tempfile",
+ "unicode-segmentation",
 ]
 
 [[package]]
 name = "symfony-ux-turbo"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "php2rust-doctrine-dbal",
  "php2rust-doctrine-event-manager",
  "php2rust-doctrine-orm",
@@ -7133,7 +7195,9 @@ dependencies = [
  "php2rust-symfony-mercure",
  "php2rust-symfony-mercure-bundle",
  "php2rust-twig",
+ "php2rust-twig-html-extra",
  "php2rust-value",
+ "psr-log",
  "rstest",
  "serde_json",
  "symfony-browser-kit",
@@ -7142,6 +7206,7 @@ dependencies = [
  "symfony-dependency-injection",
  "symfony-doctrine-bridge",
  "symfony-dotenv",
+ "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-expression-language",
  "symfony-filesystem",
@@ -7155,6 +7220,7 @@ dependencies = [
  "symfony-stimulus-bundle",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-ux-twig-component",
  "symfony-web-link",
 ]
 
@@ -7181,8 +7247,10 @@ dependencies = [
  "symfony-http-foundation",
  "symfony-http-kernel",
  "symfony-property-access",
+ "symfony-property-info",
  "symfony-stimulus-bundle",
  "symfony-twig-bridge",
+ "symfony-type-info",
  "symfony-var-dumper",
 ]
 

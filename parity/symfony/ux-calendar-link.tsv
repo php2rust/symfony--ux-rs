@@ -1,6 +1,7 @@
-# symfony/ux-calendar-link at e3ec0201d0fe3e6af4bdb86f51c0ea517babdaa9: upstream test	method	status	rust test
+# symfony/ux-calendar-link at 28e9f3f019ae007ece04599fc581d64c74cdb780: upstream test	method	status	rust test
 tests/CalendarEventTest.php	CalendarEventTest::testRejectsEmptyTitle	ported	crates/ux-calendar-link/tests/calendar_event_test.rs::testRejectsEmptyTitle
 tests/CalendarEventTest.php	CalendarEventTest::testRejectsEndBeforeStart	ported	crates/ux-calendar-link/tests/calendar_event_test.rs::testRejectsEndBeforeStart
+tests/CalendarEventTest.php	CalendarEventTest::testRejectsUrlWithControlCharacters	ported	crates/ux-calendar-link/tests/calendar_event_test.rs::testRejectsUrlWithControlCharacters
 tests/CalendarRecurrenceTest.php	CalendarRecurrenceTest::testFactoriesProduceExpectedRrule	ported	crates/ux-calendar-link/tests/calendar_recurrence_test.rs::testFactoriesProduceExpectedRrule
 tests/CalendarRecurrenceTest.php	CalendarRecurrenceTest::testRejectsInvalidArguments	ported	crates/ux-calendar-link/tests/calendar_recurrence_test.rs::testRejectsInvalidArguments
 tests/CalendarRecurrenceTest.php	CalendarRecurrenceTest::testUntilIsFormattedAsUtc	ported	crates/ux-calendar-link/tests/calendar_recurrence_test.rs::testUntilIsFormattedAsUtc
@@ -13,6 +14,7 @@ tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testDifferentEventsGetDifferentUids
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testDtstampUsesTheInjectedClock	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testDtstampUsesTheInjectedClock
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testExplicitUidTakesPrecedence	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testExplicitUidTakesPrecedence
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testLineFoldingAtSeventyFiveOctets	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testLineFoldingAtSeventyFiveOctets
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testLineFoldingReplacesMalformedUtf8	n/a: tests malformed UTF-8 in the texts of an event; the port takes them as Rust strings, which are always valid UTF-8	
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testMinimalTimedEventStructure	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testMinimalTimedEventStructure
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testNamedZoneEmitsVtimezoneWithDstRules	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testNamedZoneEmitsVtimezoneWithDstRules
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testRrulePassthrough	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testRrulePassthrough
@@ -22,7 +24,13 @@ tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testTimedEventInRegionZoneUsesTzid	
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testTriggerFormat	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testTriggerFormat
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testUidIsDerivedThroughTheInjectedUuidFactory	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testUidIsDerivedThroughTheInjectedUuidFactory
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testUidIsStableForTheSameEvent	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testUidIsStableForTheSameEvent
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testUntilOfAllDayEventIsDate	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testUntilOfAllDayEventIsDate
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testUntilOfTimedEventIsUtc	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testUntilOfTimedEventIsUtc
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testValarmBlockFromReminders	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testValarmBlockFromReminders
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testVtimezoneOfAFarYearUsesTheRulesOfTheLastFourDigitYears	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testVtimezoneOfAFarYearUsesTheRulesOfTheLastFourDigitYears
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testVtimezoneRulesStartBeforeTheEvent	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testVtimezoneRulesStartBeforeTheEvent
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testZoneBeforeItsFirstTransitionStartsWithTheCurrentOffset	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testZoneBeforeItsFirstTransitionStartsWithTheCurrentOffset
+tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testZoneThatStoppedUsingDstEmitsNonRecurringRules	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testZoneThatStoppedUsingDstEmitsNonRecurringRules
 tests/Ics/IcsBuilderTest.php	IcsBuilderTest::testZoneWithoutDstEmitsSingleFixedObservance	ported	crates/ux-calendar-link/tests/ics_builder_test.rs::testZoneWithoutDstEmitsSingleFixedObservance
 tests/Integration/BundleIntegrationTest.php	BundleIntegrationTest::testContainerCompilesAndRegistersAllProviders	ported	crates/ux-calendar-link/tests/bundle_integration_test.rs::testContainerCompilesAndRegistersAllProviders
 tests/Integration/BundleIntegrationTest.php	BundleIntegrationTest::testDtstampUsesTheContainerClock	ported	crates/ux-calendar-link/tests/bundle_integration_test.rs::testDtstampUsesTheContainerClock
@@ -30,8 +38,9 @@ tests/Integration/BundleIntegrationTest.php	BundleIntegrationTest::testTwigRende
 tests/Integration/BundleIntegrationTest.php	BundleIntegrationTest::testTwigRendersCalendarLink	ported	crates/ux-calendar-link/tests/bundle_integration_test.rs::testTwigRendersCalendarLink
 tests/Provider/GoogleCalendarLinkProviderTest.php	GoogleCalendarLinkProviderTest::testAllDayEventEndIsExclusive	ported	crates/ux-calendar-link/tests/google_calendar_link_provider_test.rs::testAllDayEventEndIsExclusive
 tests/Provider/GoogleCalendarLinkProviderTest.php	GoogleCalendarLinkProviderTest::testTimedEvent	ported	crates/ux-calendar-link/tests/google_calendar_link_provider_test.rs::testTimedEvent
+tests/Provider/GoogleCalendarLinkProviderTest.php	GoogleCalendarLinkProviderTest::testUntilOfAllDayEventIsDate	ported	crates/ux-calendar-link/tests/google_calendar_link_provider_test.rs::testUntilOfAllDayEventIsDate
 tests/Provider/IcsCalendarLinkProviderTest.php	IcsCalendarLinkProviderTest::testReturnsDataUri	ported	crates/ux-calendar-link/tests/ics_calendar_link_provider_test.rs::testReturnsDataUri
 tests/Provider/Office365CalendarLinkProviderTest.php	Office365CalendarLinkProviderTest::testAllDayEvent	ported	crates/ux-calendar-link/tests/office365_calendar_link_provider_test.rs::testAllDayEvent
 tests/Provider/Office365CalendarLinkProviderTest.php	Office365CalendarLinkProviderTest::testOffice365TimedEvent	ported	crates/ux-calendar-link/tests/office365_calendar_link_provider_test.rs::testOffice365TimedEvent
-tests/Provider/OutlookCalendarLinkProviderTest.php	OutlookCalendarLinkProviderTest::testAllDayEvent	ported	crates/ux-calendar-link/tests/outlook_calendar_link_provider_test.rs::testAllDayEvent
+tests/Provider/OutlookCalendarLinkProviderTest.php	OutlookCalendarLinkProviderTest::testAllDayEventEndIsExclusive	ported	crates/ux-calendar-link/tests/outlook_calendar_link_provider_test.rs::testAllDayEventEndIsExclusive
 tests/Provider/OutlookCalendarLinkProviderTest.php	OutlookCalendarLinkProviderTest::testOutlookComTimedEvent	ported	crates/ux-calendar-link/tests/outlook_calendar_link_provider_test.rs::testOutlookComTimedEvent

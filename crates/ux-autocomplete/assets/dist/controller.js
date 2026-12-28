@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import TomSelect from "tom-select";
+const MAX_EXCLUDED_QUERY_LENGTH = 4e3;
 var controller_default = class extends Controller {
 	static values = {
 		url: String,
@@ -45,13 +46,16 @@ var controller_default = class extends Controller {
 		this.stopMutationObserver();
 		if (!this.tomSelect) return;
 		let currentSelectedValues = [];
+		let currentHtml = "";
 		if (this.selectElement) {
+			currentHtml = this.selectElement.innerHTML;
 			if (this.selectElement.multiple) currentSelectedValues = Array.from(this.selectElement.options).filter((option) => option.selected).map((option) => option.value);
 			else currentSelectedValues = [this.selectElement.value];
 		}
 		this.tomSelect.destroy();
 		this.tomSelect = void 0;
 		if (this.selectElement) {
+			this.selectElement.innerHTML = currentHtml;
 			if (this.selectElement.multiple) Array.from(this.selectElement.options).forEach((option) => {
 				option.selected = currentSelectedValues.includes(option.value);
 			});
@@ -64,7 +68,8 @@ var controller_default = class extends Controller {
 	#getCommonConfig() {
 		const plugins = {};
 		const isMultiple = !this.selectElement || this.selectElement.multiple;
-		if (!this.formElement.disabled && !isMultiple) plugins.clear_button = { title: "" };
+		const hasEmptyOption = Array.from(this.selectElement?.options ?? []).some((option) => option.value === "");
+		if (!this.formElement.disabled && !isMultiple && hasEmptyOption) plugins.clear_button = { title: "" };
 		if (isMultiple) plugins.remove_button = { title: "" };
 		if (this.urlValue) plugins.virtual_scroll = {};
 		const config = {
@@ -89,7 +94,7 @@ var controller_default = class extends Controller {
 				if (optgroup && this.tomSelect.optgroups) {
 					optgroupData = this.tomSelect.optgroups[optgroup];
 					if (optgroupData) {
-						const optgroupElement = parentElement.querySelector(`optgroup[label="${optgroupData.label}"]`);
+						const optgroupElement = parentElement.querySelector(`optgroup[label="${CSS.escape(optgroupData.label)}"]`);
 						if (optgroupElement) parentElement = optgroupElement;
 					}
 				}
@@ -139,14 +144,28 @@ var controller_default = class extends Controller {
 	#createAutocompleteWithRemoteData(autocompleteEndpointUrl, minCharacterLength) {
 		const commonConfig = this.#getCommonConfig();
 		const labelField = commonConfig.labelField ?? "text";
+		let loadedQuery = "";
+		let hasSelectionChanged = false;
+		let hasLoadedOptions = false;
+		const clearRemoteOptions = (tomSelect) => {
+			tomSelect.clearOptions();
+			if (typeof tomSelect["clearPagination"] === "function") tomSelect["clearPagination"]();
+			loadedQuery = "";
+			hasSelectionChanged = false;
+			hasLoadedOptions = false;
+		};
 		const config = this.#mergeConfigs(commonConfig, {
-			firstUrl: (query) => {
-				return `${autocompleteEndpointUrl}${autocompleteEndpointUrl.includes("?") ? "&" : "?"}query=${encodeURIComponent(query)}`;
+			firstUrl: function(query) {
+				const separator = autocompleteEndpointUrl.includes("?") ? "&" : "?";
+				const excluded = (this.settings.hideSelected ? this.items : []).map((value) => `&excluded[]=${encodeURIComponent(value)}`).join("");
+				return `${autocompleteEndpointUrl}${separator}query=${encodeURIComponent(query)}${excluded.length <= MAX_EXCLUDED_QUERY_LENGTH ? excluded : ""}`;
 			},
 			load: function(query, callback) {
 				const url = this.getUrl(query);
 				fetch(url).then((response) => response.json()).then((json) => {
 					this.setNextUrl(query, json.next_page);
+					loadedQuery = query;
+					hasLoadedOptions = true;
 					callback(json.results.options || json.results, json.results.optgroups || []);
 				}).catch(() => callback([], []));
 			},
@@ -178,16 +197,30 @@ var controller_default = class extends Controller {
 			onFocus: () => {
 				if (this.resetOnFocusValue && this.tomSelect) {
 					if (this.tomSelect.control_input.value.trim() === "") {
-						this.tomSelect.clearOptions();
-						this.tomSelect.loadedSearches = {};
-						if (typeof this.tomSelect["clearPagination"] === "function") this.tomSelect["clearPagination"]();
+						clearRemoteOptions(this.tomSelect);
 						this.tomSelect.load("");
 					}
 				}
 			},
+			onDropdownOpen: () => {
+				if (!this.tomSelect) return;
+				const query = this.tomSelect.inputValue();
+				if (!(hasSelectionChanged && hasLoadedOptions) && !(loadedQuery !== "" && query === "")) return;
+				clearRemoteOptions(this.tomSelect);
+				if (query === "" && null === minCharacterLength || this.tomSelect.settings.shouldLoad.call(this.tomSelect, query)) this.tomSelect.load(query);
+			},
 			preload: this.preload
 		});
-		return this.#createTomSelect(config);
+		const tomSelect = this.#createTomSelect(config);
+		if (tomSelect.settings.hideSelected) {
+			tomSelect.on("item_add", () => {
+				hasSelectionChanged = true;
+			});
+			tomSelect.on("item_remove", () => {
+				hasSelectionChanged = true;
+			});
+		}
+		return tomSelect;
 	}
 	getMaxOptions() {
 		if (this.hasMaxOptionsValue) return this.maxOptionsValue;

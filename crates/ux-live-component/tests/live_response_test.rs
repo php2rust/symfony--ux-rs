@@ -232,3 +232,24 @@ fn testDownloadsAreNotRemovals() {
 fn testARemovalIsNotADownloadUrl() {
     assert!(!LiveResponse::remove().is_download_url());
 }
+
+#[rstest]
+fn testNoRender() {
+    let response = LiveResponse::no_render();
+
+    assert!(response.is_no_render());
+    assert!(!response.is_remove());
+    assert!(!response.is_download_url());
+    assert!(response.content.is_none());
+}
+
+#[rstest]
+fn testOtherResponsesDoNotSkipTheRender() {
+    assert!(!LiveResponse::remove().is_no_render());
+    assert!(
+        !LiveResponse::download_file("x", Some("f.bin"), None, None)
+            .unwrap()
+            .is_no_render()
+    );
+    assert!(!LiveResponse::download_url("/f.bin").unwrap().is_no_render());
+}

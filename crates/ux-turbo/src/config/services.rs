@@ -106,7 +106,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .tag(
             "doctrine.event_listener",
             php_array!["event" => "postFlush"],
-        )?;
+        )?
+        .tag("kernel.reset", php_array!["method" => "reset"])?;
 
     services
         .set(

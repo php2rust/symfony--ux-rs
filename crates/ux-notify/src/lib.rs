@@ -1,4 +1,4 @@
-//! Port of symfony/ux-notify v3.6.0: native browser notifications from
+//! Port of symfony/ux-notify v3.9.0: native browser notifications from
 //! symfony/notifier messages sent through Mercure (the
 //! `stream_notifications()` Twig function, the bundle and its extension).
 //! See README.md for the contract.

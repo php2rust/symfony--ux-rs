@@ -131,12 +131,58 @@ fn recorded_outcome(case: &Value) -> Value {
 #[case::data_set_7("data set #7")]
 #[case::data_set_8("data set #8")]
 #[case::data_set_9("data set #9")]
+#[case::data_set_10("data set #10")]
+#[case::data_set_11("data set #11")]
+#[case::data_set_12("data set #12")]
+#[case::data_set_13("data set #13")]
+#[case::data_set_14("data set #14")]
 fn intl_test_extract(#[case] name: &str) {
     let case = recorded("intl", name);
     assert_eq!(
         (true, extract(&IntlMessageParametersExtractor, case)),
         (case["equals_expected"] == true, recorded_outcome(case)),
     );
+}
+
+/// `testExtractTheSameMessageTwice`.
+#[test]
+fn intl_test_extract_the_same_message_twice() {
+    let extractor = IntlMessageParametersExtractor;
+    let string = || Parameter::String { values: None };
+    let expected = Parameters::from_iter([
+        (Key::from("count"), Parameter::Number),
+        (Key::from("name"), string()),
+    ]);
+
+    for _ in 0..2 {
+        assert_eq!(
+            Ok(&expected),
+            extractor
+                .extract(b"{count, plural, other {# for {name}}}")
+                .as_ref()
+        );
+    }
+    assert_eq!(
+        Ok(Parameters::from_iter([(Key::from("what"), string())])),
+        extractor.extract(b"Symfony is {what}!")
+    );
+}
+
+/// `testExtractAnInvalidMessageTwice`.
+#[test]
+fn intl_test_extract_an_invalid_message_twice() {
+    for _ in 0..2 {
+        let error = IntlMessageParametersExtractor
+            .extract(b"{count, plural, one {#}")
+            .unwrap_err();
+        assert_eq!(
+            (
+                "InvalidArgumentException",
+                "The message \"{count, plural, one {#}\" is not a valid Intl message."
+            ),
+            (error.class.as_str(), error.message.as_str())
+        );
+    }
 }
 
 /// More ICU messages: the port gives what PHP gives or throws.

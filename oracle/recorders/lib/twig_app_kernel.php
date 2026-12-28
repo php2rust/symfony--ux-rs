@@ -100,9 +100,19 @@ foreach ($classKernels ?? [] as $makeKernel) {
     }, null, $kernel::class)($kernel);
 }
 
+// $translationDirs: the vendor directories whose translation files the
+// translator lists: their names, and the contents of the English ones.
+$vendorTranslations = [];
+foreach ($translationDirs ?? [] as $dir) {
+    foreach (glob("/work/upstream/$name-kernel-vendor/vendor/$dir/*") as $file) {
+        $vendorTranslations['ROOT/vendor/'.$dir.'/'.basename($file)] = str_contains(basename($file), '.en.') ? file_get_contents($file) : '';
+    }
+}
+
 echo json_encode([
     'versions' => $versions,
     'dev' => $dev,
     'classes' => declared_classes($root),
+    ...($vendorTranslations ? ['vendor_translations' => $vendorTranslations] : []),
     ...(isset($kernels) ? ['containers' => $containers] : ['container' => $containers['TwigAppKernel']]),
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

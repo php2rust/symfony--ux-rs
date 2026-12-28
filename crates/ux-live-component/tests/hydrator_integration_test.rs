@@ -16,17 +16,23 @@
     reason = "the hydrator shares the metadata factory (Rc), as upstream's services do"
 )]
 
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
+use hmac::{Hmac, KeyInit, Mac};
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::json::decode_assoc;
+use php_value::json::{decode_assoc, encode};
 use php_value::object::EnumCase;
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64, php_array};
 use rstest::{fixture, rstest};
-use symfony_property_access::PropertyAccess;
+use sha2::Sha256;
+use symfony_property_access::{
+    Error as AccessError, PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
+    PropertyPath, PropertyPathInterface,
+};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_serializer::php::register_static_method;
 use symfony_type_info::class_table;
@@ -35,7 +41,7 @@ use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::exception::{is_bad_request, is_hydration_exception};
 use symfony_ux_live_component::live_component_hydrator::{
-    CHECKSUM_SLOT_PROPS_FROM_PARENT, LiveComponentHydrator,
+    CHECKSUM_SLOT_PROPS, CHECKSUM_SLOT_PROPS_FROM_PARENT, LiveComponentHydrator,
 };
 use symfony_ux_live_component::metadata::live_component_metadata::LiveComponentMetadata;
 use symfony_ux_live_component::metadata::live_component_metadata_factory::{
@@ -47,8 +53,10 @@ use twig::runtime::escaper::EscaperRuntime;
 
 use crate::fixture_enums::{ENUM_NAMESPACE, enum_case, enum_cases};
 use crate::live_fixtures::{
-    FixtureClass, class_with, class_with_plain, live_prop, typed, update_from_parent, writable,
+    FixtureClass, class_with, class_with_methods, class_with_plain, live_prop, typed,
+    update_from_parent, writable,
 };
+use crate::url_bound_props::{ADDRESS, declare_to_serializer, new_address};
 
 /// The secret of the test kernel (`framework.secret`).
 const SECRET: &[u8] = b"S3CRET";
@@ -102,14 +110,21 @@ impl Services {
 
 #[fixture]
 fn services() -> Services {
+    services_with(Box::new(PropertyAccess::create_property_accessor()))
+}
+
+/// The services, with the hydrator's `$propertyAccessor`.
+fn services_with(property_accessor: Box<dyn PropertyAccessorInterface>) -> Services {
     let metadata_factory = Rc::new(LiveComponentMetadataFactory::new(
         Box::new(NoComponents),
         Box::new(ReflectionExtractor::default()),
         TypeResolver::create(None),
+        None,
+        PhpArray::new(),
     ));
     let hydrator = LiveComponentHydrator::new(
         Vec::new(),
-        Box::new(PropertyAccess::create_property_accessor()),
+        property_accessor,
         Rc::clone(&metadata_factory),
         None,
         SECRET,
@@ -219,11 +234,15 @@ fn testHydrationTakeUpdatedParentPropsIntoAccount(services: Services) {
     let fresh_component = class.create();
     let metadata = services.live_metadata("__testing", &class);
     let dehydrated = services.dehydrate(&component, PhpArray::new(), &metadata);
-    let updated_from_parent_data = services.hydrator.add_checksum_to_data(
-        php_array!["shouldUppercase" => true],
-        "__testing",
-        CHECKSUM_SLOT_PROPS_FROM_PARENT,
-    );
+    let updated_from_parent_data = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["shouldUppercase" => true],
+            "__testing",
+            CHECKSUM_SLOT_PROPS_FROM_PARENT,
+            "",
+        )
+        .unwrap();
 
     services
         .hydrator
@@ -256,11 +275,15 @@ fn testHydrationWithUpdatesParentPropsAndBadChecksumFails(services: Services) {
     let fresh_component = class.create();
     let metadata = services.live_metadata("__testing", &class);
     let dehydrated = services.dehydrate(&component, PhpArray::new(), &metadata);
-    let mut updated_from_parent_data = services.hydrator.add_checksum_to_data(
-        php_array!["name" => "Kevin"],
-        "__testing",
-        CHECKSUM_SLOT_PROPS_FROM_PARENT,
-    );
+    let mut updated_from_parent_data = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["name" => "Kevin"],
+            "__testing",
+            CHECKSUM_SLOT_PROPS_FROM_PARENT,
+            "",
+        )
+        .unwrap();
     // change the data again: now the checksum is wrong!
     updated_from_parent_data.insert("name", Value::from("Fabien"));
 
@@ -474,11 +497,15 @@ fn dehydrate_nested_props_as_php(services: Services) {
 
 #[rstest]
 fn add_checksum_to_data_as_php(services: Services) {
-    let data = services.hydrator.add_checksum_to_data(
-        php_array!["shouldUppercase" => true],
-        "__testing",
-        CHECKSUM_SLOT_PROPS_FROM_PARENT,
-    );
+    let data = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["shouldUppercase" => true],
+            "__testing",
+            CHECKSUM_SLOT_PROPS_FROM_PARENT,
+            "",
+        )
+        .unwrap();
 
     assert_eq!(recorded("from_parent"), data);
 }
@@ -500,10 +527,19 @@ fn hydrate_recorded_nested_props(services: Services) {
         )
         .unwrap();
 
-    assert_eq!(
-        recorded("nested").get(&"data".into()).cloned(),
-        Some(FixtureClass::get(&component, "data"))
-    );
+    // the props are hydrated in the form the browser sends them back in:
+    // the keys that are array indexes first, in ascending order
+    let Some(Value::Array(data)) = recorded("nested").get(&"data".into()).cloned() else {
+        panic!("the recorded $data is an array");
+    };
+    let mut expected = php_array! { 2_i64 => "two", 10_i64 => true };
+    for (key, value) in data.iter() {
+        if !matches!(key, Key::Int(_)) {
+            expected.insert(key.clone(), value.clone());
+        }
+    }
+    let hydrated = FixtureClass::get(&component, "data");
+    assert!(Value::Array(expected).identical(&hydrated), "{hydrated:?}");
 }
 
 /// A class with a writable `\DateTime $createdAt` with `format`, set to
@@ -1081,4 +1117,564 @@ fn hydration_uuid_with_an_array_is_a_bad_request(services: Services) {
             error.message.to_string_lossy().into_owned()
         )
     );
+}
+
+const JSON_EXCEPTION: &str = "JsonException";
+const HYDRATION_EXCEPTION: &str = "Symfony\\UX\\LiveComponent\\Exception\\HydrationException";
+
+/// The class and the message of a thrown exception.
+fn class_and_message(error: &Thrown) -> (&str, String) {
+    (
+        error.class.as_str(),
+        error.message.to_string_lossy().into_owned(),
+    )
+}
+
+#[rstest]
+fn testHydrationResetsTheTimeMissingFromTheDateFormat(services: Services) {
+    let class = created_at_class(
+        "class@anonymous/HydrationResetsTheTimeMissingFromTheDateFormat",
+        Some("Y-m-d"),
+    );
+    let created_at = DateTimeImmutable::new("2023-03-05 09:23", None).unwrap();
+
+    let (dehydrated, object) = mount_and_update(
+        &services,
+        &class,
+        vec![("createdAt", DateTime::object(created_at))],
+        &php_array! { "createdAt" => "2024-04-06" },
+    );
+
+    assert_eq!(
+        php_array! { "createdAt" => "2023-03-05" },
+        props_only(&dehydrated)
+    );
+    let created_at = FixtureClass::get(&object, "createdAt");
+    assert_eq!(
+        Value::from("2024-04-06 00:00:00"),
+        created_at
+            .as_object()
+            .unwrap()
+            .call_method("format", &[Value::from("Y-m-d H:i:s")])
+            .unwrap()
+            .unwrap()
+    );
+}
+
+/// The anonymous `PropertyAccessorInterface` of
+/// `testNestedPathIsReadPartByPart`: counts the path elements it reads.
+struct CountingPropertyAccessor {
+    property_accessor: PropertyAccessor,
+    read_elements: Rc<Cell<usize>>,
+}
+
+impl PropertyAccessorInterface for CountingPropertyAccessor {
+    fn set_value(
+        &self,
+        object_or_array: &mut Value,
+        property_path: PathArg<'_>,
+        value: Value,
+    ) -> Result<(), AccessError> {
+        self.property_accessor
+            .set_value(object_or_array, property_path, value)
+    }
+
+    fn get_value(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<Value, AccessError> {
+        let length = match &property_path {
+            PathArg::String(path) => PropertyPath::new(path)?.get_length(),
+            PathArg::Path(path) => path.get_length(),
+        };
+        self.read_elements.set(self.read_elements.get() + length);
+        self.property_accessor
+            .get_value(object_or_array, property_path)
+    }
+
+    fn is_writable(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<bool, AccessError> {
+        self.property_accessor
+            .is_writable(object_or_array, property_path)
+    }
+
+    fn is_readable(
+        &self,
+        object_or_array: &Value,
+        property_path: PathArg<'_>,
+    ) -> Result<bool, AccessError> {
+        self.property_accessor
+            .is_readable(object_or_array, property_path)
+    }
+}
+
+#[rstest]
+fn testNestedPathIsReadPartByPart() {
+    let read_elements = Rc::new(Cell::new(0));
+    let services = services_with(Box::new(CountingPropertyAccessor {
+        property_accessor: PropertyAccess::create_property_accessor(),
+        read_elements: Rc::clone(&read_elements),
+    }));
+    let class = class_with(
+        "class@anonymous/NestedPathIsReadPartByPart",
+        vec![(
+            "options",
+            "array",
+            Value::Array(PhpArray::new()),
+            writable(),
+        )],
+    );
+    let component = class.create();
+    let options = (0..100).fold(PhpArray::new(), |options, _| php_array!["a" => options]);
+    let props = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["options" => PhpArray::new()],
+            "__testing",
+            CHECKSUM_SLOT_PROPS,
+            "",
+        )
+        .unwrap();
+    let mut updated = php_array!["options" => options];
+    updated.insert(format!("options{}", ".a".repeat(100)), Value::from("foo"));
+
+    hydrate_component(
+        &services,
+        &component,
+        &services.live_metadata("__testing", &class),
+        props,
+        &updated,
+    )
+    .unwrap();
+
+    assert!(read_elements.get() < 300, "{}", read_elements.get());
+    assert_eq!(
+        Value::from("foo"),
+        PropertyAccess::create_property_accessor()
+            .get_value(
+                &FixtureClass::get(&component, "options"),
+                PathArg::String(&"[a]".repeat(100))
+            )
+            .unwrap()
+    );
+}
+
+/// Where `testMalformedPayloadIsRejectedAsBadRequest` puts its value.
+#[derive(Clone, Copy)]
+enum Slot {
+    Props,
+    Updated,
+    PropsFromParent,
+}
+
+#[rstest]
+#[case::props_checksum_is_an_array("@checksum", php_array!["foo"], Slot::Props)]
+#[case::props_checksum_is_an_integer("@checksum", 1, Slot::Props)]
+#[case::props_checksum_is_null("@checksum", Value::Null, Slot::Props)]
+#[case::props_from_parent_checksum_is_an_array(
+    "@checksum",
+    php_array!["foo"],
+    Slot::PropsFromParent
+)]
+#[case::int_enum_updated_with_a_non_numeric_string("level", "abc", Slot::Updated)]
+#[case::uuid_updated_with_an_invalid_string("uuid", "zzz", Slot::Updated)]
+fn testMalformedPayloadIsRejectedAsBadRequest(
+    services: Services,
+    #[case] property: &str,
+    #[case] value: impl Into<Value>,
+    #[case] slot: Slot,
+) {
+    declare_uid_classes();
+    let class = class_with(
+        "class@anonymous/MalformedPayloadIsRejectedAsBadRequest",
+        vec![
+            (
+                "level",
+                &enum_type("IntEnum", false),
+                enum_case("IntEnum", 1),
+                writable(),
+            ),
+            ("uuid", &format!("?{UUID}"), Value::Null, writable()),
+        ],
+    );
+    let metadata = services.live_metadata("__testing", &class);
+    let mut props = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["level" => 1, "uuid" => Value::Null],
+            "__testing",
+            CHECKSUM_SLOT_PROPS,
+            "",
+        )
+        .unwrap();
+    let mut updated_props = PhpArray::new();
+    let mut props_from_parent = PhpArray::new();
+    match slot {
+        Slot::Props => &mut props,
+        Slot::Updated => &mut updated_props,
+        Slot::PropsFromParent => &mut props_from_parent,
+    }
+    .insert(property, value.into());
+
+    let error = services
+        .hydrator
+        .hydrate(
+            &class.create(),
+            props,
+            &updated_props,
+            &metadata,
+            props_from_parent,
+        )
+        .map(|_| ())
+        .unwrap_err();
+
+    assert!(is_bad_request(&error), "{error:?}");
+}
+
+#[rstest]
+fn testChecksumOfDataThatCannotBeEncodedFails(services: Services) {
+    let error = services
+        .hydrator
+        .add_checksum_to_data(
+            php_array!["value" => f64::INFINITY],
+            "__testing",
+            CHECKSUM_SLOT_PROPS,
+            "",
+        )
+        .unwrap_err();
+
+    assert_eq!(JSON_EXCEPTION, error.class);
+}
+
+#[rstest]
+fn testHydrationFailsWhenPropsCannotBeEncoded(services: Services) {
+    let class = class_with(
+        "class@anonymous/HydrationFailsWhenPropsCannotBeEncoded",
+        vec![("value", "float", Value::Float(1.0), LiveProp::default())],
+    );
+    // the checksum that every payload got when json_encode() failed on it,
+    // as for INF (sent as 1e400)
+    let checksum = {
+        let mut mac = Hmac::<Sha256>::new_from_slice(SECRET).unwrap();
+        mac.update(b"__testing\0props\0");
+        base64::encode(&mac.finalize().into_bytes())
+    };
+
+    let error = hydrate_component(
+        &services,
+        &class.create(),
+        &services.live_metadata("__testing", &class),
+        php_array!["value" => f64::INFINITY, "@checksum" => checksum],
+        &PhpArray::new(),
+    )
+    .map(|_| ())
+    .unwrap_err();
+
+    assert_eq!(
+        (
+            HYDRATION_EXCEPTION,
+            "Invalid checksum sent when updating the live component.".to_owned()
+        ),
+        class_and_message(&error)
+    );
+}
+
+#[rstest]
+fn testPropsFromParentIssuedForAnotherChildAreRejected(services: Services) {
+    let class = class_with(
+        "class@anonymous/PropsFromParentIssuedForAnotherChild",
+        vec![("editable", "bool", Value::Bool(false), update_from_parent())],
+    );
+    let metadata = services.live_metadata("__testing", &class);
+    let props = services.dehydrate(&class.create(), php_array!["id" => "live-1-2"], &metadata);
+    let hydrate_from_parent = |child_id: &str| {
+        let props_from_parent = services
+            .hydrator
+            .add_checksum_to_data(
+                php_array!["editable" => true],
+                "__testing",
+                CHECKSUM_SLOT_PROPS_FROM_PARENT,
+                child_id,
+            )
+            .unwrap();
+        let component = class.create();
+        services
+            .hydrator
+            .hydrate(
+                &component,
+                props.clone(),
+                &PhpArray::new(),
+                &metadata,
+                props_from_parent,
+            )
+            .map(|_| FixtureClass::get(&component, "editable"))
+    };
+
+    assert_eq!(Value::Bool(true), hydrate_from_parent("live-1-2").unwrap());
+    assert_eq!(
+        (
+            HYDRATION_EXCEPTION,
+            "Invalid checksum for the data sent from the parent component.".to_owned()
+        ),
+        class_and_message(&hydrate_from_parent("live-1-1").unwrap_err())
+    );
+}
+
+/// `$prop->withWritable(false)` when `published`, else `$prop`.
+fn lock_when(published: bool, arguments: &[Value]) -> Result<Value, Thrown> {
+    let prop = arguments
+        .first()
+        .and_then(Value::as_object)
+        .and_then(|object| object.downcast_ref::<LiveProp>())
+        .ok_or_else(|| Thrown::new("TypeError", "not a LiveProp", 0))?;
+    Ok(Value::new_object(if published {
+        prop.with_writable(Writable::Bool(false))
+    } else {
+        prop.clone()
+    }))
+}
+
+#[rstest]
+fn testModifierSeesTheValueOfItsOwnProp(services: Services) {
+    declare_to_serializer();
+    let modified = |writable, modifier: &str| {
+        live_prop(LivePropArgs {
+            writable,
+            modifier: Some(modifier.to_owned()),
+            ..LivePropArgs::default()
+        })
+    };
+    let published = Value::from("published");
+    let status = published.clone();
+    let class = class_with_methods(
+        "class@anonymous/ModifierSeesTheValueOfItsOwnProp",
+        vec![
+            (
+                "status",
+                "string",
+                Value::from("draft"),
+                modified(Writable::Bool(true), "lockWhenPublished"),
+            ),
+            (
+                "address",
+                &format!("?{ADDRESS}"),
+                Value::Null,
+                modified(
+                    Writable::Paths(vec!["city".to_owned()]),
+                    "lockAddressWhenPublished",
+                ),
+            ),
+        ],
+        &["lockWhenPublished", "lockAddressWhenPublished"],
+    )
+    .with_body(
+        "lockWhenPublished",
+        Arc::new(move |store, arguments| {
+            lock_when(store.get("status").as_ref() == Some(&status), arguments)
+        }),
+    )
+    .with_body(
+        "lockAddressWhenPublished",
+        Arc::new(move |store, arguments| {
+            let address = store.get("address").and_then(|address| {
+                address
+                    .as_object()
+                    .map(|address| FixtureClass::get(address, "address"))
+            });
+            lock_when(address.as_ref() == Some(&published), arguments)
+        }),
+    );
+    let component = class.create();
+    let address = new_address();
+    let store = address.property_store().unwrap();
+    store.set("address", Value::from("published"));
+    store.set("city", Value::from("Paris"));
+    let store = component.property_store().unwrap();
+    store.set("status", Value::from("published"));
+    store.set("address", Value::Object(address));
+    let metadata = services.live_metadata("__testing", &class);
+    let props = services.dehydrate(&component, PhpArray::new(), &metadata);
+
+    for (model, value) in [("status", "draft"), ("address.city", "London")] {
+        let error = hydrate_component(
+            &services,
+            &class.create(),
+            &metadata,
+            props.clone(),
+            &php_array![model => value],
+        )
+        .map(|_| ())
+        .unwrap_err();
+
+        let (class, message) = class_and_message(&error);
+        assert_eq!(HYDRATION_EXCEPTION, class);
+        assert!(
+            message.contains(&format!(
+                "The model \"{model}\" was sent for update, but it is not writable."
+            )),
+            "{message}"
+        );
+    }
+}
+
+/// `$changed + $props`.
+fn replaced(props: &PhpArray, changed: PhpArray) -> PhpArray {
+    let mut replaced = changed;
+    for (key, value) in props.iter() {
+        if replaced.get(key).is_none() {
+            replaced.insert(key.clone(), value.clone());
+        }
+    }
+    replaced
+}
+
+#[rstest]
+fn testPropsAreHydratedInTheFormTheyAreSigned(services: Services) {
+    let class = class_with(
+        "class@anonymous/PropsAreHydratedInTheFormTheyAreSigned",
+        vec![
+            (
+                "seats",
+                "array",
+                Value::Array(php_array![3, 7]),
+                LiveProp::default(),
+            ),
+            (
+                "priorities",
+                "array",
+                Value::Array(php_array![2 => "low", 0 => "high", 1 => "medium"]),
+                LiveProp::default(),
+            ),
+            (
+                "steps",
+                "array",
+                Value::Array(php_array!["review" => 1, "approve" => 2]),
+                LiveProp::default(),
+            ),
+        ],
+    );
+    let metadata = services.live_metadata("__testing", &class);
+    let dehydrated = services.dehydrate(&class.create(), PhpArray::new(), &metadata);
+    let json = encode(&Value::Array(dehydrated), 0, 512)
+        .unwrap()
+        .json
+        .unwrap();
+    let Value::Array(props) = decode_assoc(json.as_bytes(), 512, false).unwrap() else {
+        unreachable!("the props are an array")
+    };
+    let assert_prop = |component: &Object, prop: &str, expected: PhpArray| {
+        let actual = FixtureClass::get(component, prop);
+        assert!(Value::Array(expected).identical(&actual), "{actual:?}");
+    };
+    let hydrate = |props: PhpArray| {
+        let component = class.create();
+        hydrate_component(&services, &component, &metadata, props, &PhpArray::new())
+            .map(|_| component)
+    };
+
+    let component = hydrate(props.clone()).unwrap();
+    assert_prop(&component, "seats", php_array![3, 7]);
+    assert_prop(
+        &component,
+        "priorities",
+        php_array!["high", "medium", "low"],
+    );
+    assert_prop(
+        &component,
+        "steps",
+        php_array!["review" => 1, "approve" => 2],
+    );
+
+    let component = hydrate(replaced(
+        &props,
+        php_array![
+            "seats" => php_array![3, 7.0],
+            "priorities" => php_array![1 => "medium", 0 => "high", 2 => "low"],
+        ],
+    ))
+    .unwrap();
+    assert_prop(&component, "seats", php_array![3, 7]);
+    assert_prop(
+        &component,
+        "priorities",
+        php_array!["high", "medium", "low"],
+    );
+
+    let error = hydrate(replaced(
+        &props,
+        php_array!["steps" => php_array!["approve" => 2, "review" => 1]],
+    ))
+    .unwrap_err();
+    assert_eq!(
+        (
+            HYDRATION_EXCEPTION,
+            "Invalid checksum sent when updating the live component.".to_owned()
+        ),
+        class_and_message(&error)
+    );
+}
+
+/// The anonymous `\Stringable` `MergeableInterface` of
+/// `testStringableAttributesAreDehydratedAsStrings`.
+#[derive(Debug)]
+struct Mergeable;
+
+impl PhpObject for Mergeable {
+    fn class(&self) -> &'static str {
+        "class@anonymous/Mergeable"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [
+            "Stringable",
+            "Twig\\Extra\\Html\\HtmlAttr\\MergeableInterface",
+        ]
+        .contains(&class)
+    }
+
+    fn to_php_string(&self) -> Option<PhpString> {
+        Some("foo".into())
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+}
+
+#[rstest]
+fn testStringableAttributesAreDehydratedAsStrings(services: Services) {
+    let class = class_with(
+        "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\ComponentWithAttributes",
+        Vec::new(),
+    );
+    let metadata = services.live_metadata("with_attributes", &class);
+
+    let props = services.dehydrate(
+        &class.create(),
+        php_array!["class" => Value::new_object(Mergeable)],
+        &metadata,
+    );
+
+    let expected = php_array!["class" => "foo"];
+    assert_eq!(
+        Some(&Value::Array(expected.clone())),
+        props.get(&Key::from("@attributes"))
+    );
+    let attributes = hydrate_component(
+        &services,
+        &class.create(),
+        &metadata,
+        props,
+        &PhpArray::new(),
+    )
+    .unwrap();
+    assert_eq!(expected, attributes.all());
 }

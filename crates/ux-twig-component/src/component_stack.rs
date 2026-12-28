@@ -16,6 +16,7 @@
 use std::sync::Arc;
 use std::sync::{Mutex, MutexGuard};
 
+use php_value::Value;
 use twig::Error;
 
 use crate::mounted_component::MountedComponentHandle;
@@ -75,6 +76,16 @@ impl ComponentStack {
         Ok(self.components()?.last().cloned())
     }
 
+    /// The first component that `getIterator()` gives last: the top-level
+    /// component being rendered, `None` when the stack is empty.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn root_component(&self) -> Result<Option<MountedComponentHandle>, Error> {
+        Ok(self.components()?.first().cloned())
+    }
+
     /// `getParentComponent()`: the parent of the current component being
     /// rendered.
     ///
@@ -96,6 +107,33 @@ impl ComponentStack {
     /// None in practice: only a lock that a panic poisoned.
     pub fn has_parent_component(&self) -> Result<bool, Error> {
         Ok(self.parent_component()?.is_some())
+    }
+
+    /// `getProvidedByAncestor($key, $default)`: the value the closest
+    /// ancestor of the current component provided for the given key.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn provided_by_ancestor(&self, key: &[u8], default: Value) -> Result<Value, Error> {
+        // a copy, so that the lock is not held while a component is read
+        for mounted in self.components_from_current()?.into_iter().skip(1) {
+            if mounted.has_provided(key)? {
+                return mounted.provided(key);
+            }
+        }
+
+        Ok(default)
+    }
+
+    /// `reset()`: removes all components.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn reset(&self) -> Result<(), Error> {
+        self.components()?.clear();
+        Ok(())
     }
 
     /// `getIterator()`: the components, the current one first.

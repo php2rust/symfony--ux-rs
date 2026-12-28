@@ -124,6 +124,9 @@ impl UxTranslatorExtension {
             .set_argument(4, included_domains)
             .set_argument(5, excluded_domains)
             .set_argument(6, keys_patterns);
+        container
+            .get_definition("ux.translator.cache_warmer.dump_directory_cache_warmer")?
+            .set_argument(1, get(&config, "dump_directory"));
         drop(container);
         Ok(())
     }

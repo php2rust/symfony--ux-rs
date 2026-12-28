@@ -66,6 +66,8 @@ fn hydrator(secret: &[u8]) -> Result<LiveComponentHydrator, Thrown> {
             Box::new(NoComponents),
             Box::new(ReflectionExtractor::default()),
             TypeResolver::create(None),
+            None,
+            PhpArray::new(),
         )),
         Some(Box::new(UnusedSerializer)),
         secret,

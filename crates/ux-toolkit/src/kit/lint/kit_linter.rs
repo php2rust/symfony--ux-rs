@@ -6,9 +6,9 @@ use crate::exception::Result;
 use crate::kit::Kit;
 use crate::kit::lint::checker::{
     AttributesDefaultsChecker, ComponentDocChecker, ComposerSymbolChecker,
-    CopyFilesExistenceChecker, DocHeadingLevelChecker, JsImportChecker,
-    MissingRecipeManifestChecker, RecipeReferenceChecker, StimulusControllerChecker,
-    StimulusControllerDocChecker,
+    CopyFilesExistenceChecker, CopyFilesOverwriteChecker, CopyFilesPlaceholderChecker,
+    DocHeadingLevelChecker, JsImportChecker, MissingRecipeManifestChecker, RecipeReferenceChecker,
+    StimulusControllerChecker, StimulusControllerDocChecker,
 };
 use crate::kit::lint::{KitCheckerInterface, LintReport};
 
@@ -26,6 +26,8 @@ impl KitLinter {
             vec![
                 Box::new(MissingRecipeManifestChecker) as Box<dyn KitCheckerInterface>,
                 Box::new(CopyFilesExistenceChecker),
+                Box::new(CopyFilesPlaceholderChecker),
+                Box::new(CopyFilesOverwriteChecker),
                 Box::new(RecipeReferenceChecker),
                 Box::new(StimulusControllerChecker),
                 Box::new(StimulusControllerDocChecker),

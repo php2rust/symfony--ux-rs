@@ -107,3 +107,53 @@ fn testCustomThrowsException(#[case] attr: PhpArray) {
     .unwrap_err();
     assert!(error.is_instance_of("InvalidArgumentException"));
 }
+
+#[test]
+fn testCustomWithCommonAttributeNames() {
+    let html = turbo_stream::action(
+        "customAction",
+        "some[\"selector\"]",
+        "<div>content</div>",
+        &php_array![
+            "data-foo" => "a",
+            "aria-hidden" => "true",
+            "x:y" => "b",
+            "@click" => "c",
+            "a.b_c" => Value::Null,
+        ],
+    );
+
+    assert_eq!(
+        Ok("<turbo-stream action=\"customAction\" targets=\"some[&quot;selector&quot;]\" data-foo=\"a\" aria-hidden=\"true\" x:y=\"b\" @click=\"c\" a.b_c>\n    <template><div>content</div></template>\n</turbo-stream>".to_owned()),
+        html
+    );
+}
+
+#[rstest]
+#[case::space_and_event_handler("foo onmouseover=alert(1)")]
+#[case::equal_sign("a=b c")]
+#[case::empty("")]
+#[case::quote("a\"b")]
+#[case::greater_than("a>b")]
+#[case::slash("a/b")]
+#[case::newline("a\nb")]
+#[case::trailing_newline("ab\n")]
+#[case::leading_digit("1a")]
+#[case::leading_dash("-a")]
+fn testCustomThrowsExceptionOnInvalidAttributeName(#[case] name: &str) {
+    let error = turbo_stream::action(
+        "customAction",
+        "some[\"selector\"]",
+        "<div>content</div>",
+        &php_array![name => "value"],
+    )
+    .unwrap_err();
+
+    assert!(error.is_instance_of("InvalidArgumentException"));
+    assert!(
+        error
+            .message()
+            .contains("is not a valid HTML attribute name"),
+        "{error:?}"
+    );
+}

@@ -18,6 +18,7 @@
     reason = "services are shared (Arc), as PHP shares objects"
 )]
 
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
@@ -291,7 +292,7 @@ const PROPERTY_ACCESSOR_INTERFACE: &str =
 /// `TranslatorInterface::class`.
 const TRANSLATOR_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatorInterface";
 
-/// `new AutocompleterRegistry($autocompletersLocator)`.
+/// `new AutocompleterRegistry($autocompletersLocator, $routes)`.
 fn new_autocompleter_registry(arguments: &PhpArray) -> DiResult<Value> {
     let locator = required(
         AUTOCOMPLETER_REGISTRY,
@@ -338,9 +339,34 @@ fn new_autocompleter_registry(arguments: &PhpArray) -> DiResult<Value> {
             (alias, factory)
         })
         .collect();
+    let routes = match argument(arguments, 1, "routes") {
+        Value::Null => HashMap::new(),
+        Value::Array(routes) => routes
+            .iter()
+            .map(|(alias, route)| {
+                (
+                    String::from_utf8_lossy(&alias.bytes()).into_owned(),
+                    route
+                        .to_php_string()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .into_owned(),
+                )
+            })
+            .collect(),
+        routes => {
+            return Err(type_error(
+                AUTOCOMPLETER_REGISTRY,
+                1,
+                "routes",
+                "array",
+                &routes,
+            ));
+        }
+    };
     Ok(service(
         AUTOCOMPLETER_REGISTRY,
-        AutocompleterRegistry::new(autocompleters),
+        AutocompleterRegistry::new(autocompleters, routes),
     ))
 }
 

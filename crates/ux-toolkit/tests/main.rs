@@ -118,14 +118,22 @@ mod doc {
 mod functional {
     mod calendar_locale_rendering_test;
     mod components_rendering_test;
+    mod dialog_content_rendering_test;
+    mod message_scroller_button_rendering_test;
+    mod progress_rendering_test;
+    mod tooltip_content_rendering_test;
 }
 
 /// tests/Installer.
 mod installer {
+    mod component_name_rewriter_test;
     mod diff_highlighter_test;
+    mod installation_directories_test;
     mod installer_test;
     mod pool_resolver_test;
     mod pool_test;
+    mod stimulus_identifier_rewriter_test;
+    mod sub_directory_installation_test;
 }
 
 /// tests/Kit.
@@ -145,6 +153,8 @@ mod kit {
 
         /// tests/Kit/Lint/Checker.
         mod checker {
+            mod copy_files_overwrite_checker_test;
+            mod copy_files_placeholder_checker_test;
             mod doc_checker_test;
             mod doc_heading_level_checker_test;
         }
@@ -222,6 +232,7 @@ mod generated {
 /// tests/Preview.
 mod preview {
     mod preview_assets_generator_test;
+    mod preview_import_alias_compiler_test;
     mod preview_import_map_config_reader_test;
     mod preview_kernel;
     mod preview_kit_registry_test;

@@ -1,5 +1,5 @@
 {
- "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php's testEventsAreDispatchedForAnonymousComponentsWhenListenersExist, Twig/ComponentParserTest.php) and the templates of InteractsWithTwigComponents::renderTwigComponent() in its tests (DynamicTemplateTest.php, Test/InteractsWithTwigComponentsTest.php): [name, template]; build.rs compiles them.",
+ "_comment": "The templates upstream's tests give createTemplate() (tests/Integration/ComponentExtensionTest.php, ComponentEventTest.php's testEventsAreDispatchedForAnonymousComponentsWhenListenersExist, Twig/ComponentParserTest.php, Twig/ComponentNodeTest.php, RenderVariablesTest.php) and the templates of InteractsWithTwigComponents::renderTwigComponent() in its tests (DynamicTemplateTest.php, Test/InteractsWithTwigComponentsTest.php): [name, template]; build.rs compiles them.",
  "templates": [
   [
    null,
@@ -256,6 +256,106 @@
   [
    null,
    "{% component \"Symfony\\\\UX\\\\TwigComponent\\\\Tests\\\\Fixtures\\\\Component\\\\WithSlots\" with data %}{% block slot1 %}{{ blocks.slot1|raw }}{% endblock %}{% block slot2 %}{{ blocks.slot2|raw }}{% endblock %}{% block content %}{{ blocks.content|raw }}{% endblock %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component 'JustAttributes' %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component 'JustAttributes' with {class: 'foo'} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component ('JustAttributes') with {class: 'foo'} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component JustAttributes with {class: 'foo'} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component \"JustAttributes\" with {class: class} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component 'JustAttributes' with {class: 'foo', ...extra} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:JustAttributes class=\"foo\" id=\"{{ id }}\"></twig:JustAttributes>"
+  ],
+  [
+   null,
+   "{% component (name) with {class: 'foo'} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component ('Just' ~ suffix) with {class: 'foo'} %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component 'JustAttributes' with props %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component 'JustAttributes' with {class: 'foo'}|merge({id: 'bar'}) %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box>content</twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box>[{{ block(outerBlocks.missing) }}]</twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box>{{ _context.outerBlocks is defined ? 'yes' }}</twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box>{{ block(name) }}{% block foo %}foo{% endblock %}</twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box>{{ block('foo') }}{% block foo %}foo{% endblock %}</twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "<twig:OuterBlocksPassThrough:Box><twig:OuterBlocksPassThrough:Box>[{{ block(outerBlocks.missing) }}]</twig:OuterBlocksPassThrough:Box></twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "{% block foo %}foo{% endblock %}|<twig:OuterBlocksPassThrough:Box><twig:OuterBlocksPassThrough:Show :name=\"outer_block_name('foo')\">content</twig:OuterBlocksPassThrough:Show></twig:OuterBlocksPassThrough:Box>"
+  ],
+  [
+   null,
+   "{{ component(\"scoped_component\") }}{{ component(\"BasicComponent\") }}"
+  ],
+  [
+   null,
+   "{{ component(\"BasicComponent\") }}{{ component(\"BasicComponent\", {dataScoped: true}) }}"
+  ],
+  [
+   null,
+   "<twig:TextField :value />"
+  ],
+  [
+   null,
+   "{% component failing_exposed_variable %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component \"component_a\" with { propA: \"fromProp\", propB: \"mounted\" } %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{% component \"component_a\" with { propA: \"a\", propB: \"b\" } %}{% endcomponent %}"
+  ],
+  [
+   null,
+   "{{ component(\"component_a\", { propA: \"a\", propB: \"b\" }) }}"
   ]
  ]
 }

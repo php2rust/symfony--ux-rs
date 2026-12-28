@@ -74,17 +74,17 @@ fn number(function: &str, value: &Value) -> Result<f64, Thrown> {
 }
 
 /// `(int) round($value)`.
-fn round_int(value: &Value) -> Result<i64, Thrown> {
-    let rounded = number("round", value)?.round();
+const fn round_int(value: f64) -> i64 {
+    let rounded = value.round();
     #[expect(
         clippy::cast_possible_truncation,
         reason = "PHP's (int) of a float in range"
     )]
-    Ok(if rounded.is_finite() {
+    if rounded.is_finite() {
         rounded as i64
     } else {
         0
-    })
+    }
 }
 
 impl Crop {
@@ -170,15 +170,40 @@ impl Crop {
         let width = self.option("width");
         let height = self.option("height");
         if width.is_truthy() && height.is_truthy() {
-            image.crop(
-                round_int(&width)?,
-                round_int(&height)?,
-                round_int(&self.option("x"))?,
-                round_int(&self.option("y"))?,
-            )?;
+            let axis = |offset: &str, size: &Value, image_size: u32| -> Result<_, Thrown> {
+                Ok(Self::bound_to_the_image(
+                    number("boundToTheImage", &self.option(offset))?,
+                    number("boundToTheImage", size)?,
+                    f64::from(image_size),
+                ))
+            };
+            let (x, width) = axis("x", &width, image.width())?;
+            let (y, height) = axis("y", &height, image.height())?;
+
+            image.crop(width, height, x, y)?;
         }
 
         Ok(image)
+    }
+
+    /// `boundToTheImage($offset, $size, $imageSize)`: the offset and the
+    /// size of the cropped area on one axis.
+    ///
+    /// Intervention Image allocates the cropped area at its full size, and
+    /// its GD driver iterates over the distance to it.
+    fn bound_to_the_image(mut offset: f64, mut size: f64, image_size: f64) -> (i64, i64) {
+        if size > image_size {
+            // Keep the pixels of the image that the area covers, without the empty space around them
+            if offset < 0.0 {
+                offset = (offset + size - image_size).min(0.0);
+            }
+            size = image_size;
+        }
+
+        // Beyond these bounds, the cropped area covers no pixel of the image
+        let offset = offset.min(image_size).max(-size);
+
+        (round_int(offset), round_int(size))
     }
 
     /// `scaleDown($image, $maxWidth, $maxHeight)`.
@@ -212,12 +237,52 @@ impl Crop {
             .unwrap_or_default()
     }
 
-    /// `setOptions($options)`: `json_decode($options, true)`, `null` for
-    /// invalid JSON.
-    pub fn set_options(&mut self, options: &str) -> &mut Self {
-        self.options = decode_assoc(options.as_bytes(), 512, false).unwrap_or(Value::Null);
+    /// `setOptions($options)`: a JSON object, whose numeric options are
+    /// finite numbers.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for other options.
+    pub fn set_options(&mut self, options: &str) -> Result<&mut Self, Thrown> {
+        let invalid = |message: String| Thrown::new("InvalidArgumentException", message, 0);
+        let decoded = match decode_assoc(options.as_bytes(), 512, false) {
+            Ok(Value::Array(decoded)) if decoded.is_empty() || !decoded.is_list() => decoded,
+            _ => {
+                return Err(invalid(
+                    "The crop options must be a JSON object.".to_owned(),
+                ));
+            }
+        };
 
-        self
+        for key in ["x", "y", "width", "height", "rotate", "scaleX", "scaleY"] {
+            let is_valid = match decoded.get(&Key::from(key)) {
+                None | Some(Value::Null | Value::Int(_)) => true,
+                Some(Value::Float(number)) => number.is_finite(),
+                Some(_) => false,
+            };
+            if !is_valid {
+                return Err(invalid(format!(
+                    "The crop option \"{key}\" must be a finite number."
+                )));
+            }
+        }
+
+        for key in ["width", "height"] {
+            let is_negative = match decoded.get(&Key::from(key)) {
+                Some(Value::Int(number)) => *number < 0,
+                Some(Value::Float(number)) => *number < 0.0,
+                _ => false,
+            };
+            if is_negative {
+                return Err(invalid(format!(
+                    "The crop option \"{key}\" must not be negative."
+                )));
+            }
+        }
+
+        self.options = Value::Array(decoded);
+
+        Ok(self)
     }
 
     /// `setDefaultOptions($options)`: the known keys that `options` sets.
@@ -317,11 +382,10 @@ impl PhpObject for CropObject {
         let bytes = |result: Result<Vec<u8>, Thrown>| result.map(Value::string);
         Some(match name.to_ascii_lowercase().as_str() {
             "getoptions" => Ok(Value::from(self.crop().get_options())),
-            "setoptions" => {
-                self.crop()
-                    .set_options(&string_argument(arguments, 0).unwrap_or_default());
-                Ok(Value::Null)
-            }
+            "setoptions" => self
+                .crop()
+                .set_options(&string_argument(arguments, 0).unwrap_or_default())
+                .map(|_| Value::Null),
             "setdefaultoptions" => {
                 let options = arguments
                     .first()

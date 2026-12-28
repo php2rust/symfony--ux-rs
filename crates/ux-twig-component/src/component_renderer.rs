@@ -3,8 +3,10 @@
 //! rendering of embedded components (`{% component %}` blocks).
 //!
 //! PHP keeps the Twig `Environment`; here it is given with each call.
-//! PHP caches template class names (`$templateClasses`); twig-rs loads
-//! templates by name, so `reset()` has nothing to clear.
+//! PHP caches template class names and the parents of embedded templates
+//! (`$templateClasses`, `$parentTemplates`); twig-rs loads templates by
+//! name, so `reset()` has only the stack to clear, and `__parent__` is the
+//! name of the template.
 //!
 //! Upstream: symfony/ux-twig-component src/ComponentRenderer.php
 
@@ -15,7 +17,8 @@ use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use twig::{Environment, Error};
 
-use crate::component_factory::ComponentFactory;
+use crate::block_stack::BlockStack;
+use crate::component_factory::{ComponentFactory, ListenerSubject};
 use crate::component_properties::ComponentProperties;
 use crate::component_renderer_interface::ComponentRendererInterface;
 use crate::component_stack::ComponentStack;
@@ -107,10 +110,11 @@ impl ComponentRenderer {
         name: &[u8],
         props: &PhpArray,
     ) -> Result<Option<Vec<u8>>, Error> {
-        if !self
-            .dispatcher
-            .has_listeners(Some(PreCreateForRenderEvent::CLASS))
-        {
+        if !self.factory.has_listeners_for(
+            PreCreateForRenderEvent::CLASS,
+            ListenerSubject::Name(name),
+            props,
+        )? {
             return Ok(None);
         }
 
@@ -130,33 +134,25 @@ impl ComponentRenderer {
         env: &Environment,
         mounted: &MountedComponentHandle,
     ) -> Result<Vec<u8>, Error> {
-        self.component_stack.push(mounted.clone())?;
+        let event = self.push_and_pre_render(mounted, PhpArray::new(), false)?;
 
-        let result = self
-            .pre_render(mounted, &PhpArray::new())
-            .and_then(|event| {
-                let mut variables = event.variables().clone();
-                // see ComponentNode. When rendering an individual embedded component,
-                // *not* through its parent, we need to set the parent template.
-                let template_index = event.template_index().filter(|&i| i != 0);
-                if template_index.is_some() {
-                    variables.insert(
-                        "__parent__",
-                        Value::String(event.parent_template_for_embedded().clone()),
-                    );
-                }
+        let mut variables = event.variables().clone();
+        // see ComponentNode. When rendering an individual embedded component,
+        // *not* through its parent, we need to set the parent template.
+        let template_index = event.template_index().filter(|&i| i != 0);
+        if template_index.is_some() {
+            variables.insert(
+                "__parent__",
+                Value::String(event.parent_template_for_embedded().clone()),
+            );
+        }
 
-                env.load_template(event.template().as_bytes(), template_index)?
-                    .render(env, variables)
-            });
+        let result = env
+            .load_template(event.template().as_bytes(), template_index)
+            .and_then(|template| template.render(env, variables));
 
         // finally
-        let mounted = self.component_stack.pop()?;
-        if let Some(mounted) = mounted
-            && self.dispatcher.has_listeners(Some(PostRenderEvent::CLASS))
-        {
-            self.dispatch(&mut PostRenderEvent::new(mounted))?;
-        }
+        self.finish_embedded_component_render()?;
 
         result
     }
@@ -181,9 +177,7 @@ impl ComponentRenderer {
         mounted.add_extra_metadata(b"hostTemplate", Value::String(host_template_name.into()))?;
         mounted.add_extra_metadata(b"embeddedTemplateIndex", Value::Int(index))?;
 
-        self.component_stack.push(mounted.clone())?;
-
-        self.pre_render(&mounted, &context)
+        self.push_and_pre_render(&mounted, context, true)
     }
 
     /// `finishEmbeddedComponentRender()`.
@@ -195,7 +189,11 @@ impl ComponentRenderer {
         let mounted = self.component_stack.pop()?;
 
         if let Some(mounted) = mounted
-            && self.dispatcher.has_listeners(Some(PostRenderEvent::CLASS))
+            && self.factory.has_listeners_for(
+                PostRenderEvent::CLASS,
+                ListenerSubject::Name(mounted.name()),
+                mounted.input_props()?,
+            )?
         {
             self.dispatch(&mut PostRenderEvent::new(mounted))?;
         }
@@ -203,10 +201,26 @@ impl ComponentRenderer {
         Ok(())
     }
 
+    fn push_and_pre_render(
+        &self,
+        mounted: &MountedComponentHandle,
+        context: PhpArray,
+        embedded: bool,
+    ) -> Result<PreRenderEvent, Error> {
+        self.component_stack.push(mounted.clone())?;
+
+        let event = self.pre_render(mounted, context, embedded);
+        if event.is_err() {
+            self.component_stack.pop()?;
+        }
+        event
+    }
+
     fn pre_render(
         &self,
         mounted: &MountedComponentHandle,
-        context: &PhpArray,
+        mut context: PhpArray,
+        embedded: bool,
     ) -> Result<PreRenderEvent, Error> {
         let component = mounted.component().clone();
         let metadata = self.factory.metadata_for(mounted.name())?;
@@ -220,7 +234,8 @@ impl ComponentRenderer {
 
         // expose public properties and properties marked with ExposeInTemplate attribute
         let input_props = mounted.input_props()?.clone();
-        let mut variables = context.clone();
+        let mut variables = PhpArray::new();
+        spread(&mut variables, &context);
         spread(&mut variables, &input_props);
         spread(&mut variables, &class_props);
         variables.insert(
@@ -228,8 +243,13 @@ impl ComponentRenderer {
             Value::Object(mounted.attributes().clone()),
         );
 
+        let has_listeners = self.factory.has_listeners_for(
+            PreRenderEvent::CLASS,
+            ListenerSubject::Metadata(&metadata),
+            &input_props,
+        )?;
         let mut event = PreRenderEvent::new(mounted.clone(), metadata, PhpArray::new())?;
-        if self.dispatcher.has_listeners(Some(PreRenderEvent::CLASS)) {
+        if has_listeners {
             event.set_variables(variables);
             self.dispatch(&mut event)?;
             variables = event.variables().clone();
@@ -247,25 +267,35 @@ impl ComponentRenderer {
         // add the context in a separate variable to keep track
         // of what is coming from outside the component, excluding props
         // as they override initial context values
-        let mut outer_context = PhpArray::new();
-        for (key, value) in context.iter() {
-            if !input_props.contains_key(key) && !class_props.contains_key(key) {
-                outer_context.insert(key.clone(), value.clone());
+        for name in input_props.keys().chain(class_props.keys()) {
+            context.remove(name);
+        }
+        variables.insert("__context", Value::Array(context));
+
+        if embedded {
+            // Used by the "extends" of the embedded template
+            variables.insert("__parent__", Value::String(event.template().clone()));
+            if variables
+                .get(&Key::from("outerBlocks"))
+                .is_none_or(Value::is_null)
+            {
+                variables.insert("outerBlocks", Value::Object(new_object(BlockStack::new())));
             }
         }
-        variables.insert("__context", Value::Array(outer_context));
 
         event.set_variables(variables);
         Ok(event)
     }
 
-    /// `reset()`. PHP clears its template class cache here; twig-rs loads
-    /// templates by name, so this port keeps no such cache.
-    #[expect(
-        clippy::unused_self,
-        reason = "keeps the ResetInterface method of the PHP class"
-    )]
-    pub const fn reset(&self) {}
+    /// `reset()`: empties the stack, which a failed render leaves with the
+    /// components it was in.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: only a lock that a panic poisoned.
+    pub fn reset(&self) -> Result<(), Error> {
+        self.component_stack.reset()
+    }
 }
 
 impl ComponentRendererInterface for ComponentRenderer {

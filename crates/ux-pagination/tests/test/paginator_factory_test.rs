@@ -180,7 +180,7 @@ fn testUsesARealUrlGeneratorForRoutes() {
     let pagination = paginator.paginate(range(1, 6), None, None).unwrap();
 
     assert_eq!(
-        Some("/catalog/books?filter=active&page=2".to_owned()),
+        Some("/catalog/books?page=2&filter=active".to_owned()),
         pagination.get_next_url().unwrap()
     );
 }

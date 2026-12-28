@@ -95,6 +95,7 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
         Self::CLASS
     }
 
+    #[expect(clippy::too_many_lines, reason = "one call per field, as upstream")]
     fn build_form(
         &self,
         builder: &dyn FormBuilderInterface,
@@ -115,6 +116,13 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
                 ("maxMessage", Value::from("textarea is too long")),
             ],
         );
+        // static fn ($choice) => 1 === $choice ? ['disabled' => true] : []
+        let first_disabled = Callable::new(|arguments| {
+            Ok(Value::Array(match arguments.first() {
+                Some(Value::Int(1)) => php_array! { "disabled" => true },
+                _ => PhpArray::new(),
+            }))
+        });
         let fields: Vec<(&str, &str, PhpArray)> = vec![
             ("text", text_type::CLASS, PhpArray::new()),
             (
@@ -177,6 +185,25 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
                 php_array! { "choices" => foo_bar(), "expanded" => true, "multiple" => true },
             ),
             (
+                "choice_multiple_disabled",
+                choice_type::CLASS,
+                php_array! {
+                    "choices" => foo_bar(),
+                    "expanded" => true,
+                    "multiple" => true,
+                    "choice_attr" => first_disabled.to_value(),
+                },
+            ),
+            (
+                "choice_expanded_disabled",
+                choice_type::CLASS,
+                php_array! {
+                    "choices" => foo_bar(),
+                    "expanded" => true,
+                    "choice_attr" => first_disabled.to_value(),
+                },
+            ),
+            (
                 "select_multiple",
                 choice_type::CLASS,
                 php_array! { "choices" => foo_bar(), "multiple" => true },
@@ -188,6 +215,11 @@ impl FormTypeInterface for FormWithManyDifferentFieldsType {
             ),
             ("checkbox", checkbox_type::CLASS, PhpArray::new()),
             ("checkbox_checked", checkbox_type::CLASS, PhpArray::new()),
+            (
+                "checkbox_checked_disabled",
+                checkbox_type::CLASS,
+                php_array! { "disabled" => true },
+            ),
             ("file", file_type::CLASS, PhpArray::new()),
             ("hidden", hidden_type::CLASS, PhpArray::new()),
             ("complexType", ComplexFieldType::CLASS, PhpArray::new()),

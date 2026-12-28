@@ -4,6 +4,8 @@
 
 use std::fmt;
 
+use crate::assert::Assert;
+use crate::exception::Result;
 use crate::php::version_compare;
 
 /// `final class ConstraintVersion`.
@@ -15,10 +17,15 @@ pub struct ConstraintVersion {
 
 impl ConstraintVersion {
     /// `new ConstraintVersion($value)`.
-    pub fn new(value: impl Into<String>) -> Self {
-        Self {
-            value: value.into(),
-        }
+    ///
+    /// # Errors
+    ///
+    /// An `\InvalidArgumentException` when the value is not a valid version
+    /// constraint.
+    pub fn new(value: impl Into<String>) -> Result<Self> {
+        let value = value.into();
+        Assert::constraint_version(&value)?;
+        Ok(Self { value })
     }
 
     /// `isHigherThan()`: `version_compare($this->value, $version->value,

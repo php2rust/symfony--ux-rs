@@ -1,6 +1,6 @@
 # Symfony StimulusBundle
 
-Private workspace crate: a port of `symfony/stimulus-bundle` v3.6.0 (`3a042de9`), as installed by
+Private workspace crate: a port of `symfony/stimulus-bundle` v3.9.0 (`dde5cb42`), as installed by
 symfony/demo. MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

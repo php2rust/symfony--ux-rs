@@ -6,6 +6,7 @@ use php_value::Value;
 use symfony_console::Result;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, SUCCESS};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::table::{Row, Table};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
@@ -37,6 +38,11 @@ impl DebugKitCommand {
     pub fn command(kit_factory: KitFactory) -> Result<Command> {
         Command::with_handler(Self { kit_factory }, None)
     }
+}
+
+/// `OutputFormatter::escape($text)`.
+fn escape(text: &str) -> String {
+    OutputFormatter::escape(text)
 }
 
 impl CommandHandler for DebugKitCommand {
@@ -81,14 +87,14 @@ impl CommandHandler for DebugKitCommand {
             .create_kit_from_absolute_path(&kit_path)
             .map_err(|e| console_error(&e))?;
 
-        io.title(&format!("Kit \"{}\"", kit.manifest.name))?;
+        io.title(&format!("Kit \"{}\"", escape(&kit.manifest.name)))?;
 
         io.definition_list(&[
-            DefinitionItem::Pair("Name".into(), kit.manifest.name.as_str().into()),
-            DefinitionItem::Pair("Homepage".into(), kit.manifest.homepage.as_str().into()),
-            DefinitionItem::Pair("License".into(), kit.manifest.license.as_str().into()),
+            DefinitionItem::Pair("Name".into(), escape(&kit.manifest.name).into()),
+            DefinitionItem::Pair("Homepage".into(), escape(&kit.manifest.homepage).into()),
+            DefinitionItem::Pair("License".into(), escape(&kit.manifest.license).into()),
             DefinitionItem::Separator,
-            DefinitionItem::Pair("Path".into(), kit.absolute_path.as_str().into()),
+            DefinitionItem::Pair("Path".into(), escape(&kit.absolute_path).into()),
         ])?;
 
         io.section("Recipes")?;
@@ -107,10 +113,16 @@ impl CommandHandler for DebugKitCommand {
                 .map(ToString::to_string)
                 .collect::<Vec<_>>()
                 .join("\n");
-            let or_na = |s: String| if s.is_empty() { "N/A".to_owned() } else { s };
+            let or_na = |s: String| {
+                if s.is_empty() {
+                    "N/A".to_owned()
+                } else {
+                    escape(&s)
+                }
+            };
 
             Table::new(&mut io)
-                .set_header_title(Some(&format!("Recipe: \"{}\"", recipe.name)))
+                .set_header_title(Some(&format!("Recipe: \"{}\"", escape(&recipe.name))))
                 .set_horizontal(true)
                 .set_headers(["File(s)", "Dependencies"])
                 .add_row(Row::cells([or_na(files), or_na(dependencies)]))

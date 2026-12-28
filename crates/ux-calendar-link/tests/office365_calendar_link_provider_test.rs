@@ -56,5 +56,5 @@ fn testAllDayEvent() {
 
     assert_eq!("true", param(&params, "allday"));
     assert_eq!("2026-07-14", param(&params, "startdt"));
-    assert_eq!("2026-07-14", param(&params, "enddt"));
+    assert_eq!("2026-07-15", param(&params, "enddt"));
 }

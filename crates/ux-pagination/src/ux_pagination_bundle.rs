@@ -6,8 +6,8 @@
 //! is active), and the package's `assets/dist` for `AssetMapper`.
 //!
 //! PHP's `class_exists()` of Doctrine's query builders decides whether the
-//! Doctrine adapters are registered. The port has no Doctrine adapters yet,
-//! so it registers neither.
+//! Doctrine adapters are registered; here the features `doctrine-dbal` and
+//! `doctrine-orm` decide it.
 //!
 //! PHP's `interface_exists(AssetMapperInterface::class)` is true: the port
 //! is used with symfony-asset-mapper, as stimulus-bundle depends on it.
@@ -60,6 +60,254 @@ const INVALID_QUERY_PARAMETER: &str = "The query parameter name must be a non-em
 /// The message of an empty or non-string cursor parameter name.
 const INVALID_CURSOR_PARAMETER: &str = "The cursor parameter name must be a non-empty string.";
 
+/// The package's `translations/`, by path in the package.
+const TRANSLATIONS: &[(&str, &[u8])] = &[
+    (
+        "translations/UXPaginationBundle.af.xlf",
+        include_bytes!("../translations/UXPaginationBundle.af.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ar.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ar.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.az.xlf",
+        include_bytes!("../translations/UXPaginationBundle.az.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.be.xlf",
+        include_bytes!("../translations/UXPaginationBundle.be.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.bg.xlf",
+        include_bytes!("../translations/UXPaginationBundle.bg.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.bs.xlf",
+        include_bytes!("../translations/UXPaginationBundle.bs.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ca.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ca.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ckb.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ckb.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.cs.xlf",
+        include_bytes!("../translations/UXPaginationBundle.cs.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.cy.xlf",
+        include_bytes!("../translations/UXPaginationBundle.cy.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.da.xlf",
+        include_bytes!("../translations/UXPaginationBundle.da.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.de.xlf",
+        include_bytes!("../translations/UXPaginationBundle.de.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.el.xlf",
+        include_bytes!("../translations/UXPaginationBundle.el.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.en.xlf",
+        include_bytes!("../translations/UXPaginationBundle.en.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.es.xlf",
+        include_bytes!("../translations/UXPaginationBundle.es.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.et.xlf",
+        include_bytes!("../translations/UXPaginationBundle.et.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.eu.xlf",
+        include_bytes!("../translations/UXPaginationBundle.eu.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.fa.xlf",
+        include_bytes!("../translations/UXPaginationBundle.fa.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.fi.xlf",
+        include_bytes!("../translations/UXPaginationBundle.fi.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.fr.xlf",
+        include_bytes!("../translations/UXPaginationBundle.fr.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.gl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.gl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.he.xlf",
+        include_bytes!("../translations/UXPaginationBundle.he.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.hr.xlf",
+        include_bytes!("../translations/UXPaginationBundle.hr.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.hu.xlf",
+        include_bytes!("../translations/UXPaginationBundle.hu.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.hy.xlf",
+        include_bytes!("../translations/UXPaginationBundle.hy.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.id.xlf",
+        include_bytes!("../translations/UXPaginationBundle.id.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.it.xlf",
+        include_bytes!("../translations/UXPaginationBundle.it.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ja.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ja.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ko.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ko.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.lb.xlf",
+        include_bytes!("../translations/UXPaginationBundle.lb.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.lt.xlf",
+        include_bytes!("../translations/UXPaginationBundle.lt.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.lv.xlf",
+        include_bytes!("../translations/UXPaginationBundle.lv.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.mk.xlf",
+        include_bytes!("../translations/UXPaginationBundle.mk.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.mn.xlf",
+        include_bytes!("../translations/UXPaginationBundle.mn.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.my.xlf",
+        include_bytes!("../translations/UXPaginationBundle.my.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.nb.xlf",
+        include_bytes!("../translations/UXPaginationBundle.nb.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.nl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.nl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.nn.xlf",
+        include_bytes!("../translations/UXPaginationBundle.nn.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.no.xlf",
+        include_bytes!("../translations/UXPaginationBundle.no.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.pl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.pl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.pt.xlf",
+        include_bytes!("../translations/UXPaginationBundle.pt.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.pt_BR.xlf",
+        include_bytes!("../translations/UXPaginationBundle.pt_BR.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ro.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ro.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ru.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ru.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sk.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sk.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sq.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sq.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sr_Cyrl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sr_Cyrl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sr_Latn.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sr_Latn.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sr_RS.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sr_RS.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.sv.xlf",
+        include_bytes!("../translations/UXPaginationBundle.sv.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.th.xlf",
+        include_bytes!("../translations/UXPaginationBundle.th.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.tl.xlf",
+        include_bytes!("../translations/UXPaginationBundle.tl.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.tr.xlf",
+        include_bytes!("../translations/UXPaginationBundle.tr.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.uk.xlf",
+        include_bytes!("../translations/UXPaginationBundle.uk.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.ur.xlf",
+        include_bytes!("../translations/UXPaginationBundle.ur.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.uz.xlf",
+        include_bytes!("../translations/UXPaginationBundle.uz.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.vi.xlf",
+        include_bytes!("../translations/UXPaginationBundle.vi.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.zh.xlf",
+        include_bytes!("../translations/UXPaginationBundle.zh.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.zh_CN.xlf",
+        include_bytes!("../translations/UXPaginationBundle.zh_CN.xlf"),
+    ),
+    (
+        "translations/UXPaginationBundle.zh_TW.xlf",
+        include_bytes!("../translations/UXPaginationBundle.zh_TW.xlf"),
+    ),
+];
+
 /// `final class UXPaginationBundle extends AbstractBundle`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct UxPaginationBundle;
@@ -72,6 +320,9 @@ impl UxPaginationBundle {
         // directory of the embedded files holds a file).
         embedded::embed(&format!("{DIR}/composer.json"), b"");
         embedded::embed(&format!("{DIR}/src/UXPaginationBundle.php"), b"");
+        for (file, contents) in TRANSLATIONS {
+            embedded::embed(&format!("{DIR}/{file}"), contents);
+        }
         Self::at(format!("vendor://{DIR}"))
     }
 

@@ -181,6 +181,18 @@ fn list(values: &[&str]) -> Value {
     property_with_modifier_and_alias,
     none()
 )]
+#[case::path_prop_rejected_by_the_route_requirements(
+    Some("/route_with_prop/foo"),
+    Some("/route_with_prop/foo"),
+    path_prop_foo,
+    args("pathProp", Value::from("not a word"))
+)]
+#[case::previous_location_only_matches_a_post_route(
+    Some("/post_route_with_prop/foo"),
+    Some("/post_route_with_prop/foo"),
+    path_prop_foo,
+    args("pathProp", Value::from("bar"))
+)]
 fn testNewLiveUrlAfterLiveAction(
     #[case] previous_location: Option<&str>,
     #[case] expected_location: Option<&str>,
@@ -208,4 +220,81 @@ fn testNewLiveUrlAfterLiveAction(
         .post_with_server(url, &dehydrated, Some(&args), server)
         .assert_successful()
         .assert_header_equals("X-Live-Url", expected_location);
+}
+
+/// Posts the props of a new `$name` component to `/_components/$name$action`
+/// with the `X-Live-Url` header, and `server`'s other headers.
+fn post_with_live_url(
+    name: &str,
+    action: &str,
+    location: &str,
+    server: &[(&str, &str)],
+) -> Browser {
+    let browser = Browser::new(CLASS);
+    let props = browser.dehydrate_component(&browser.mount_component(name, none()));
+    let mut headers = php_array! { "HTTP_X_LIVE_URL" => location };
+    for (header, value) in server {
+        headers.insert(*header, Value::from(*value));
+    }
+    browser.throw_exceptions().post_with_server(
+        &format!("/_components/{name}{action}"),
+        &props,
+        None,
+        headers,
+    );
+    browser
+}
+
+#[test]
+fn testNoLiveUrlForComponentWithoutUrlProps() {
+    post_with_live_url(
+        "component2",
+        "/increase",
+        "/route_with_prop/foo?page=2",
+        &[],
+    )
+    .assert_successful()
+    .assert_header_equals("X-Live-Url", None);
+}
+
+#[test]
+fn testNoLiveUrlWithAResponseThatIsNotARender() {
+    post_with_live_url(
+        "component_with_url_bound_props",
+        "/plainResponse",
+        "/route_with_prop/foo",
+        &[],
+    )
+    .assert_successful()
+    .assert_see("Not a render of the component.")
+    .assert_header_equals("X-Live-Url", None);
+}
+
+#[test]
+fn testNoLiveUrlWithRedirect() {
+    post_with_live_url(
+        "component2",
+        "/redirect",
+        "/route_with_prop/foo",
+        &[
+            ("HTTP_ACCEPT", "application/vnd.live-component+html"),
+            ("HTTP_X_REQUESTED_WITH", "XMLHttpRequest"),
+        ],
+    )
+    .assert_status(204)
+    .assert_header_contains("X-Live-Redirect", "1")
+    .assert_header_equals("X-Live-Url", None);
+}
+
+#[test]
+fn testLiveUrlVariesWithTheUrlOfThePage() {
+    post_with_live_url(
+        "component_with_url_bound_props",
+        "",
+        "/route_with_prop/foo",
+        &[],
+    )
+    .assert_successful()
+    .assert_header_equals("X-Live-Url", Some("/route_with_prop/foo"))
+    .assert_header_contains("Vary", "X-Live-Url");
 }

@@ -20,6 +20,7 @@ use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
+use symfony_finder::embedded;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 
 use crate::dependency_injection::compiler::register_mercure_hubs_pass::RegisterMercureHubsPass;
@@ -36,6 +37,59 @@ pub const STREAM_MEDIA_TYPE: &str = "text/vnd.turbo-stream.html";
 /// embedded vendor directory.
 pub const DIR: &str = "symfony/ux-turbo";
 
+/// The package's `templates/` directory, which `TwigBundle` adds as
+/// `@Turbo`.
+const TEMPLATES: &[(&str, &[u8])] = &[
+    (
+        "components/Frame.html.twig",
+        include_bytes!("../templates/components/Frame.html.twig"),
+    ),
+    (
+        "components/Stream.html.twig",
+        include_bytes!("../templates/components/Stream.html.twig"),
+    ),
+    (
+        "components/Stream/After.html.twig",
+        include_bytes!("../templates/components/Stream/After.html.twig"),
+    ),
+    (
+        "components/Stream/Append.html.twig",
+        include_bytes!("../templates/components/Stream/Append.html.twig"),
+    ),
+    (
+        "components/Stream/Before.html.twig",
+        include_bytes!("../templates/components/Stream/Before.html.twig"),
+    ),
+    (
+        "components/Stream/From.html.twig",
+        include_bytes!("../templates/components/Stream/From.html.twig"),
+    ),
+    (
+        "components/Stream/Prepend.html.twig",
+        include_bytes!("../templates/components/Stream/Prepend.html.twig"),
+    ),
+    (
+        "components/Stream/Refresh.html.twig",
+        include_bytes!("../templates/components/Stream/Refresh.html.twig"),
+    ),
+    (
+        "components/Stream/Remove.html.twig",
+        include_bytes!("../templates/components/Stream/Remove.html.twig"),
+    ),
+    (
+        "components/Stream/Replace.html.twig",
+        include_bytes!("../templates/components/Stream/Replace.html.twig"),
+    ),
+    (
+        "components/Stream/Update.html.twig",
+        include_bytes!("../templates/components/Stream/Update.html.twig"),
+    ),
+    (
+        "layouts/frame.html.twig",
+        include_bytes!("../templates/layouts/frame.html.twig"),
+    ),
+];
+
 /// `final class TurboBundle extends Bundle`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct TurboBundle;
@@ -44,6 +98,10 @@ impl TurboBundle {
     /// `new TurboBundle()`, installed in the vendor directory.
     #[must_use]
     pub fn new() -> Bundle<Self> {
+        for (file, contents) in TEMPLATES {
+            embedded::embed(&format!("{DIR}/templates/{file}"), contents);
+        }
+        // getPath(): \dirname(__DIR__)
         Bundle::new(CLASS, Self).with_path(format!("vendor://{DIR}"))
     }
 }

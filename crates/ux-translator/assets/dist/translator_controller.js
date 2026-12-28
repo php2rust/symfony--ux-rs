@@ -4,40 +4,63 @@ const SPECIAL_CHARS_REGEX = /([-[\]{}()*+?.\\^$|#,])/g;
 function strtr(string, replacePairs) {
 	const keys = Object.keys(replacePairs);
 	if (keys.length === 0) return string;
-	const pattern = keys.map((from) => from.replace(SPECIAL_CHARS_REGEX, "\\$1")).join("|");
-	let regex = compiledPatterns.get(pattern);
+	const cacheKey = keys.length === 1 ? keys[0] : keys.join("\0");
+	let regex = compiledPatterns.get(cacheKey);
 	if (regex === void 0) {
+		const pattern = keys.map((from) => from.replace(SPECIAL_CHARS_REGEX, "\\$1")).join("|");
 		regex = new RegExp(pattern, "g");
-		compiledPatterns.set(pattern, regex);
+		compiledPatterns.set(cacheKey, regex);
 	}
 	return string.replace(regex, (matched) => replacePairs[matched].toString());
+}
+const intervalRegex = /^(?<interval>({\s*(-?\d+(\.\d+)?[\s*,\s*\-?\d+(.\d+)?]*)\s*})|(?<left_delimiter>[[\]])\s*(?<left>-Inf|-?\d+(\.\d+)?)\s*,\s*(?<right>\+?Inf|-?\d+(\.\d+)?)\s*(?<right_delimiter>[[\]]))\s*(?<message>.*?)$/s;
+const standardRuleRegex = /^\w+:\s*(.*?)$/;
+const onlyPipesRegex = /^\|+$/;
+const escapedPipeRegex = /\|\|/g;
+const partsRegex = /(?:\|\||[^|])+/g;
+const pluralParts = /* @__PURE__ */ new Map();
+function parsePluralParts(id) {
+	return (onlyPipesRegex.test(id) ? id.split("|") : id.match(partsRegex) || []).map((rawPart) => {
+		const part = rawPart.trim().replace(escapedPipeRegex, "|");
+		const matches = part.match(intervalRegex);
+		if (!matches) {
+			const ruleMatch = part.match(standardRuleRegex);
+			return {
+				kind: "standard",
+				message: ruleMatch ? ruleMatch[1] : part
+			};
+		}
+		const matchGroups = matches.groups || {};
+		if (matches[2]) return {
+			kind: "set",
+			numbers: matches[3].split(",").map(Number),
+			message: matchGroups.message
+		};
+		return {
+			kind: "interval",
+			left: "-Inf" === matchGroups.left ? Number.NEGATIVE_INFINITY : Number(matchGroups.left),
+			right: ["Inf", "+Inf"].includes(matchGroups.right) ? Number.POSITIVE_INFINITY : Number(matchGroups.right),
+			leftInclusive: "[" === matchGroups.left_delimiter,
+			rightInclusive: "]" === matchGroups.right_delimiter,
+			message: matchGroups.message
+		};
+	});
 }
 function format(id, parameters, locale) {
 	if (null === id || "" === id) return "";
 	if (typeof parameters["%count%"] === "undefined" || Number.isNaN(parameters["%count%"])) return strtr(id, parameters);
 	const number = Number(parameters["%count%"]);
-	let parts = [];
-	if (/^\|+$/.test(id)) parts = id.split("|");
-	else parts = id.match(/(?:\|\||[^|])+/g) || [];
-	const intervalRegex = /^(?<interval>({\s*(-?\d+(\.\d+)?[\s*,\s*\-?\d+(.\d+)?]*)\s*})|(?<left_delimiter>[[\]])\s*(?<left>-Inf|-?\d+(\.\d+)?)\s*,\s*(?<right>\+?Inf|-?\d+(\.\d+)?)\s*(?<right_delimiter>[[\]]))\s*(?<message>.*?)$/s;
-	const standardRules = [];
-	for (let part of parts) {
-		part = part.trim().replace(/\|\|/g, "|");
-		const matches = part.match(intervalRegex);
-		if (matches) {
-			const matchGroups = matches.groups || {};
-			if (matches[2]) {
-				for (const n of matches[3].split(",")) if (number === Number(n)) return strtr(matchGroups.message, parameters);
-			} else {
-				const leftNumber = "-Inf" === matchGroups.left ? Number.NEGATIVE_INFINITY : Number(matchGroups.left);
-				const rightNumber = ["Inf", "+Inf"].includes(matchGroups.right) ? Number.POSITIVE_INFINITY : Number(matchGroups.right);
-				if (("[" === matchGroups.left_delimiter ? number >= leftNumber : number > leftNumber) && ("]" === matchGroups.right_delimiter ? number <= rightNumber : number < rightNumber)) return strtr(matchGroups.message, parameters);
-			}
-		} else {
-			const ruleMatch = part.match(/^\w+:\s*(.*?)$/);
-			standardRules.push(ruleMatch ? ruleMatch[1] : part);
-		}
+	let parts = pluralParts.get(id);
+	if (parts === void 0) {
+		parts = parsePluralParts(id);
+		pluralParts.set(id, parts);
 	}
+	const standardRules = [];
+	for (const part of parts) if ("set" === part.kind) {
+		if (part.numbers.includes(number)) return strtr(part.message, parameters);
+	} else if ("interval" === part.kind) {
+		if ((part.leftInclusive ? number >= part.left : number > part.left) && (part.rightInclusive ? number <= part.right : number < part.right)) return strtr(part.message, parameters);
+	} else standardRules.push(part.message);
 	const position = getPluralizationRule(number, locale);
 	if (typeof standardRules[position] === "undefined") {
 		if (1 === parts.length && typeof standardRules[0] !== "undefined") return strtr(standardRules[0], parameters);
@@ -138,22 +161,55 @@ function getPluralizationRule(number, locale) {
 		default: return 0;
 	}
 }
+const instances = /* @__PURE__ */ new Map();
+function memoize(create) {
+	const cache = /* @__PURE__ */ new Map();
+	return (...args) => {
+		const key = JSON.stringify(args);
+		let value = cache.get(key);
+		if (value === void 0) {
+			value = create(...args);
+			cache.set(key, value);
+		}
+		return value;
+	};
+}
+const formatters = {
+	getNumberFormat: memoize((locales, options) => new Intl.NumberFormat(locales, options)),
+	getDateTimeFormat: memoize((locales, options) => new Intl.DateTimeFormat(locales, options)),
+	getPluralRules: memoize((locales, options) => new Intl.PluralRules(locales, options))
+};
 function formatIntl(id, parameters, locale) {
 	if (id === "") return "";
-	const intlMessage = new IntlMessageFormat(id, [locale.replace("_", "-")], void 0, { ignoreTag: true });
-	parameters = { ...parameters };
-	Object.entries(parameters).forEach(([key, value]) => {
-		if (key.includes("%") || key.includes("{")) {
-			delete parameters[key];
-			parameters[key.replace(/[%{} ]/g, "").trim()] = value;
-		}
-	});
-	return intlMessage.format(parameters);
+	let instancesByMessage = instances.get(locale);
+	if (instancesByMessage === void 0) {
+		instancesByMessage = /* @__PURE__ */ new Map();
+		instances.set(locale, instancesByMessage);
+	}
+	let intlMessage = instancesByMessage.get(id);
+	if (intlMessage === void 0) {
+		intlMessage = new IntlMessageFormat(id, [locale.replaceAll("_", "-")], void 0, {
+			ignoreTag: true,
+			formatters
+		});
+		instancesByMessage.set(id, intlMessage);
+	}
+	let values = parameters;
+	for (const key of Object.keys(parameters)) if (key.includes("%") || key.includes("{")) {
+		if (values === parameters) values = { ...parameters };
+		delete values[key];
+		values[key.replace(/[%{} ]/g, "").trim()] = parameters[key];
+	}
+	return intlMessage.format(values);
 }
 function getDefaultLocale() {
-	return document.documentElement.getAttribute("data-symfony-ux-translator-locale") || (document.documentElement.lang ? document.documentElement.lang.replace("-", "_") : null) || "en";
+	return getPageLocale() ?? "en";
 }
-function createTranslator({ messages, locale = getDefaultLocale(), localeFallbacks = {}, throwWhenNotFound = false }) {
+function getPageLocale() {
+	if (typeof document === "undefined") return null;
+	return document.documentElement.getAttribute("data-symfony-ux-translator-locale") || (document.documentElement.lang ? document.documentElement.lang.replaceAll("-", "_") : null);
+}
+function createTranslator({ messages, defaultLocale = "en", locale = getPageLocale() ?? defaultLocale, localeFallbacks = {}, throwWhenNotFound = false }) {
 	const _messages = messages;
 	const _localeFallbacks = localeFallbacks;
 	let _locale = locale;
@@ -198,4 +254,4 @@ function createTranslator({ messages, locale = getDefaultLocale(), localeFallbac
 		trans
 	};
 }
-export { createTranslator, getDefaultLocale };
+export { createTranslator, getDefaultLocale, getPageLocale };

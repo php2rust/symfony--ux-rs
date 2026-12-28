@@ -166,7 +166,7 @@ impl PhpObject for DeferredService {
                 component_factory(self).and_then(|factory| factory.reset())
             }
             COMPONENT_RENDERER if name.eq_ignore_ascii_case("reset") => {
-                component_renderer(&self.arguments).map(|renderer| renderer.reset())
+                component_renderer(&self.arguments).and_then(|renderer| renderer.reset())
             }
             _ => return None,
         };
@@ -454,9 +454,13 @@ fn component_properties(arguments: &PhpArray) -> Result<ComponentProperties, Err
     )
 }
 
+/// `CompiledEventDispatcher::class`.
+const COMPILED_EVENT_DISPATCHER: &str =
+    "Symfony\\Component\\EventDispatcher\\CompiledEventDispatcher";
+
 /// `new ComponentFactory($componentTemplateFinder, $components,
-/// $propertyAccessor, $eventDispatcher, $config, $classMap, $twig)`: the
-/// factory escapes with the environment's charset.
+/// $propertyAccessor, $eventDispatcher, $config, $classMap, $twig,
+/// $listenerScopes)`: the factory escapes with the environment's charset.
 fn component_factory(service: &DeferredService) -> Result<ComponentFactory, Error> {
     let arguments = &service.arguments;
     let settings = if let Some(settings) = service.factory_settings.get() {
@@ -474,14 +478,25 @@ fn component_factory(service: &DeferredService) -> Result<ComponentFactory, Erro
     let charset = call(&argument(arguments, 6), "getCharset", &[])?
         .to_php_string()
         .unwrap_or_default();
-    Ok(ComponentFactory::with_settings(
+    let factory = ComponentFactory::with_settings(
         settings,
         Box::new(ServiceContainer(argument(arguments, 1))),
         Box::new(property_accessor(&argument(arguments, 2))?),
         Box::new(dispatcher),
         array_argument(arguments, 5),
         EscaperRuntime::new(charset.as_bytes()),
-    ))
+    )
+    .with_listener_scopes(array_argument(arguments, 7));
+    Ok(
+        if argument(arguments, 3)
+            .as_object()
+            .is_some_and(|dispatcher| dispatcher.instance_of(COMPILED_EVENT_DISPATCHER))
+        {
+            factory.without_runtime_listeners()
+        } else {
+            factory
+        },
+    )
 }
 
 /// The `event_dispatcher` service of an argument.

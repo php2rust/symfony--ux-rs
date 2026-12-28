@@ -1,6 +1,6 @@
 # Symfony UX Turbo
 
-Private workspace crate: a port of `symfony/ux-turbo` v3.6.0 (`b6417fb7`).
+Private workspace crate: a port of `symfony/ux-turbo` v3.9.1 (`56c01d9a`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -26,11 +26,11 @@ assert_eq!(
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `TurboStream` (append, prepend, replace, update, remove, before, after, refresh, action), `TurboStreamResponse`, `TurboFrame` (Turbo Frame requests and their id) | `src/Helper/TurboStream.php`, `src/TurboStreamResponse.php`, `src/TurboFrame.php` | TurboStreamTest (7), TurboFrameRequestTest (5) |
-| Twig: `TurboRuntime` (`turbo_stream_from`, deprecated `turbo_stream_listen`, the renderer locators), `TwigExtension` (the `turbo_*` functions), the `@Turbo/layouts/frame.html.twig` layout | `src/Twig/*.php`, `templates/layouts/frame.html.twig` | TurboRuntimeTest (7), FrameLayoutTest (4) |
-| Mercure bridge: `MercureStreamSourceRenderer`, `TurboStreamListenRenderer`, `TopicResolver`, `RegisterMercureHubsPass`, `Broadcaster` | `src/Bridge/Mercure/*.php`, `src/DependencyInjection/Compiler/RegisterMercureHubsPass.php` | MercureStreamSourceRendererTest (3), TurboStreamListenRendererTest (2), RegisterMercureHubsPassTest (4) |
-| `TurboBundle`, `TurboExtension` (configuration, the AssetMapper paths it prepends), `config/services.php`, `RequestListener`, the run-time services of a booted container (`service_objects`) | `src/TurboBundle.php`, `src/DependencyInjection/*.php`, `config/services.php`, `src/Request/RequestListener.php` | TurboExtensionAssetMapperTest (3), RequestListenerTest (1), TurboFrameRequestFunctionalTest (2) on upstream's `FrameworkAppKernel` recorded by `scripts/record.sh turbo-kernel` |
-| Doctrine (feature `doctrine-orm`): `IdAccessor` with a `ManagerRegistry`, `BroadcastListener` (`onFlush`, `postFlush`, `#[Broadcast]` options), `ClassUtil` | `src/Broadcaster/IdAccessor.php`, `src/Doctrine/*.php`, `src/Attribute/Broadcast.php` | IdAccessorTest (2), BroadcastListenerTest (2), on entities recorded by `scripts/record.sh turbo-orm-classes` |
+| `TurboStream` (append, prepend, replace, update, remove, before, after, refresh, action), `TurboStreamResponse`, `TurboFrame` (Turbo Frame requests and their id) | `src/Helper/TurboStream.php`, `src/TurboStreamResponse.php`, `src/TurboFrame.php` | TurboStreamTest (9), TurboFrameRequestTest (5) |
+| Twig: `TurboRuntime` (`turbo_stream_from`, deprecated `turbo_stream_listen`, the renderer locators), `TwigExtension` (the `turbo_*` functions), the `@Turbo/layouts/frame.html.twig` layout | `src/Twig/*.php`, `templates/layouts/frame.html.twig` | TurboRuntimeTest (10), FrameLayoutTest (4) |
+| Mercure bridge: `MercureStreamSourceRenderer`, `TurboStreamListenRenderer`, `TopicResolver`, `RegisterMercureHubsPass`, `Broadcaster` | `src/Bridge/Mercure/*.php`, `src/DependencyInjection/Compiler/RegisterMercureHubsPass.php` | MercureStreamSourceRendererTest (14), TurboStreamListenRendererTest (2), RegisterMercureHubsPassTest (6), BroadcasterTest (1) |
+| `TurboBundle`, `TurboExtension` (configuration, the AssetMapper paths it prepends), `config/services.php`, `RequestListener`, the run-time services of a booted container (`service_objects`) | `src/TurboBundle.php`, `src/DependencyInjection/*.php`, `config/services.php`, `src/Request/RequestListener.php` | TurboExtensionTest (3), TurboExtensionAssetMapperTest (3), RequestListenerTest (1), TurboFrameRequestFunctionalTest (2) on upstream's `FrameworkAppKernel` recorded by `scripts/record.sh turbo-kernel` |
+| Doctrine (feature `doctrine-orm`): `IdAccessor` with a `ManagerRegistry`, `BroadcastListener` (`onFlush`, `postFlush`, `#[Broadcast]` options), `ClassUtil` | `src/Broadcaster/IdAccessor.php`, `src/Doctrine/*.php`, `src/Attribute/Broadcast.php` | IdAccessorTest (2), BroadcastListenerTest (3), on entities recorded by `scripts/record.sh turbo-orm-classes` |
 
 Nothing outside this table is claimed.
 

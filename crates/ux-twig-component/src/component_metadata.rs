@@ -135,6 +135,26 @@ impl ComponentMetadata {
         names(&self.config, "post_mount")
     }
 
+    /// `getDirectWrites()` (internal): the public properties that can be
+    /// assigned without the property accessor.
+    #[must_use]
+    pub fn direct_writes(&self) -> PhpArray {
+        match entry(&self.config, "direct_writes") {
+            Some(Value::Array(properties)) => properties.clone(),
+            _ => PhpArray::new(),
+        }
+    }
+
+    /// `getMountParameters()` (internal): the parameters of the `mount()`
+    /// method, true when the parameter has a default value.
+    #[must_use]
+    pub fn mount_parameters(&self) -> Option<PhpArray> {
+        match entry(&self.config, "mount_parameters") {
+            Some(Value::Array(parameters)) => Some(parameters.clone()),
+            _ => None,
+        }
+    }
+
     /// `get($key, $default)`.
     #[must_use]
     pub fn get(&self, key: &str, default: Value) -> Value {

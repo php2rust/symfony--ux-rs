@@ -1,6 +1,6 @@
 # Symfony UX Calendar Link
 
-Private workspace crate: a port of `symfony/ux-calendar-link` v3.6.0 (`e3ec0201`).
+Private workspace crate: a port of `symfony/ux-calendar-link` v3.9.1 (`28e9f3f0`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -27,9 +27,9 @@ assert!(link.url.contains("dates=20260514T090000Z%2F20260514T100000Z"));
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `CalendarEvent` (title and date checks, `createFromInterface()` copies), `CalendarReminder::before()`, `CalendarRecurrence` factories (`RRULE`, `UNTIL` in UTC) | `src/CalendarEvent.php`, `src/CalendarReminder.php`, `src/CalendarRecurrence.php` | CalendarEventTest (2), CalendarReminderTest (4), CalendarRecurrenceTest (3) |
-| `IcsBuilder::build()`: the VCALENDAR text, UIDs (explicit, or UUIDv5 through the `UuidFactory`), `DTSTAMP` from the clock, all-day dates, `;TZID=` local times with a VTIMEZONE (yearly STANDARD/DAYLIGHT rules from `getTransitions()`) for identifier zones, UTC for fixed offsets and abbreviations, escaping, reminders (`VALARM`), 75-octet folding (`mb_strcut()`) | `src/Ics/IcsBuilder.php` | IcsBuilderTest (16) |
-| The Google, Outlook.com, Office 365 and ICS providers (`http_build_query(..., PHP_QUERY_RFC3986)`, base64 `data:` URI) | `src/Provider/*.php` | GoogleCalendarLinkProviderTest (2), OutlookCalendarLinkProviderTest (2), Office365CalendarLinkProviderTest (2), IcsCalendarLinkProviderTest (1) |
+| `CalendarEvent` (title and date checks, `createFromInterface()` copies), `CalendarReminder::before()`, `CalendarRecurrence` factories (`RRULE`, `UNTIL` in UTC) | `src/CalendarEvent.php`, `src/CalendarReminder.php`, `src/CalendarRecurrence.php` | CalendarEventTest (3), CalendarReminderTest (4), CalendarRecurrenceTest (3) |
+| `IcsBuilder::build()`: the VCALENDAR text, UIDs (explicit, or UUIDv5 through the `UuidFactory`), `DTSTAMP` from the clock, all-day dates, `;TZID=` local times with a VTIMEZONE (yearly STANDARD/DAYLIGHT rules from `getTransitions()`) for identifier zones, UTC for fixed offsets and abbreviations, escaping, reminders (`VALARM`), 75-octet folding (`mb_strcut()`) | `src/Ics/IcsBuilder.php` | IcsBuilderTest (23) |
+| The Google, Outlook.com, Office 365 and ICS providers (`http_build_query(..., PHP_QUERY_RFC3986)`, base64 `data:` URI) | `src/Provider/*.php` | GoogleCalendarLinkProviderTest (3), OutlookCalendarLinkProviderTest (2), Office365CalendarLinkProviderTest (2), IcsCalendarLinkProviderTest (1) |
 | `CalendarLinkProviderRegistry`, `UnknownProviderException`'s message, the Twig extension and runtime | `src/Registry`, `src/Exception`, `src/Twig` | BundleIntegrationTest (4: the registry, the `clock` service, both Twig functions) |
 | `UXCalendarLinkBundle` and `config/services.php`; the run-time services of a booted container (`dependency_injection::service_objects`) | `src/UXCalendarLinkBundle.php`, `config/services.php` | BundleIntegrationTest; `kernel_recorded` (the compiled container of upstream's `TestKernel` equals PHP's) |
 

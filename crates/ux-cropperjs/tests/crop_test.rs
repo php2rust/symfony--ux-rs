@@ -9,6 +9,7 @@
 use std::io::Cursor;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Instant;
 use std::{env, fs, process};
 
 use image::codecs::jpeg::JpegEncoder;
@@ -98,7 +99,7 @@ fn create_crop(driver: &str, options: PhpArray, image_path: &TempFile) -> Crop {
         }
     }
     let json = encode(&Value::Array(merged), 0, 512).unwrap().json.unwrap();
-    crop.set_options(&json);
+    crop.set_options(&json).unwrap();
 
     crop
 }
@@ -212,6 +213,80 @@ fn testGetCroppedImageCropsTheRequestedRegion(#[case] driver: &str) {
 
 #[rstest]
 #[case::gd(GD_DRIVER)]
+fn testGetCroppedImageFarOutsideOfTheImage(#[case] driver: &str, test_image: TempFile) {
+    let options = php_array!["x" => 20000, "y" => 20000, "width" => 50, "height" => 40];
+    let crop = create_crop(driver, options, &test_image);
+
+    let start = Instant::now();
+    let image = imagecreatefromstring(&crop.get_cropped_image("png", 80).unwrap());
+
+    assert!(start.elapsed().as_secs() < 1);
+    assert_eq!((50, 40), (image.width(), image.height()));
+}
+
+#[rstest]
+#[case::gd(GD_DRIVER)]
+fn testGetCroppedImagePartlyOutsideOfTheImage(#[case] driver: &str) {
+    let source = create_two_color_image();
+
+    // The 50x40 region at x=-25 covers 25 columns of the red (left) half
+    let options = php_array!["x" => -25, "y" => 10, "width" => 50, "height" => 40];
+    let result = create_crop(driver, options, &source)
+        .get_cropped_image("png", 80)
+        .unwrap();
+
+    let image = imagecreatefromstring(&result);
+    assert_eq!((50, 40), (image.width(), image.height()));
+
+    let (red, blue) = red_and_blue(&image, 40, 20);
+    assert!(
+        red > 200,
+        "Red channel should be high (region overlaps the red half)"
+    );
+    assert!(
+        blue < 80,
+        "Blue channel should be low (region overlaps the red half)"
+    );
+}
+
+#[rstest]
+#[case::gd(GD_DRIVER)]
+fn testGetCroppedImageLargerThanTheImage(#[case] driver: &str, test_image: TempFile) {
+    let options = php_array!["x" => 0, "y" => 0, "width" => 10000, "height" => 10000];
+    let crop = create_crop(driver, options, &test_image);
+
+    let start = Instant::now();
+    let image = imagecreatefromstring(&crop.get_cropped_image("png", 80).unwrap());
+
+    assert!(start.elapsed().as_secs() < 1);
+    assert_eq!((200, 100), (image.width(), image.height()));
+}
+
+#[rstest]
+#[case::gd(GD_DRIVER)]
+fn testGetCroppedImageLargerThanTheImageKeepsThePixelsItCovers(#[case] driver: &str) {
+    let source = create_two_color_image();
+
+    // The 300x120 region at (-150, -10) covers the columns 0 to 149 of the 200x100 image
+    let options = php_array!["x" => -150, "y" => -10, "width" => 300, "height" => 120];
+    let result = create_crop(driver, options, &source)
+        .get_cropped_image("png", 80)
+        .unwrap();
+
+    let image = imagecreatefromstring(&result);
+    assert_eq!((200, 100), (image.width(), image.height()));
+
+    let (red, blue) = red_and_blue(&image, 100, 50);
+    assert!(red > 200, "The column 50 of the image should be red");
+    assert!(blue < 80, "The column 50 of the image should not be blue");
+
+    let (red, blue) = red_and_blue(&image, 175, 50);
+    assert!(blue > 200, "The column 125 of the image should be blue");
+    assert!(red < 80, "The column 125 of the image should not be red");
+}
+
+#[rstest]
+#[case::gd(GD_DRIVER)]
 fn testGetCroppedImageRespectsMaxSize(#[case] driver: &str, test_image: TempFile) {
     let mut crop = create_crop(driver, PhpArray::new(), &test_image);
     crop.set_cropped_max_size(100, 100);
@@ -266,4 +341,62 @@ fn testGetCroppedThumbnailDownscales(#[case] driver: &str, test_image: TempFile)
     let image = imagecreatefromstring(&result);
     assert_eq!(50, image.width());
     assert_eq!(25, image.height());
+}
+
+/// `new Crop(...)` with the GD driver.
+fn crop_of(test_image: &TempFile) -> Crop {
+    Crop::new(
+        create_image_manager(GD_DRIVER),
+        test_image.0.to_string_lossy().into_owned(),
+    )
+}
+
+#[rstest]
+#[case::cropperjs_output(
+    r#"{"x":10.5,"y":0,"width":100.2,"height":50,"rotate":-90,"scaleX":1,"scaleY":-1}"#
+)]
+fn testSetOptionsAcceptsCropperjsOutput(test_image: TempFile, #[case] options: &str) {
+    let mut crop = crop_of(&test_image);
+    crop.set_options(options).unwrap();
+    assert_eq!(options, crop.get_options());
+}
+
+#[rstest]
+fn testSetOptionsAcceptsNullDimensions(test_image: TempFile) {
+    let options = r#"{"x":0,"y":0,"width":null,"height":null,"rotate":0}"#;
+    let mut crop = crop_of(&test_image);
+    crop.set_options(options).unwrap();
+    assert_eq!(options, crop.get_options());
+}
+
+#[rstest]
+fn testSetOptionsKeepsUnknownKeys(test_image: TempFile) {
+    let options = r#"{"width":10,"height":10,"x":0,"y":0,"extra":"value"}"#;
+    let mut crop = crop_of(&test_image);
+    crop.set_options(options).unwrap();
+    assert_eq!(options, crop.get_options());
+}
+
+#[rstest]
+#[case::invalid_json("{not json")]
+#[case::empty_string("")]
+#[case::json_null("null")]
+#[case::json_string(r#""abc""#)]
+#[case::json_number("42")]
+#[case::json_boolean("true")]
+#[case::json_list("[1,2]")]
+#[case::array_width(r#"{"width":[1],"height":2}"#)]
+#[case::object_height(r#"{"width":1,"height":{"a":1}}"#)]
+#[case::string_width(r#"{"width":"x","height":2}"#)]
+#[case::numeric_string_width(r#"{"width":"10","height":2}"#)]
+#[case::boolean_x(r#"{"width":1,"height":2,"x":true}"#)]
+#[case::string_rotate(r#"{"width":1,"height":2,"rotate":"90"}"#)]
+#[case::infinite_width(r#"{"width":1e999,"height":2}"#)]
+#[case::infinite_scale_x(r#"{"scaleX":-1e999}"#)]
+#[case::negative_width(r#"{"width":-10000,"height":2}"#)]
+#[case::negative_height(r#"{"width":1,"height":-10000}"#)]
+fn testSetOptionsRejectsInvalidOptions(test_image: TempFile, #[case] options: &str) {
+    let mut crop = crop_of(&test_image);
+    let e = crop.set_options(options).unwrap_err();
+    assert_eq!("InvalidArgumentException", e.class);
 }

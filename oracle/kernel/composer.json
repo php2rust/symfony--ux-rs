@@ -1,5 +1,5 @@
 {
-    "description": "The kernel recorders' Composer install (scripts/record.sh installs it in upstream/kernel-vendor): what symfony/ux-icons' tests/Fixtures/TestKernel.php runs on, as `composer install` in symfony/ux-icons gives it: its require in require and its require-dev (without phpunit/phpunit and zenstruck/console-test) in require-dev, so that Composer\\InstalledVersions tells dev-only packages apart as it does there. Each package that the Rust ports pin is at that version: symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0 (twigphp--Twig-rs), symfony/ux-twig-component v3.6.0 (parity/packages.tsv); twig/html-extra's split repository has no v3.30.0, so it is v3.31.1. The recorders load symfony/ux-icons from upstream/.",
+    "description": "The kernel recorders' Composer install (scripts/record.sh installs it in upstream/kernel-vendor): what symfony/ux-icons' tests/Fixtures/TestKernel.php runs on, as `composer install` in symfony/ux-icons gives it: its require in require and its require-dev (without phpunit/phpunit and zenstruck/console-test) in require-dev, so that Composer\\InstalledVersions tells dev-only packages apart as it does there. Each package that the Rust ports pin is at that version: symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1 (twigphp--Twig-rs), symfony/ux-twig-component v3.9.1 (parity/packages.tsv); twig/html-extra's split repository has no v3.30.0, so it is v3.31.1. The recorders load symfony/ux-icons from upstream/.",
     "require": {
         "symfony/cache": "8.2.2",
         "symfony/cache-contracts": "3.8.1",
@@ -35,7 +35,7 @@
         "symfony/string": "8.2.2",
         "symfony/type-info": "8.2.1",
         "psr/log": "3.0.2",
-        "symfony/ux-twig-component": "3.6.0"
+        "symfony/ux-twig-component": "3.9.1"
     },
     "config": {
         "allow-plugins": false,

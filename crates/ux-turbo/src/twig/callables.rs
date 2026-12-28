@@ -62,6 +62,8 @@ pub fn functions() -> Vec<TwigCallable> {
                 Parameter::required("topics"),
                 Parameter::with_default("private", Attr::Bool(false)),
                 Parameter::optional_null("transport"),
+                Parameter::array_default("attributes"),
+                Parameter::optional_null("subscribe"),
             ],
         )
         .needs_environment()

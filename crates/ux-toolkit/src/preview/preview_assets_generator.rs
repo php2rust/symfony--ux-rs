@@ -8,13 +8,14 @@ use std::{fmt, fs};
 use php_value::Value;
 use php_value::json::{JSON_UNESCAPED_SLASHES, encode};
 use php_value::path::dirname;
-use symfony_asset_mapper::import_map::{ImportMapType, RemotePackageStore};
+use symfony_asset_mapper::import_map::{ImportMapConfig, ImportMapType, RemotePackageStore};
 use symfony_filesystem::{Filesystem, Path};
 
 use crate::component::StimulusController;
 use crate::dependency::Dependency;
 use crate::exception::{Error, Result};
 use crate::kit::Kit;
+use crate::preview::ImportMapAliases;
 use crate::recipe::recipe::join;
 
 /// The files `generate()` writes for a kit.
@@ -30,6 +31,8 @@ pub struct OutputFiles {
 pub struct PreviewAssetsGenerator {
     remote_package_storage: Box<dyn RemotePackageStore>,
     filesystem: Filesystem,
+    import_map_config_reader: Box<dyn ImportMapConfig>,
+    import_map_aliases: ImportMapAliases,
 }
 
 impl fmt::Debug for PreviewAssetsGenerator {
@@ -39,19 +42,25 @@ impl fmt::Debug for PreviewAssetsGenerator {
                 "remote_package_storage",
                 &String::from_utf8_lossy(&self.remote_package_storage.get_storage_dir()),
             )
+            .field("import_map_aliases", &self.import_map_aliases)
             .finish_non_exhaustive()
     }
 }
 
 impl PreviewAssetsGenerator {
-    /// `new PreviewAssetsGenerator($remotePackageStorage, $filesystem)`.
+    /// `new PreviewAssetsGenerator($remotePackageStorage, $filesystem,
+    /// $importMapConfigReader, $importMapAliases)`.
     pub fn new(
         remote_package_storage: Box<dyn RemotePackageStore>,
         filesystem: Filesystem,
+        import_map_config_reader: Box<dyn ImportMapConfig>,
+        import_map_aliases: ImportMapAliases,
     ) -> Self {
         Self {
             remote_package_storage,
             filesystem,
+            import_map_config_reader,
+            import_map_aliases,
         }
     }
 
@@ -85,32 +94,37 @@ impl PreviewAssetsGenerator {
     ///
     /// # Errors
     ///
-    /// When a file cannot be read or written.
+    /// When a file cannot be read or written, or a `\LogicException` for an
+    /// alias that the importmap does not have.
     pub fn generate(&self, kit_name: &str, kit: &Kit, output_dir: &str) -> Result<Vec<String>> {
         let OutputFiles { script, stylesheet } =
             Self::get_output_files(kit_name, &kit.absolute_path, output_dir)?;
 
         self.dump_file(
             &script,
-            &Self::generate_script(kit, output_dir, stylesheet.as_deref())?,
+            &self.generate_script(kit_name, kit, output_dir, stylesheet.as_deref())?,
         )?;
         let Some(stylesheet) = stylesheet else {
             return Ok(vec![script]);
         };
 
-        self.dump_file(&stylesheet, &self.generate_stylesheet(kit)?)?;
+        self.dump_file(&stylesheet, &self.generate_stylesheet(kit_name, kit)?)?;
 
         Ok(vec![script, stylesheet])
     }
 
-    fn generate_stylesheet(&self, kit: &Kit) -> Result<String> {
-        let mut lines = vec!["@import \"tailwindcss\";".to_owned()];
+    fn generate_stylesheet(&self, kit_name: &str, kit: &Kit) -> Result<String> {
+        let mut lines = vec![
+            "@layer theme, base, components, utilities;".to_owned(),
+            "@import \"tailwindcss/theme.css\" layer(theme);".to_owned(),
+            "@import \"tailwindcss/preflight.css\" layer(base);".to_owned(),
+        ];
         for package in get_stylesheet_packages(kit) {
-            let stylesheet = self
-                .remote_package_storage
-                .get_download_path(package.as_bytes(), ImportMapType::Css);
+            let stylesheet = self.get_package_path(kit_name, &package, ImportMapType::Css)?;
             lines.push(format!("@import {};", css_string(&stylesheet)?));
         }
+        // Imported last, so that the utilities of a prebuilt stylesheet do not override the ones of the kit.
+        lines.push("@import \"tailwindcss/utilities.css\" layer(utilities);".to_owned());
         lines.push(format!(
             "@import {};",
             css_string(join(&[&kit.absolute_path, "kit.css"])?.as_bytes())?
@@ -118,11 +132,8 @@ impl PreviewAssetsGenerator {
 
         for package in get_importmap_packages(&kit.manifest.dependencies) {
             if !is_css(&package) {
-                let package_dir = dirname(
-                    &self
-                        .remote_package_storage
-                        .get_download_path(package.as_bytes(), ImportMapType::Js),
-                );
+                let package_dir =
+                    dirname(&self.get_package_path(kit_name, &package, ImportMapType::Js)?);
                 lines.push(format!("@source {};", css_string(&package_dir)?));
             }
         }
@@ -134,14 +145,21 @@ impl PreviewAssetsGenerator {
         Ok(lines.join("\n") + "\n")
     }
 
-    fn generate_script(kit: &Kit, output_dir: &str, stylesheet: Option<&str>) -> Result<String> {
+    fn generate_script(
+        &self,
+        kit_name: &str,
+        kit: &Kit,
+        output_dir: &str,
+        stylesheet: Option<&str>,
+    ) -> Result<String> {
         let mut lines = Vec::new();
         if let Some(stylesheet) = stylesheet {
             let basename = stylesheet.rsplit(['/', '\\']).next().unwrap_or(stylesheet);
             lines.push(format!("import {};", js_string(&format!("./{basename}"))?));
         } else {
             for package in get_stylesheet_packages(kit) {
-                lines.push(format!("import {};", js_string(&package)?));
+                let import = self.alias(kit_name, &package).unwrap_or(&package);
+                lines.push(format!("import {};", js_string(import)?));
             }
         }
 
@@ -172,6 +190,53 @@ impl PreviewAssetsGenerator {
         lines.extend(registrations);
 
         Ok(lines.join("\n") + "\n")
+    }
+
+    /// `$this->importMapAliases[$kitName][$package] ?? null`.
+    fn alias(&self, kit_name: &str, package: &str) -> Option<&str> {
+        self.import_map_aliases
+            .get(kit_name)?
+            .get(package)
+            .map(String::as_str)
+    }
+
+    /// `getPackagePath($kitName, $package, $type)`: the file of the package,
+    /// or of the importmap entry the kit uses in its place.
+    fn get_package_path(
+        &self,
+        kit_name: &str,
+        package: &str,
+        r#type: ImportMapType,
+    ) -> Result<Vec<u8>> {
+        let Some(alias) = self.alias(kit_name, package) else {
+            return Ok(self
+                .remote_package_storage
+                .get_download_path(package.as_bytes(), r#type));
+        };
+
+        let entry = self
+            .import_map_config_reader
+            .find_root_import_map_entry(alias.as_bytes())
+            .map_err(|e| Error::runtime(e.to_string()))?
+            .ok_or_else(|| {
+                Error::logic(format!(
+                    "Cannot preview the kit \"{kit_name}\" with the importmap entry \"{alias}\" in place of \"{package}\": the importmap has no such entry."
+                ))
+            })?;
+
+        if entry.is_remote_package() {
+            let specifier = entry
+                .package_module_specifier
+                .as_deref()
+                .unwrap_or_default();
+            return Ok(self
+                .remote_package_storage
+                .get_download_path(specifier, entry.r#type));
+        }
+
+        self.import_map_config_reader
+            .convert_path_to_filesystem_path(&entry.path)
+            .map_err(|e| Error::runtime(e.to_string()))
     }
 
     fn dump_file(&self, path: &str, content: &str) -> Result<()> {

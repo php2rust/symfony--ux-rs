@@ -21,6 +21,8 @@ symfony-finder = { workspace = true }
 symfony-form = { workspace = true, features = ["dependency-injection"] }
 symfony-http-kernel = { workspace = true }
 symfony-options-resolver = { workspace = true }
+# The validator reads the metadata of a crop: its class must exist.
+symfony-type-info = { workspace = true }
 
 [build-dependencies]
 # The compile-time part of FormExtension and TranslationExtension (the

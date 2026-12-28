@@ -21,13 +21,18 @@ impl PoolResolver {
     /// # Errors
     ///
     /// A `\LogicException` for a dependency on a recipe the kit does not
-    /// have, and the errors of [`Recipe::get_files`].
+    /// have, and the errors of [`Kit::get_files`] and
+    /// [`Recipe::get_files`].
     #[expect(clippy::unused_self, reason = "an instance method upstream")]
     pub fn resolve_for_recipe(self, kit: &Kit, recipe: &Recipe) -> Result<Pool> {
         let mut pool = Pool::new();
 
         for dependency in &kit.manifest.dependencies {
             add_package_dependency(&mut pool, dependency)?;
+        }
+
+        for file in kit.get_files()? {
+            pool.add_file(&kit.absolute_path, file.clone());
         }
 
         // Process the component and its dependencies
@@ -42,7 +47,7 @@ impl PoolResolver {
             visited_recipes.push(current_recipe);
 
             for file in current_recipe.get_files()? {
-                pool.add_file(current_recipe, file.clone());
+                pool.add_file(&current_recipe.absolute_path, file.clone());
             }
 
             for dependency in &current_recipe.manifest.dependencies {

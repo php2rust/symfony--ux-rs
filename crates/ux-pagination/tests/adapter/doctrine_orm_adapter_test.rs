@@ -17,9 +17,14 @@ use std::sync::Arc;
 use php_value::json::decode_assoc;
 use php_value::object::EnumCase;
 use php_value::stream::{fclose, fopen};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_doctrine_deprecations::Deprecation;
+use php2rust_doctrine_orm::query::expr::Join;
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use rstest::{fixture, rstest};
+use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{AbstractUid, Ulid, Uuid};
+use symfony_ux_pagination::adapter::cursor_values::uid_string;
 use symfony_ux_pagination::adapter::{
     CursorAdapterInterface as _, DoctrineOrmAdapter, LookaheadAdapterInterface as _,
     OffsetAdapterInterface as _, PaginationAdapterInterface as _,
@@ -30,8 +35,8 @@ use symfony_ux_pagination::exception::{
 };
 
 use super::orm_support::{
-    AUTHOR, BOOK, CATEGORY, Em, QueryCollector, author, book, call, create, date_mutable, flush,
-    id_of, ids_of, new_entity, persist, source,
+    AUTHOR, BOOK, CATEGORY, Em, QueryCollector, TICKET, author, book, call, create, date_mutable,
+    flush, id_of, ids_of, new_entity, persist, source, ticket,
 };
 use crate::support::{assert_error, date, list, std_class};
 
@@ -44,7 +49,7 @@ const QUERY_EXCEPTION: &str = "Doctrine\\ORM\\Query\\QueryException";
 /// PHP's `\InvalidArgumentException`.
 const PHP_INVALID_ARGUMENT: &str = "InvalidArgumentException";
 
-/// `setUp()`: the entity manager (all three entities) and its query
+/// `setUp()`: the entity manager (all four entities) and its query
 /// collector.
 struct Setup {
     em: Em,
@@ -55,7 +60,7 @@ struct Setup {
 fn setup() -> Setup {
     let query_collector = Arc::new(QueryCollector::default());
     let em = create(
-        &[AUTHOR, BOOK, CATEGORY],
+        &[AUTHOR, BOOK, CATEGORY, TICKET],
         Some(Arc::clone(&query_collector)),
     );
     Setup {
@@ -444,6 +449,35 @@ fn testBasicSlice(setup: Setup) {
 }
 
 #[rstest]
+fn testCursorOrderUsesSortDirectionWhereDoctrineDeprecatesAString(setup: Setup) {
+    create_authors(&setup.em, 3);
+
+    let qb = author_source(&setup.em);
+    let order = CursorOrder::by_fields(&["id"], "DESC").unwrap();
+
+    Deprecation::enable_tracking_deprecations();
+
+    let forward = ADAPTER.slice_with_cursor(&qb, None, 2, &order).unwrap();
+    let backward = ADAPTER
+        .slice_with_cursor(
+            &qb,
+            Some(&CursorBoundary::backward(vec![Value::Int(1)])),
+            2,
+            &order,
+        )
+        .unwrap();
+
+    assert_eq!(
+        0,
+        Deprecation::count("https://github.com/doctrine/orm/issues/11313")
+    );
+    Deprecation::disable();
+
+    assert_eq!(vec![3, 2], ids_of(&forward.items));
+    assert_eq!(vec![3, 2], ids_of(&backward.items));
+}
+
+#[rstest]
 fn testSliceWithToOneJoinExecutesOneQuery(setup: Setup) {
     let author = author("Author");
     persist(&setup.em, &author);
@@ -494,6 +528,79 @@ fn testCountWithToOneJoinDoesNotUseDistinct(setup: Setup) {
     let queries = setup.query_collector.queries();
     assert_eq!(1, queries.len());
     assert!(!queries[0].to_uppercase().contains("DISTINCT"));
+}
+
+/// Persists an active Alice and Bob and an inactive Carol.
+fn persist_active_authors(em: &Em) -> Vec<Object> {
+    [("Alice", true), ("Bob", true), ("Carol", false)]
+        .into_iter()
+        .map(|(name, active)| {
+            let author = author(name);
+            call(&author, "setActive", &[Value::Bool(active)]);
+            persist(em, &author);
+            author
+        })
+        .collect()
+}
+
+#[rstest]
+fn testCountUnbindsParametersOnlyUsedBySelect(setup: Setup) {
+    for author in persist_active_authors(&setup.em) {
+        for (title, price) in [("Cheap book", 5.0), ("Expensive book", 50.0)] {
+            let book = book(title);
+            call(&book, "setPrice", &[Value::Float(price)]);
+            call(&book, "setAuthor", &[Value::Object(author.clone())]);
+            persist(&setup.em, &book);
+        }
+    }
+    flush(&setup.em);
+
+    let qb = source(&setup.em, |query_builder| {
+        authors(query_builder)?
+            .add_select(vec![Value::from(
+                format!("(SELECT COUNT(b.id) FROM {BOOK} b WHERE b.author = a AND b.price > :minPrice) AS expensiveBooks").as_str(),
+            )])
+            ?.r#where(vec![Value::from("a.active = :active")])?
+            .set_parameter("minPrice", 10, None)
+            .set_parameter("active", true, None);
+        Ok(())
+    });
+
+    assert_eq!(2, ADAPTER.count(&qb).unwrap());
+}
+
+#[rstest]
+fn testCountUnbindsParametersOnlyUsedByOrderBy(setup: Setup) {
+    create_authors(&setup.em, 3);
+
+    let qb = source(&setup.em, |query_builder| {
+        authors(query_builder)?
+            .order_by("CASE WHEN a.name = :pinned THEN 0 ELSE 1 END", None)?
+            .add_order_by("a.id", None)?
+            .set_parameter("pinned", "Bob", None);
+        Ok(())
+    });
+
+    assert_eq!(3, ADAPTER.count(&qb).unwrap());
+}
+
+#[rstest]
+fn testCountUnbindsPositionalParametersOnlyUsedBySelect(setup: Setup) {
+    persist_active_authors(&setup.em);
+    flush(&setup.em);
+
+    let qb = source(&setup.em, |query_builder| {
+        authors(query_builder)?
+            .add_select(vec![Value::from(
+                "CASE WHEN a.name = ?1 THEN 0 ELSE 1 END AS HIDDEN pinnedFirst",
+            )])?
+            .r#where(vec![Value::from("a.active = ?2")])?
+            .set_parameter(1, "Bob", None)
+            .set_parameter(2, true, None);
+        Ok(())
+    });
+
+    assert_eq!(2, ADAPTER.count(&qb).unwrap());
 }
 
 /// Test COUNT with one-to-many JOIN.
@@ -1178,14 +1285,112 @@ fn testCompositeCursorBoundaryRoundTrip(setup: Setup) {
 }
 
 #[rstest]
-fn testCursorRejectsNullableScalarField(setup: Setup) {
-    let qb = book_source(&setup.em);
+fn testCursorAcceptsNullableScalarField(setup: Setup) {
+    let order = order(&book_source(&setup.em), &["rating"], "ASC");
 
+    assert_eq!(["rating", "id"], order.get_fields().unwrap()[..]);
+}
+
+#[rstest]
+fn testCursorAcceptsFieldOfSingleValuedAssociation(setup: Setup) {
+    let order = order(&book_source(&setup.em), &["author.name"], "ASC");
+
+    assert_eq!(["author.name", "id"], order.get_fields().unwrap()[..]);
+}
+
+#[rstest]
+#[case::collection_valued_association(
+    "categories.name",
+    "\"categories\" is not a single-valued association of \"Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Book\""
+)]
+#[case::unknown_association(
+    "publisher.name",
+    "\"publisher\" is not a single-valued association of \"Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Book\""
+)]
+#[case::unmapped_field_of_the_association(
+    "author.missing",
+    "Invalid cursor field \"author.missing\""
+)]
+#[case::association_itself("author", "Invalid cursor field \"author\"")]
+fn testCursorRejectsInvalidAssociationPath(
+    setup: Setup,
+    #[case] field: &str,
+    #[case] message: &str,
+) {
     assert_error(
-        ADAPTER.resolve_cursor_order(&qb, Some(&["rating".to_owned()]), Some("ASC")),
-        PHP_INVALID_ARGUMENT,
-        "Cursor field \"rating\" must be non-nullable.",
+        ADAPTER.resolve_cursor_order(
+            &book_source(&setup.em),
+            Some(&[field.to_owned()]),
+            Some("ASC"),
+        ),
+        INVALID_ARGUMENT_EXCEPTION,
+        message,
     );
+}
+
+/// `new Book()->setTitle($title)->setAuthor($author)`, persisted.
+fn persist_book(em: &Em, title: &str, author: &Object) {
+    let book = book(title);
+    call(&book, "setAuthor", &[Value::Object(author.clone())]);
+    persist(em, &book);
+}
+
+#[rstest]
+fn testCursorFieldReusesTheJoinOfTheQuery(setup: Setup) {
+    let author = author("Ann");
+    persist(&setup.em, &author);
+    persist_book(&setup.em, "Book", &author);
+    flush(&setup.em);
+
+    let qb = source(&setup.em, |query_builder| {
+        books(query_builder)?.inner_join("b.author", "a", None, None, None)?;
+        Ok(())
+    });
+    let order = order(&qb, &["author.name"], "ASC");
+
+    setup.query_collector.reset();
+    ADAPTER.slice_with_cursor(&qb, None, 10, &order).unwrap();
+
+    let queries = setup.query_collector.queries();
+    assert_eq!(1, queries.len());
+    assert_eq!(1, queries[0].to_uppercase().matches(" JOIN ").count());
+}
+
+#[rstest]
+fn testCursorFieldDoesNotReuseAJoinWithACondition(setup: Setup) {
+    let [zed, ann] = ["Zed", "Ann"].map(author);
+    persist(&setup.em, &zed);
+    persist(&setup.em, &ann);
+    persist_book(&setup.em, "Book 1", &zed);
+    persist_book(&setup.em, "Book 2", &ann);
+    flush(&setup.em);
+
+    let qb = source(&setup.em, |query_builder| {
+        books(query_builder)?.left_join(
+            "b.author",
+            "a",
+            Some(Join::WITH),
+            Some(Value::from("a.name LIKE 'A%'")),
+            None,
+        )?;
+        Ok(())
+    });
+    let order = order(&qb, &["author.name"], "ASC");
+
+    let mut ids = Vec::new();
+    let mut boundary = None;
+    loop {
+        let slice = ADAPTER
+            .slice_with_cursor(&qb, boundary.as_ref(), 1, &order)
+            .unwrap();
+        ids.extend(ids_of(&slice.items));
+        boundary = slice.next;
+        if !slice.has_next || boundary.is_none() {
+            break;
+        }
+    }
+
+    assert_eq!(vec![2, 1], ids);
 }
 
 #[rstest]
@@ -1291,6 +1496,136 @@ fn testCursorRejectsInvalidDateValues(setup: Setup) {
         ),
         INVALID_ARGUMENT_EXCEPTION,
         "Invalid date cursor value for field \"publishedAt\".",
+    );
+}
+
+/// `createQueryBuilder()->select('t')->from(Ticket::class, 't')`.
+fn ticket_source(em: &Em) -> Value {
+    source(em, |query_builder| {
+        query_builder
+            .select(vec![Value::from("t")])?
+            .from(TICKET, "t", None)?;
+        Ok(())
+    })
+}
+
+/// `persistTickets($count)`: their ids.
+fn persist_tickets(em: &Em, count: usize) -> Vec<String> {
+    let ids = (0..count)
+        .map(|_| {
+            let id = Uuid::v7().unwrap();
+            persist(em, &ticket(id.clone(), Ulid::new(None).unwrap()));
+            id.to_string()
+        })
+        .collect();
+    flush(em);
+    em.clear().unwrap();
+
+    ids
+}
+
+/// `$ticket->$getter()->toString()` of each ticket.
+fn ticket_uids(tickets: &[Value], getter: &str) -> Vec<String> {
+    tickets
+        .iter()
+        .map(|ticket| {
+            let uid = call(ticket.as_object().unwrap(), getter, &[]);
+            uid_string(uid.as_object().unwrap())
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect()
+}
+
+#[rstest]
+fn testCursorPaginationWithUuidIdentifier(setup: Setup) {
+    let mut ids = persist_tickets(&setup.em, 7);
+    ids.sort_unstable();
+
+    let qb = ticket_source(&setup.em);
+    let order = order(&qb, &["id"], "ASC");
+    let slice = |boundary: Option<&CursorBoundary>| {
+        ADAPTER.slice_with_cursor(&qb, boundary, 3, &order).unwrap()
+    };
+
+    let page1 = slice(None);
+    let page2 = slice(page1.next.as_ref());
+    let page3 = slice(page2.next.as_ref());
+
+    assert_eq!(ids[..3], ticket_uids(&page1.items, "getId"));
+    assert_eq!(ids[3..6], ticket_uids(&page2.items, "getId"));
+    assert_eq!(ids[6..], ticket_uids(&page3.items, "getId"));
+    assert!(!page3.has_next);
+    assert!(matches!(page1.next.unwrap().values[0], Value::String(_)));
+
+    let back = slice(page2.previous.as_ref());
+    assert_eq!(ids[..3], ticket_uids(&back.items, "getId"));
+}
+
+#[rstest]
+fn testCursorPaginationWithUlidField(setup: Setup) {
+    persist_tickets(&setup.em, 5);
+
+    let qb = ticket_source(&setup.em);
+    let order = order(&qb, &["reference"], "DESC");
+    let slice = |boundary: Option<&CursorBoundary>| {
+        ADAPTER.slice_with_cursor(&qb, boundary, 2, &order).unwrap()
+    };
+
+    let page1 = slice(None);
+    let page2 = slice(page1.next.as_ref());
+    let page3 = slice(page2.next.as_ref());
+
+    let references = [&page1, &page2, &page3]
+        .iter()
+        .flat_map(|page| ticket_uids(&page.items, "getReference"))
+        .collect::<Vec<_>>();
+
+    assert_eq!(5, references.len());
+    assert!(references.is_sorted_by(|a, b| a > b), "{references:?}");
+    assert!(!page3.has_next);
+}
+
+#[rstest]
+fn testCursorRejectsInvalidUidValues(setup: Setup) {
+    let qb = ticket_source(&setup.em);
+    let order = order(&qb, &["id"], "ASC");
+
+    assert_error(
+        ADAPTER.slice_with_cursor(
+            &qb,
+            Some(&CursorBoundary::new(vec![Value::from("not-a-uuid")])),
+            10,
+            &order,
+        ),
+        INVALID_ARGUMENT_EXCEPTION,
+        "Invalid UID cursor value for field \"id\".",
+    );
+}
+
+#[rstest]
+fn testCursorContextNormalizesUidParameters(setup: Setup) {
+    let uuid = Uuid::from_string(b"0192e4a5-7b6c-7d8e-9f01-23456789abcd").unwrap();
+    let class = AbstractUid::class(&uuid).to_owned();
+    let parameter = UidValue::value(Uid::Uuid(uuid));
+    let qb = source(&setup.em, move |query_builder| {
+        query_builder
+            .select(vec![Value::from("t")])?
+            .from(TICKET, "t", None)?
+            .r#where(vec![Value::from("t.id <> :id")])?
+            .set_parameter("id", parameter.clone(), Some("uuid".into()));
+        Ok(())
+    });
+
+    let context = ADAPTER.get_cursor_context(&qb, None).unwrap();
+    let context = decode_assoc(context.as_bytes(), 512, false).unwrap();
+
+    let value = at(&at(&at(&context, "parameters"), "id"), "value");
+    assert_eq!(Value::from(class.as_str()), at(&value, "class"));
+    assert_eq!(
+        Value::from("0192e4a5-7b6c-7d8e-9f01-23456789abcd"),
+        at(&value, "value")
     );
 }
 

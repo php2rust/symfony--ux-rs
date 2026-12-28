@@ -12,7 +12,6 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 use twig::runtime::core::to_array;
 use twig::runtime::{Call, R, to_php_string};
@@ -158,19 +157,9 @@ impl ComponentRuntime {
     ///
     /// None in PHP; a poisoned stack lock.
     pub fn inject(&self, key: &[u8], default: Value) -> Result<Value, Error> {
-        for mounted in self
-            .renderer
+        self.renderer
             .component_stack()
-            .components_from_current()?
-            .into_iter()
-            .skip(1)
-        {
-            if mounted.has_provided(key)? {
-                return mounted.provided(key);
-            }
-        }
-
-        Ok(default)
+            .provided_by_ancestor(key, default)
     }
 }
 
@@ -246,7 +235,8 @@ pub fn inject_function(call: &Call<'_>, arguments: Vec<Value>) -> R {
 pub struct Embed<'a> {
     /// The component name: the bare name, or the value of the expression.
     pub name: &'a Value,
-    /// Whether `name` is the bare name (`{% component Alert %}`).
+    /// Whether `name` is written in the template (`{% component Alert %}`,
+    /// `{% component 'Alert' %}`).
     pub literal_name: bool,
     /// The props expression's value (`[]` without `with`).
     pub props: &'a Value,
@@ -256,6 +246,8 @@ pub struct Embed<'a> {
     pub template: &'a [u8],
     /// The embedded template's index.
     pub index: i64,
+    /// Whether the content may read `outerBlocks`.
+    pub uses_outer_blocks: bool,
     /// The tag's line.
     pub line: i64,
 }
@@ -320,43 +312,32 @@ pub fn embed_component(
         embed.index,
     )?;
 
-    let mut embedded_context = pre_render_event.variables().clone();
-    // Add __parent__ to the embedded context: this is used in its extends
-    embedded_context.insert(
-        "__parent__",
-        Value::String(pre_render_event.template().clone()),
-    );
+    // The variables already hold "__parent__" (used in the extends of the embedded template) and "outerBlocks".
+    let embedded_context = pre_render_event.variables().clone();
 
     /*
-     * Block 3) Add & update the block stack
+     * Block 3) Update the block stack
      */
-    let outer_blocks = match embedded_context.get(&Key::from("outerBlocks")) {
-        None | Some(Value::Null) => {
-            let stack = new_object(BlockStack::new());
-            embedded_context.insert("outerBlocks", Value::Object(stack.clone()));
-            stack
-        }
-        Some(Value::Object(stack)) => stack.clone(),
-        Some(other) => {
-            return Err(Error::exception(
-                "Error",
-                format!(
-                    "Call to a member function convert() on {}",
-                    other.debug_type()
-                ),
-            ));
-        }
+    let method = if embed.uses_outer_blocks {
+        "convert"
+    } else {
+        "passThrough"
     };
-    let Some(stack) = outer_blocks.downcast_ref::<BlockStack>() else {
-        return Err(Error::exception(
-            "Error",
-            format!(
-                "Call to undefined method {}::convert()",
-                outer_blocks.class()
-            ),
-        ));
+    let stack = match embedded_context.get(&Key::from("outerBlocks")) {
+        Some(Value::Object(stack)) => stack
+            .downcast_ref::<BlockStack>()
+            .ok_or_else(|| format!("Call to undefined method {}::{method}()", stack.class())),
+        other => Err(format!(
+            "Call to a member function {method}() on {}",
+            other.map_or_else(|| "null".to_owned(), Value::debug_type)
+        )),
+    }
+    .map_err(|message| Error::exception("Error", message))?;
+    let embedded_blocks = if embed.uses_outer_blocks {
+        stack.convert(blocks, embed.index, Some(TemplateFrame::of(this)))?
+    } else {
+        BlockStack::pass_through(blocks)
     };
-    let embedded_blocks = stack.convert(blocks, embed.index, Some(TemplateFrame::of(this)))?;
 
     /*
      * Block 4) Render the component template

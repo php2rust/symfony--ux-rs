@@ -170,7 +170,14 @@ fn testGeneratesPreviewFilesForEveryLocalKitAtBoot() {
     case.boot_kernel(Value::Bool(true));
 
     let output_dir = case.output_dir();
-    for kit_id in ["bootstrap", "common", "flowbite-4", "shadcn"] {
+    for kit_id in [
+        "bootstrap",
+        "common",
+        "daisyui-5",
+        "flowbite-4",
+        "flowbite-5",
+        "shadcn",
+    ] {
         assert!(
             exists(&format!("{output_dir}/ux-toolkit-{kit_id}.js")),
             "The script of the kit \"{kit_id}\" is not generated at boot."
@@ -204,7 +211,9 @@ fn testAppendsKitStylesheetsAfterTheApplicationTailwindInputs() {
         vec![
             format!("{}/assets/styles/app.css", case.project_dir),
             format!("{output_dir}/ux-toolkit-common.css"),
+            format!("{output_dir}/ux-toolkit-daisyui-5.css"),
             format!("{output_dir}/ux-toolkit-flowbite-4.css"),
+            format!("{output_dir}/ux-toolkit-flowbite-5.css"),
             format!("{output_dir}/ux-toolkit-shadcn.css"),
         ],
         inputs
@@ -379,6 +388,82 @@ fn testExposesLocalAndExternalKitsByName() {
         format!("{}/kits/acme", case.project_dir),
         String::from_utf8(Path::canonicalize(acme.absolute_path.as_bytes()).unwrap()).unwrap()
     );
+}
+
+#[test]
+fn testPreviewsAKitWithTheImportmapEntriesAliasingItsPackages() {
+    let case = Case::set_up();
+    let project_dir = &case.project_dir;
+    for (file, contents) in [
+        ("assets/legacy/flowbite.js", "export default {};\n"),
+        ("assets/legacy/tw-animate.css", "\n"),
+        (
+            "importmap.php",
+            "<?php return array (
+  'flowbite-legacy' => array (
+    'path' => './assets/legacy/flowbite.js',
+  ),
+  'tw-animate-legacy.css' => array (
+    'path' => './assets/legacy/tw-animate.css',
+    'type' => 'css',
+  ),
+);",
+        ),
+    ] {
+        case.filesystem
+            .dump_file(
+                format!("{project_dir}/{file}").as_bytes(),
+                contents.as_bytes(),
+            )
+            .unwrap();
+    }
+    let kernel = case.boot_kernel(Value::Array(php_array![
+        "kits" => php_array![fixture_kit_path("preview")],
+        "importmap_aliases" => php_array!["preview" => php_array![
+            "flowbite" => "flowbite-legacy",
+            "tw-animate-css/dist/tw-animate.css" => "tw-animate-legacy.css",
+        ]],
+    ]));
+
+    let asset = asset_mapper(&get(&kernel, "test.asset_mapper"))
+        .get_asset(b"@symfony/ux-toolkit/kits/preview/kit.js")
+        .unwrap()
+        .unwrap();
+
+    let imports: Vec<Vec<u8>> = asset
+        .java_script_imports()
+        .into_iter()
+        .map(|import| import.import_name)
+        .collect();
+    assert_eq!(imports, [b"flowbite-legacy"]);
+    let content = String::from_utf8(asset.content.clone().unwrap()).unwrap();
+    assert!(content.contains("import 'flowbite-legacy';"), "{content}");
+    let stylesheet =
+        fs::read_to_string(format!("{}/ux-toolkit-preview.css", case.output_dir())).unwrap();
+    for line in [
+        format!("@import \"{project_dir}/assets/legacy/tw-animate.css\";"),
+        format!("@source \"{project_dir}/assets/legacy\";"),
+    ] {
+        assert!(stylesheet.contains(&line), "{stylesheet}");
+    }
+}
+
+#[test]
+fn testRejectsAliasingThePackagesOfAKitNotPreviewed() {
+    let case = Case::set_up();
+
+    let preview = Value::Array(php_array![
+        "kits" => php_array!["shadcn"],
+        "importmap_aliases" => php_array!["flowbite-4" => php_array!["flowbite" => "flowbite-4"]],
+    ]);
+    let Err(error) = case.try_boot_kernel(preview, true) else {
+        panic!("An InvalidArgumentException was expected.");
+    };
+
+    assert_eq!("InvalidArgumentException", error.class());
+    assert!(error.message().contains(
+        "Cannot alias the importmap packages of the kit \"flowbite-4\": it is not previewed."
+    ));
 }
 
 #[test]

@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyStore};
 use php_value::value::new_object;
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table;
@@ -195,7 +195,29 @@ pub fn class_with_plain(
     props: Vec<LivePropSpec<'_>>,
     plain: Vec<PropertyInfo>,
 ) -> FixtureClass {
+    declare_with(ClassInfo::new(name), name, props, plain)
+}
+
+/// A class with live props and public methods (their bodies come from
+/// [`FixtureClass::with_body`]).
+#[allow(dead_code, reason = "one test binary has no class with methods")]
+pub fn class_with_methods(
+    name: &str,
+    props: Vec<LivePropSpec<'_>>,
+    methods: &[&str],
+) -> FixtureClass {
     let mut info = ClassInfo::new(name);
+    info.methods
+        .extend(methods.iter().map(|method| MethodInfo::new(method)));
+    declare_with(info, name, props, Vec::new())
+}
+
+fn declare_with(
+    mut info: ClassInfo,
+    name: &str,
+    props: Vec<LivePropSpec<'_>>,
+    plain: Vec<PropertyInfo>,
+) -> FixtureClass {
     for (prop, ty, default, _) in &props {
         info.properties.push(typed(name, prop, ty, default.clone()));
     }

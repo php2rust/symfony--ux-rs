@@ -78,3 +78,13 @@ fn testItRejectsAnEmptyAuthorityDsn() {
         "The image provider DSN is invalid.",
     );
 }
+
+#[test]
+fn testItParsesAPort() {
+    let dsn = Dsn::new("ipx://images.example.com:8443/_ipx").unwrap();
+
+    assert_eq!(
+        (Some("images.example.com"), Some(8443), Some("/_ipx")),
+        (dsn.host(), dsn.port(), dsn.path())
+    );
+}

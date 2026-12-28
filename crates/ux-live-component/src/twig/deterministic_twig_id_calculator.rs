@@ -11,15 +11,30 @@
 //! Upstream: symfony/ux-live-component src/Twig/DeterministicTwigIdCalculator.php
 
 use std::collections::HashMap;
+use std::ptr;
 use std::sync::Mutex;
 
 use php_value::Thrown;
+use symfony_ux_twig_component::component_stack::ComponentStack;
+use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
 use twig::template::current_line;
+
+/// What the calculator remembers.
+#[derive(Debug, Default)]
+struct State {
+    /// `$lineAndFileCounts`.
+    line_and_file_counts: HashMap<String, u64>,
+    /// `$lastFileAndLine`.
+    last_file_and_line: Option<String>,
+    /// `$rootComponent`.
+    root_component: Option<MountedComponentHandle>,
+}
 
 /// `class DeterministicTwigIdCalculator`.
 #[derive(Debug, Default)]
 pub struct DeterministicTwigIdCalculator {
-    line_and_file_counts: Mutex<HashMap<String, u64>>,
+    component_stack: ComponentStack,
+    state: Mutex<State>,
 }
 
 /// The error for a lock that a panic left poisoned.
@@ -32,10 +47,13 @@ fn poisoned() -> Thrown {
 }
 
 impl DeterministicTwigIdCalculator {
-    /// `new DeterministicTwigIdCalculator()`.
+    /// `new DeterministicTwigIdCalculator($componentStack)`.
     #[must_use]
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(component_stack: ComponentStack) -> Self {
+        Self {
+            component_stack,
+            state: Mutex::default(),
+        }
     }
 
     /// `calculateDeterministicId($increment, $key)`: `live-<crc32 of
@@ -50,11 +68,17 @@ impl DeterministicTwigIdCalculator {
         increment: bool,
         key: Option<&str>,
     ) -> Result<String, Thrown> {
+        self.reset_when_the_root_component_changes()?;
+
         let (name, line) = Self::guess_template_info()?;
 
         let file_and_line = format!("{name}-{line}");
-        let mut counts = self.line_and_file_counts.lock().map_err(|_| poisoned())?;
-        let count = counts.entry(file_and_line.clone()).or_insert(0);
+        let mut state = self.state.lock().map_err(|_| poisoned())?;
+        state.last_file_and_line = Some(file_and_line.clone());
+        let count = state
+            .line_and_file_counts
+            .entry(file_and_line.clone())
+            .or_insert(0);
 
         let id = format!(
             "live-{}-{}",
@@ -65,17 +89,60 @@ impl DeterministicTwigIdCalculator {
         if increment {
             *count += 1;
         }
-        drop(counts);
+        drop(state);
 
         Ok(id)
+    }
+
+    /// `incrementLastCalculatedId()`: increments the counter of the
+    /// file+line of the last calculated id.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `LogicException` when no id was calculated yet.
+    pub fn increment_last_calculated_id(&self) -> Result<(), Thrown> {
+        let mut state = self.state.lock().map_err(|_| poisoned())?;
+        let Some(file_and_line) = state.last_file_and_line.clone() else {
+            return Err(Thrown::new(
+                "LogicException",
+                "No deterministic id was calculated yet.",
+                0,
+            ));
+        };
+        *state.line_and_file_counts.entry(file_and_line).or_insert(0) += 1;
+        drop(state);
+        Ok(())
     }
 
     /// `reset()`.
     pub fn reset(&self) {
         // a poisoned lock keeps its state, as a failed call left it
-        if let Ok(mut counts) = self.line_and_file_counts.lock() {
-            counts.clear();
+        if let Ok(mut state) = self.state.lock() {
+            *state = State::default();
         }
+    }
+
+    /// `resetWhenTheRootComponentChanges()`: restarts the counters for each
+    /// top-level component, so that rendering it again on its own gives the
+    /// same ids.
+    fn reset_when_the_root_component_changes(&self) -> Result<(), Thrown> {
+        let root_component = self
+            .component_stack
+            .root_component()
+            .map_err(|_| poisoned())?;
+
+        let mut state = self.state.lock().map_err(|_| poisoned())?;
+        let same = match (&root_component, &state.root_component) {
+            (None, None) => true,
+            (Some(root), Some(known)) => ptr::addr_eq(&raw const **root, &raw const **known),
+            _ => false,
+        };
+        if !same {
+            state.line_and_file_counts.clear();
+            state.root_component = root_component;
+        }
+        drop(state);
+        Ok(())
     }
 
     /// `guessTemplateInfo()`: the name of the template that is rendering

@@ -104,6 +104,21 @@ fn address(address: &str, city: &str) -> Value {
     vec![("stringProp", Value::from("foo"))],
     vec![("stringProp", "bar")]
 )]
+#[case::path_priority_for_props_mapped_to_the_path(
+    "pathProp=foo",
+    vec![("pathProp", Value::from("bar"))],
+    vec![("pathProp", "bar")]
+)]
+#[case::path_priority_for_aliased_props_mapped_to_the_path(
+    "pathAlias=foo",
+    vec![("pathPropWithAlias", Value::from("bar"))],
+    vec![("pathAlias", "bar")]
+)]
+#[case::query_fallback_for_props_mapped_to_the_path(
+    "pathProp=foo",
+    vec![("pathProp", Value::from("foo"))],
+    vec![]
+)]
 fn testExtractFromQueryString(
     #[case] query_string: &str,
     #[case] expected: Vec<(&str, Value)>,
@@ -114,6 +129,8 @@ fn testExtractFromQueryString(
         Box::new(UrlBoundComponents),
         Box::new(ReflectionExtractor::default()),
         TypeResolver::create(None),
+        None,
+        PhpArray::new(),
     ));
     let hydrator = LiveComponentHydrator::new(
         Vec::new(),

@@ -4,7 +4,8 @@
 //!
 //! Upstream: symfony/ux-twig-component tests/Fixtures/MergeableExtension.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php_value::value::new_object;
+use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::runtime::{Call, R, to_php_string};
 use twig_html_extra::html_attr::{ATTRIBUTE_VALUE_INTERFACE, MERGEABLE_INTERFACE};
 
@@ -133,4 +134,9 @@ pub fn mergeable_tokens(_call: &Call<'_>, mut arguments: Vec<Value>) -> R {
             e.message.to_string_lossy().into_owned(),
         )),
     }
+}
+
+/// `MergeableExtension::mergeableTokens($value)` for a string.
+pub fn mergeable_tokens_of(value: &str) -> Object {
+    new_object(Tokens(vec![value.as_bytes().to_vec()]))
 }

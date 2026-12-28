@@ -1,4 +1,4 @@
-# symfony/ux-vue at 4736e0f77e919e65e1bec22fafe3e5d76e4db318: upstream file	classes	code lines	status	rust files
+# symfony/ux-vue at a7309f075d2e1c1f3dc70d48ba0ca59621a4735c: upstream file	classes	code lines	status	rust files
 src/AssetMapper/VueControllerLoaderAssetCompiler.php	VueControllerLoaderAssetCompiler	71	ported	crates/ux-vue/src/asset_mapper/vue_controller_loader_asset_compiler.rs
 src/DependencyInjection/VueExtension.php	VueExtension	81	ported	crates/ux-vue/src/dependency_injection/vue_extension.rs
 src/Twig/VueComponentExtension.php	VueComponentExtension	26	ported	crates/ux-vue/src/twig/vue_component_extension.rs

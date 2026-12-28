@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
 use php_value::value::new_object;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_ux_twig_component::computed_properties_proxy::ComputedPropertiesProxy;
 
@@ -171,4 +171,89 @@ fn testCannotProxyMethodsWithRequiredArguments() {
     let error = proxy.call("getValue", &[]).unwrap_err();
 
     assert_eq!(error.class, "LogicException");
+}
+
+/// A class with one method that gives one value and counts its calls.
+#[derive(Debug)]
+struct OneMethod {
+    method: &'static str,
+    value: Value,
+    calls: Mutex<i64>,
+}
+
+impl PhpObject for OneMethod {
+    fn class(&self) -> &'static str {
+        "class@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        php_array!["calls" => *self.calls.lock().unwrap()]
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec![self.method.to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case(self.method).then(|| {
+            *self.calls.lock().unwrap() += 1;
+            Ok(self.value.clone())
+        })
+    }
+}
+
+fn one_method(method: &'static str, value: Value) -> Object {
+    new_object(OneMethod {
+        method,
+        value,
+        calls: Mutex::new(0),
+    })
+}
+
+#[rstest]
+fn testProxyCachesNullReturns() {
+    let component = one_method("getValue", Value::Null);
+    let proxy = ComputedPropertiesProxy::new(component.clone());
+
+    assert_eq!(Value::Null, call(&proxy, "getValue"));
+    assert_eq!(Value::Null, call(&proxy, "getValue"));
+    assert_eq!(Value::Null, call(&proxy, "value"));
+    assert_eq!(Some(Value::Int(1)), component.property(b"calls"));
+}
+
+#[rstest]
+fn testResolvesMethodsForEachComponentClass() {
+    let getter = ComputedPropertiesProxy::new(one_method("getLabel", Value::from("getter")));
+    let isser = ComputedPropertiesProxy::new(one_method("isLabel", Value::from("isser")));
+
+    assert_eq!(Value::from("getter"), call(&getter, "label"));
+    assert_eq!(Value::from("isser"), call(&isser, "label"));
+}
+
+#[rstest]
+fn testCachesReturnsForEachProxy() {
+    let first = ComputedPropertiesProxy::new(one_method("getLabel", Value::from("first")));
+    let second = ComputedPropertiesProxy::new(one_method("getLabel", Value::from("second")));
+
+    assert_eq!(Value::from("first"), call(&first, "label"));
+    assert_eq!(Value::from("second"), call(&second, "label"));
+}
+
+#[rstest]
+fn testThrowsForMethodsWithRequiredArgumentsOnEveryCall() {
+    let proxy = proxy(Anonymous {
+        info: Some(ClassInfo::new("class@anonymous").method(
+            MethodInfo::new("getValue").parameter(ParameterInfo::new("value").typed("int")),
+        )),
+        ..Anonymous::default()
+    });
+
+    for _ in 0..2 {
+        let e = proxy.call("getValue", &[]).unwrap_err();
+        assert_eq!("LogicException", e.class);
+        assert_eq!(
+            "Cannot use computed methods for methods with required parameters.",
+            e.message.to_string_lossy()
+        );
+    }
 }

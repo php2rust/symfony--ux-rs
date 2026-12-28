@@ -1,5 +1,6 @@
 //! Port of `Symfony\UX\TwigComponent\TwigComponentBundle`: the bundle,
-//! which adds [`TwigComponentPass`] and has the `twig_component`
+//! which adds [`TwigComponentPass`] and
+//! [`ComponentListenerScopesPass`] and has the `twig_component`
 //! extension.
 //!
 //! PHP's `Bundle::createContainerExtension()` finds
@@ -28,6 +29,7 @@ use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_finder::embedded;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 
+use crate::dependency_injection::compiler::component_listener_scopes_pass::ComponentListenerScopesPass;
 use crate::dependency_injection::compiler::twig_component_pass::TwigComponentPass;
 use crate::dependency_injection::twig_component_extension::TwigComponentExtension;
 
@@ -80,6 +82,12 @@ impl BundleSubclass for TwigComponentBundle {
             Pass::new(TwigComponentPass::new()),
             PassType::BeforeOptimization,
             0,
+        )?;
+        // after RegisterListenersPass, which adds the listeners to the event dispatcher
+        container.add_compiler_pass(
+            Pass::new(ComponentListenerScopesPass::new()),
+            PassType::BeforeRemoving,
+            -8,
         )?;
         Ok(())
     }

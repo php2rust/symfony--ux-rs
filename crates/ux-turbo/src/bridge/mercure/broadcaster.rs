@@ -11,9 +11,8 @@ use php_value::ops::to_int;
 use php_value::{Key, PhpArray, Value};
 use symfony_expression_language::expression_language::ExpressionLanguage;
 
-use super::topic_resolver::topic_of;
+use super::topic_resolver::{raw_url_encode, topic};
 use crate::broadcaster::broadcaster_interface::BroadcasterInterface;
-use crate::broadcaster::twig_broadcaster::implode;
 pub use crate::classes::MERCURE_BROADCASTER as CLASS;
 use crate::doctrine::class_util::get_entity_class;
 use crate::error::{Error, Result};
@@ -35,6 +34,24 @@ pub struct Broadcaster {
 /// `isset($options[$key])`.
 fn isset<'a>(options: &'a PhpArray, key: &str) -> Option<&'a Value> {
     options.get(&Key::from(key)).filter(|v| !v.is_null())
+}
+
+/// `Broadcaster::getEntityTopic($class, $id)` (`@internal`): the topic of
+/// the entity with the identifier values `id`.
+pub(crate) fn get_entity_topic(class: &str, id: &[Value]) -> String {
+    let values: Vec<String> = id
+        .iter()
+        .map(|value| {
+            let value = raw_url_encode(&string(value));
+            // A "-" in a value of a composite identifier must not be confused with the separator of the values
+            if id.len() > 1 {
+                value.replace('-', "%2D")
+            } else {
+                value
+            }
+        })
+        .collect();
+    topic(&raw_url_encode(class), &values.join("-"))
 }
 
 /// `(array) $value`.
@@ -114,7 +131,7 @@ impl BroadcasterInterface for Broadcaster {
                     "Cannot broadcast entity of class \"{entity_class}\": the option \"topics\" is empty and \"id\" is missing."
                 )));
             };
-            topics.push(Value::from(topic_of(&entity_class, &implode(&to_list(id)))));
+            topics.push(Value::from(get_entity_topic(&entity_class, &to_list(id))));
         }
 
         let update = Update::new(

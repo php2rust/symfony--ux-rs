@@ -37,7 +37,7 @@ const CLASS: &str =
 /// The test case, with the test kernel's controllers declared on the
 /// thread. Dropping it is the test's `tearDown()`.
 #[expect(clippy::struct_field_names, reason = "PHPUnit's test case")]
-struct Case {
+pub struct Case {
     /// `Factories` and `ResetDatabase`, for a test that uses the database.
     foundry: Option<FoundryTest>,
     case: Rc<KernelTestCase<Hooks>>,
@@ -45,7 +45,7 @@ struct Case {
 }
 
 impl Case {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self::start(false)
     }
 
@@ -67,7 +67,7 @@ impl Case {
     }
 
     /// `$this->createLiveComponent($name, $data)`.
-    fn create(&self, name: &str, data: PhpArray) -> TestLiveComponent {
+    pub fn create(&self, name: &str, data: PhpArray) -> TestLiveComponent {
         self.case
             .create_live_component(name, data, None)
             .unwrap_or_else(|e| panic!("createLiveComponent({name}): {e:?}"))
@@ -83,12 +83,12 @@ impl Drop for Case {
 }
 
 /// `(string) $testComponent->render()`.
-fn render(component: &mut TestLiveComponent) -> String {
+pub fn render(component: &mut TestLiveComponent) -> String {
     component.render().expect("render").to_string()
 }
 
 /// `$testComponent->component()->$property`.
-fn property(component: &mut TestLiveComponent, property: &str) -> Value {
+pub fn property(component: &mut TestLiveComponent, property: &str) -> Value {
     let object: Object = component.component().expect("component");
     object
         .properties()
@@ -98,7 +98,7 @@ fn property(component: &mut TestLiveComponent, property: &str) -> Value {
 }
 
 /// `$testComponent->call($action)`.
-fn call(component: &mut TestLiveComponent, action: &str) {
+pub fn call(component: &mut TestLiveComponent, action: &str) {
     component
         .call(action, PhpArray::new(), PhpArray::new())
         .unwrap_or_else(|e| panic!("call({action}): {e:?}"));

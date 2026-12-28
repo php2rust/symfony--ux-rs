@@ -73,6 +73,12 @@ impl UXIconRuntime {
     pub fn render_icon(&self, name: &str, attributes: &PhpArray) -> Result<String, Error> {
         let mut resolved = PhpArray::new();
         for (key, value) in attributes.iter() {
+            // htmlAttrValue() returns a string unchanged
+            if matches!(value, Value::String(_)) {
+                resolved.insert(key.clone(), value.clone());
+                continue;
+            }
+
             // "false" marks an omitted attribute, so it also drops the renderer defaults.
             let value = html_attr_value(&key.bytes(), value)?
                 .map_or(Value::Bool(false), |v| Value::String(PhpString::from(v)));

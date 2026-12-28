@@ -1,4 +1,4 @@
-//! Port of symfony/stimulus-bundle v3.6.0: the Stimulus attributes, the
+//! Port of symfony/stimulus-bundle v3.9.0: the Stimulus attributes, the
 //! helper, the Twig extension, the UX package reader and the `AssetMapper`
 //! controllers loader, the bundle and its extension. See README.md
 //! for the contract.

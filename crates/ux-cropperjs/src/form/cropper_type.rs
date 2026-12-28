@@ -11,7 +11,9 @@
 use std::any::Any;
 
 use php_value::json::encode;
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::hidden_type;
 use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
@@ -21,6 +23,7 @@ use symfony_form::form_view::FormViewRef;
 use symfony_form::php;
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::exception::Error as OptionsError;
+use symfony_type_info::class_table;
 
 use crate::model::crop;
 
@@ -50,6 +53,27 @@ fn string_or_empty(array: &Value, key: &str) -> Result<PhpString, Error> {
     value
         .to_php_string_or_stringable()
         .ok_or_else(|| Error::php(Thrown::new("Error", "Array to string conversion", 0)))
+}
+
+/// The `setter` of the `options` field: `$crop->setOptions((string)
+/// $options)`, whose exception is an error of the form.
+fn set_options(arguments: &[Value]) -> Result<Value, Error> {
+    let options = arguments
+        .get(1)
+        .and_then(Value::to_php_string)
+        .unwrap_or_default();
+    let result = arguments
+        .first()
+        .and_then(Value::as_object)
+        .and_then(|crop| crop.call_method("setOptions", &[Value::from(options)]));
+    match result {
+        Some(Err(e)) if e.class == "InvalidArgumentException" => {
+            let e = Error::php(e);
+            Err(Error::transformation_failed(e.message.clone()).with_previous(e))
+        }
+        Some(result) => result.map_err(Error::php),
+        None => Ok(Value::Null),
+    }
 }
 
 /// `trim($string)`.
@@ -104,6 +128,7 @@ impl FormTypeInterface for CropperType {
             Some(hidden_type::CLASS),
             php_array![
                 "error_bubbling" => true,
+                "setter" => Callable::new(set_options).to_value(),
                 "attr" => php_array![
                     "data-controller" => trim_concat(&data_controller, " symfony--ux-cropperjs--cropper"),
                     "data-symfony--ux-cropperjs--cropper-public-url-value" => option(options, "public_url"),
@@ -148,8 +173,9 @@ impl FormTypeInterface for CropperType {
             .map_err(|e| options_error(&e))?;
 
         // Crop::class: the autoloader declares the class, which the
-        // form's `class_exists($dataClass)` sees.
+        // form's `class_exists($dataClass)` and the validator see.
         php::declare_class(crop::CLASS);
+        class_table::declare_class(crop_class());
         resolver
             .set_defaults([
                 ("label", Value::from(false)),
@@ -167,4 +193,31 @@ impl FormTypeInterface for CropperType {
     fn as_any(&self) -> &dyn Any {
         self
     }
+}
+
+/// `new \ReflectionClass(Crop::class)`: its public methods, which the form
+/// component's property accessor looks for.
+fn crop_class() -> ClassInfo {
+    let method = |name: &str, parameters: &[&str]| {
+        let mut method = MethodInfo::new(name);
+        method.parameters = parameters
+            .iter()
+            .map(|name| ParameterInfo::new(name))
+            .collect();
+        method
+    };
+    let mut class = ClassInfo::new(crop::CLASS);
+    class.methods = vec![
+        method("__construct", &["imageManager", "filename"]),
+        method("getOptions", &[]),
+        method("setOptions", &["options"]),
+        method("setDefaultOptions", &["options"]),
+        method("setCroppedMaxSize", &["maxWidth", "maxHeight"]),
+        method("getCroppedImage", &["format", "quality"]),
+        method(
+            "getCroppedThumbnail",
+            &["maxWidth", "maxHeight", "format", "quality"],
+        ),
+    ];
+    class
 }

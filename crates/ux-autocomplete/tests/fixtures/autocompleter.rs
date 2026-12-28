@@ -1,6 +1,6 @@
 //! The fixture autocompleters and their constructors.
 //!
-//! Upstream: symfony/ux-autocomplete tests/Fixtures/Autocompleter/CustomProductAutocompleter.php tests/Fixtures/Autocompleter/CustomGroupByProductAutocompleter.php tests/Fixtures/Autocompleter/CustomGroupByTranslatedProductAutocompleter.php tests/Fixtures/Autocompleter/CustomAttributesProductAutocompleter.php tests/Fixtures/Autocompleter/InMemoryColorAutocompleter.php
+//! Upstream: symfony/ux-autocomplete tests/Fixtures/Autocompleter/CustomProductAutocompleter.php tests/Fixtures/Autocompleter/CustomGroupByProductAutocompleter.php tests/Fixtures/Autocompleter/CustomGroupByTranslatedProductAutocompleter.php tests/Fixtures/Autocompleter/CustomAttributesProductAutocompleter.php tests/Fixtures/Autocompleter/ExcludedValuesProductAutocompleter.php tests/Fixtures/Autocompleter/InMemoryColorAutocompleter.php
 
 #![expect(
     clippy::disallowed_types,
@@ -30,7 +30,7 @@ use super::entity::{PRODUCT, call};
 use super::{
     CUSTOM_ATTRIBUTES_PRODUCT_AUTOCOMPLETER, CUSTOM_GROUP_BY_PRODUCT_AUTOCOMPLETER,
     CUSTOM_GROUP_BY_TRANSLATED_PRODUCT_AUTOCOMPLETER, CUSTOM_PRODUCT_AUTOCOMPLETER,
-    IN_MEMORY_COLOR_AUTOCOMPLETER,
+    EXCLUDED_VALUES_PRODUCT_AUTOCOMPLETER, IN_MEMORY_COLOR_AUTOCOMPLETER,
 };
 
 /// Which of the `CustomProductAutocompleter` classes.
@@ -142,6 +142,75 @@ impl EntityAutocompleterInterface for CustomProductAutocompleter {
     }
 }
 
+/// `class ExcludedValuesProductAutocompleter implements
+/// EntityAutocompleterInterface`: reads the excluded values from the
+/// request.
+#[derive(Debug)]
+struct ExcludedValuesProductAutocompleter {
+    request_stack: RequestStack,
+}
+
+impl EntityAutocompleterInterface for ExcludedValuesProductAutocompleter {
+    fn get_entity_class(&self) -> Result<String, Thrown> {
+        Ok(PRODUCT.to_owned())
+    }
+
+    fn create_filtered_query_builder(
+        &self,
+        repository: &Arc<EntityRepository>,
+        _query: &str,
+    ) -> Result<QueryBuilder, Thrown> {
+        let mut query_builder = repository.create_query_builder("o", None)?;
+
+        let excluded = self.request_stack.get_current_request().map(|request| {
+            request.with(|request| request.query().all().get(&Key::from("excluded")).cloned())
+        });
+        let excluded: Vec<Value> = match excluded.flatten() {
+            Some(Value::Array(excluded)) => excluded
+                .values()
+                .filter(|value| matches!(value, Value::String(_)))
+                .take(500)
+                .cloned()
+                .collect(),
+            _ => Vec::new(),
+        };
+
+        if !excluded.is_empty() {
+            query_builder
+                .and_where(vec![Value::from("o.id NOT IN (:excluded)")])?
+                .set_parameter("excluded", PhpArray::list(excluded), None);
+        }
+
+        Ok(query_builder)
+    }
+
+    fn get_label(&self, entity: &Value) -> Result<String, Thrown> {
+        Ok(call(entity, "getName", &[])?
+            .to_php_string()
+            .map_or_else(String::new, |s| s.to_string_lossy().into_owned()))
+    }
+
+    fn get_value(&self, entity: &Value) -> Result<Value, Thrown> {
+        Ok(Value::from(
+            call(entity, "getId", &[])?
+                .to_php_string()
+                .unwrap_or_default(),
+        ))
+    }
+
+    fn get_attributes(&self, _entity: &Value) -> Result<PhpArray, Thrown> {
+        Ok(PhpArray::new())
+    }
+
+    fn is_granted(&self, _security: &SecurityHelper) -> Result<bool, Thrown> {
+        Ok(true)
+    }
+
+    fn get_group_by(&self) -> Result<Value, Thrown> {
+        Ok(Value::Null)
+    }
+}
+
 /// `InMemoryColorAutocompleter::MAX_RESULTS`.
 const MAX_RESULTS: usize = 5;
 
@@ -243,7 +312,7 @@ fn new_custom(class: &'static str, variant: Variant, arguments: &PhpArray) -> Di
 /// The constructors of the fixture autocompleters.
 pub fn register_classes(registry: &mut ClassRegistry) {
     type Constructor = fn(&PhpArray) -> DiResult<Value>;
-    let constructors: [(&str, Constructor); 5] = [
+    let constructors: [(&str, Constructor); 6] = [
         (CUSTOM_PRODUCT_AUTOCOMPLETER, |a| {
             new_custom(CUSTOM_PRODUCT_AUTOCOMPLETER, Variant::Plain, a)
         }),
@@ -263,6 +332,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 Variant::Attributes,
                 a,
             )
+        }),
+        (EXCLUDED_VALUES_PRODUCT_AUTOCOMPLETER, |a| {
+            let request_stack = request_stack(EXCLUDED_VALUES_PRODUCT_AUTOCOMPLETER, a, 0)?;
+            Ok(AutocompleterObject::value(
+                EXCLUDED_VALUES_PRODUCT_AUTOCOMPLETER,
+                Autocompleter::Entity(Arc::new(ExcludedValuesProductAutocompleter {
+                    request_stack,
+                })),
+            ))
         }),
         (IN_MEMORY_COLOR_AUTOCOMPLETER, |_| {
             Ok(AutocompleterObject::value(

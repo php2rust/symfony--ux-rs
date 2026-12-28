@@ -147,3 +147,33 @@ fn testShouldSkipTheHeaderAndEscapeTheContent() {
         ]
     );
 }
+
+#[test]
+fn testShouldShowTheControlCharactersOfTheContent() {
+    let lines = DiffHighlighter.highlight(
+        "@@ -1 +1,3 @@\n \tfoo\r\n+bar\x1b[2K\x1b[1A\r\n+baz\rqux \u{202e}txt.php\n+\0\u{9b}\n",
+    );
+
+    assert_eq!(
+        lines,
+        [
+            "<fg=cyan>@@ -1 +1,3 @@</>",
+            " \tfoo\r",
+            "<fg=green>+bar\\x1B[2K\\x1B[1A\r</>",
+            "<fg=green>+baz\\x0Dqux \\u{202E}txt.php</>",
+            "<fg=green>+\\x00\\x9B</>",
+        ]
+    );
+}
+
+#[test]
+fn testShouldSayWhenBinaryFilesDiffer() {
+    let lines = DiffHighlighter.highlight(&diff(&[
+        "diff --git a/tmp/local.html.twig b/tmp/ux_toolkit_123",
+        "index 1111111..2222222 100644",
+        "Binary files a/tmp/local.html.twig and b/tmp/ux_toolkit_123 differ",
+        "",
+    ]));
+
+    assert_eq!(lines, ["<fg=yellow>Binary files differ</>"]);
+}

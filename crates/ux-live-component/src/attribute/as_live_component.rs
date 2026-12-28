@@ -114,6 +114,17 @@ impl AsLiveComponent {
         Ok(attribute)
     }
 
+    /// `liveActions($component)`: the names of the methods with
+    /// `#[LiveAction]` (a `#[LiveListener]` is one).
+    #[must_use]
+    pub fn live_actions(component: &LiveComponentClass) -> Vec<String> {
+        component
+            .attribute_methods_for(is_live_action)
+            .into_iter()
+            .map(|method| method.name.clone())
+            .collect()
+    }
+
     /// `serviceConfig()`.
     #[must_use]
     pub fn service_config(&self) -> PhpArray {
@@ -190,7 +201,7 @@ impl AsLiveComponent {
 
 /// `LiveAction` with `\ReflectionAttribute::IS_INSTANCEOF`:
 /// `LiveListener` extends `LiveAction`.
-const fn is_live_action(attribute: &MethodAttribute) -> bool {
+pub const fn is_live_action(attribute: &MethodAttribute) -> bool {
     matches!(
         attribute,
         MethodAttribute::LiveAction | MethodAttribute::LiveListener(_)

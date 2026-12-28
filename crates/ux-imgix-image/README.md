@@ -1,6 +1,6 @@
 # Symfony UX Imgix Image
 
-Private workspace crate: a port of `symfony/ux-imgix-image` v3.6.0 (`c35111b6`).
+Private workspace crate: a port of `symfony/ux-imgix-image` v3.9.0 (`6be27d9b`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

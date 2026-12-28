@@ -5,7 +5,6 @@
 
 use crate::dependency::{ImportmapPackageDependency, NpmPackageDependency, PhpPackageDependency};
 use crate::file::File;
-use crate::recipe::Recipe;
 
 /// An ordered map, as a PHP array keyed by strings.
 type Ordered<V> = Vec<(String, V)>;
@@ -37,12 +36,15 @@ impl Pool {
         Self::default()
     }
 
-    /// `addFile($recipe, $file)`: the first file for a destination wins.
-    pub fn add_file(&mut self, recipe: &Recipe, file: File) {
-        let files = if let Some(files) = entry(&mut self.files, &recipe.absolute_path) {
+    /// `addFile($sourceAbsolutePath, $file)`: `source_absolute_path` is the
+    /// directory of the kit or recipe the file comes from; its first file
+    /// for a destination wins.
+    pub fn add_file(&mut self, source_absolute_path: &str, file: File) {
+        let files = if let Some(files) = entry(&mut self.files, source_absolute_path) {
             files
         } else {
-            self.files.push((recipe.absolute_path.clone(), Vec::new()));
+            self.files
+                .push((source_absolute_path.to_owned(), Vec::new()));
             let last = self.files.len() - 1;
             &mut self.files[last].1
         };
@@ -51,16 +53,16 @@ impl Pool {
         }
     }
 
-    /// `getFiles()`: recipe paths to destinations to files.
+    /// `getFiles()`: kit and recipe paths to destinations to files.
     pub fn get_files(&self) -> &[(String, Vec<(String, File)>)] {
         &self.files
     }
 
-    /// The files of one recipe path (`getFiles()[$absolutePath]`).
-    pub fn files_of(&self, recipe_absolute_path: &str) -> Option<&[(String, File)]> {
+    /// The files of one kit or recipe path (`getFiles()[$absolutePath]`).
+    pub fn files_of(&self, source_absolute_path: &str) -> Option<&[(String, File)]> {
         self.files
             .iter()
-            .find(|(path, _)| path == recipe_absolute_path)
+            .find(|(path, _)| path == source_absolute_path)
             .map(|(_, files)| files.as_slice())
     }
 
@@ -98,8 +100,16 @@ impl Pool {
         &self.npm_package_dependencies
     }
 
-    /// `addImportmapPackageDependency($dependency)`.
+    /// `addImportmapPackageDependency($dependency)`: kept when new, or of a
+    /// higher version.
     pub fn add_importmap_package_dependency(&mut self, dependency: ImportmapPackageDependency) {
+        if let Some(existing) = entry(
+            &mut self.importmap_package_dependencies,
+            &dependency.package,
+        ) && !dependency.is_higher_than(existing)
+        {
+            return;
+        }
         let package = dependency.package.clone();
         set(
             &mut self.importmap_package_dependencies,

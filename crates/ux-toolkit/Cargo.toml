@@ -25,7 +25,7 @@ symfony-console = { workspace = true }
 # The importmap reader and package storage of the kit previews.
 symfony-asset-mapper = { workspace = true }
 # The HTTP client of the GitHub registry.
-symfony-http-client = { workspace = true }
+symfony-http-client = { workspace = true, features = ["dependency-injection"] }
 # `git diff` of InstallCommand.
 symfony-process = { workspace = true }
 # PreviewFilesResource, the bundle's configuration.

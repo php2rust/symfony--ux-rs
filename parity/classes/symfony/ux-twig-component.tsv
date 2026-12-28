@@ -1,4 +1,4 @@
-# symfony/ux-twig-component at 2af0f2664509c8fa8f8a6c2118d8ee4fc8f951c4: upstream file	classes	code lines	status	rust files
+# symfony/ux-twig-component at cd13bd7435516b9ba782ea50ec32278e7d2db757: upstream file	classes	code lines	status	rust files
 config/cache.php	-	10	ported	crates/ux-twig-component/src/config/cache.rs
 config/debug.php	-	22	ported	crates/ux-twig-component/src/config/debug.rs
 src/AnonymousComponent.php	AnonymousComponent	15	ported	crates/ux-twig-component/src/anonymous_component.rs
@@ -7,22 +7,23 @@ src/Attribute/ExposeInTemplate.php	ExposeInTemplate	8	ported	crates/ux-twig-comp
 src/Attribute/FromMethod.php	FromMethod	8	ported	crates/ux-twig-component/src/attribute/from_method.rs
 src/Attribute/PostMount.php	PostMount	8	ported	crates/ux-twig-component/src/attribute/post_mount.rs
 src/Attribute/PreMount.php	PreMount	8	ported	crates/ux-twig-component/src/attribute/pre_mount.rs
-src/BlockStack.php	BlockStack	89	ported	crates/ux-twig-component/src/block_stack.rs
+src/BlockStack.php	BlockStack	93	ported	crates/ux-twig-component/src/block_stack.rs
 src/CacheWarmer/TwigComponentCacheWarmer.php	TwigComponentCacheWarmer	28	ported	crates/ux-twig-component/src/cache_warmer/twig_component_cache_warmer.rs
 src/Command/TwigComponentDebugCommand.php	TwigComponentDebugCommand	284	ported	crates/ux-twig-component/src/command/twig_component_debug_command.rs
-src/ComponentAttributes.php	ComponentAttributes	134	ported	crates/ux-twig-component/src/component_attributes.rs
-src/ComponentFactory.php	ComponentFactory	187	ported	crates/ux-twig-component/src/component_factory.rs
-src/ComponentMetadata.php	ComponentMetadata	55	ported	crates/ux-twig-component/src/component_metadata.rs
-src/ComponentProperties.php	ComponentProperties	94	ported	crates/ux-twig-component/src/component_properties.rs
-src/ComponentRenderer.php	ComponentRenderer	106	ported	crates/ux-twig-component/src/component_renderer.rs
+src/ComponentAttributes.php	ComponentAttributes	148	ported	crates/ux-twig-component/src/component_attributes.rs
+src/ComponentFactory.php	ComponentFactory	287	ported	crates/ux-twig-component/src/component_factory.rs
+src/ComponentMetadata.php	ComponentMetadata	63	ported	crates/ux-twig-component/src/component_metadata.rs
+src/ComponentProperties.php	ComponentProperties	117	ported	crates/ux-twig-component/src/component_properties.rs
+src/ComponentRenderer.php	ComponentRenderer	125	ported	crates/ux-twig-component/src/component_renderer.rs
 src/ComponentRendererInterface.php	ComponentRendererInterface	6	ported	crates/ux-twig-component/src/component_renderer_interface.rs
-src/ComponentStack.php	ComponentStack	34	ported	crates/ux-twig-component/src/component_stack.rs
-src/ComponentTemplateFinder.php	ComponentTemplateFinder	35	ported	crates/ux-twig-component/src/component_template_finder.rs
+src/ComponentStack.php	ComponentStack	46	ported	crates/ux-twig-component/src/component_stack.rs
+src/ComponentTemplateFinder.php	ComponentTemplateFinder	39	ported	crates/ux-twig-component/src/component_template_finder.rs
 src/ComponentTemplateFinderInterface.php	ComponentTemplateFinderInterface	5	ported	crates/ux-twig-component/src/component_template_finder_interface.rs
-src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	40	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
+src/ComputedPropertiesProxy.php	ComputedPropertiesProxy	46	ported	crates/ux-twig-component/src/computed_properties_proxy.rs
 src/DataCollector/TwigComponentDataCollector.php	TwigComponentDataCollector	144	ported	crates/ux-twig-component/src/data_collector/twig_component_data_collector.rs
-src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	100	ported	crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs
-src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	187	ported	crates/ux-twig-component/src/dependency_injection/twig_component_extension.rs
+src/DependencyInjection/Compiler/ComponentListenerScopesPass.php	ComponentListenerScopesPass	73	ported	crates/ux-twig-component/src/dependency_injection/compiler/component_listener_scopes_pass.rs
+src/DependencyInjection/Compiler/TwigComponentPass.php	TwigComponentPass	133	ported	crates/ux-twig-component/src/dependency_injection/compiler/twig_component_pass.rs
+src/DependencyInjection/TwigComponentExtension.php	TwigComponentExtension	193	ported	crates/ux-twig-component/src/dependency_injection/twig_component_extension.rs
 src/Event/PostMountEvent.php	PostMountEvent	41	ported	crates/ux-twig-component/src/event/post_mount_event.rs
 src/Event/PostRenderEvent.php	PostRenderEvent	13	ported	crates/ux-twig-component/src/event/post_render_event.rs
 src/Event/PreCreateForRenderEvent.php	PreCreateForRenderEvent	28	ported	crates/ux-twig-component/src/event/pre_create_for_render_event.rs
@@ -35,11 +36,11 @@ src/Test/InteractsWithTwigComponents.php	InteractsWithTwigComponents	42	ported	c
 src/Test/RenderedComponent.php	RenderedComponent	23	ported	crates/ux-twig-component/src/test/rendered_component.rs
 src/Twig/ComponentExtension.php	ComponentExtension	21	ported	crates/ux-twig-component/src/twig/callables.rs crates/ux-twig-component/src/twig/component_extension.rs
 src/Twig/ComponentLexer.php	ComponentLexer	19	ported	crates/ux-twig-component/src/twig/component_lexer.rs
-src/Twig/ComponentNode.php	ComponentNode	165	ported	crates/ux-twig-component/src/twig/component_node.rs
-src/Twig/ComponentRuntime.php	ComponentRuntime	55	ported	crates/ux-twig-component/src/twig/component_runtime.rs
-src/Twig/ComponentTokenParser.php	ComponentTokenParser	97	ported	crates/ux-twig-component/src/twig/component_token_parser.rs
+src/Twig/ComponentNode.php	ComponentNode	176	ported	crates/ux-twig-component/src/twig/component_node.rs
+src/Twig/ComponentRuntime.php	ComponentRuntime	45	ported	crates/ux-twig-component/src/twig/component_runtime.rs
+src/Twig/ComponentTokenParser.php	ComponentTokenParser	117	ported	crates/ux-twig-component/src/twig/component_token_parser.rs
 src/Twig/PropsNode.php	PropsNode	88	ported	crates/ux-twig-component/src/twig/props_node.rs
 src/Twig/PropsTokenParser.php	PropsTokenParser	39	ported	crates/ux-twig-component/src/twig/props_token_parser.rs
 src/Twig/TwigEnvironmentConfigurator.php	TwigEnvironmentConfigurator	22	ported	crates/ux-twig-component/src/twig/twig_environment_configurator.rs
-src/Twig/TwigPreLexer.php	TwigPreLexer	514	ported	crates/ux-twig-component/src/twig/twig_pre_lexer.rs
-src/TwigComponentBundle.php	TwigComponentBundle	15	ported	crates/ux-twig-component/src/twig_component_bundle.rs
+src/Twig/TwigPreLexer.php	TwigPreLexer	558	ported	crates/ux-twig-component/src/twig/twig_pre_lexer.rs
+src/TwigComponentBundle.php	TwigComponentBundle	18	ported	crates/ux-twig-component/src/twig_component_bundle.rs

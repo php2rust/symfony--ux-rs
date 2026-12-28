@@ -3,6 +3,7 @@
 //! Upstream: symfony/ux-calendar-link tests/Provider/GoogleCalendarLinkProviderTest.php
 
 use symfony_ux_calendar_link::calendar_event::EventOptions;
+use symfony_ux_calendar_link::calendar_recurrence::{CalendarRecurrence, Repeat};
 use symfony_ux_calendar_link::provider::calendar_link_provider_interface::CalendarLinkProviderInterface as _;
 use symfony_ux_calendar_link::provider::google_calendar_link_provider::GoogleCalendarLinkProvider;
 
@@ -55,4 +56,31 @@ fn testAllDayEventEndIsExclusive() {
     let params = query_params(&link.url);
 
     assert_eq!("20260714/20260715", param(&params, "dates"));
+}
+
+#[test]
+fn testUntilOfAllDayEventIsDate() {
+    let provider = GoogleCalendarLinkProvider;
+    let event = event(
+        "Trip",
+        &date("2026-05-14", "Europe/Paris"),
+        &date("2026-05-14", "Europe/Paris"),
+        EventOptions {
+            all_day: true,
+            recurrence: Some(
+                CalendarRecurrence::daily(Repeat {
+                    until: Some(date("2026-05-20", "Europe/Paris")),
+                    ..Repeat::default()
+                })
+                .unwrap(),
+            ),
+            ..EventOptions::default()
+        },
+    );
+
+    let link = provider.generate(&event).unwrap();
+
+    let params = query_params(&link.url);
+
+    assert_eq!("RRULE:FREQ=DAILY;UNTIL=20260520", param(&params, "recur"));
 }

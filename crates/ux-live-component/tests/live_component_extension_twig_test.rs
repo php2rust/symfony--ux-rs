@@ -75,6 +75,26 @@ fn testRenderLiveAction(#[case] source: &str, #[case] expected: &str) {
 }
 
 #[test]
+fn testGetComponentUrlWithClassName() {
+    let mut context = PhpArray::new();
+    context.insert(
+        "name",
+        Value::from("Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\Component2"),
+    );
+    let rendered = with_twig(|twig| {
+        let source = Value::from("{{ component_url(name) }}");
+        let template = call(twig, "createTemplate", &[source])?;
+        call(&template, "render", &[Value::Array(context)]).map(|output| text(&output))
+    })
+    .unwrap();
+
+    assert!(
+        rendered.starts_with("/_components/component2?props="),
+        "{rendered}"
+    );
+}
+
+#[test]
 fn testGetComponentUrl() {
     // Upstream's `new \DateTime('2022-10-06-0')`: midnight at offset
     // -0. php2rust-date does not parse the `-0` zone yet; this is the

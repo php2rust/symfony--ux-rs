@@ -9,7 +9,7 @@
         "@attributes": {
             "id": "in-a-real-scenario-it-would-already-have-one"
         },
-        "@checksum": "KXABkCa1YjCDpWU3jpthbKmT8TJuwSsyM2JwqVzjg7w="
+        "@checksum": "KJP3xus5U8ClLN0Dkgf1r4GD969shjh4YEEcmRxvAGE="
     },
     "nested": {
         "data": {
@@ -29,7 +29,7 @@
         },
         "renamed": "Ryan",
         "count": null,
-        "@checksum": "j59d8KoeZK/cqU6AffmXD5qX9+G8N6d9/VPJpaAig0A="
+        "@checksum": "fk9hk5kvj1Sovs5yC3oWOTwtpZaQJ3xfjlwQJhlpcas="
     },
     "from_parent": {
         "shouldUppercase": true,

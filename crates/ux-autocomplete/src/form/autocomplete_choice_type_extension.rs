@@ -16,8 +16,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::base64::encode as base64_encode;
-use php_value::json::encode as json_encode;
-use php_value::url::{http_build_query, parse_url};
+use php_value::json::{JSON_PRESERVE_ZERO_FRACTION, encode as json_encode};
+use php_value::url::{http_build_query, parse_url, rawurldecode};
 use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{choice_type, text_type};
@@ -78,12 +78,18 @@ impl AutocompleteChoiceTypeExtension {
         validate_extra_options(extra_options)?;
 
         let mut extra_options = extra_options.clone();
-        let checksum = self.checksum_calculator.calculate_for_array(&extra_options);
+        let checksum = self
+            .checksum_calculator
+            .calculate_for_array(&extra_options, &get_url_path(url))?;
         extra_options.insert(Key::from(CHECKSUM_KEY), Value::from(checksum.as_str()));
-        let json = json_encode(&Value::Array(extra_options), 0, 512)
-            .ok()
-            .and_then(|encoded| encoded.json)
-            .unwrap_or_default();
+        let json = json_encode(
+            &Value::Array(extra_options),
+            JSON_PRESERVE_ZERO_FRACTION,
+            512,
+        )
+        .ok()
+        .and_then(|encoded| encoded.json)
+        .unwrap_or_default();
         let mut query = PhpArray::new();
         query.insert(
             Key::from("extra_options"),
@@ -113,6 +119,30 @@ impl AutocompleteChoiceTypeExtension {
             )
             .map(Value::String)
     }
+}
+
+/// `getUrlPath($url)`: the decoded path of the URL, which the controller
+/// compares with the path of the request.
+fn get_url_path(url: &str) -> Vec<u8> {
+    let path = url.split(['?', '#']).next().unwrap_or_default();
+    rawurldecode(without_authority(path).unwrap_or(path).as_bytes())
+}
+
+/// What follows `{^(?:[a-z][a-z0-9+.\-]*:)?//[^/]*}i` in `url`.
+fn without_authority(url: &str) -> Option<&str> {
+    let after_scheme = match url.split_once(':') {
+        Some((scheme, rest))
+            if scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+                && scheme
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'.' | b'-')) =>
+        {
+            rest
+        }
+        _ => url,
+    };
+    let after_slashes = after_scheme.strip_prefix("//")?;
+    Some(&after_slashes[after_slashes.find('/').unwrap_or(after_slashes.len())..])
 }
 
 /// `hasUrlParameters($url)`: the URL has a query.

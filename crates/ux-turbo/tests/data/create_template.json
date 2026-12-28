@@ -26,6 +26,38 @@
         ],
         [
             null,
+            "{{ turbo_stream_from(['topic_a', 'topic_b', 'topic_a'], transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={id: 'a_topic_stream', 'data-turbo-permanent': true, 'data-index': 1, hidden: true, inert: false, title: null}) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', private=true, transport='legacy', attributes={id: 'a_topic_stream'}) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'aria-hidden': true, 'aria-busy': false, class: ['a', 'b'], 'data-config': {x: 1}}) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'data-label': '\"><script>alert(1)</script>'}) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'id=\"a\" onclick': 'alert(1)', 'x-on:click': 'open = true'}) }}"
+        ],
+        [
+            null,
+            "<twig:Turbo:Stream:From topics=\"a_topic\" transport=\"legacy\" />"
+        ],
+        [
+            null,
+            "<twig:Turbo:Stream:From topics=\"a_topic\" private transport=\"legacy\" id=\"a_topic_stream\" data-turbo-permanent data-testid=\"{{ name }}\" />"
+        ],
+        [
+            null,
             "{{ turbo_stream_from('a_topic', transport='v1') }}"
         ],
         [
@@ -70,7 +102,63 @@
         ],
         [
             null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=['chat', 'news']) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe='news') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=[]) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=['Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', book]) }}"
+        ],
+        [
+            null,
+            "<twig:Turbo:Stream:From topics=\"chat\" private transport=\"legacy\" :subscribe=\"['chat', 'news']\" />"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={src: 'https://example.com'}) }}"
+        ],
+        [
+            null,
+            "<twig:Turbo:Stream:From topics=\"a_topic\" transport=\"legacy\" SRC=\"https://example.com\" />"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes={private: true}) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('a_topic', transport='legacy', attributes=['hidden']) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='v1', subscribe=['chat', 'news']) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='v1', subscribe=['chat', 'Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book']) }}"
+        ],
+        [
+            null,
             "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book') }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', transport='legacy', subscribe=['chat', 'news']) }}"
+        ],
+        [
+            null,
+            "{{ turbo_stream_from('chat', private=true, transport='legacy') }}{{ turbo_stream_from('news', private=true, transport='legacy') }}"
         ],
         [
             null,
@@ -124,6 +212,64 @@
                 [],
                 "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>",
                 "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "duplicate topics",
+                "{{ turbo_stream_from(['topic_a', 'topic_b', 'topic_a'], transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=topic_a&amp;topic=topic_b\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "attributes",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={id: 'a_topic_stream', 'data-turbo-permanent': true, 'data-index': 1, hidden: true, inert: false, title: null}) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" id=\"a_topic_stream\" data-turbo-permanent=\"true\" data-index=\"1\" hidden=\"\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" id=\"a_topic_stream\" data-turbo-permanent=\"true\" data-index=\"1\" hidden=\"\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "attributes and private",
+                "{{ turbo_stream_from('a_topic', private=true, transport='legacy', attributes={id: 'a_topic_stream'}) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private id=\"a_topic_stream\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private id=\"a_topic_stream\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "attribute values resolved like html_attr()",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'aria-hidden': true, 'aria-busy': false, class: ['a', 'b'], 'data-config': {x: 1}}) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" aria-hidden=\"true\" aria-busy=\"false\" class=\"a b\" data-config=\"{&quot;x&quot;:1}\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" aria-hidden=\"true\" aria-busy=\"false\" class=\"a b\" data-config=\"{&quot;x&quot;:1}\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "escaped attribute values",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'data-label': '\"><script>alert(1)</script>'}) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" data-label=\"&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" data-label=\"&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "escaped attribute names",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={'id=\"a\" onclick': 'alert(1)', 'x-on:click': 'open = true'}) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" id&#x3D;&quot;a&quot;&#x20;onclick=\"alert(1)\" x-on:click=\"open = true\"></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" id&#x3D;&quot;a&quot;&#x20;onclick=\"alert(1)\" x-on:click=\"open = true\"></turbo-mercure-stream-source>"
+            ],
+            [
+                "component",
+                "<twig:Turbo:Stream:From topics=\"a_topic\" transport=\"legacy\" />",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\"></turbo-mercure-stream-source>\n",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\"></turbo-mercure-stream-source>\n"
+            ],
+            [
+                "component with attributes",
+                "<twig:Turbo:Stream:From topics=\"a_topic\" private transport=\"legacy\" id=\"a_topic_stream\" data-turbo-permanent data-testid=\"{{ name }}\" />",
+                {
+                    "name": "notifications"
+                },
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private id=\"a_topic_stream\" data-turbo-permanent=\"true\" data-testid=\"notifications\"></turbo-mercure-stream-source>\n",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=a_topic\" private id=\"a_topic_stream\" data-turbo-permanent=\"true\" data-testid=\"notifications\"></turbo-mercure-stream-source>\n"
             ]
         ],
         "MercureStreamSourceRendererTest::provideProtocolV1TestCases": [
@@ -219,6 +365,127 @@
                 "data-controller=\"symfony--ux-turbo--mercure-turbo-stream\" data-symfony--ux-turbo--mercure-turbo-stream-hub-value=\"http://127.0.0.1:3000/.well-known/mercure\" data-symfony--ux-turbo--mercure-turbo-stream-topic-value=\"a_topic\" data-symfony--ux-turbo--mercure-turbo-stream-with-credentials-value=\"true\""
             ]
         ],
+        "MercureStreamSourceRendererTest::provideSubscribeTestCases": [
+            [
+                "private",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "subscribe",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=['chat', 'news']) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "subscribe to a single topic",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe='news') }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "subscribe to no topic",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=[]) }}",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "subscribe to entities",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy', subscribe=['Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book', book]) }}",
+                {
+                    "book": {
+                        "Book": 123
+                    }
+                },
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "component",
+                "<twig:Turbo:Stream:From topics=\"chat\" private transport=\"legacy\" :subscribe=\"['chat', 'news']\" />",
+                [],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>\n",
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>\n"
+            ]
+        ],
+        "MercureStreamSourceRendererTest::provideInvalidAttributes": [
+            [
+                "src",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={src: 'https://example.com'}) }}",
+                [],
+                "The \"src\" attribute of <turbo-mercure-stream-source> is reserved, it is built from the topics.",
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The \"src\" attribute of <turbo-mercure-stream-source> is reserved, it is built from the topics.\") in \"__string_template__64b6369ca66101aea7d86c8e6057cc5e\" at line 1."
+                ]
+            ],
+            [
+                "src in the component",
+                "<twig:Turbo:Stream:From topics=\"a_topic\" transport=\"legacy\" SRC=\"https://example.com\" />",
+                [],
+                "The \"SRC\" attribute of <turbo-mercure-stream-source> is reserved, it is built from the topics.",
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The \"SRC\" attribute of <turbo-mercure-stream-source> is reserved, it is built from the topics.\") in \"@Turbo/components/Stream/From.html.twig\" at line 2."
+                ]
+            ],
+            [
+                "private",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes={private: true}) }}",
+                [],
+                "The \"private\" attribute of <turbo-mercure-stream-source> is reserved, use the \"private\" argument of turbo_stream_from() instead.",
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The \"private\" attribute of <turbo-mercure-stream-source> is reserved, use the \"private\" argument of turbo_stream_from() instead.\") in \"__string_template__40b5c5ba8303faacb539ac5902b2ab24\" at line 1."
+                ]
+            ],
+            [
+                "list",
+                "{{ turbo_stream_from('a_topic', transport='legacy', attributes=['hidden']) }}",
+                [],
+                "The attribute name \"0\" is not valid.",
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The attribute name \"0\" is not valid.\") in \"__string_template__c6e25d782c858792a882325478749ece\" at line 1."
+                ]
+            ]
+        ],
+        "MercureStreamSourceRendererTest::provideSubscribeWithProtocolV1TestCases": [
+            [
+                "subscribe",
+                "{{ turbo_stream_from('chat', private=true, transport='v1', subscribe=['chat', 'news']) }}",
+                [],
+                [
+                    {
+                        "match": "chat"
+                    },
+                    {
+                        "match": "news"
+                    }
+                ],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=chat\" private></turbo-mercure-stream-source>"
+            ],
+            [
+                "subscribe to a class name",
+                "{{ turbo_stream_from('chat', private=true, transport='v1', subscribe=['chat', 'Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book']) }}",
+                [],
+                [
+                    {
+                        "match": "chat"
+                    },
+                    {
+                        "match": "https://symfony.com/ux-turbo/Symfony%5CUX%5CTurbo%5CTests%5CFixtures%5CBook/:id",
+                        "match_type": "urlpattern"
+                    }
+                ],
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match=chat\" private></turbo-mercure-stream-source>"
+            ]
+        ],
         "MercureStreamSourceRendererTest::testRenderTurboStreamFromFollowsTheHubProtocol": [
             [
                 "",
@@ -226,6 +493,27 @@
                 [],
                 null,
                 "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?match_urlpattern=https%3A%2F%2Fsymfony.com%2Fux-turbo%2FSymfony%255CUX%255CTurbo%255CTests%255CFixtures%255CBook%2F%3Aid\"></turbo-mercure-stream-source>"
+            ]
+        ],
+        "MercureStreamSourceRendererTest::testRenderTurboStreamFromRejectsSubscribeWithoutPrivate": [
+            [
+                "",
+                "{{ turbo_stream_from('chat', transport='legacy', subscribe=['chat', 'news']) }}",
+                [],
+                null,
+                [
+                    "Twig\\Error\\RuntimeError",
+                    "An exception has been thrown during the rendering of a template (\"The \"subscribe\" option of turbo_stream_from() needs the \"private\" option.\") in \"__string_template__762999643f7b3ba52c2938bcd135947c\" at line 1."
+                ]
+            ]
+        ],
+        "MercureStreamSourceRendererTest::testRenderTurboStreamFromMergesTheGrantsOfSeveralPrivateStreamSources": [
+            [
+                "",
+                "{{ turbo_stream_from('chat', private=true, transport='legacy') }}{{ turbo_stream_from('news', private=true, transport='legacy') }}",
+                [],
+                null,
+                "<turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source><turbo-mercure-stream-source src=\"http://127.0.0.1:3000/.well-known/mercure?topic=news\" private></turbo-mercure-stream-source>"
             ]
         ],
         "TurboStreamListenRendererTest::testRenderTurboStreamListenDoesNotSupportProtocolV1": [

@@ -4,10 +4,6 @@
 //! normalized routes, and for each case what symfony-routing's
 //! `UrlGenerator` generates or throws.
 //!
-//! The copy is what the upstream test makes in PHP with symfony/routing
-//! 8.1.15 (`UPDATE_FIXTURES=1`): that version refuses "." and ".." path
-//! segments, so two of upstream's 61 cases give an error there.
-//!
 //! Upstream: symfony/ux-router tests/UrlGeneratorParityTest.php
 
 use php_value::json::{
@@ -445,10 +441,192 @@ fn provide_cases() -> Vec<Case> {
             none(),
         ),
         (
+            "trailing dot segment",
+            "files",
+            php_array!["path" => "a/.."],
+            "path",
+            none(),
+        ),
+        (
+            "dots that are not a segment",
+            "files",
+            php_array!["path" => ".a/b../..."],
+            "path",
+            none(),
+        ),
+        (
+            "dot completed by the following text",
+            "dotted",
+            php_array!["name" => ".", "extension" => "txt"],
+            "path",
+            none(),
+        ),
+        (
+            "dot after a dot prefix",
+            "dotted",
+            php_array!["name" => "a", "extension" => "."],
+            "path",
+            none(),
+        ),
+        (
+            "empty value after a dot prefix",
+            "dotted",
+            php_array!["name" => "a", "extension" => ""],
+            "path",
+            none(),
+        ),
+        (
             "encoded slash stays encoded",
             "files",
             php_array!["path" => "a%2Fb"],
             "path",
+            none(),
+        ),
+        (
+            "encoded slash checked as a slash against the requirement",
+            "blog_show",
+            php_array!["slug" => "1%2Fdelete"],
+            "path",
+            none(),
+        ),
+        (
+            "lowercase encoded slash checked as is against the requirement",
+            "blog_show",
+            php_array!["slug" => "1%2fdelete"],
+            "path",
+            none(),
+        ),
+        (
+            "encoded slashes around dot segments",
+            "files",
+            php_array!["path" => "..%2F..%2Fadmin"],
+            "path",
+            none(),
+        ),
+        (
+            "encoded slash after a dot segment from the next parameter",
+            "adjacent",
+            php_array!["first" => "..", "second" => "%2Fadmin"],
+            "path",
+            none(),
+        ),
+        (
+            "path starting with two slashes",
+            "catch_all",
+            php_array!["path" => "/evil.example/x"],
+            "path",
+            none(),
+        ),
+        (
+            "path starting with two slashes after a base url",
+            "catch_all",
+            php_array!["path" => "/evil.example"],
+            "path",
+            php_array!["baseUrl" => "/app.php"],
+        ),
+        (
+            "path starting with two slashes in a url",
+            "catch_all",
+            php_array!["path" => "/evil.example"],
+            "url",
+            none(),
+        ),
+        (
+            "path starting with two slashes in a relative path",
+            "catch_all",
+            php_array!["path" => "/evil.example"],
+            "relative",
+            php_array!["pathInfo" => "/blog/foo"],
+        ),
+        (
+            "host with a slash",
+            "host_and_path",
+            php_array!["tenant" => "evil/", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with a fragment",
+            "host_and_path",
+            php_array!["tenant" => "evil#", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with a backslash",
+            "host_and_path",
+            php_array!["tenant" => "evil\\", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with an at sign",
+            "host_and_path",
+            php_array!["tenant" => "user@evil", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with a port",
+            "any_host",
+            php_array!["host" => "evil.example:8080"],
+            "url",
+            none(),
+        ),
+        (
+            "host with a fullwidth dot",
+            "host_and_path",
+            php_array!["tenant" => "evil．example", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with an ideographic dot",
+            "host_and_path",
+            php_array!["tenant" => "evil。example", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with a halfwidth ideographic dot",
+            "host_and_path",
+            php_array!["tenant" => "evil｡example", "id" => 1],
+            "url",
+            none(),
+        ),
+        (
+            "host with a space",
+            "host_and_path",
+            php_array!["tenant" => "evil example", "id" => 1],
+            "network",
+            none(),
+        ),
+        (
+            "ipv6 host",
+            "any_host",
+            php_array!["host" => "[2001:db8::1]"],
+            "url",
+            none(),
+        ),
+        (
+            "invalid ipv6 host",
+            "any_host",
+            php_array!["host" => "[evil.example]"],
+            "url",
+            none(),
+        ),
+        (
+            "unclosed ipv6 host",
+            "any_host",
+            php_array!["host" => "[::1"],
+            "url",
+            none(),
+        ),
+        (
+            "plain host",
+            "any_host",
+            php_array!["host" => "sub.example.org"],
+            "url",
             none(),
         ),
         ("unknown route", "unknown", none(), "path", none()),
@@ -654,6 +832,50 @@ fn create_routes() -> RouteCollection {
             php_array!["path" => ".+"],
             none(),
             "",
+            &[],
+        ),
+    );
+    add(
+        "dotted",
+        route(
+            "/dotted/{name}.{extension}",
+            none(),
+            php_array!["name" => ".+", "extension" => ".*"],
+            none(),
+            "",
+            &[],
+        ),
+    );
+    add(
+        "catch_all",
+        route(
+            "/{path}",
+            none(),
+            php_array!["path" => ".+"],
+            none(),
+            "",
+            &[],
+        ),
+    );
+    add(
+        "adjacent",
+        route(
+            "/adjacent/{first}{second}",
+            none(),
+            php_array!["first" => "[^/]+", "second" => ".+"],
+            none(),
+            "",
+            &[],
+        ),
+    );
+    add(
+        "any_host",
+        route(
+            "/any",
+            none(),
+            php_array!["host" => ".+"],
+            none(),
+            "{host}",
             &[],
         ),
     );

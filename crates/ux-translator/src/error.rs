@@ -7,6 +7,7 @@ use std::error::Error as StdError;
 use std::fmt;
 
 use php_value::Thrown;
+use symfony_filesystem::exception::Error as FilesystemError;
 
 /// A PHP exception or error: `$e::class` and `$e->getMessage()`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,5 +52,14 @@ impl StdError for Error {}
 impl From<Error> for Thrown {
     fn from(error: Error) -> Self {
         Self::new(error.class, error.message, 0)
+    }
+}
+
+impl From<&FilesystemError> for Error {
+    fn from(error: &FilesystemError) -> Self {
+        Self::new(
+            error.class().name(),
+            String::from_utf8_lossy(error.message()).into_owned(),
+        )
     }
 }

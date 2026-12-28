@@ -54,7 +54,7 @@ impl CalendarLinkProviderInterface for GoogleCalendarLinkProvider {
             // Google expects the literal "RRULE:" prefix.
             params.insert(
                 Key::from("recur"),
-                Value::from(format!("RRULE:{}", recurrence.rrule)),
+                Value::from(format!("RRULE:{}", recurrence.get_rrule(event.all_day))),
             );
         }
 

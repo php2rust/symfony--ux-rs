@@ -6,7 +6,7 @@ use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_form::form_view::{FormView, FormViewRef};
 use symfony_ux_live_component::util::live_form_utility::{
-    does_form_contain_any_errors, remove_paths_not_in_data,
+    count_values, does_form_contain_any_errors, remove_paths_not_in_data,
 };
 
 fn paths(paths: &[&str]) -> Vec<String> {
@@ -75,4 +75,22 @@ fn view_with_child(child: FormViewRef) -> FormViewRef {
 #[case::error_is_not_empty_in_children(view_with_child(view_with_errors(php_array!["error"])), true)]
 fn testDoesFormContainAnyErrors(#[case] form_view: FormViewRef, #[case] expected: bool) {
     assert_eq!(expected, does_form_contain_any_errors(&form_view));
+}
+
+#[rstest]
+#[case::no_values(php_array![], 0)]
+#[case::nested_values(
+    php_array![
+        "title" => "Title",
+        "content" => Value::Null,
+        "comments" => php_array![
+            php_array!["content" => "Comment"],
+            php_array![],
+            php_array!["content" => ""],
+        ],
+    ],
+    5,
+)]
+fn testCountValues(#[case] values: PhpArray, #[case] expected: usize) {
+    assert_eq!(expected, count_values(&values));
 }

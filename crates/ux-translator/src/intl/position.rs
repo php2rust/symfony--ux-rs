@@ -26,4 +26,17 @@ impl Position {
             column,
         }
     }
+
+    /// Past `code`: a line feed starts the next line.
+    pub(super) const fn advance(&mut self, code: u32) {
+        if 10 == code
+        /* '\n' */
+        {
+            self.line += 1;
+            self.column = 1;
+        } else {
+            self.column += 1;
+        }
+        self.offset += 1;
+    }
 }

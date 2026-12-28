@@ -562,7 +562,7 @@ impl MicroKernelSubclass for TestKernel {
     )]
     fn configure_container(
         &self,
-        _kernel: &MicroAppKernel<Self>,
+        kernel: &MicroAppKernel<Self>,
         container: &ContainerConfigurator,
         _loader: &Arc<dyn LoaderInterface>,
         _builder: &SharedContainer,
@@ -591,6 +591,30 @@ impl MicroKernelSubclass for TestKernel {
             ],
             false,
         )?;
+
+        let environment = kernel.environment();
+        if environment == "stateful_csrf" {
+            container.extension(
+                "framework",
+                php_array!["csrf_protection" => php_array!["enabled" => true]],
+                false,
+            )?;
+        }
+        if environment == "stateless_csrf" {
+            container.extension(
+                "framework",
+                php_array![
+                    "csrf_protection" => php_array![
+                        "enabled" => true,
+                        "stateless_token_ids" => php_array!["submit"],
+                    ],
+                    "form" => php_array![
+                        "csrf_protection" => php_array!["token_id" => "submit"],
+                    ],
+                ],
+                false,
+            )?;
+        }
 
         container.extension(
             "twig",
@@ -660,6 +684,10 @@ impl MicroKernelSubclass for TestKernel {
                             "prefix" => "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto",
                             "alias" => "XML",
                         ],
+                    ],
+                    "resolve_target_entities" => php_array![
+                        "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\AliasedEntityInterface" =>
+                            "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\AliasedEntity",
                     ],
                     "enable_native_lazy_objects" => true,
                 ],
@@ -733,6 +761,10 @@ impl MicroKernelSubclass for TestKernel {
             .controller("kernel::renderNamespacedTemplate")?;
         routes.add("homepage", "/")?.controller("kernel::index")?;
         routes
+            .add("submit_csrf_form", "/submit-csrf-form")?
+            .controller("kernel::submitCsrfForm")?
+            .methods(&["POST"])?;
+        routes
             .add(
                 "alternate_live_route",
                 "/alt/{_live_component}/{_live_action}",
@@ -745,9 +777,18 @@ impl MicroKernelSubclass for TestKernel {
             )?
             .defaults(&php_array!["_live_action" => "get"])?;
         routes
+            .add(
+                "route_defaults_live_route",
+                "/route-defaults/{_live_component}/{_live_action}",
+            )?
+            .defaults(&php_array!["_live_action" => "get", "_scope" => "storefront"])?;
+        routes
             .add("route_with_prop", "/route_with_prop/{pathProp}")?
             .methods(&["GET"])?
             .requirements(&php_array!["pathProp" => "\\w+"])?;
+        routes
+            .add("post_route_with_prop", "/post_route_with_prop/{pathProp}")?
+            .methods(&["POST"])?;
         routes
             .add(
                 "route_with_alias_prop",

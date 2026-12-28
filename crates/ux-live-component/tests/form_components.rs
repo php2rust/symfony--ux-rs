@@ -28,6 +28,7 @@ use php_value::ops::to_int;
 use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
 use php_value::value::new_object;
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use symfony_form::dependency_injection::services::form_factory_of;
 use symfony_form::exception::Error as FormError;
 use symfony_form::extension::core::types::{collection_type, text_type, textarea_type};
@@ -142,6 +143,20 @@ fn blog_post() -> Value {
     // $this->comments = new ArrayCollection();
     post.store.set("comments", Value::Array(PhpArray::new()));
     Value::Object(new_object(post))
+}
+
+/// `new BlogPost()` with a title, a content and the comments that its
+/// constructor makes: an `ArrayCollection`, as upstream's.
+pub fn blog_post_with(title: Value, content: Value, comments: PhpArray) -> Value {
+    let post = blog_post();
+    let store = post
+        .as_object()
+        .and_then(|post| post.property_store())
+        .expect("the properties");
+    store.set("title", title);
+    store.set("content", content);
+    store.set("comments", ArrayCollectionObject::value(comments));
+    post
 }
 
 /// `new Comment()`.
@@ -510,8 +525,13 @@ impl FormComponent {
         let mut component = Trait {
             component: self,
             state: self.state(),
+            live_collection_removed_keys: array(self.get("liveCollectionRemovedKeys")),
         };
         let result = f(&mut component);
+        self.store.set(
+            "liveCollectionRemovedKeys",
+            Value::Array(mem::take(&mut component.live_collection_removed_keys)),
+        );
         self.keep(component.state);
         result
     }
@@ -549,6 +569,7 @@ impl FormComponent {
 struct Trait<'a> {
     component: &'a FormComponent,
     state: FormState,
+    live_collection_removed_keys: PhpArray,
 }
 
 impl ComponentWithFormTrait for Trait<'_> {
@@ -572,6 +593,10 @@ impl LiveCollectionTrait for Trait<'_> {
 
     fn form_values_mut(&mut self) -> &mut PhpArray {
         &mut self.state.form_values
+    }
+
+    fn live_collection_removed_keys_mut(&mut self) -> &mut PhpArray {
+        &mut self.live_collection_removed_keys
     }
 }
 

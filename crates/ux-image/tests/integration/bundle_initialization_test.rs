@@ -36,7 +36,9 @@ fn testTheContainerCompilesWithNoBridgeInstalledAndTheNullProviderIsActive() {
     );
     assert!(!case.has("ux_image.provider_factory.cloudflare"));
     assert!(!case.has("ux_image.provider_factory.cloudinary"));
+    assert!(!case.has("ux_image.provider_factory.imagor"));
     assert!(!case.has("ux_image.provider_factory.imgix"));
+    assert!(!case.has("ux_image.provider_factory.ipx"));
     assert!(!case.has("ux_image.provider_factory.keycdn"));
 }
 

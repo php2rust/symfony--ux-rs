@@ -12,7 +12,7 @@ use rstest::rstest;
 use symfony_ux_icons::exception::{Error, IconNotFoundException};
 use symfony_ux_icons::icon_renderer_interface::IconRendererInterface;
 use symfony_ux_icons::twig::ux_icon_runtime::{NotFound, UXIconRuntime};
-use twig_html_extra::runtime::html_attr_type;
+use twig_html_extra::runtime::{html_attr_type, html_attr_value};
 
 use crate::{array, strings};
 
@@ -138,4 +138,46 @@ fn testRenderIconResolvesAttributeValues() {
     expected.insert("gone", Value::Bool(false));
     // $renderer->expects($this->once())->method('renderIcon')->with('foo', identicalTo(...))
     assert_eq!(vec![("foo".to_owned(), expected)], *calls.lock().unwrap());
+}
+
+/// JSON in a constant, as clippy reads braces in a `#[case]` string as
+/// format arguments.
+const DATA_CONFIG: &str = r#"{"a":1}"#;
+
+/// `provideStringAttributes()`.
+#[rstest]
+#[case::class("class", "size-4 text-muted")]
+#[case::empty_string("class", "")]
+#[case::aria_with_true("aria-hidden", "true")]
+#[case::aria_with_false("aria-expanded", "false")]
+#[case::data_with_a_word("data-icon", "inline-start")]
+#[case::data_with_json("data-config", DATA_CONFIG)]
+#[case::data_with_true("data-open", "true")]
+#[case::style("style", "color: red; width: 1em")]
+#[case::numeric_string("width", "24")]
+#[case::zero("width", "0")]
+#[case::quotes_and_entities("title", "a \"b\" & <c>")]
+#[case::utf_8("title", "Étoile ★")]
+fn testStringAttributesReachTheRendererExactlyAsHtmlAttrValueWouldLeaveThem(
+    #[case] name: &str,
+    #[case] value: &str,
+) {
+    assert_eq!(
+        Some(value.as_bytes().to_vec()),
+        html_attr_value(name.as_bytes(), &Value::from(value)).unwrap()
+    );
+    let calls = calls();
+    let runtime = UXIconRuntime::new(
+        Box::new(Renderer {
+            calls,
+            result: Ok("<svg></svg>".to_owned()),
+        }),
+        NotFound::Throw,
+        None,
+    );
+
+    let attributes = strings(&[(name, value)]);
+    runtime.render_icon("foo", &attributes).unwrap();
+
+    assert_eq!(vec![("foo".to_owned(), attributes)], *calls.lock().unwrap());
 }

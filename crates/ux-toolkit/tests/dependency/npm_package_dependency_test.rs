@@ -13,7 +13,8 @@ fn testShouldBeInstantiable() {
     assert_eq!(dependency.to_string(), "react");
 
     let dependency =
-        NpmPackageDependency::new("react", Some(ConstraintVersion::new("^18.0.0"))).unwrap();
+        NpmPackageDependency::new("react", Some(ConstraintVersion::new("^18.0.0").unwrap()))
+            .unwrap();
     assert_eq!(dependency.name, "react");
     assert_eq!(dependency.to_debug(), "NPM package \"react@^18.0.0\"");
     assert_eq!(dependency.to_string(), "react@^18.0.0");

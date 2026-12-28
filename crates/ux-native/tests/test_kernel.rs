@@ -51,7 +51,7 @@ use symfony_finder::fs::realpath;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_framework_bundle::{
-    FrameworkBundle, command, http_services, request_services, secrets, test,
+    FrameworkBundle, command, http_services, request_services, secrets, session_services, test,
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 use symfony_http_kernel::{
@@ -60,7 +60,7 @@ use symfony_http_kernel::{
 use symfony_routing::loader::php_file_loader::{
     PhpFile as RoutesFile, PhpFileLoader as RoutingPhpFileLoader,
 };
-use symfony_ux_native::config::php_files_in;
+use symfony_ux_native::config::{php_files_in, routes_php as native_routes_php};
 use symfony_ux_native::configuration::CONFIGURATION_CLASS;
 use symfony_ux_native::register_classes as native_classes;
 use symfony_ux_native::ux_native_bundle::UxNativeBundle;
@@ -92,12 +92,13 @@ pub const KERNEL_CLASS: &str = "Symfony\\UX\\Native\\Tests\\AppKernel";
 
 /// The package's files the kernel loads, by path from the package
 /// directory: placeholders, which the loaders locate.
-const PACKAGE_FILES: [&str; 5] = [
+const PACKAGE_FILES: [&str; 6] = [
     "composer.json",
     "tests/config.php",
     "tests/routes.php",
     "config/services.php",
     "config/debug.php",
+    "config/routes.php",
 ];
 
 /// `ROOT/project`: the package directory, where the kernel's files are
@@ -138,7 +139,7 @@ fn routes_php() -> RoutesFile {
 }
 
 /// `new PhpFileLoader($locator, $env)` of the router's loader, which
-/// knows the port of `tests/routes.php`.
+/// knows the ports of `tests/routes.php` and `config/routes.php`.
 fn routing_php_file_loader(registry: &mut ClassRegistry) {
     let metadata = registry
         .class(ROUTING_PHP_FILE_LOADER)
@@ -159,6 +160,10 @@ fn routing_php_file_loader(registry: &mut ClassRegistry) {
                 .map(|env| env.to_string_lossy().into_owned());
             let loader = RoutingPhpFileLoader::new(locator, env.as_deref());
             loader.register(&format!("{}/tests/routes.php", package_dir()), routes_php());
+            loader.register(
+                &format!("{}/config/routes.php", package_dir()),
+                native_routes_php(),
+            );
             Ok(LoaderObject::value(loader))
         });
     registry.add_class(metadata);
@@ -243,6 +248,7 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     secrets::register_classes(&mut registry);
     http_services::register_classes(&mut registry);
     request_services::register_classes(&mut registry);
+    session_services::register_classes(&mut registry);
     command::register_classes(&mut registry);
     file_locator::register_classes(&mut registry);
     config_run_time::register_classes(&mut registry);

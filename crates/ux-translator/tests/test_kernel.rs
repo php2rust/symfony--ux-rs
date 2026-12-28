@@ -13,10 +13,10 @@
 )]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, LazyLock, Once};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, Once};
 use std::{env, fs, process};
 
-use php_value::php_array;
+use php_value::{Value, php_array};
 use serde_json::Value as Json;
 use symfony_cache::dependency_injection::register_classes as cache_classes;
 use symfony_config::composer;
@@ -31,6 +31,7 @@ use symfony_dependency_injection::kernel::{
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::parameter_bag::container_bag_object;
+use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{
     env_var_classes, logger_object, recorded_classes, service_locator, services_resetter,
 };
@@ -49,6 +50,11 @@ use symfony_http_kernel::{
 use symfony_translation::dependency_injection::register_classes as translation_classes;
 use symfony_ux_translator::dependency_injection::service_objects::register_classes as translator_classes;
 use symfony_ux_translator::ux_translator_bundle::{DIR, UxTranslatorBundle};
+
+use crate::entity_translations::{
+    self, ENTITY_METADATA_CACHE_WARMER, ENTITY_METADATA_REGISTRY, ENTITY_TRANSLATIONS_LOADER,
+    UNREACHABLE_DATABASE_LOADER,
+};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -97,6 +103,9 @@ pub fn project_dir() -> String {
         for (file, contents) in TRANSLATIONS {
             fs::write(format!("{translations}/{file}"), contents).expect("translation");
         }
+        let database = format!("{dir}/tests/Fixtures/database_translations");
+        fs::create_dir_all(&database).expect("database_translations");
+        fs::write(format!("{database}/messages.en.db"), "").expect("translation");
     });
     dir
 }
@@ -151,6 +160,7 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     // The translator and its loaders.
     translation_classes(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    entity_translations::register_classes(&mut registry);
     registry
 }
 
@@ -208,6 +218,32 @@ pub enum Use {
     Compile,
 }
 
+/// `StableCacheDirAppKernel` and the kernels that extend it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StableCacheDir {
+    /// `StableCacheDirAppKernel`.
+    Plain,
+    /// `EntityTranslationsAppKernel`.
+    EntityTranslations,
+    /// `UnreachableDatabaseAppKernel`.
+    UnreachableDatabase,
+}
+
+impl StableCacheDir {
+    /// The kernel's class.
+    const fn class(self) -> &'static str {
+        match self {
+            Self::Plain => "Symfony\\UX\\Translator\\Tests\\Kernel\\StableCacheDirAppKernel",
+            Self::EntityTranslations => {
+                "Symfony\\UX\\Translator\\Tests\\Kernel\\EntityTranslationsAppKernel"
+            }
+            Self::UnreachableDatabase => {
+                "Symfony\\UX\\Translator\\Tests\\Kernel\\UnreachableDatabaseAppKernel"
+            }
+        }
+    }
+}
+
 /// `class FrameworkAppKernel extends Kernel` and the other test kernels.
 pub struct AppKernelSubclass {
     which: Which,
@@ -215,7 +251,7 @@ pub struct AppKernelSubclass {
     bundle_classes: BundleClasses,
     r#use: Use,
     /// `StableCacheDirAppKernel`'s `$tmpDir`.
-    tmp_dir: Option<String>,
+    tmp_dir: Option<(StableCacheDir, String)>,
 }
 
 impl AppKernelSubclass {
@@ -244,9 +280,9 @@ impl AppKernelSubclass {
     }
 
     /// `new StableCacheDirAppKernel($tmpDir)`'s subclass.
-    pub fn stable_cache_dir(tmp_dir: &str) -> Self {
+    pub fn stable_cache_dir(which: StableCacheDir, tmp_dir: &str) -> Self {
         Self {
-            tmp_dir: Some(tmp_dir.to_owned()),
+            tmp_dir: Some((which, tmp_dir.to_owned())),
             ..Self::new(Which::Framework, Use::Boot)
         }
     }
@@ -255,7 +291,7 @@ impl AppKernelSubclass {
     /// `$this->tmpDir.'/'.$type`.
     fn create_tmp_dir(&self, r#type: &str) -> String {
         static UNIQUE: AtomicUsize = AtomicUsize::new(0);
-        if let Some(tmp_dir) = &self.tmp_dir {
+        if let Some((_, tmp_dir)) = &self.tmp_dir {
             return format!("{tmp_dir}/{type}");
         }
         let dir = match self.r#use {
@@ -273,8 +309,8 @@ impl AppKernelSubclass {
 
 impl KernelSubclass for AppKernelSubclass {
     fn class(&self) -> &'static str {
-        if self.tmp_dir.is_some() {
-            return "Symfony\\UX\\Translator\\Tests\\Kernel\\StableCacheDirAppKernel";
+        if let Some((which, _)) = &self.tmp_dir {
+            return which.class();
         }
         self.which.class()
     }
@@ -320,9 +356,11 @@ impl KernelSubclass for AppKernelSubclass {
             Which::Empty => Ok(()),
             Which::Framework => {
                 configure_framework(&mut container, self.r#use)?;
-                self.tmp_dir.as_ref().map_or(Ok(()), |tmp_dir| {
-                    configure_dump_directory(&mut container, tmp_dir)
-                })
+                let Some((which, tmp_dir)) = &self.tmp_dir else {
+                    return Ok(());
+                };
+                configure_dump_directory(&mut container, tmp_dir)?;
+                configure_database_translations(&mut container, *which)
             }
         }
     }
@@ -347,6 +385,7 @@ fn configure_framework(container: &mut ContainerBuilder, r#use: Use) -> Result<(
         Some(php_array![
             "secret" => "$ecret",
             "test" => true,
+            "default_locale" => "fr",
             "translator" => php_array![
                 "fallbacks" => php_array!["en"],
                 "default_path" => default_path,
@@ -368,9 +407,66 @@ fn configure_dump_directory(container: &mut ContainerBuilder, tmp_dir: &str) -> 
     Ok(())
 }
 
+/// The closures `EntityTranslationsAppKernel` and
+/// `UnreachableDatabaseAppKernel` add.
+fn configure_database_translations(
+    container: &mut ContainerBuilder,
+    which: StableCacheDir,
+) -> Result<()> {
+    if which == StableCacheDir::Plain {
+        return Ok(());
+    }
+
+    container.load_from_extension(
+        "framework",
+        Some(php_array![
+            "translator" => php_array![
+                "paths" => php_array!["%kernel.project_dir%/tests/Fixtures/database_translations"],
+            ],
+        ]),
+    )?;
+
+    if which == StableCacheDir::UnreachableDatabase {
+        container
+            .register(
+                "unreachable_database_loader",
+                Some(UNREACHABLE_DATABASE_LOADER),
+            )?
+            .add_tag("translation.loader", php_array!["alias" => "db"]);
+        return Ok(());
+    }
+
+    let registry = || Value::from(Reference::new("entity_metadata_registry"));
+    container.register("entity_metadata_registry", Some(ENTITY_METADATA_REGISTRY))?;
+    container
+        .register(
+            "entity_translations_loader",
+            Some(ENTITY_TRANSLATIONS_LOADER),
+        )?
+        .add_argument(registry())
+        .add_tag("translation.loader", php_array!["alias" => "db"]);
+    container
+        .register(
+            "entity_metadata_cache_warmer",
+            Some(ENTITY_METADATA_CACHE_WARMER),
+        )?
+        .add_argument(registry())
+        .add_tag("kernel.cache_warmer", php_array!["priority" => 1000]);
+    Ok(())
+}
+
 /// `StableCacheDirAppKernel::getDumpDir()`.
 pub fn dump_dir(tmp_dir: &str) -> String {
     format!("{tmp_dir}/translations")
+}
+
+/// Held by a test that boots `FrameworkAppKernel`: each boot dumps the
+/// translations to the same `%kernel.project_dir%/var/translations`.
+pub fn one_at_a_time() -> MutexGuard<'static, ()> {
+    static DUMP: Mutex<()> = Mutex::new(());
+    // a test that failed holding the lock leaves nothing to undo
+    DUMP.clear_poison();
+    DUMP.lock().expect("one kernel at a time")
 }
 
 /// `new <Which>AppKernel('test', true)`, after [`install()`].
@@ -379,9 +475,10 @@ pub fn kernel(which: Which, r#use: Use) -> Arc<AppKernel<AppKernelSubclass>> {
     Kernel::create("test", true, AppKernelSubclass::new(which, r#use)).unwrap()
 }
 
-/// `new StableCacheDirAppKernel($tmpDir, $environment)`, after
-/// [`install()`].
+/// `new StableCacheDirAppKernel($tmpDir, $environment)` (or a kernel that
+/// extends it), after [`install()`].
 pub fn stable_cache_dir_kernel(
+    which: StableCacheDir,
     tmp_dir: &str,
     environment: &str,
 ) -> Arc<AppKernel<AppKernelSubclass>> {
@@ -389,7 +486,7 @@ pub fn stable_cache_dir_kernel(
     Kernel::create(
         environment,
         true,
-        AppKernelSubclass::stable_cache_dir(tmp_dir),
+        AppKernelSubclass::stable_cache_dir(which, tmp_dir),
     )
     .unwrap()
 }

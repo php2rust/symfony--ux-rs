@@ -114,7 +114,12 @@ pub fn action(action: &str, target: &str, html: &str, attr: &PhpArray) -> Result
 
     let mut attr_string = String::new();
     for (key, value) in attr.iter() {
-        let key = escape(&key_string(key));
+        let key = key_string(key);
+        if !is_attribute_name(&key) {
+            return Err(Error::invalid_argument(format!(
+                "The attribute name \"{key}\" is not a valid HTML attribute name."
+            )));
+        }
         match value {
             Value::Null => {
                 let _ = write!(attr_string, " {key}");
@@ -145,6 +150,14 @@ pub fn action(action: &str, target: &str, html: &str, attr: &PhpArray) -> Result
     }
 
     Ok(wrap(&escape(action), target, html, &attr_string))
+}
+
+/// `preg_match('/^[a-zA-Z_:@][a-zA-Z0-9_:.@-]*$/D', $name)`.
+fn is_attribute_name(name: &str) -> bool {
+    let is_first = |b: u8| b.is_ascii_alphabetic() || matches!(b, b'_' | b':' | b'@');
+    let mut bytes = name.bytes();
+    bytes.next().is_some_and(is_first)
+        && bytes.all(|b| is_first(b) || b.is_ascii_digit() || matches!(b, b'.' | b'-'))
 }
 
 /// `wrap($action, $target, $html, $attr)`.

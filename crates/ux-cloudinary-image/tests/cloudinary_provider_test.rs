@@ -5,7 +5,7 @@ use php_value::url::rawurlencode;
 use rstest::rstest;
 use symfony_ux_cloudinary_image::{CloudinaryProvider, CloudinaryProviderFactory};
 use symfony_ux_image::provider::{Dsn, ProviderFactoryInterface, ProviderInterface};
-use symfony_ux_image::{Fit, ImageTransformation};
+use symfony_ux_image::{Error, Fit, ImageTransformation};
 
 use crate::support::{INCOMPLETE_DSN, INVALID_ARGUMENT, assert_error, transformation};
 
@@ -425,5 +425,92 @@ fn testTheFactoryRejectsAnUnknownOption() {
         ),
         INVALID_ARGUMENT,
         "The option \"driver\" does not exist. Defined options are: \"api_secret\", \"origin\".",
+    );
+}
+
+/// `generateUrl(new ImageTransformation($publicId, width: 800))`.
+fn url_of(provider: &CloudinaryProvider, public_id: &str) -> Result<String, Error> {
+    provider.generate_url(&transformation(
+        public_id,
+        Some(800),
+        None,
+        None,
+        None,
+        None,
+        &[],
+    ))
+}
+
+/// A provider that signs its upload URLs.
+fn signed() -> CloudinaryProvider {
+    CloudinaryProvider::new("demo", None, Some("secret".to_owned()))
+}
+
+/// `provideSignedPublicIdsThatCloudinaryWouldSplit()`.
+#[rstest]
+#[case::a_parameter("w_4000/avatars/42.png", "w_4000")]
+#[case::a_leading_slash("/w_4000/avatars/42.png", "w_4000")]
+#[case::several_parameters("w_4000,h_4000,c_fill/avatars/42.png", "w_4000,h_4000,c_fill")]
+#[case::a_parameter_after_a_comma("uploads,e_blur:2000/hero.jpg", "uploads,e_blur:2000")]
+#[case::an_overlay("l_sample/fl_layer_apply/hero.jpg", "l_sample")]
+#[case::a_named_transformation("t_original/hero.jpg", "t_original")]
+#[case::a_variable("$w_4000/hero.jpg", "$w_4000")]
+#[case::an_encoded_parameter_is_decoded_by_Cloudinary_first("%65_blur/hero.jpg", "e_blur")]
+#[case::an_encoded_slash_is_decoded_by_Cloudinary_first("e_blur%2Fhero.jpg", "e_blur")]
+fn testASignedPublicIdWhoseFirstFolderReadsAsATransformationIsRejected(
+    #[case] public_id: &str,
+    #[case] folder: &str,
+) {
+    assert_error(
+        url_of(&signed(), public_id),
+        INVALID_ARGUMENT,
+        &format!(
+            "The first folder \"{folder}\" of the Cloudinary public ID \"{public_id}\" must not read as a transformation when URLs are signed."
+        ),
+    );
+}
+
+/// `provideSignedPublicIds()`.
+#[rstest]
+#[case::a_file_name(
+    "w_4000.jpg",
+    "https://res.cloudinary.com/demo/image/upload/s--IR6ZwFTY--/w_800/w_4000.jpg"
+)]
+#[case::underscores_in_a_folder(
+    "my_folder/user_uploads/hero.jpg",
+    "https://res.cloudinary.com/demo/image/upload/s--ffpsJ9QO--/w_800/my_folder/user_uploads/hero.jpg"
+)]
+#[case::a_parameter_after_the_first_folder(
+    "users/u_42/avatar.png",
+    "https://res.cloudinary.com/demo/image/upload/s--wOgOGkT6--/w_800/users/u_42/avatar.png"
+)]
+fn testASignedPublicIdWhoseFirstFolderIsNoTransformationIsAccepted(
+    #[case] public_id: &str,
+    #[case] expected: &str,
+) {
+    assert_eq!(expected, url_of(&signed(), public_id).unwrap());
+}
+
+#[test]
+fn testAnUnsignedPublicIdIsNotChecked() {
+    let provider = CloudinaryProvider::new("demo", None, None);
+
+    assert_eq!(
+        "https://res.cloudinary.com/demo/image/upload/w_800/w_4000/hero.jpg",
+        url_of(&provider, "w_4000/hero.jpg").unwrap()
+    );
+}
+
+#[test]
+fn testAFetchedPathIsNotChecked() {
+    let provider = CloudinaryProvider::new(
+        "demo",
+        Some("https://example.com"),
+        Some("secret".to_owned()),
+    );
+
+    assert_eq!(
+        "https://res.cloudinary.com/demo/image/fetch/s--B09enXfd--/w_800/https://example.com/w_4000/hero.jpg",
+        url_of(&provider, "w_4000/hero.jpg").unwrap()
     );
 }

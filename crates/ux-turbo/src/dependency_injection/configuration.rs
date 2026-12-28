@@ -53,6 +53,16 @@ impl ConfigurationInterface for Configuration {
             .scalar_node("default_transport")?
             .default_value(Value::from("default"))?
             .end();
+        children
+            .array_node("mercure", None)?
+            .add_defaults_if_not_set()
+            .children()
+            .boolean_node("ignore_cookie_domain_errors")?
+            .info("Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub")
+            .default_false()?
+            .end()
+            .end()
+            .end();
         children.end();
 
         Ok(tree_builder)

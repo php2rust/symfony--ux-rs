@@ -28,7 +28,7 @@ use crate::component::component_validation_errors::{
     ComponentValidationErrors, ComponentValidationErrorsRef,
 };
 use crate::component_validator::ComponentValidatorInterface;
-use crate::exception::UNPROCESSABLE_ENTITY_HTTP_EXCEPTION;
+use crate::exception::{UNPROCESSABLE_ENTITY_HTTP_EXCEPTION, bad_request};
 
 /// The properties of the trait.
 #[derive(Clone)]
@@ -171,23 +171,23 @@ pub trait ValidatableComponentTrait {
     ///
     /// # Errors
     ///
-    /// What the validator throws.
+    /// A `BadRequestHttpException` for validated fields that are too many or
+    /// not strings, and what the validator throws.
     fn validate_after_hydration(&mut self, this: &Object) -> Result<(), Thrown> {
         if self.validation_state().is_validated {
             return self.validate(this, false);
         }
 
-        let validated_fields: Vec<String> = self
-            .validation_state()
-            .validated_fields
-            .values()
-            .map(|field| {
-                field
-                    .to_php_string()
-                    .map_or_default(|field| field.to_string_lossy().into_owned())
-            })
-            .collect();
-        for validated_field in validated_fields {
+        let validated_fields = self.validation_state().validated_fields.clone();
+        if validated_fields.len() > 1000 {
+            return Err(bad_request("Too many validated fields."));
+        }
+
+        for validated_field in validated_fields.values() {
+            let Value::String(validated_field) = validated_field else {
+                return Err(bad_request("The validated fields must be strings."));
+            };
+            let validated_field = validated_field.to_string_lossy();
             self.validate_field(this, &validated_field, false)?;
         }
         Ok(())

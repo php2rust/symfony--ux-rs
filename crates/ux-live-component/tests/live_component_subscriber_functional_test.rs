@@ -15,12 +15,14 @@ use foundry::factory::Attributes;
 use foundry::persistence::functions::persist;
 use php_date::DateTimeImmutable;
 use php_date::object::DateTime;
+use php_value::json::encode;
 use php_value::{Key, PhpArray, Value, php_array};
+use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 
-use crate::browser::{Browser, json_encode, urlencode};
+use crate::browser::{Browser, http_build_query, json_encode, kevin, urlencode};
 
 const CLASS: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Functional\\EventListener\\LiveComponentSubscriberTest";
@@ -91,28 +93,6 @@ fn testWithNullableEntity() {
         .post_props("/_components/with_nullable_entity", &props)
         .assert_successful()
         .assert_contains("Prop1: default");
-}
-
-/// Not an upstream test. The arguments of `hydrate()` are arrays, so
-/// another JSON value is a `TypeError`: status 500, as Symfony Demo answers
-/// in PHP.
-#[test]
-fn request_data_of_another_type_is_a_type_error() {
-    let browser = Browser::new(CLASS);
-    let props = dehydrated(&browser, "alternate_route", PhpArray::new());
-    let url = "/_components/alternate_route";
-
-    browser
-        .post_json(url, &php_array! { "props" => "x" }, PhpArray::new())
-        .assert_status(500);
-    for key in ["updated", "propsFromParent"] {
-        let mut data = PhpArray::new();
-        data.insert("props", Value::Array(props.clone()));
-        data.insert(key, Value::from("x"));
-        browser
-            .post_json(url, &data, PhpArray::new())
-            .assert_status(500);
-    }
 }
 
 #[test]
@@ -806,4 +786,194 @@ fn testCanHaveControllerAttributes() {
         .assert_authenticated("kevin")
         .request("POST", &url, RequestOptions::default())
         .assert_successful();
+}
+
+#[test]
+fn testComponentIsOnlyServedOnTheRouteItIsConfiguredWith() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "alternate_route", PhpArray::new());
+    let default_route_props = dehydrated(&browser, "component2", PhpArray::new());
+    let mut batch = PhpArray::new();
+    batch.insert("props", Value::Array(props.clone()));
+    batch.insert("actions", Value::Array(increase_batch()));
+
+    browser
+        .post_props("/alt/alternate_route", &props)
+        .assert_successful()
+        .assert_contains("count: 0")
+        .post_props("/alt/alternate_route/increase", &props)
+        .assert_successful()
+        .assert_contains("count: 1")
+        .post_props("/_components/alternate_route", &props)
+        .assert_status(404)
+        .post_props("/_components/alternate_route/increase", &props)
+        .assert_status(404)
+        .post_json(
+            "/_components/alternate_route/_batch",
+            &batch,
+            PhpArray::new(),
+        )
+        .assert_status(404)
+        .post_props("/alt/component2", &default_route_props)
+        .assert_status(404);
+}
+
+/// `[['name' => 'increase']]`.
+fn increase_batch() -> PhpArray {
+    php_array![php_array! { "name" => "increase" }]
+}
+
+#[rstest]
+#[case::props_is_a_string("props", Value::from("foo"))]
+#[case::props_is_an_integer("props", Value::Int(1))]
+#[case::updated_is_a_string("updated", Value::from("foo"))]
+#[case::updated_is_an_integer("updated", Value::Int(1))]
+#[case::props_from_parent_is_a_string("propsFromParent", Value::from("foo"))]
+#[case::props_from_parent_is_an_integer("propsFromParent", Value::Int(1))]
+#[case::children_is_a_string("children", Value::from("foo"))]
+fn testNonArrayRequestDataIsRejectedWithABadRequest(#[case] key: &str, #[case] value: Value) {
+    let browser = Browser::new(CLASS);
+    let mut data = PhpArray::new();
+    data.insert(
+        "props",
+        Value::Array(dehydrated(&browser, "component2", PhpArray::new())),
+    );
+    data.insert(key, value);
+    let query: Vec<(&str, String)> = ["props", "updated", "propsFromParent", "children"]
+        .into_iter()
+        .filter_map(|name| {
+            let value = data.get(&Key::from(name))?;
+            let json = encode(value, 0, 512).unwrap().json.unwrap();
+            Some((name, json))
+        })
+        .collect();
+
+    browser
+        .post_json("/_components/component2", &data, PhpArray::new())
+        .assert_status(400)
+        .visit(&format!(
+            "/_components/component2?{}",
+            http_build_query(&query)
+        ))
+        .assert_status(400);
+}
+
+/// `'/_components/$name?'.http_build_query(['props' => json_encode($props)])`.
+fn url_with_props(browser: &Browser, name: &str) -> String {
+    let props = dehydrated(browser, name, PhpArray::new());
+    format!(
+        "/_components/{name}?{}",
+        http_build_query(&[("props", json_encode(&props))])
+    )
+}
+
+#[test]
+fn testDefaultActionOfComponentWithMethodPostOnlyAcceptsPost() {
+    let browser = Browser::new(CLASS);
+    let url = url_with_props(&browser, "with_actions");
+
+    browser
+        .request("POST", &url, RequestOptions::default())
+        .assert_successful();
+    for method in ["GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS"] {
+        browser
+            .request(method, &url, RequestOptions::default())
+            .assert_status(405);
+    }
+}
+
+#[test]
+fn testDefaultActionOfComponentWithMethodGetOnlyAcceptsGetAndPost() {
+    let browser = Browser::new(CLASS);
+    let url = url_with_props(&browser, "component2");
+
+    for method in ["GET", "HEAD", "POST"] {
+        browser
+            .request(method, &url, RequestOptions::default())
+            .assert_successful();
+    }
+    for method in ["PUT", "PATCH", "DELETE", "OPTIONS"] {
+        browser
+            .request(method, &url, RequestOptions::default())
+            .assert_status(405);
+    }
+}
+
+#[test]
+fn testCannotReachComponentWithItsClassName() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "component2", PhpArray::new());
+    // rawurlencode(Component2::class)
+    let url =
+        "/_components/Symfony%5CUX%5CLiveComponent%5CTests%5CFixtures%5CComponent%5CComponent2";
+    let mut batch = PhpArray::new();
+    batch.insert("props", Value::Array(props.clone()));
+    batch.insert("actions", Value::Array(increase_batch()));
+
+    browser
+        .post_props("/_components/component2", &props)
+        .assert_successful()
+        .post_props(url, &props)
+        .assert_status(404)
+        .post_props(&format!("{url}/increase"), &props)
+        .assert_status(404)
+        .post_json(&format!("{url}/_batch"), &batch, PhpArray::new())
+        .assert_status(404);
+}
+
+#[test]
+fn testCannotReachComponentWithTheDefaultActionInItsUrl() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "component2", PhpArray::new());
+    let alternate_route_props = dehydrated(&browser, "alternate_route", PhpArray::new());
+
+    browser
+        .post_props("/_components/component2", &props)
+        .assert_successful()
+        .post_props("/_components/component2/get", &props)
+        .assert_status(404)
+        .post_props("/_components/component2%2Fget", &props)
+        .assert_status(404)
+        .post_props("/_components/component2/%67et", &props)
+        .assert_status(404)
+        .post_props("/alt/alternate_route", &alternate_route_props)
+        .assert_successful()
+        .post_props("/alt/alternate_route/get", &alternate_route_props)
+        .assert_status(404);
+}
+
+#[test]
+fn testUnprocessableEntityBeforeTheActionDoesNotRenderComponent() {
+    let browser = Browser::new(CLASS);
+    let props = dehydrated(&browser, "with_security", PhpArray::new());
+    let batch = |actions: &[&str]| {
+        php_array! {
+            "props" => props.clone(),
+            "actions" => Value::Array(PhpArray::list(
+                actions
+                    .iter()
+                    .map(|name| Value::Array(php_array! { "name" => *name })),
+            )),
+        }
+    };
+
+    browser
+        .post_props("/_components/with_security/goToPage?page=abc", &props)
+        .assert_status(422)
+        .assert_not_contains("Successful.")
+        .post_json(
+            "/_components/with_security/_batch?page=abc",
+            &batch(&["goToPage"]),
+            PhpArray::new(),
+        )
+        .assert_status(422)
+        .assert_not_contains("Successful.")
+        .acting_as(kevin())
+        .post_json(
+            "/_components/with_security/_batch?page=abc",
+            &batch(&["setUsername", "goToPage"]),
+            PhpArray::new(),
+        )
+        .assert_status(422)
+        .assert_not_contains("Successful.");
 }

@@ -1,5 +1,6 @@
 //! Port of config/services.php: the native listener, the Twig extension,
-//! the configuration builder and the build command.
+//! the navigator, the controller of the historical locations, the
+//! configuration builder and the build command.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -11,7 +12,9 @@ use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, 
 
 use crate::command::build_configurations_command::CLASS as BUILD_CONFIGURATIONS_COMMAND;
 use crate::configuration_builder::CLASS as CONFIGURATION_BUILDER;
+use crate::controller::historical_location_controller::CLASS as HISTORICAL_LOCATION_CONTROLLER;
 use crate::event_listener::native_listener::CLASS as NATIVE_LISTENER;
+use crate::navigation::native_navigator::CLASS as NATIVE_NAVIGATOR;
 use crate::twig::native_extension::CLASS as NATIVE_EXTENSION;
 
 /// `return static function (ContainerConfigurator $container): void { ... }`.
@@ -37,6 +40,18 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         )?
         .args(php_array![service("request_stack")])?
         .tag("twig.extension", PhpArray::new())?;
+
+    services
+        .set(Some("ux_native.navigator"), Some(NATIVE_NAVIGATOR))?
+        .args(php_array![service("request_stack"), service("router")])?;
+    services.alias(NATIVE_NAVIGATOR, "ux_native.navigator")?;
+
+    services
+        .set(
+            Some("ux_native.controller.historical_location"),
+            Some(HISTORICAL_LOCATION_CONTROLLER),
+        )?
+        .public()?;
 
     services
         .set(

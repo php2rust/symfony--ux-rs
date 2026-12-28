@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/ux-autocomplete tests/Integration/Doctrine/EntitySearchUtilTest.php
 
-use php_value::{Object, PhpArray, Value, php_array};
+use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use php2rust_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::manager_registry_object::ManagerRegistryObject;
 use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
@@ -10,7 +11,9 @@ use symfony_ux_autocomplete::dependency_injection::service_objects::entity_searc
 use symfony_ux_autocomplete::doctrine::doctrine_registry_wrapper::DoctrineRegistryWrapper;
 
 use crate::fixtures::entity::PRODUCT;
-use crate::fixtures::factory::{category_factory, create_one, product_factory};
+use crate::fixtures::factory::{
+    category_factory, category_tag_factory, create_one, product_factory, product_tag_factory,
+};
 use crate::foundry::fail;
 use crate::integration::{test_service, with_foundry};
 use crate::test_kernel::Hooks;
@@ -37,8 +40,19 @@ fn assert_same(expected: &[&Object], results: &[Object]) {
 /// `callAddSearchClass($search, $searchableProperties)`.
 fn call_add_search_class(
     case: &KernelTestCase<Hooks>,
-    search: &str,
+    search_query: &str,
     searchable_properties: Option<&[&str]>,
+) -> Vec<Object> {
+    search(case, search_query, searchable_properties, |_| Ok(()))
+}
+
+/// The results of the `prod` query builder changed by `change`, with the
+/// search clause.
+fn search(
+    case: &KernelTestCase<Hooks>,
+    search_query: &str,
+    searchable_properties: Option<&[&str]>,
+    change: impl FnOnce(&mut QueryBuilder) -> Result<(), Thrown>,
 ) -> Vec<Object> {
     let registry =
         ManagerRegistryObject::of(&test_service(case, "doctrine")).expect("a ManagerRegistry");
@@ -49,6 +63,8 @@ fn call_add_search_class(
         .create_query_builder("prod", None)
         .unwrap_or_else(|e| panic!("{}", fail(&e)));
 
+    change(&mut query_builder).unwrap_or_else(|e| panic!("{}", fail(&e)));
+
     let search_util =
         entity_search_util_of(&test_service(case, "ux.autocomplete.entity_search_util"))
             .expect("an EntitySearchUtil");
@@ -57,7 +73,7 @@ fn call_add_search_class(
     search_util
         .add_search_clause(
             &mut query_builder,
-            search,
+            search_query,
             PRODUCT,
             searchable_properties.as_deref(),
         )
@@ -140,5 +156,63 @@ fn testItEscapesLikeWildcardsInTheQuery() {
 
         // a normal substring search still works
         assert_same(&[&percent], &call_add_search_class(case, "legit", None));
+    });
+}
+
+/// A product called `name` of `category`.
+fn product_of(name: &str, category: &Object) -> Object {
+    product(php_array! { "name" => name, "category" => Value::Object(category.clone()) })
+}
+
+/// `[$object]`.
+fn list_of(object: &Object) -> Value {
+    Value::Array(PhpArray::list([Value::Object(object.clone())]))
+}
+
+#[test]
+fn testItCanSearchOnDeeplyNestedRelationFields() {
+    with_foundry(CLASS, |case| {
+        let foods = create_one(category_factory(), php_array! { "name" => "foods" });
+        let toys = create_one(category_factory(), php_array! { "name" => "toys" });
+        let pizza = product_of("pizza", &foods);
+        let pasta = product_of("pasta", &foods);
+        let puzzle = product_of("puzzle", &toys);
+        for (name, product) in [("italian", &pizza), ("wood", &puzzle)] {
+            create_one(
+                product_tag_factory(),
+                php_array! { "name" => name, "products" => list_of(product) },
+            );
+        }
+
+        assert_same(
+            &[&pizza, &pasta],
+            &call_add_search_class(case, "italian", Some(&["category.products.tags.name"])),
+        );
+    });
+}
+
+#[test]
+fn testItJoinsNestedRelationsFromTheirParentPath() {
+    with_foundry(CLASS, |case| {
+        let foods = create_one(category_factory(), php_array! { "name" => "foods" });
+        product_of("pizza", &foods);
+        create_one(
+            category_tag_factory(),
+            php_array! { "name" => "secret", "categories" => list_of(&foods) },
+        );
+
+        // an alias that has the name of an intermediate association of the
+        // searchable field
+        let results = search(
+            case,
+            "secret",
+            Some(&["category.products.tags.name"]),
+            |query_builder| {
+                query_builder
+                    .left_join("prod.category", "products", None, None, None)
+                    .map(|_| ())
+            },
+        );
+        assert_same(&[], &results);
     });
 }

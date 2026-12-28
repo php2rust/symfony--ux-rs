@@ -141,6 +141,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service(".ux_icons.cache_icon_registry"),
             service(".ux_icons.icon_finder"),
+            service(".ux_icons.iconify_on_demand_registry").null_on_invalid(),
+            service(".ux_icons.local_svg_icon_registry"),
         ])?;
 
     services

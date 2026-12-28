@@ -12,20 +12,46 @@ use std::fs;
 use std::path::Path;
 
 use symfony_dependency_injection::dumper::XmlDumper;
+use symfony_dependency_injection::kernel::KernelInterface;
 use symfony_finder::fs::realpath;
-use symfony_http_kernel::kernel::KernelMethods as _;
+use symfony_http_kernel::kernel::KernelMethods;
 
+use crate::navigation_kernel;
 use crate::test_kernel::{DATA, PHP_PROJECT_DIR, ROOT, Use, kernel, one_at_a_time};
 
 #[test]
 fn the_compiled_container_is_the_one_php_compiles() {
     let _one = one_at_a_time();
+    let kernel = kernel(Use::Compile, "test").unwrap();
+    assert_same_container(&*kernel, "container", PHP_PROJECT_DIR);
+}
+
+/// The kernel of `NavigationTest`: the services of the session and of the
+/// controllers' arguments too.
+#[test]
+fn the_compiled_navigation_container_is_the_one_php_compiles() {
+    let _one = one_at_a_time();
+    let kernel = navigation_kernel::kernel(Use::Compile, "test", true).unwrap();
+    assert_same_container(
+        &*kernel,
+        "navigation_container",
+        navigation_kernel::PHP_PROJECT_DIR,
+    );
+}
+
+/// Builds and compiles the container of `kernel`, whose project directory
+/// is `project_dir`, and compares its XML with the recorded one.
+fn assert_same_container<K: KernelMethods + KernelInterface>(
+    kernel: &K,
+    recorded: &str,
+    project_dir: &str,
+) {
     // The kernel writes `var/` in PHP's project directory: removed after
     // the test, unless it was there before.
-    let made_project_dir = !Path::new(PHP_PROJECT_DIR).exists();
-    let kernel = kernel(Use::Compile, "test").unwrap();
+    let made_project_dir = !Path::new(project_dir).exists();
+    fs::create_dir_all(project_dir).unwrap();
     kernel.parent_initialize_bundles().unwrap();
-    let container = kernel.build_container().unwrap();
+    let container = kernel.build_container().unwrap().unwrap();
     let xml = {
         let mut container = container.lock().unwrap();
         container.compile(false).unwrap();
@@ -33,14 +59,14 @@ fn the_compiled_container_is_the_one_php_compiles() {
         drop(container);
         xml
     };
-    let expected = DATA["container"].as_str().expect("container");
-    let xml = with_php_project_dir(&xml.to_string_lossy(), expected)
+    let expected = DATA[recorded].as_str().expect("container");
+    let xml = with_php_project_dir(&xml.to_string_lossy(), expected, project_dir)
         .replace(PHP_PROJECT_DIR, "ROOT/project")
         .replace(ROOT.as_str(), "ROOT")
         .replace("vendor://", "ROOT/vendor/");
 
     if made_project_dir {
-        let _ = fs::remove_dir_all(PHP_PROJECT_DIR);
+        let _ = fs::remove_dir_all(project_dir);
     }
 
     if xml != expected {
@@ -53,12 +79,12 @@ fn the_compiled_container_is_the_one_php_compiles() {
 /// `realpath()` gives [`PHP_PROJECT_DIR`] a drive, and the cache pools'
 /// namespaces hash the directory: the drive is removed, and the namespaces
 /// are PHP's.
-fn with_php_project_dir(xml: &str, expected: &str) -> String {
+fn with_php_project_dir(xml: &str, expected: &str, project_dir: &str) -> String {
     if !cfg!(windows) {
         return xml.to_owned();
     }
-    let real = realpath(PHP_PROJECT_DIR.as_bytes()).expect("the project directory");
-    let xml = xml.replace(String::from_utf8_lossy(&real).as_ref(), PHP_PROJECT_DIR);
+    let real = realpath(project_dir.as_bytes()).expect("the project directory");
+    let xml = xml.replace(String::from_utf8_lossy(&real).as_ref(), project_dir);
     let mut recorded = expected.split('\n');
     let lines: Vec<&str> = xml
         .split('\n')

@@ -81,6 +81,7 @@ use symfony_twig_bundle::{TwigBundle, register_classes as twig_bundle_classes};
 use symfony_ux_turbo::service_objects::{register_classes as turbo_classes, turbo_frame_of};
 use symfony_ux_turbo::turbo_bundle::TurboBundle;
 use symfony_ux_turbo::turbo_frame::TurboFrame;
+use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use symfony_web_link::event_listener::add_link_header_listener::{
     AddLinkHeaderListener, CLASS as ADD_LINK_HEADER_LISTENER,
 };
@@ -113,7 +114,8 @@ pub const KERNEL_CLASS: &str = "Symfony\\UX\\Turbo\\Tests\\Kernel\\FrameworkAppK
 /// `Request::class`.
 const REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Request";
 
-/// The classes PHP declared, with the Rust constructors of the compiler
+/// The classes PHP declared, the package's files where PHP had them
+/// ([`PHP_PROJECT_DIR`]), with the Rust constructors of the compiler
 /// passes, of the bundles' services and of the classes the kernel's
 /// boot creates.
 pub fn classes() -> ClassRegistry {
@@ -128,6 +130,7 @@ pub fn classes() -> ClassRegistry {
     twig_bundle_classes(&mut registry);
     mercure_classes(&mut registry);
     stimulus_classes(&mut registry);
+    symfony_ux_twig_component::register_classes(&mut registry);
     turbo_classes(&mut registry);
     string_services::register_classes(&mut registry);
     kernel_cache_warmer::register_classes(&mut registry);
@@ -382,6 +385,7 @@ impl MicroKernelSubclass for FrameworkAppKernel {
             Arc::new(TwigBundle::new()),
             Arc::new(MercureBundle::new()),
             Arc::new(StimulusBundle::new()),
+            Arc::new(TwigComponentBundle::new()),
             Arc::new(TurboBundle::new()),
         ])
     }
@@ -411,6 +415,13 @@ impl MicroKernelSubclass for FrameworkAppKernel {
         ];
         let mut legacy = default.clone();
         legacy.insert("protocol_version", Value::from("0.x"));
+        // A secret, and not a token, so that the hub can create the authorization cookie of private stream sources
+        legacy.insert(
+            "jwt",
+            Value::Array(
+                php_array!["secret" => "!ChangeThisMercureHubJWTSecretKey!", "publish" => "*"],
+            ),
+        );
         let hubs = php_array![
             "default" => default,
             "legacy" => legacy,
@@ -429,6 +440,14 @@ impl MicroKernelSubclass for FrameworkAppKernel {
             ],
         ];
         container.extension("mercure", php_array!["hubs" => hubs], false)?;
+        container.extension(
+            "twig_component",
+            php_array![
+                "defaults" => PhpArray::new(),
+                "anonymous_template_directory" => "components",
+            ],
+            false,
+        )?;
         Ok(())
     }
 

@@ -25,6 +25,9 @@ use symfony_filesystem::Filesystem;
 use symfony_http_kernel::cache_warmer::{CACHE_WARMER_INTERFACE, WARMABLE_INTERFACE};
 use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
+use crate::cache_warmer::dump_directory_cache_warmer::{
+    CLASS as DUMP_DIRECTORY_CACHE_WARMER, DumpDirectoryCacheWarmer,
+};
 use crate::cache_warmer::routes_cache_warmer::{
     CLASS as ROUTES_CACHE_WARMER, DumpOptions, RouteCollectionSource, RoutesCacheWarmer, WarmUp,
 };
@@ -134,6 +137,28 @@ fn text(value: &Value) -> String {
         .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
+/// A call of `isOptional()` or `warmUp($cacheDir, $buildDir)` on a cache
+/// warmer.
+fn call_warmer(
+    name: &str,
+    arguments: &[Value],
+    is_optional: bool,
+    warmer: &dyn WarmUp,
+) -> Option<Result<Value, Thrown>> {
+    Some(match name.to_ascii_lowercase().as_str() {
+        "isoptional" => Ok(Value::Bool(is_optional)),
+        "warmup" => {
+            let cache_dir = arguments.first().map_or_default(text);
+            let build_dir = arguments.get(1).filter(|v| !v.is_null()).map(text);
+            warmer
+                .warm_up(&cache_dir, build_dir.as_deref())
+                .map(|files| Value::Array(PhpArray::list(files.into_iter().map(Value::from))))
+                .map_err(|e| thrown(&e))
+        }
+        _ => return None,
+    })
+}
+
 impl PhpObject for RoutesCacheWarmerObject {
     fn class(&self) -> &str {
         ROUTES_CACHE_WARMER
@@ -159,18 +184,40 @@ impl PhpObject for RoutesCacheWarmerObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        Some(match name.to_ascii_lowercase().as_str() {
-            "isoptional" => Ok(Value::Bool(self.0.is_optional())),
-            "warmup" => {
-                let cache_dir = arguments.first().map_or_default(text);
-                let build_dir = arguments.get(1).filter(|v| !v.is_null()).map(text);
-                self.0
-                    .warm_up(&cache_dir, build_dir.as_deref())
-                    .map(|files| Value::Array(PhpArray::list(files.into_iter().map(Value::from))))
-                    .map_err(|e| thrown(&e))
-            }
-            _ => return None,
-        })
+        call_warmer(name, arguments, self.0.is_optional(), &*self.0)
+    }
+}
+
+/// The `ux.router.cache_warmer.dump_directory_cache_warmer` service.
+#[derive(Debug)]
+pub struct DumpDirectoryCacheWarmerObject(DumpDirectoryCacheWarmer);
+
+impl PhpObject for DumpDirectoryCacheWarmerObject {
+    fn class(&self) -> &str {
+        DUMP_DIRECTORY_CACHE_WARMER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        [
+            DUMP_DIRECTORY_CACHE_WARMER,
+            CACHE_WARMER_INTERFACE,
+            WARMABLE_INTERFACE,
+        ]
+        .iter()
+        .any(|c| c.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["isOptional", "warmUp"].map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_warmer(name, arguments, self.0.is_optional(), &self.0)
     }
 }
 
@@ -338,6 +385,22 @@ fn new_routes_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
     ))))
 }
 
+/// `new DumpDirectoryCacheWarmer($filesystem, $dumpDir)`: the filesystem
+/// has no state, so the warmer makes its own.
+fn new_dump_directory_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {
+    object_argument(
+        arguments,
+        DUMP_DIRECTORY_CACHE_WARMER,
+        0,
+        "filesystem",
+        FILESYSTEM,
+    )?;
+    let dump_dir = argument(arguments, 1, "dumpDir").map_or_default(|v| text(&v));
+    Ok(Value::Object(new_object(DumpDirectoryCacheWarmerObject(
+        DumpDirectoryCacheWarmer::new(Filesystem::new(), dump_dir),
+    ))))
+}
+
 /// `new RefreshRoutesListener($router, $routesDumper,
 /// $configCacheFactory, $cacheDir, $dumpDir, $dumpTypeScript,
 /// $routesPatterns, $defaultLocale)`.
@@ -412,7 +475,7 @@ type Constructor = fn(&PhpArray) -> DiResult<Value>;
 /// Gives the package's service classes their Rust constructors (the
 /// metadata the registry already has, recorded from PHP, is kept).
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 6] = [
+    let constructors: [(&str, Constructor); 7] = [
         (ROUTE_NORMALIZER, |_| {
             Ok(Value::Object(new_object(ServiceObject {
                 class: ROUTE_NORMALIZER,
@@ -425,6 +488,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         }),
         (ROUTES_DUMPER, new_routes_dumper),
         (ROUTES_CACHE_WARMER, new_routes_cache_warmer),
+        (DUMP_DIRECTORY_CACHE_WARMER, new_dump_directory_cache_warmer),
         (REFRESH_ROUTES_LISTENER, new_refresh_routes_listener),
         (WARM_CACHE_COMMAND, new_warm_cache_command),
     ];

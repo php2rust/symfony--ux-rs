@@ -1,15 +1,15 @@
 {
-    "description": "The Composer install of the ux-map kernel recorder (scripts/record.sh map-kernel installs it in upstream/map-kernel-vendor): what symfony/ux-map's tests/Kernel/*Kernel.php run on, as `composer install` in symfony/ux-map v3.6.0 gives it: its require and require-dev (without phpunit/phpunit and spatie/phpunit-snapshot-assertions, test tools), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. twig/html-extra's split repository has no v3.30.0, so it is v3.31.1, as in oracle/kernel. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/ux-map from upstream/.",
+    "description": "The Composer install of the ux-map kernel recorder (scripts/record.sh map-kernel installs it in upstream/map-kernel-vendor): what symfony/ux-map's tests/Kernel/*Kernel.php run on, as `composer install` in symfony/ux-map v3.9.0 gives it: its require and require-dev (without phpunit/phpunit and spatie/phpunit-snapshot-assertions, test tools), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. twig/html-extra's split repository has no v3.30.0, so it is v3.31.1, as in oracle/kernel. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/ux-map from upstream/.",
     "require": {
-        "symfony/stimulus-bundle": "3.6.0",
+        "symfony/stimulus-bundle": "3.9.0",
         "twig/html-extra": "3.31.1"
     },
     "require-dev": {
         "symfony/asset-mapper": "8.2.1",
         "symfony/framework-bundle": "8.2.2",
         "symfony/twig-bundle": "8.2.1",
-        "symfony/ux-icons": "3.6.0",
-        "symfony/ux-twig-component": "3.6.0"
+        "symfony/ux-icons": "3.9.1",
+        "symfony/ux-twig-component": "3.9.1"
     },
     "conflict": {
         "symfony/asset": "<8.2.2 || >8.2.2",

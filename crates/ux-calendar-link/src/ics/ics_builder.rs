@@ -10,7 +10,6 @@
 //!
 //! Upstream: symfony/ux-calendar-link src/Ics/IcsBuilder.php
 
-use std::collections::BTreeMap;
 #[expect(
     clippy::disallowed_types,
     reason = "the clock is shared (symfony-clock's SharedClock is an Arc), as PHP shares objects"
@@ -32,6 +31,10 @@ pub const CLASS: &str = "Symfony\\UX\\CalendarLink\\Ics\\IcsBuilder";
 const CRLF: &str = "\r\n";
 const PRODID: &str = "-//Symfony//UX Calendar Link//EN";
 const TWO_YEARS: i64 = 63_072_000;
+/// 0003-01-01T00:00:00Z and 9997-12-31T23:59:59Z, so that two years around
+/// them still have four digits.
+const MIN_REFERENCE: i64 = -62_072_524_800;
+const MAX_REFERENCE: i64 = 253_339_228_799;
 /// `Uuid::v5(NAMESPACE_DNS, 'ux.symfony.com')`, frozen: changing it
 /// changes every derived UID.
 const UID_NAMESPACE: &str = "c7762b19-6d40-547b-9037-e90ffec34fb2";
@@ -121,7 +124,7 @@ impl IcsBuilder {
         }
 
         if let Some(recurrence) = &event.recurrence {
-            lines.push(format!("RRULE:{}", recurrence.rrule));
+            lines.push(format!("RRULE:{}", recurrence.get_rrule(event.all_day)));
         }
 
         for reminder in &event.reminders {
@@ -243,48 +246,74 @@ fn format_vtimezone(tz: &DateTimeZone, reference: &DateTimeImmutable) -> Vec<Str
     lines
 }
 
-/// The STANDARD and DAYLIGHT rules in effect around `reference`, each expressed as a yearly
-/// recurring transition so the VTIMEZONE stays valid for open-ended recurrences.
+/// The STANDARD and DAYLIGHT rules in effect at `reference`. They start before it, as a rule doesn't apply to
+/// the dates before its onset, and are repeated every year so the VTIMEZONE stays valid for open-ended recurrences.
 ///
 /// A zone whose transitions php2rust-date refuses (a negative DST save)
 /// gets no rule.
 fn timezone_rules(tz: &DateTimeZone, reference: &DateTimeImmutable) -> Vec<Vec<String>> {
-    let ref_ts = reference.get_timestamp();
+    // getTransitions() computes every year between the end of the time zone database and the requested range
+    let ref_ts = reference
+        .get_timestamp()
+        .clamp(MIN_REFERENCE, MAX_REFERENCE);
     let Ok(Some(transitions)) = tz.get_transitions(ref_ts - TWO_YEARS, ref_ts + TWO_YEARS) else {
         return Vec::new();
     };
-
-    // Keep the most recent STANDARD and DAYLIGHT transitions; they define the yearly rule.
-    // PHP's array keeps the order in which each key was first set.
-    let mut order: Vec<&str> = Vec::new();
-    let mut latest: BTreeMap<&str, (&Transition, &Transition)> = BTreeMap::new();
-    for pair in transitions.windows(2) {
-        let kind = if pair[1].isdst {
+    let Some(first) = transitions.first() else {
+        return Vec::new();
+    };
+    let kind_of = |transition: &Transition| {
+        if transition.isdst {
             "DAYLIGHT"
         } else {
             "STANDARD"
-        };
-        if !order.contains(&kind) {
-            order.push(kind);
         }
-        latest.insert(kind, (&pair[1], &pair[0]));
+    };
+
+    let mut onsets: Vec<Onset<'_>> = Vec::new();
+    for pair in transitions.windows(2) {
+        let [previous, transition] = pair else {
+            continue;
+        };
+        let kind = kind_of(transition);
+        let onset = Onset {
+            kind,
+            transition,
+            previous,
+            recurring: false,
+        };
+        match onsets.iter_mut().find(|onset| onset.kind == kind) {
+            None => onsets.push(onset),
+            Some(existing) if transition.ts <= ref_ts => *existing = onset,
+            Some(existing) => {
+                existing.recurring = transition.offset == existing.transition.offset;
+            }
+        }
     }
 
-    if order.is_empty() {
-        // A zone without DST transitions: a single fixed STANDARD offset.
-        return transitions.first().map_or_else(Vec::new, |first| {
-            vec![timezone_rule("STANDARD", first, first, false)]
-        });
+    let mut rules = Vec::new();
+    if onsets.iter().all(|onset| onset.transition.ts > ref_ts) {
+        // No transition before `reference`: the offset is the one in effect since the start of the period.
+        rules.push(timezone_rule(kind_of(first), first, first, false));
     }
+    rules.extend(onsets.iter().map(|onset| {
+        timezone_rule(
+            onset.kind,
+            onset.transition,
+            onset.previous,
+            onset.recurring,
+        )
+    }));
 
-    order
-        .iter()
-        .filter_map(|kind| {
-            latest
-                .get(kind)
-                .map(|(t, p)| timezone_rule(kind, t, p, true))
-        })
-        .collect()
+    rules
+}
+
+/// The transition with which a rule starts (`$onsets` and `$recurring`).
+struct Onset<'a> {
+    kind: &'static str,
+    transition: &'a Transition,
+    previous: &'a Transition,
+    recurring: bool,
 }
 
 fn timezone_rule(

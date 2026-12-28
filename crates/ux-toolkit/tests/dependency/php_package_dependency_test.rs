@@ -12,9 +12,11 @@ fn testShouldBeInstantiable() {
     assert_eq!(dependency.to_debug(), "PHP package \"twig/html-extra\"");
     assert_eq!(dependency.to_string(), "twig/html-extra");
 
-    let dependency =
-        PhpPackageDependency::new("twig/html-extra", Some(ConstraintVersion::new("^3.2.1")))
-            .unwrap();
+    let dependency = PhpPackageDependency::new(
+        "twig/html-extra",
+        Some(ConstraintVersion::new("^3.2.1").unwrap()),
+    )
+    .unwrap();
     assert_eq!(dependency.name, "twig/html-extra");
     assert_eq!(
         dependency.to_debug(),

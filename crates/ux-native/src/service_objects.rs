@@ -5,7 +5,8 @@
 //! name, with their constructors: the two request listeners (event
 //! dispatcher `CallableObject`s), the configuration builder (its `add()`
 //! takes the configurations the compiler pass's factories return), the
-//! command and the Twig extension.
+//! command, the Twig extension, the navigator and the controller of the
+//! historical locations.
 //!
 //! Upstream: none
 
@@ -29,6 +30,8 @@ use symfony_event_dispatcher::{
 };
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::event::RequestEvent;
+use symfony_routing::dependency_injection::router_object::RouterObject;
+use symfony_routing::url_generator::ReferenceType;
 use symfony_twig_bridge::service::ExtensionObject;
 use twig::extension::Extension;
 
@@ -37,11 +40,16 @@ use crate::command::build_configurations_command::{
 };
 use crate::configuration::{CONFIGURATION_CLASS as CONFIGURATION, Configuration};
 use crate::configuration_builder::{CLASS as CONFIGURATION_BUILDER, ConfigurationBuilder};
+use crate::controller::historical_location_controller::{
+    CLASS as HISTORICAL_LOCATION_CONTROLLER, HistoricalLocationController,
+};
 use crate::error::Error;
 use crate::event_listener::dev_server_event_listener::{
     CLASS as DEV_SERVER_EVENT_LISTENER, DevServerEventListener,
 };
 use crate::event_listener::native_listener::{CLASS as NATIVE_LISTENER, NativeListener};
+use crate::navigation::NativeNavigator;
+use crate::navigation::native_navigator::CLASS as NATIVE_NAVIGATOR;
 use crate::twig::native_extension::{CLASS as NATIVE_EXTENSION, NativeExtension};
 
 /// `RequestStack::class`.
@@ -355,13 +363,94 @@ fn new_native_extension(arguments: &PhpArray) -> DiResult<Value> {
     }))
 }
 
+// ----- Navigation -----
+
+/// The `ux_native.navigator` service: a controller's `NativeNavigator`
+/// argument. [`NativeNavigatorObject::of`] gives the navigator.
+#[derive(Debug, Clone)]
+pub struct NativeNavigatorObject(pub Arc<NativeNavigator>);
+
+impl NativeNavigatorObject {
+    /// The navigator a PHP value holds.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<NativeNavigator>> {
+        value
+            .as_object()?
+            .downcast_ref::<Self>()
+            .map(|object| Arc::clone(&object.0))
+    }
+}
+
+impl PhpObject for NativeNavigatorObject {
+    fn class(&self) -> &str {
+        NATIVE_NAVIGATOR
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["isNative".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("isNative")
+            .then(|| Ok(Value::Bool(self.0.is_native())))
+    }
+}
+
+/// `UrlGeneratorInterface::class`.
+const URL_GENERATOR_INTERFACE: &str =
+    "Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface";
+
+/// `new NativeNavigator($requestStack, $urlGenerator)`.
+fn new_native_navigator(arguments: &PhpArray) -> DiResult<Value> {
+    let value = argument(arguments, 0, "requestStack");
+    let request_stack = RequestStackObject::stack(&value).ok_or_else(|| {
+        constructor_type_error(NATIVE_NAVIGATOR, 1, "requestStack", REQUEST_STACK, &value)
+    })?;
+    let value = argument(arguments, 1, "urlGenerator");
+    let router = RouterObject::of(&value).ok_or_else(|| {
+        constructor_type_error(
+            NATIVE_NAVIGATOR,
+            2,
+            "urlGenerator",
+            URL_GENERATOR_INTERFACE,
+            &value,
+        )
+    })?;
+    let navigator = NativeNavigator::new(
+        request_stack,
+        Box::new(move |name, parameters| {
+            router
+                .lock()
+                .generate(name.as_bytes(), parameters, ReferenceType::AbsolutePath)
+                .map(|url| url.to_string_lossy().into_owned())
+                .map_err(|e| Error::new(e.class(), String::from_utf8_lossy(e.message())))
+        }),
+    );
+    Ok(Value::new_object(NativeNavigatorObject(Arc::new(
+        navigator,
+    ))))
+}
+
+/// `new HistoricalLocationController()`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the signature of a class constructor"
+)]
+fn new_historical_location_controller(_arguments: &PhpArray) -> DiResult<Value> {
+    Ok(Value::new_object(HistoricalLocationController))
+}
+
 /// A class's Rust constructor.
 type Constructor = fn(&PhpArray) -> DiResult<Value>;
 
 /// Gives the bundle's service classes their Rust constructors (the
 /// metadata the registry already has, recorded from PHP, is kept).
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 5] = [
+    let constructors: [(&str, Constructor); 7] = [
         (NATIVE_LISTENER, new_native_listener),
         (DEV_SERVER_EVENT_LISTENER, new_dev_server_event_listener),
         (CONFIGURATION_BUILDER, new_configuration_builder),
@@ -370,6 +459,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             new_build_configurations_command,
         ),
         (NATIVE_EXTENSION, new_native_extension),
+        (NATIVE_NAVIGATOR, new_native_navigator),
+        (
+            HISTORICAL_LOCATION_CONTROLLER,
+            new_historical_location_controller,
+        ),
     ];
     for (class, constructor) in constructors {
         let metadata = registry

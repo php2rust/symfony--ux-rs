@@ -1,6 +1,6 @@
 # Symfony UX Google Map
 
-Private workspace crate: a port of `symfony/ux-google-map` v3.6.0 (`4e83488f`).
+Private workspace crate: a port of `symfony/ux-google-map` v3.9.0 (`c17d3644`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

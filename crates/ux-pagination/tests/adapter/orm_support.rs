@@ -9,6 +9,7 @@
 //!
 //! Upstream: symfony/ux-pagination tests/Fixtures/EntityManagerFactory.php tests/Fixtures/Entity/Author.php
 //! Upstream: symfony/ux-pagination tests/Fixtures/Entity/Book.php tests/Fixtures/Entity/Category.php
+//! Upstream: symfony/ux-pagination tests/Fixtures/Entity/Ticket.php
 
 #![expect(
     clippy::disallowed_types,
@@ -22,6 +23,7 @@ use php_value::datetime::DateTime;
 use php_value::ops::to_int;
 use php_value::{Key, Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_dbal::logging::Middleware;
+use php2rust_doctrine_dbal::types::{Type, TypeArgument, add_type, has_type};
 use php2rust_doctrine_dbal::{Configuration as DbalConfiguration, DriverManager};
 use php2rust_doctrine_orm::collection_object::{self as collection, ArrayCollectionObject};
 use php2rust_doctrine_orm::configuration::Configuration;
@@ -37,6 +39,9 @@ use php2rust_doctrine_orm::tools::SchemaTool;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_doctrine_bridge::form::values::QueryBuilderObject;
 use symfony_doctrine_bridge::test::recorded_classes;
+use symfony_doctrine_bridge::types::{ulid_type, uuid_type};
+use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{Ulid, Uuid};
 
 use super::dbal_support::now;
 
@@ -46,6 +51,8 @@ pub const AUTHOR: &str = "Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Auth
 pub const BOOK: &str = "Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Book";
 /// `Category::class`.
 pub const CATEGORY: &str = "Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Category";
+/// `Ticket::class`.
+pub const TICKET: &str = "Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Ticket";
 
 /// The entity manager of a test.
 pub type Em = Arc<dyn EntityManagerInterface>;
@@ -187,6 +194,13 @@ pub fn book(title: &str) -> Object {
     book
 }
 
+/// `new Ticket($id, $reference)`.
+pub fn ticket(id: Uuid, reference: Ulid) -> Object {
+    declare_entities();
+    let arguments = [Uid::Uuid(id), Uid::Ulid(reference)].map(UidValue::value);
+    construct(TICKET, &arguments).unwrap()
+}
+
 /// `new \DateTime($text)`.
 pub fn date_mutable(text: &str) -> Value {
     let date = date_create(text.as_bytes(), None).unwrap().unwrap();
@@ -253,6 +267,16 @@ pub fn declare_entities() {
         declare_author();
         declare_book();
         declare_category();
+        declare_ticket();
+        let types: [(&str, Arc<dyn Type>); 2] = [
+            (uuid_type::NAME, Arc::new(uuid_type::uuid_type())),
+            (ulid_type::NAME, Arc::new(ulid_type::ulid_type())),
+        ];
+        for (name, r#type) in types {
+            if !has_type(name) {
+                add_type(name, TypeArgument::Instance(r#type)).unwrap();
+            }
+        }
     });
 }
 
@@ -332,6 +356,8 @@ fn declare_book() {
                 "updatedAt",
                 new_date("2000-01-01T00:00:00+00:00", true)?,
             )?;
+            set(this, "releasedOn", new_date("2000-01-01", false)?)?;
+            set(this, "printedOn", new_date("2000-01-01", true)?)?;
             Ok(Value::Null)
         }),
     );
@@ -341,10 +367,17 @@ fn declare_book() {
     getter(BOOK, "getPrice", "price");
     setter(BOOK, "setPrice", "price");
     getter(BOOK, "getRating", "rating");
+    setter(BOOK, "setRating", "rating");
+    getter(BOOK, "getReviewCount", "reviewCount");
+    setter(BOOK, "setReviewCount", "reviewCount");
     getter(BOOK, "getPublishedAt", "publishedAt");
     setter(BOOK, "setPublishedAt", "publishedAt");
     getter(BOOK, "getUpdatedAt", "updatedAt");
     setter(BOOK, "setUpdatedAt", "updatedAt");
+    getter(BOOK, "getReleasedOn", "releasedOn");
+    setter(BOOK, "setReleasedOn", "releasedOn");
+    getter(BOOK, "getPrintedOn", "printedOn");
+    setter(BOOK, "setPrintedOn", "printedOn");
     getter(BOOK, "getMetadata", "metadata");
     getter(BOOK, "getAuthor", "author");
     setter(BOOK, "setAuthor", "author");
@@ -386,4 +419,19 @@ fn declare_category() {
     getter(CATEGORY, "getName", "name");
     setter(CATEGORY, "setName", "name");
     getter(CATEGORY, "getBooks", "books");
+}
+
+/// `Ticket`'s constructor and methods.
+fn declare_ticket() {
+    register_method(
+        TICKET,
+        "__construct",
+        method(|this, call| {
+            set(this, "id", call.argument(0))?;
+            set(this, "reference", call.argument(1))?;
+            Ok(Value::Null)
+        }),
+    );
+    getter(TICKET, "getId", "id");
+    getter(TICKET, "getReference", "reference");
 }

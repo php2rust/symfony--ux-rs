@@ -22,19 +22,23 @@ use php_value::datetime::{DateTime, DateTimeImmutable, date_default_timezone_get
 use php_value::object::{EnumCase, StdClass};
 use php_value::ops::{to_int, to_string};
 use php_value::{Key, PhpArray, Value, date_create};
-use php2rust_doctrine_dbal::WrapperParameterType;
+use php2rust_doctrine_dbal::platforms::AbstractPlatform;
+use php2rust_doctrine_dbal::types::Type;
+use php2rust_doctrine_dbal::{Connection, WrapperParameterType};
 use php2rust_doctrine_orm::QueryBuilder;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
 use php2rust_doctrine_orm::object::EntityObject;
-use php2rust_doctrine_orm::query::Parameter;
 use php2rust_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rust_doctrine_orm::query::expr::{From, Join, Order};
+use php2rust_doctrine_orm::query::{Parameter, Parser, SortDirection};
 use php2rust_doctrine_orm::query_builder::Sort;
 use php2rust_doctrine_orm::tools::pagination::Paginator as DoctrinePaginator;
 use symfony_doctrine_bridge::form::values::QueryBuilderObject;
+use symfony_doctrine_bridge::types::abstract_uid_type::is_subclass;
 
-use super::cursor_values::extract_cursor_values;
+use super::cursor_values::{extract_single_cursor_value, normalize_cursor_value, uid_string};
+use super::doctrine_dbal_adapter::thrown;
 use super::run_now::run_now;
 use super::{
     CursorAdapterInterface, LookaheadAdapterInterface, OffsetAdapterInterface,
@@ -49,7 +53,7 @@ use crate::{Error, Result};
 pub struct DoctrineOrmAdapter;
 
 /// The Doctrine types a cursor field may have (`Types::INTEGER` ...).
-const CURSOR_TYPES: [&str; 12] = [
+const CURSOR_TYPES: [&str; 14] = [
     "integer",
     "bigint",
     "smallint",
@@ -58,6 +62,8 @@ const CURSOR_TYPES: [&str; 12] = [
     "float",
     "decimal",
     "boolean",
+    "date",
+    "date_immutable",
     "datetime",
     "datetime_immutable",
     "datetimetz",
@@ -158,19 +164,7 @@ fn association_path(join: &str) -> Option<(&str, &str)> {
 /// `hasCollectionValuedOrUnknownJoin($queryBuilder)`: whether a join can
 /// give several SQL rows for one root entity.
 fn has_collection_valued_or_unknown_join(query_builder: &QueryBuilder) -> Result<bool> {
-    let mut pending: Vec<Join> = Vec::new();
-    for joins in dql_part(query_builder, "join") {
-        let Value::Array(joins) = joins else {
-            continue;
-        };
-        for join in joins.values() {
-            if let Value::Object(object) = join
-                && let Some(join) = object.downcast_ref::<Join>()
-            {
-                pending.push(join.clone());
-            }
-        }
-    }
+    let mut pending = joins(query_builder);
     if pending.is_empty() {
         return Ok(false);
     }
@@ -285,6 +279,32 @@ fn cursor_date(field: &str, value: &Value, mutable: bool) -> Result<Value> {
     })
 }
 
+/// `findUidType($connection, $name)`: the Doctrine type when it is one of
+/// the bridge's UID types (`uuid`, `ulid`, a subclass).
+fn find_uid_type(connection: &Connection, name: &str) -> Option<Arc<dyn Type>> {
+    let types = connection.get_configuration().get_type_provider();
+    if !types.has(name) {
+        return None;
+    }
+
+    types
+        .get(name)
+        .ok()
+        .filter(|r#type| is_subclass(r#type.class()))
+}
+
+/// `getDatabasePlatform()`.
+fn database_platform(
+    connection: &Connection,
+) -> Result<&(dyn AbstractPlatform + Send + Sync + 'static)> {
+    run_now(async {
+        connection
+            .get_database_platform()
+            .await
+            .map_err(|error| thrown(&error))
+    })
+}
+
 /// `normalizeDoctrineCursorParameter($queryBuilder, $field, $value)`: the
 /// value to bind and its Doctrine type.
 fn normalize_doctrine_cursor_parameter(
@@ -292,11 +312,33 @@ fn normalize_doctrine_cursor_parameter(
     field: &str,
     value: &Value,
 ) -> Result<(Value, String)> {
-    let entity = first_root_entity(query_builder)?;
-    let r#type = class_metadata(query_builder, &entity)?
+    let resolved = resolve_field_path(query_builder, field)?;
+    let r#type = resolved
+        .metadata
         .read()
-        .get_type_of_field(field)
+        .get_type_of_field(&resolved.field)
         .unwrap_or_default();
+
+    // Symfony UID types (uuid, ulid): the cursor carries the string form, bound back as a UID
+    // so the database compares it in its own storage format.
+    let entity_manager = entity_manager(query_builder)?;
+    let connection = entity_manager.get_connection();
+    if let Some(uid_type) = find_uid_type(connection, &r#type) {
+        let platform = database_platform(connection)?;
+        let value = to_string(value)
+            .ok()
+            .and_then(|text| {
+                uid_type
+                    .convert_to_php_value(&Value::String(text), platform)
+                    .ok()
+            })
+            .ok_or_else(|| {
+                Error::invalid_argument(format!("Invalid UID cursor value for field \"{field}\"."))
+            })?;
+
+        return Ok((value, r#type));
+    }
+
     if !CURSOR_TYPES.contains(&r#type.as_str()) {
         let doctrine_type = &r#type;
         return Err(Error::invalid_argument(format!(
@@ -305,10 +347,12 @@ fn normalize_doctrine_cursor_parameter(
     }
 
     let value = match r#type.as_str() {
-        // Cursor values are normalized to UTC, but Doctrine binds datetime
-        // columns as wall time in PHP's default timezone.
-        "datetime" | "datetimetz" => cursor_date(field, value, true)?,
-        "datetime_immutable" | "datetimetz_immutable" => cursor_date(field, value, false)?,
+        // Cursor values are normalized to UTC, but Doctrine binds date and
+        // datetime columns as wall time in PHP's default timezone.
+        "date" | "datetime" | "datetimetz" => cursor_date(field, value, true)?,
+        "date_immutable" | "datetime_immutable" | "datetimetz_immutable" => {
+            cursor_date(field, value, false)?
+        }
         _ => value.clone(),
     };
 
@@ -360,6 +404,9 @@ fn normalize_cursor_context_value(query_builder: &QueryBuilder, value: &Value) -
                     || class_entry(&class, "name", Value::from(case.name())),
                     |value| class_entry(&class, "value", value.clone()),
                 ));
+            }
+            if let Some(uid) = uid_string(object) {
+                return Ok(class_entry(&class, "value", Value::String(uid)));
             }
             if object.downcast_ref::<EntityObject>().is_some()
                 && !entity_manager(query_builder)?.is_transient(&class)?
@@ -413,27 +460,265 @@ fn assert_no_existing_cursor_order(query_builder: &QueryBuilder) -> Result<()> {
     ))
 }
 
-/// `validateFieldNames($queryBuilder, $fields)`: the cursor fields are
-/// mapped, non-nullable scalar fields.
-fn validate_field_names(query_builder: &QueryBuilder, fields: &[String]) -> Result<()> {
+/// What `resolveFieldPath()` gives for a cursor field.
+struct FieldPath {
+    /// The associations to go through, from the root entity.
+    associations: Vec<String>,
+    /// The field of the last entity.
+    field: String,
+    /// The last entity's metadata.
+    metadata: Arc<ClassMetadata>,
+    /// Whether the value may be null.
+    nullable: bool,
+}
+
+/// `resolveFieldPath($queryBuilder, $path)`: a mapped field of the root
+/// entity, or one reached through single-valued associations
+/// (`author.name`).
+fn resolve_field_path(query_builder: &QueryBuilder, path: &str) -> Result<FieldPath> {
     let entity = first_root_entity(query_builder)?;
-    let metadata = class_metadata(query_builder, &entity)?;
-    let metadata = metadata.read();
-    let valid_names = metadata.get_field_names();
+    let mut metadata = class_metadata(query_builder, &entity)?;
+    let mut associations: Vec<String> = path.split('.').map(str::to_owned).collect();
+    let field = associations.pop().unwrap_or_default();
+    let mut nullable = false;
 
-    for field in fields {
-        if !valid_names.contains(field) {
-            return Err(Error::invalid_argument(format!(
-                "Invalid cursor field \"{field}\" for entity \"{entity}\". Cursor fields must be mapped scalar fields, not associations."
-            )));
-        }
+    for association in &associations {
+        let target_class = {
+            let metadata = metadata.read();
+            if !metadata.has_association(association)
+                || !metadata.is_single_valued_association(association)
+            {
+                return Err(Error::invalid_argument(format!(
+                    "Invalid cursor field \"{path}\" for entity \"{entity}\". \"{association}\" is not a single-valued association of \"{}\".",
+                    metadata.get_name()
+                )));
+            }
 
-        if metadata.get_field_mapping(field)?.nullable == Some(true) {
-            return Err(Error::invalid_argument(format!(
-                "Cursor field \"{field}\" must be non-nullable."
-            )));
-        }
+            // An inverse side (without join columns) or a nullable join column may leave the association empty
+            let join_columns = &metadata.get_association_mapping(association)?.join_columns;
+            nullable = nullable
+                || join_columns.is_empty()
+                || join_columns
+                    .iter()
+                    .any(|join_column| join_column.nullable != Some(false));
+
+            metadata.get_association_target_class(association)?
+        };
+        metadata = class_metadata(query_builder, &target_class)?;
     }
+
+    {
+        let metadata = metadata.read();
+        if !metadata.get_field_names().contains(&field) {
+            return Err(Error::invalid_argument(format!(
+                "Invalid cursor field \"{path}\" for entity \"{entity}\". Cursor fields must be mapped scalar fields, not associations."
+            )));
+        }
+        nullable = nullable || metadata.get_field_mapping(&field)?.nullable == Some(true);
+    }
+
+    Ok(FieldPath {
+        associations,
+        field,
+        metadata,
+        nullable,
+    })
+}
+
+/// The joins of the query, in order.
+fn joins(query_builder: &QueryBuilder) -> Vec<Join> {
+    dql_part(query_builder, "join")
+        .iter()
+        .filter_map(Value::as_array)
+        .flat_map(PhpArray::values)
+        .filter_map(|join| match join {
+            Value::Object(object) => object.downcast_ref::<Join>().cloned(),
+            _ => None,
+        })
+        .collect()
+}
+
+/// `cursorFieldExpression($queryBuilder, $rootAlias, $path)`: the DQL path
+/// of a cursor field, joining its associations unless the query already
+/// does.
+fn cursor_field_expression(
+    query_builder: &mut QueryBuilder,
+    root_alias: &str,
+    path: &str,
+) -> Result<String> {
+    let resolved = resolve_field_path(query_builder, path)?;
+    let mut alias = root_alias.to_owned();
+
+    for association in &resolved.associations {
+        let join = format!("{alias}.{association}");
+        alias = match find_join_alias(query_builder, &join) {
+            Some(alias) => alias,
+            None => add_cursor_join(query_builder, &join)?,
+        };
+    }
+
+    Ok(format!("{alias}.{}", resolved.field))
+}
+
+/// `findJoinAlias($queryBuilder, $join)`: only joins without a condition
+/// are reused, since a condition can hide the association that the cursor
+/// reads from each entity.
+fn find_join_alias(query_builder: &QueryBuilder, join: &str) -> Option<String> {
+    joins(query_builder)
+        .iter()
+        .filter(|existing| existing.get_join() == join && existing.get_condition().is_null())
+        .find_map(|existing| {
+            existing
+                .get_alias()
+                .filter(|alias| !alias.is_empty())
+                .map(str::to_owned)
+        })
+}
+
+/// `addCursorJoin($queryBuilder, $join)`: a `LEFT JOIN` keeps the rows
+/// whose association is empty; to-one joins never duplicate rows.
+fn add_cursor_join(query_builder: &mut QueryBuilder, join: &str) -> Result<String> {
+    let aliases = query_builder.get_all_aliases()?;
+    let mut index = 0;
+    let alias = loop {
+        let alias = format!("ux_pagination_join_{index}");
+        if !aliases.contains(&alias) {
+            break alias;
+        }
+        index += 1;
+    };
+
+    query_builder.left_join(join, &alias, None, None, None)?;
+
+    Ok(alias)
+}
+
+/// `nullsSortLargest($platform)`: `NULL` sorts after every value on
+/// PostgreSQL, Oracle and DB2, before every value elsewhere.
+fn nulls_sort_largest(platform: &dyn AbstractPlatform) -> bool {
+    platform
+        .class()
+        .strip_prefix("Doctrine\\DBAL\\Platforms\\")
+        .is_some_and(|name| {
+            matches!(
+                name,
+                "PostgreSQLPlatform" | "PostgreSQL120Platform" | "OraclePlatform" | "DB2Platform"
+            )
+        })
+}
+
+/// `cursorComparison(...)`: the condition keeping the rows strictly beyond
+/// the boundary value on one field, or `None` when no row can lie beyond
+/// it.
+///
+/// A comparison with `NULL` is never true, so the `NULL` side of the
+/// boundary is spelled out with `IS NULL` and `IS NOT NULL`.
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "the parameters of the upstream method"
+)]
+fn cursor_comparison(
+    field: &str,
+    operator: char,
+    parameter: &str,
+    is_null: bool,
+    nullable: bool,
+    nulls_sort_largest: bool,
+) -> Option<String> {
+    // Whether the rows beyond the boundary are on the side where NULLs sort
+    let toward_nulls = nulls_sort_largest == (operator == '>');
+
+    match (is_null, nullable && toward_nulls) {
+        (true, _) => (!toward_nulls).then(|| format!("{field} IS NOT NULL")),
+        (false, true) => Some(format!(
+            "({field} {operator} :{parameter} OR {field} IS NULL)"
+        )),
+        (false, false) => Some(format!("{field} {operator} :{parameter}")),
+    }
+}
+
+/// `readAssociationPath($queryBuilder, $item, $path)`: the value at the
+/// end of the path, or null when an association on it is empty.
+fn read_association_path(query_builder: &QueryBuilder, item: &Value, path: &str) -> Result<Value> {
+    let entity_manager = entity_manager(query_builder)?;
+    let mut metadata = class_metadata(query_builder, &first_root_entity(query_builder)?)?;
+    let mut value = item.clone();
+
+    for (depth, step) in path.split('.').enumerate() {
+        let object = match &value {
+            Value::Object(object) => object,
+            Value::Null if depth > 0 => return Ok(Value::Null),
+            _ => {
+                return Err(Error::runtime(format!(
+                    "Cannot extract cursor field \"{path}\" from item of type \"{}\".",
+                    item.debug_type()
+                )));
+            }
+        };
+
+        let (next, target_class) = {
+            let metadata = metadata.read();
+            let target_class = metadata
+                .has_association(step)
+                .then(|| metadata.get_association_target_class(step))
+                .transpose()?;
+            (metadata.get_field_value(object, step)?, target_class)
+        };
+        if let Some(target_class) = target_class {
+            metadata = class_metadata(query_builder, &target_class)?;
+            // A related entity the query did not select is an uninitialized proxy
+            if let Value::Object(object) = &next {
+                run_now(async { Ok(entity_manager.initialize_object(object).await?) })?;
+            }
+        }
+        value = next;
+    }
+
+    Ok(value)
+}
+
+/// `extractOrmCursorValues(...)`: the cursor values of an item.
+fn extract_orm_cursor_values(
+    query_builder: &QueryBuilder,
+    item: &Value,
+    fields: &[String],
+) -> Result<Vec<Value>> {
+    fields
+        .iter()
+        .map(|field| {
+            let nullable = resolve_field_path(query_builder, field)?.nullable;
+            if field.contains('.') {
+                let value = read_association_path(query_builder, item, field)?;
+                normalize_cursor_value(&value, nullable)
+            } else {
+                extract_single_cursor_value(item, field, nullable)
+            }
+        })
+        .collect()
+}
+
+/// `unbindUnusedParameters($queryBuilder)`: drops the parameters that the
+/// query no longer names (those of the `SELECT` and the `ORDER BY` that a
+/// count removes).
+fn unbind_unused_parameters(query_builder: &mut QueryBuilder) -> Result<()> {
+    if query_builder.get_parameters().is_empty() {
+        return Ok(());
+    }
+
+    let query = query_builder.get_query()?;
+    let result = Parser::new(&query)?.parse()?;
+    let parameters = query_builder
+        .get_parameters()
+        .iter()
+        .filter(|parameter| {
+            result
+                .borrow()
+                .get_parameter_mappings()
+                .contains_key(&Key::from(parameter.get_name()))
+        })
+        .cloned()
+        .collect();
+    query_builder.set_parameters(parameters);
 
     Ok(())
 }
@@ -470,9 +755,10 @@ fn ensure_deterministic_cursor_fields(
 
 /// The `WHERE` part of a boundary: rows after it (or before it, going
 /// backward), by the cursor fields in turn, with their values bound.
+/// `fields` are the DQL paths of `cursor_fields`.
 fn restrict_to_boundary(
     query_builder: &mut QueryBuilder,
-    alias: &str,
+    fields: &[String],
     cursor_fields: &[String],
     direction: CursorDirection,
     boundary: &CursorBoundary,
@@ -497,27 +783,52 @@ fn restrict_to_boundary(
     } else {
         '>'
     };
-    let fields: Vec<String> = cursor_fields
-        .iter()
-        .map(|field| format!("{alias}.{field}"))
-        .collect();
     let prefix = cursor_parameter_prefix(query_builder, fields.len());
+    let nulls_sort_largest = nulls_sort_largest(database_platform(
+        entity_manager(query_builder)?.get_connection(),
+    )?);
 
     // Build tuple comparison: (A > x) OR (A = x AND B > y) OR (A = x AND B = y AND C > z)
     let mut conditions = Vec::with_capacity(fields.len());
     for (i, field) in fields.iter().enumerate() {
+        let nullable = resolve_field_path(query_builder, &cursor_fields[i])?.nullable;
+        let Some(comparison) = cursor_comparison(
+            field,
+            operator,
+            &format!("{prefix}_{i}"),
+            values[i].is_null(),
+            nullable,
+            nulls_sort_largest,
+        ) else {
+            // No value lies beyond a NULL that sorts last
+            continue;
+        };
         let mut condition: Vec<String> = fields[..i]
             .iter()
             .enumerate()
-            .map(|(j, previous)| format!("{previous} = :{prefix}_{j}"))
+            .map(|(j, previous)| {
+                if values[j].is_null() {
+                    format!("{previous} IS NULL")
+                } else {
+                    format!("{previous} = :{prefix}_{j}")
+                }
+            })
             .collect();
-        condition.push(format!("{field} {operator} :{prefix}_{i}"));
+        condition.push(comparison);
         conditions.push(format!("({})", condition.join(" AND ")));
     }
 
-    query_builder.and_where(vec![Value::from(conditions.join(" OR ").as_str())])?;
+    let condition = if conditions.is_empty() {
+        "1 = 0".to_owned()
+    } else {
+        conditions.join(" OR ")
+    };
+    query_builder.and_where(vec![Value::from(condition.as_str())])?;
 
     for (index, value) in values.iter().enumerate() {
+        if value.is_null() {
+            continue;
+        }
         let (value, r#type) =
             normalize_doctrine_cursor_parameter(query_builder, &cursor_fields[index], value)?;
         query_builder.set_parameter(
@@ -533,6 +844,7 @@ fn restrict_to_boundary(
 /// The slice of the fetched items: the extra item dropped, the display
 /// order restored, and the boundaries of the pages around it.
 fn cursor_slice(
+    query_builder: &QueryBuilder,
     mut items: Vec<Value>,
     limit: i64,
     cursor_fields: &[String],
@@ -550,11 +862,11 @@ fn cursor_slice(
 
     let first_cursor = items
         .first()
-        .map(|item| extract_cursor_values(item, cursor_fields))
+        .map(|item| extract_orm_cursor_values(query_builder, item, cursor_fields))
         .transpose()?;
     let last_cursor = items
         .last()
-        .map(|item| extract_cursor_values(item, cursor_fields))
+        .map(|item| extract_orm_cursor_values(query_builder, item, cursor_fields))
         .transpose()?;
 
     let (next, previous, has_next) = if forward {
@@ -586,8 +898,8 @@ impl DoctrineOrmAdapter {
     /// # Errors
     ///
     /// `InvalidArgumentException` for another source, an empty list, a
-    /// field that is not a non-empty string or not a mapped, non-nullable
-    /// scalar field; `RuntimeException` for a builder without a `FROM`
+    /// field that is not a non-empty string or not a mapped scalar field;
+    /// `RuntimeException` for a builder without a `FROM`
     /// clause or an entity without an identifier.
     #[expect(clippy::unused_self, reason = "an instance method upstream")]
     pub fn resolve_cursor_fields(
@@ -621,7 +933,9 @@ impl DoctrineOrmAdapter {
             ));
         }
 
-        validate_field_names(&query_builder, &names)?;
+        for name in &names {
+            resolve_field_path(&query_builder, name)?;
+        }
 
         ensure_deterministic_cursor_fields(&query_builder, names)
     }
@@ -680,6 +994,8 @@ impl OffsetAdapterInterface for DoctrineOrmAdapter {
         };
 
         query_builder.select(vec![Value::from(count_expression.as_str())])?;
+
+        unbind_unused_parameters(&mut query_builder)?;
 
         let query = query_builder.get_query()?;
         let count = run_now(async { Ok(query.get_single_scalar_result().await?) })?;
@@ -786,12 +1102,16 @@ impl CursorAdapterInterface for DoctrineOrmAdapter {
 
         let alias = get_main_alias(&query_builder)?;
         assert_no_existing_cursor_order(&query_builder)?;
+        let fields = cursor_fields
+            .iter()
+            .map(|field| cursor_field_expression(&mut query_builder, &alias, field))
+            .collect::<Result<Vec<_>>>()?;
         let forward = boundary.is_none_or(CursorBoundary::points_forward);
 
         if let Some(boundary) = boundary {
             restrict_to_boundary(
                 &mut query_builder,
-                &alias,
+                &fields,
                 cursor_fields,
                 direction,
                 boundary,
@@ -800,15 +1120,18 @@ impl CursorAdapterInterface for DoctrineOrmAdapter {
 
         // Backward navigation queries in reverse order, then restores display order
         let query_direction = match (forward, direction) {
-            (true, direction) => direction,
-            (false, CursorDirection::Asc) => CursorDirection::Desc,
-            (false, CursorDirection::Desc) => CursorDirection::Asc,
+            (true, CursorDirection::Asc) | (false, CursorDirection::Desc) => {
+                SortDirection::Ascending
+            }
+            (true, CursorDirection::Desc) | (false, CursorDirection::Asc) => {
+                SortDirection::Descending
+            }
         };
         query_builder.reset_dql_part("orderBy");
-        for field in cursor_fields {
+        for field in &fields {
             query_builder.add_order_by(
-                Sort::from(format!("{alias}.{field}").as_str()),
-                Some(Order::Name(query_direction.as_str().to_owned())),
+                Sort::from(field.as_str()),
+                Some(Order::Direction(query_direction)),
             )?;
         }
 
@@ -816,6 +1139,6 @@ impl CursorAdapterInterface for DoctrineOrmAdapter {
         query_builder.set_max_results(Some(limit + 1))?;
         let items = get_paginated_results(&query_builder)?;
 
-        cursor_slice(items, limit, cursor_fields, boundary)
+        cursor_slice(&query_builder, items, limit, cursor_fields, boundary)
     }
 }

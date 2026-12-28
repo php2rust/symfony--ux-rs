@@ -1,6 +1,6 @@
 # Symfony UX Autocomplete
 
-Private workspace crate: a port of `symfony/ux-autocomplete` v3.6.0 (`4f3e3fe5`).
+Private workspace crate: a port of `symfony/ux-autocomplete` v3.9.1 (`2b73e2a8`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -17,11 +17,12 @@ the ports of DoctrineBundle and Foundry (tests).
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `ChecksumCalculator` (the HMAC of the extra options) | `src/Checksum/ChecksumCalculator.php` | ChecksumCalculatorTest (2) |
-| Form side: `AutocompleteChoiceTypeExtension` (the `autocomplete*` options and view variables), `AsEntityAutocompleteField`, `BaseEntityAutocompleteType`, `AutocompleteChoiceType`, `AutocompleteTypeTrait`, the wrapped autocompleters | `src/Form/*.php` | AsEntityAutocompleteFieldTest (1), AutocompleteChoiceTypeExtensionTest (3), AutocompleteFormRenderingTest (6) |
-| `AutocompleteResultsExecutor` (security check, Doctrine query, pagination, options-aware and generic autocompleters), `AutocompleterRegistry`, `AutocompleteResults` | `src/AutocompleteResultsExecutor.php`, `src/AutocompleterRegistry.php`, `src/AutocompleteResults.php` | Unit AutocompleteResultsExecutorTest (4), Integration AutocompleteResultsExecutorTest (1) |
-| Doctrine: `EntityMetadata`, `EntityMetadataFactory`, `EntitySearchUtil` (searchable fields, associations, `LIKE` escaping), `DoctrineRegistryWrapper` | `src/Doctrine/*.php` | EntityMetadataTest (6), EntityMetadataFactoryTest (1), EntitySearchUtilTest (4) |
-| `AutocompleteBundle`, `AutocompleteExtension` (services, the AssetMapper paths it prepends), `AutocompleteFormTypePass`, `config/routes.php`, `AutocompleteController`, the run-time services of a booted container (`service_objects`) | `src/AutocompleteBundle.php`, `src/DependencyInjection/*.php`, `config/routes.php`, `src/Controller/AutocompleteController.php` | AutocompleteExtensionAssetMapperTest (3), WiringTest (4), ChoiceFieldAutocompleterTest (5), CustomAutocompleterTest (6), DirectAutocompleterTest (4), FieldAutocompleterTest (8), on upstream's test `Kernel` recorded by `scripts/record.sh autocomplete-kernel` |
+| `ChecksumCalculator` (the HMAC of the extra options) | `src/Checksum/ChecksumCalculator.php` | ChecksumCalculatorTest (5) |
+| Form side: `AutocompleteChoiceTypeExtension` (the `autocomplete*` options and view variables), `AsEntityAutocompleteField`, `BaseEntityAutocompleteType`, `AutocompleteChoiceType`, `AutocompleteTypeTrait`, the wrapped autocompleters | `src/Form/*.php` | AsEntityAutocompleteFieldTest (1), AutocompleteChoiceTypeExtensionTest (3), AutocompleteFormRenderingTest (10), BaseEntityAutocompleteTypeTest (7) |
+| `AutocompleteResultsExecutor` (security check, Doctrine query, pagination, options-aware and generic autocompleters), `AutocompleterRegistry`, `AutocompleteResults` | `src/AutocompleteResultsExecutor.php`, `src/AutocompleterRegistry.php`, `src/AutocompleteResults.php` | Unit AutocompleteResultsExecutorTest (6), Integration AutocompleteResultsExecutorTest (1) |
+| Doctrine: `EntityMetadata`, `EntityMetadataFactory`, `EntitySearchUtil` (searchable fields, associations, `LIKE` escaping), `DoctrineRegistryWrapper` | `src/Doctrine/*.php` | EntityMetadataTest (6), EntityMetadataFactoryTest (1), EntitySearchUtilTest (6) |
+| `AutocompleteBundle`, `AutocompleteExtension` (services, the AssetMapper paths it prepends), `AutocompleteFormTypePass`, `config/routes.php`, `AutocompleteController`, the run-time services of a booted container (`service_objects`) | `src/AutocompleteBundle.php`, `src/DependencyInjection/*.php`, `config/routes.php`, `src/Controller/AutocompleteController.php` | AutocompleteFormTypePassTest (1), AutocompleteExtensionAssetMapperTest (3), WiringTest (4), ChoiceFieldAutocompleterTest (10), CustomAutocompleterTest (8), DirectAutocompleterTest (4), FieldAutocompleterTest (22), on upstream's test `Kernel` recorded by `scripts/record.sh autocomplete-kernel` |
+| The translations of the bundle (`AutocompleteBundle` domain, 61 languages) | `translations/*.xlf` | TranslationFilesTest (2) |
 
 Nothing outside this table is claimed. `EntityMetadataTest::testIsEmbeddedClassProperty` is empty upstream (`markTestIncomplete()`), so it is n/a.
 

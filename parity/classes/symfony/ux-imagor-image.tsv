@@ -1,0 +1,3 @@
+# symfony/ux-imagor-image at ad5f4f326b1701db25b14cf57378f67e57e253ff: upstream file	classes	code lines	status	rust files
+src/ImagorProvider.php	ImagorProvider	98	ported	crates/ux-imagor-image/src/imagor_provider.rs
+src/ImagorProviderFactory.php	ImagorProviderFactory	57	ported	crates/ux-imagor-image/src/imagor_provider_factory.rs

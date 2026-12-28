@@ -1,6 +1,6 @@
 # Symfony UX Map
 
-Private workspace crate: a port of `symfony/ux-map` v3.6.0 (`f9808350`).
+Private workspace crate: a port of `symfony/ux-map` v3.9.0 (`79ddbf11`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -14,10 +14,10 @@ a bridge, the renderer base that turns a map into the controller's
 | Contract | Source | Evidence |
 |---|---|---|
 | `Point`, `InfoWindow`, `Marker`, `Polygon`, `Polyline`, `Circle`, `Rectangle`, `Icon` (`UrlIcon`, `SvgIcon`, `UxIcon`): checks and messages, `toArray()` (PHP arrays: same keys, order, int/float types), `fromArray()` with `new self(...$array)` binding and PHP's coercive types and `TypeError`s | `src/Point.php`, `src/InfoWindow.php`, `src/Marker.php`, `src/Polygon.php`, `src/Polyline.php`, `src/Circle.php`, `src/Rectangle.php`, `src/Icon/*` | PointTest (4), InfoWindowTest (1), MarkerTest (1), PolygonTest (5), CircleTest (5), RectangleTest (4), IconTest (4) |
-| `Map` and `Elements` (identity, removal by element or id), zoom checks, `toArray()`, `Map::fromArray()`; `MapOptionsNormalizer` (providers table, `@provider`, its exceptions) | `src/Map.php`, `src/Elements.php` and subclasses, `src/MapOptionsNormalizer.php`, `src/Exception/*` | MapTest (6), MapFactoryTest (10), MapOptionsNormalizerTest (3) |
+| `Map` and `Elements` (identity, removal by element or id), zoom checks, `toArray()`, `Map::fromArray()`; `MapOptionsNormalizer` (providers table, `@provider`, its exceptions) | `src/Map.php`, `src/Elements.php` and subclasses, `src/MapOptionsNormalizer.php`, `src/Exception/*` | MapTest (6), ElementsTest (9), MapFactoryTest (10), MapOptionsNormalizerTest (3) |
 | `Dsn`, `NullRenderer`, `NullRendererFactory`, `Renderer`, `Renderers`, `UnsupportedSchemeException`, `AbstractRendererFactory`, `AbstractRenderer` (Stimulus attributes, `@id` = `hash('xxh3', json_encode(...))`, `_generated_html` of UX icons), `RendererTestCase` and `RendererFactoryTestCase` for the bridges | `src/Renderer/*`, `src/Exception/UnsupportedSchemeException.php`, `src/Test/*` | DsnTest (2), NullRendererFactoryTest (3), NullRendererTest (1), RendererTest (2), RenderersTest (4) |
 | `ux_map()` (`MapExtension`, `MapRuntime::renderMap()`: argument checks, `htmlAttrValue()` of the attributes, the map from its parts), the `UX:Map` component (`MapRuntime::render()` as its renderer), `UXMapBundle` (configuration, service files, NullRenderer default, `prependExtension()` asset path), with three recorded test kernels | `src/Twig/*`, `src/UXMapBundle.php`, `config/*`, `tests/Kernel/*` | TwigTest (1), MapExtensionTest (4), MapComponentTest (2), UXMapBundleTest (2 x 2 kernels), UXMapBundleAssetMapperTest (3); `kernel_recorded.rs`: the compiled containers of the 3 kernels equal PHP's (`scripts/record.sh map-kernel`) |
-| Distance calculators and units, `Cluster`, grid and Morton clustering, `CoordinateUtils` (PHP's `round()`) | `src/Distance/*`, `src/Cluster/*`, `src/Utils/CoordinateUtils.php` | DistanceCalculatorTest (2), DistanceUnitTest (3), ClusterTest (5), GridClusteringAlgorithmTest (6), MortonClusteringAlgorithmTest (5), ClusteringPerformanceTest (3), CoordinateUtilsTest (5) |
+| Distance calculators and units, `Cluster`, grid and Morton clustering, `CoordinateUtils` (PHP's `round()`) | `src/Distance/*`, `src/Cluster/*`, `src/Utils/CoordinateUtils.php` | DistanceCalculatorTest (2), DistanceUnitTest (3), ClusterTest (5), GridClusteringAlgorithmTest (8), MortonClusteringAlgorithmTest (7), ClusteringPerformanceTest (3), CoordinateUtilsTest (5) |
 
 Nothing outside this table is claimed. Not ported: `ComponentWithMapTrait`
 (a live component trait, which no upstream test uses); the run-time

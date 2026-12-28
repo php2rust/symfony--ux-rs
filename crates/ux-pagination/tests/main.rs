@@ -24,6 +24,7 @@ mod paginator_test;
 mod support;
 #[cfg(all(feature = "live-component", feature = "doctrine-orm"))]
 mod test_kernel;
+mod translation_files_test;
 mod twig;
 mod ux_pagination_bundle_test;
 

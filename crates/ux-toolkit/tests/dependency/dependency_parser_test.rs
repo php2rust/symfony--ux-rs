@@ -26,7 +26,14 @@ fn testParseTypedDependencies() {
                 "npm",
                 strings(&["tailwindcss@^4.0.0", "@tailwindplus/elements"]),
             ),
-            ("importmap", strings(&["flowbite"])),
+            (
+                "importmap",
+                strings(&[
+                    "flowbite",
+                    "flowbite/dist/flowbite.min.css@^4",
+                    "@hotwired/stimulus",
+                ]),
+            ),
         ])),
         false,
     )
@@ -38,18 +45,33 @@ fn testParseTypedDependencies() {
             Dependency::PhpPackage(
                 PhpPackageDependency::new(
                     "tales-from-a-dev/twig-tailwind-extra",
-                    Some(ConstraintVersion::new("^1.0.0"))
+                    Some(ConstraintVersion::new("^1.0.0").unwrap())
                 )
                 .unwrap()
             ),
             Dependency::NpmPackage(
-                NpmPackageDependency::new("tailwindcss", Some(ConstraintVersion::new("^4.0.0")))
-                    .unwrap()
+                NpmPackageDependency::new(
+                    "tailwindcss",
+                    Some(ConstraintVersion::new("^4.0.0").unwrap())
+                )
+                .unwrap()
             ),
             Dependency::NpmPackage(
                 NpmPackageDependency::new("@tailwindplus/elements", None).unwrap()
             ),
-            Dependency::ImportmapPackage(ImportmapPackageDependency::new("flowbite")),
+            Dependency::ImportmapPackage(
+                ImportmapPackageDependency::new("flowbite", None).unwrap()
+            ),
+            Dependency::ImportmapPackage(
+                ImportmapPackageDependency::new(
+                    "flowbite/dist/flowbite.min.css",
+                    Some(ConstraintVersion::new("^4").unwrap())
+                )
+                .unwrap()
+            ),
+            Dependency::ImportmapPackage(
+                ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap()
+            ),
         ]
     );
 }
