@@ -25,23 +25,33 @@ use std::sync::Arc;
 
 use php_value::value::new_object;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_console::ConsoleError;
+use symfony_console::application::SharedCommand;
+use symfony_console::command::command::Command;
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_filesystem::Filesystem;
+use symfony_http_client::HttpClientInterface;
+use symfony_http_client::dependency_injection::services::HttpClientObject;
 use symfony_twig_bridge::service::EnvironmentObject;
 use symfony_ux_twig_component::dependency_injection::service_objects::component_factory_of;
 
+use crate::command::{
+    CreateKitCommand, DebugKitCommand, InstallCommand, create_kit_command, debug_kit_command,
+    install_command,
+};
 use crate::component::component_doc_parser::ComponentDocParser;
 use crate::dependency_injection::asset_mapper_objects::{
     IMPORT_MAP_CONFIG_READER, ImportMapConfigObject, REMOTE_PACKAGE_STORAGE,
     RemotePackageStoreObject, SharedImportMapConfig,
 };
 use crate::exception::{Error, Result};
+use crate::installer::InstallationDirectories;
 use crate::kit::{KitContextRunner, KitFactory, KitSynchronizer};
 use crate::preview::preview_assets_cache_warmer::PreviewAssetsCacheWarmer;
 use crate::preview::preview_import_map_config_reader::PreviewImportMapConfigReader;
-use crate::preview::{PreviewAssetsGenerator, PreviewKitRegistry};
+use crate::preview::{ImportMapAliases, PreviewAssetsGenerator, PreviewKitRegistry};
 use crate::recipe::recipe_synchronizer::RecipeSynchronizer;
 use crate::registry::{GitHubRegistry, LocalRegistry, RegistryFactory, RegistryInterface, Type};
 
@@ -61,7 +71,9 @@ pub const KIT_CONTEXT_RUNNER: &str = "Symfony\\UX\\Toolkit\\Kit\\KitContextRunne
 pub const RECIPE_SYNCHRONIZER: &str = "Symfony\\UX\\Toolkit\\Recipe\\RecipeSynchronizer";
 /// `Symfony\UX\Toolkit\Component\ComponentDocParser`.
 pub const COMPONENT_DOC_PARSER: &str = "Symfony\\UX\\Toolkit\\Component\\ComponentDocParser";
-/// `Symfony\UX\Toolkit\Registry\RegistryInterface`.
+/// `Symfony\UX\Toolkit\Installer\InstallationDirectories`.
+pub const INSTALLATION_DIRECTORIES: &str =
+    "Symfony\\UX\\Toolkit\\Installer\\InstallationDirectories";
 /// `Symfony\UX\Toolkit\Preview\PreviewKitRegistry`.
 pub const PREVIEW_KIT_REGISTRY: &str = "Symfony\\UX\\Toolkit\\Preview\\PreviewKitRegistry";
 /// `Symfony\UX\Toolkit\Preview\PreviewAssetsGenerator`.
@@ -69,6 +81,9 @@ pub const PREVIEW_ASSETS_GENERATOR: &str = "Symfony\\UX\\Toolkit\\Preview\\Previ
 /// `Symfony\UX\Toolkit\Preview\PreviewAssetsCacheWarmer`.
 pub const PREVIEW_ASSETS_CACHE_WARMER: &str =
     "Symfony\\UX\\Toolkit\\Preview\\PreviewAssetsCacheWarmer";
+/// `Symfony\UX\Toolkit\Preview\PreviewImportAliasCompiler`.
+pub const PREVIEW_IMPORT_ALIAS_COMPILER: &str =
+    "Symfony\\UX\\Toolkit\\Preview\\PreviewImportAliasCompiler";
 /// `Symfony\UX\Toolkit\Preview\PreviewImportMapConfigReader`.
 pub const PREVIEW_IMPORT_MAP_CONFIG_READER: &str =
     "Symfony\\UX\\Toolkit\\Preview\\PreviewImportMapConfigReader";
@@ -76,6 +91,7 @@ pub const PREVIEW_IMPORT_MAP_CONFIG_READER: &str =
 const CACHE_WARMER_INTERFACE: &str =
     "Symfony\\Component\\HttpKernel\\CacheWarmer\\CacheWarmerInterface";
 
+/// `Symfony\UX\Toolkit\Registry\RegistryInterface`.
 const REGISTRY_INTERFACE: &str = "Symfony\\UX\\Toolkit\\Registry\\RegistryInterface";
 
 /// A service whose object is a Rust value shared by the container.
@@ -123,6 +139,8 @@ impl<T: Debug + Send + Sync + 'static> PhpObject for ServiceObject<T> {
     }
 }
 
+/// The [`INSTALLATION_DIRECTORIES`] argument of the `ux:install` command.
+pub type InstallationDirectoriesObject = ServiceObject<InstallationDirectories>;
 /// The `.ux_toolkit.kit.kit_factory` service.
 pub type KitFactoryObject = ServiceObject<KitFactory>;
 /// The `.ux_toolkit.kit.kit_synchronizer` service.
@@ -331,15 +349,19 @@ fn registry_of(value: &Value) -> Result<Box<dyn RegistryInterface>> {
     }
     if let Some(service) = ArgumentsObject::of(value, GIT_HUB_REGISTRY) {
         let kit_factory = KitFactoryObject::of(&service.argument(0)).unwrap_or_default();
-        if !service.argument(2).is_null() {
-            return Err(Error::runtime(
-                "The Rust GitHubRegistry service takes no http_client service.",
-            ));
-        }
+        let http_client = match service.argument(2) {
+            Value::Null => None,
+            client => Some(Arc::new(HttpClientObject::of(&client).ok_or_else(|| {
+                Error::runtime(format!(
+                    "An HTTP client service was expected, {} given.",
+                    client.debug_type()
+                ))
+            })?) as Arc<dyn HttpClientInterface>),
+        };
         return Ok(Box::new(GitHubRegistry::new(
             KitFactory::clone(&kit_factory),
             Filesystem::new(),
-            None,
+            http_client,
         )?));
     }
     Err(Error::runtime(format!(
@@ -385,6 +407,24 @@ fn string_pairs(value: Option<&Value>) -> Vec<(Vec<u8>, Vec<u8>)> {
         })
 }
 
+/// The aliases of an `$importMapAliases` argument.
+pub fn import_map_aliases(value: Option<&Value>) -> ImportMapAliases {
+    let text = |bytes: Vec<u8>| String::from_utf8_lossy(&bytes).into_owned();
+    value
+        .and_then(Value::as_array)
+        .map_or_else(ImportMapAliases::new, |kits| {
+            kits.iter()
+                .map(|(kit, aliases)| {
+                    let aliases = string_pairs(Some(aliases))
+                        .into_iter()
+                        .map(|(package, alias)| (text(package), text(alias)))
+                        .collect();
+                    (text(kit.bytes().as_ref().to_vec()), aliases)
+                })
+                .collect()
+        })
+}
+
 /// PHP's `TypeError` for a constructor argument that is not a service of
 /// the class `class`.
 fn service_error(class: &str, value: Option<&Value>) -> DiError {
@@ -397,6 +437,52 @@ fn service_error(class: &str, value: Option<&Value>) -> DiError {
     )
 }
 
+/// `new InstallationDirectories($componentsDir, $componentsSubdirectory,
+/// $controllersDir, $controllersSubdirectory)`.
+fn new_installation_directories(arguments: &PhpArray) -> DiResult<Value> {
+    let text = |i: i64| {
+        arguments
+            .get(&Key::Int(i))
+            .filter(|value| !value.is_null())
+            .map(|value| {
+                String::from_utf8_lossy(&value.to_php_string().unwrap_or_default()).into_owned()
+            })
+    };
+    InstallationDirectories::new(
+        &text(0).unwrap_or_default(),
+        text(1).as_deref(),
+        &text(2).unwrap_or_default(),
+        text(3).as_deref(),
+    )
+    .map(|directories| InstallationDirectoriesObject::value(INSTALLATION_DIRECTORIES, directories))
+    .map_err(|e| DiError::new(ErrorKind::Other(e.class().name().to_owned()), e.message()))
+}
+
+/// A console command service.
+fn command(command: StdResult<Command, ConsoleError>) -> DiResult<Value> {
+    command
+        .map(|command| SharedCommand::new(command).to_value())
+        .map_err(|e| DiError::new(ErrorKind::Other(e.class().to_owned()), e.message()))
+}
+
+/// `new InstallCommand($registryFactory, $filesystem, $directories)`.
+fn new_install_command(arguments: &PhpArray) -> DiResult<Value> {
+    let registry_factory =
+        RegistryFactoryObject::factory(arguments.get(&Key::Int(0)).unwrap_or(&Value::Null))
+            .map_err(|e| {
+                DiError::new(ErrorKind::Other(e.class().name().to_owned()), e.message())
+            })?;
+    let directories = arguments
+        .get(&Key::Int(2))
+        .and_then(InstallationDirectoriesObject::of)
+        .ok_or_else(|| service_error(INSTALLATION_DIRECTORIES, arguments.get(&Key::Int(2))))?;
+    command(InstallCommand::command(
+        registry_factory,
+        Filesystem::new(),
+        InstallationDirectories::clone(&directories),
+    ))
+}
+
 /// A constructor of a run-time service.
 type Constructor = fn(&PhpArray) -> DiResult<Value>;
 
@@ -407,7 +493,19 @@ type Constructor = fn(&PhpArray) -> DiResult<Value>;
     reason = "one table of the constructors of the bundle's services"
 )]
 pub fn register_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 12] = [
+    let constructors: [(&str, Constructor); 16] = [
+        (INSTALLATION_DIRECTORIES, new_installation_directories),
+        (install_command::CLASS, new_install_command),
+        (create_kit_command::CLASS, |_| {
+            command(CreateKitCommand::command(Filesystem::new()))
+        }),
+        (debug_kit_command::CLASS, |arguments| {
+            let kit_factory = arguments
+                .get(&Key::Int(0))
+                .and_then(KitFactoryObject::of)
+                .map_or_else(KitFactory::default, |f| KitFactory::clone(&f));
+            command(DebugKitCommand::command(kit_factory))
+        }),
         (KIT_FACTORY, |arguments| {
             let synchronizer = arguments
                 .get(&Key::Int(1))
@@ -482,9 +580,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 .ok_or_else(|| {
                     service_error(REMOTE_PACKAGE_STORAGE, arguments.get(&Key::Int(0)))
                 })?;
+            let config_reader = arguments
+                .get(&Key::Int(2))
+                .and_then(ImportMapConfigObject::of)
+                .ok_or_else(|| {
+                    service_error(IMPORT_MAP_CONFIG_READER, arguments.get(&Key::Int(2)))
+                })?;
             Ok(PreviewAssetsGeneratorObject::value(
                 PREVIEW_ASSETS_GENERATOR,
-                PreviewAssetsGenerator::new(Box::new(storage), Filesystem::new()),
+                PreviewAssetsGenerator::new(
+                    Box::new(storage),
+                    Filesystem::new(),
+                    Box::new(config_reader),
+                    import_map_aliases(arguments.get(&Key::Int(3))),
+                ),
             ))
         }),
         (PREVIEW_ASSETS_CACHE_WARMER, |arguments| {

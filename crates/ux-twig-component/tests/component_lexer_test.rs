@@ -77,3 +77,11 @@ fn testComponentSyntaxCanRenderEmbeddedComponent() {
     assert!(output.contains("custom th (key)"));
     assert!(output.contains("custom td (1)"));
 }
+
+#[test]
+fn testComponentSyntaxReadsStaticAttributesAsTwigStrings() {
+    let output = kernel::render("tags/static_attribute_with_backslashes.html.twig").unwrap();
+
+    assert!(output.contains(r"propA: App\Entity\Book"), "{output}");
+    assert!(output.contains(r"propB: a\"), "{output}");
+}

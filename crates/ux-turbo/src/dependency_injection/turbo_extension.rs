@@ -42,6 +42,7 @@ use crate::classes::{BROADCASTER_INTERFACE, CONFIGURATION, TURBO_EXTENSION};
 /// `AssetMapperInterface::class`.
 const ASSET_MAPPER_INTERFACE: &str = "Symfony\\Component\\AssetMapper\\AssetMapperInterface";
 use crate::config::{CONFIG_DIR, php_files};
+use crate::dependency_injection::compiler::register_mercure_hubs_pass::IGNORE_COOKIE_DOMAIN_ERRORS;
 use crate::dependency_injection::configuration::Configuration;
 use crate::stream_source_renderer_interface::CLASS as STREAM_SOURCE_RENDERER_INTERFACE;
 use crate::twig::turbo_stream_listen_renderer_interface::CLASS as TURBO_STREAM_LISTEN_RENDERER_INTERFACE;
@@ -127,6 +128,12 @@ impl TurboExtension {
         container
             .get_definition("turbo.twig.runtime")?
             .replace_argument(1, get(&config, "default_transport"))?;
+        let ignore_cookie_domain_errors = get(&config, "mercure")
+            .as_array()
+            .map_or(Value::Null, |mercure| {
+                get(mercure, "ignore_cookie_domain_errors")
+            });
+        container.set_parameter(IGNORE_COOKIE_DOMAIN_ERRORS, ignore_cookie_domain_errors)?;
 
         Self::register_twig(&config, &mut container)?;
         let result = self.register_broadcast(&config, &mut container);

@@ -1,4 +1,4 @@
-//! Port of symfony/ux-inspector v3.6.0: injects the UX Inspector into the
+//! Port of symfony/ux-inspector v3.9.0: injects the UX Inspector into the
 //! HTML pages of a debug kernel and serves its module. See README.md for
 //! the contract.
 //!

@@ -13,8 +13,15 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, Thrown, Value};
+use symfony_doctrine_bridge::form::choice_list::doctrine_choice_loader::DoctrineChoiceLoader;
+use symfony_doctrine_bridge::form::choice_list::orm_query_builder_loader::{
+    MakeQueryBuilder, OrmQueryBuilderLoader,
+};
 use symfony_doctrine_bridge::form::types::entity_type;
+use symfony_doctrine_bridge::form::values::{ObjectManagerObject, QueryBuilderObject};
+use symfony_form::choice_list::factory::cache::choice_loader::ChoiceLoader;
+use symfony_form::choice_list::loader::choice_loader_interface::ChoiceLoaderRef;
 use symfony_form::choice_list::loader::lazy_choice_loader::LazyChoiceLoader;
 use symfony_form::choice_list::values::{choice_loader_of, choice_loader_value};
 use symfony_form::exception::Error;
@@ -22,9 +29,11 @@ use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::exception::Error as OptionsError;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
+use symfony_property_access::property_path::PropertyPath;
 
 use super::as_autocomplete_field::Kind;
 use super::autocomplete_type_trait::resolve_autocomplete_url;
+use super::field_value_choice_loader::FieldValueChoiceLoader;
 use super::options_error;
 use crate::url_generator::UrlGenerator;
 
@@ -43,6 +52,76 @@ impl BaseEntityAutocompleteType {
     pub const fn new(url_generator: UrlGenerator) -> Self {
         Self { url_generator }
     }
+}
+
+/// `createFieldValueChoiceLoader($options, $loader)`: a loader that
+/// queries the submitted values on the field read by `choice_value`, if
+/// any, instead of loading all choices.
+fn create_field_value_choice_loader(
+    options: &OptionsResolver,
+    loader: ChoiceLoaderRef,
+) -> Result<ChoiceLoaderRef, OptionsError> {
+    let is_doctrine_loader = loader
+        .as_any()
+        .downcast_ref::<ChoiceLoader>()
+        .is_some_and(|loader| loader.get_option().as_any().is::<DoctrineChoiceLoader>());
+    let field = match options.offset_get("choice_value")? {
+        Value::String(path) => Some(path.to_string_lossy().into_owned()),
+        Value::Object(object) => object
+            .downcast_ref::<PropertyPath>()
+            .map(ToString::to_string),
+        _ => None,
+    };
+    let (true, Some(field)) = (is_doctrine_loader, field) else {
+        return Ok(loader);
+    };
+    let Some(entity_manager) = ObjectManagerObject::entity_manager_of(&options.offset_get("em")?)
+    else {
+        return Ok(loader);
+    };
+    let class = options
+        .offset_get("class")?
+        .to_php_string()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    if !entity_manager
+        .get_class_metadata(&class)
+        .map_err(thrown)?
+        .read()
+        .has_field(&field)
+    {
+        return Ok(loader);
+    }
+
+    let make: MakeQueryBuilder =
+        match QueryBuilderObject::make_of(&options.offset_get("query_builder")?) {
+            Some(make) => make,
+            None => Arc::new(move || {
+                entity_manager
+                    .get_repository(&class)?
+                    .create_query_builder("e", None)
+            }),
+        };
+
+    // getEntitiesByIds() matches the values against the identifiers when the
+    // query has a limit or an offset, which bound the number of choices
+    // anyway
+    let query_builder = make().map_err(thrown)?;
+    if query_builder.get_max_results().is_some() || query_builder.get_first_result() > 0 {
+        return Ok(loader);
+    }
+
+    Ok(Arc::new(FieldValueChoiceLoader::new(
+        loader,
+        Arc::new(OrmQueryBuilderLoader::new(make)),
+        &field,
+    )))
+}
+
+/// What Doctrine throws, as an option closure throws it.
+fn thrown(thrown: Thrown) -> OptionsError {
+    OptionsError::other(thrown.class, thrown.message)
 }
 
 impl FormTypeInterface for BaseEntityAutocompleteType {
@@ -64,13 +143,15 @@ impl FormTypeInterface for BaseEntityAutocompleteType {
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         // `static function (Options $options, $loader)`: the parent's
         // loader, made lazy.
-        let choice_loader = DefaultValue::lazy_with_previous(|_options, loader| {
+        let choice_loader = DefaultValue::lazy_with_previous(|options, loader| {
             if loader.is_null() {
                 return Ok(Value::Null);
             }
-            Ok(choice_loader_of(&loader).map_or(loader, |loader| {
-                choice_loader_value(Arc::new(LazyChoiceLoader::new(loader)))
-            }))
+            let Some(loader) = choice_loader_of(&loader) else {
+                return Ok(loader);
+            };
+            let loader = create_field_value_choice_loader(options, loader)?;
+            Ok(choice_loader_value(Arc::new(LazyChoiceLoader::new(loader))))
         });
 
         resolver

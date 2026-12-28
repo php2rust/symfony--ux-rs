@@ -9,13 +9,13 @@
 use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
-    ContainerConfigurator, service, service_locator,
+    ContainerConfigurator, inline_service, param, service, service_locator,
 };
 
 use crate::command::{create_kit_command, debug_kit_command, install_command};
 use crate::dependency_injection::service_objects::{
-    COMPONENT_DOC_PARSER, GIT_HUB_REGISTRY, KIT_CONTEXT_RUNNER, KIT_FACTORY, KIT_SYNCHRONIZER,
-    LOCAL_REGISTRY, RECIPE_SYNCHRONIZER, REGISTRY_FACTORY,
+    COMPONENT_DOC_PARSER, GIT_HUB_REGISTRY, INSTALLATION_DIRECTORIES, KIT_CONTEXT_RUNNER,
+    KIT_FACTORY, KIT_SYNCHRONIZER, LOCAL_REGISTRY, RECIPE_SYNCHRONIZER, REGISTRY_FACTORY,
 };
 use crate::registry::Type;
 
@@ -49,6 +49,12 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service(".ux_toolkit.registry.registry_factory"),
             service("filesystem"),
+            inline_service(Some(INSTALLATION_DIRECTORIES)).args(php_array![
+                param(".ux_toolkit.components.dir"),
+                param(".ux_toolkit.components.subdirectory"),
+                param(".ux_toolkit.controllers.dir"),
+                param(".ux_toolkit.controllers.subdirectory"),
+            ])?,
         ])?
         .tag("console.command", PhpArray::new())?;
 

@@ -329,6 +329,83 @@
             "defaults": {},
             "hostTokens": [],
             "schemes": []
+        },
+        "dotted": {
+            "tokens": [
+                [
+                    "variable",
+                    ".",
+                    ".*",
+                    "extension"
+                ],
+                [
+                    "variable",
+                    "/",
+                    ".+",
+                    "name"
+                ],
+                [
+                    "text",
+                    "/dotted"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [],
+            "schemes": []
+        },
+        "catch_all": {
+            "tokens": [
+                [
+                    "variable",
+                    "/",
+                    ".+",
+                    "path"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [],
+            "schemes": []
+        },
+        "adjacent": {
+            "tokens": [
+                [
+                    "variable",
+                    "",
+                    ".+",
+                    "second"
+                ],
+                [
+                    "variable",
+                    "/",
+                    "[^/]+",
+                    "first"
+                ],
+                [
+                    "text",
+                    "/adjacent"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [],
+            "schemes": []
+        },
+        "any_host": {
+            "tokens": [
+                [
+                    "text",
+                    "/any"
+                ]
+            ],
+            "defaults": {},
+            "hostTokens": [
+                [
+                    "variable",
+                    "",
+                    ".+",
+                    "host"
+                ]
+            ],
+            "schemes": []
         }
     },
     "cases": [
@@ -1501,6 +1578,115 @@
             }
         },
         {
+            "description": "trailing dot segment",
+            "name": "files",
+            "parameters": {
+                "path": "a/.."
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"path\" for route \"files\" must not add \".\" or \"..\" segments to the path (\"a/..\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "dots that are not a segment",
+            "name": "files",
+            "parameters": {
+                "path": ".a/b../..."
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/files/.a/b../..."
+        },
+        {
+            "description": "dot completed by the following text",
+            "name": "dotted",
+            "parameters": {
+                "name": ".",
+                "extension": "txt"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/dotted/..txt"
+        },
+        {
+            "description": "dot after a dot prefix",
+            "name": "dotted",
+            "parameters": {
+                "name": "a",
+                "extension": "."
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"extension\" for route \"dotted\" must not add \".\" or \"..\" segments to the path (\".\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "empty value after a dot prefix",
+            "name": "dotted",
+            "parameters": {
+                "name": "a",
+                "extension": ""
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/dotted/a."
+        },
+        {
             "description": "encoded slash stays encoded",
             "name": "files",
             "parameters": {
@@ -1519,6 +1705,477 @@
                 "httpsPort": 443
             },
             "expected": "/files/a%2Fb"
+        },
+        {
+            "description": "encoded slash checked as a slash against the requirement",
+            "name": "blog_show",
+            "parameters": {
+                "slug": "1%2Fdelete"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"slug\" for route \"blog_show\" must match \"[^/]+\" (\"1%2Fdelete\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "lowercase encoded slash checked as is against the requirement",
+            "name": "blog_show",
+            "parameters": {
+                "slug": "1%2fdelete"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/blog/1%252fdelete"
+        },
+        {
+            "description": "encoded slashes around dot segments",
+            "name": "files",
+            "parameters": {
+                "path": "..%2F..%2Fadmin"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"path\" for route \"files\" must not add \".\" or \"..\" segments to the path (\"..%2F..%2Fadmin\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "encoded slash after a dot segment from the next parameter",
+            "name": "adjacent",
+            "parameters": {
+                "first": "..",
+                "second": "%2Fadmin"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"first\" for route \"adjacent\" must not add \".\" or \"..\" segments to the path (\"..\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "path starting with two slashes",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example/x"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/%2Fevil.example/x"
+        },
+        {
+            "description": "path starting with two slashes after a base url",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "path",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "/app.php",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "/app.php//evil.example"
+        },
+        {
+            "description": "path starting with two slashes in a url",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://localhost//evil.example"
+        },
+        {
+            "description": "path starting with two slashes in a relative path",
+            "name": "catch_all",
+            "parameters": {
+                "path": "/evil.example"
+            },
+            "referenceType": "relative",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/blog/foo",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "..//evil.example"
+        },
+        {
+            "description": "host with a slash",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil/",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil/\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a fragment",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil#",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil#\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a backslash",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil\\",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil\\\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with an at sign",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "user@evil",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"user@evil\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a port",
+            "name": "any_host",
+            "parameters": {
+                "host": "evil.example:8080"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"evil.example:8080\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a fullwidth dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil．example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil．example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with an ideographic dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil。example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil。example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a halfwidth ideographic dot",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil｡example",
+                "id": 1
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil｡example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "host with a space",
+            "name": "host_and_path",
+            "parameters": {
+                "tenant": "evil example",
+                "id": 1
+            },
+            "referenceType": "network",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"tenant\" for route \"host_and_path\" must not contain characters that are forbidden in a host (\"evil example\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[2001:db8::1]"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://[2001:db8::1]/any"
+        },
+        {
+            "description": "invalid ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[evil.example]"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"[evil.example]\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "unclosed ipv6 host",
+            "name": "any_host",
+            "parameters": {
+                "host": "[::1"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "error": {
+                "name": "InvalidParameterError",
+                "message": "Parameter \"host\" for route \"any_host\" must not contain characters that are forbidden in a host (\"[::1\" given) to generate a corresponding URL."
+            }
+        },
+        {
+            "description": "plain host",
+            "name": "any_host",
+            "parameters": {
+                "host": "sub.example.org"
+            },
+            "referenceType": "url",
+            "context": {
+                "parameters": {
+                    "_locale": "en"
+                },
+                "baseUrl": "",
+                "pathInfo": "/",
+                "host": "localhost",
+                "scheme": "http",
+                "httpPort": 80,
+                "httpsPort": 443
+            },
+            "expected": "http://sub.example.org/any"
         },
         {
             "description": "unknown route",

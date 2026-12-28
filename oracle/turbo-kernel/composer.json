@@ -1,9 +1,10 @@
 {
-    "description": "The Composer install of the ux-turbo kernel recorder (scripts/record.sh turbo-kernel installs it in upstream/turbo-kernel-vendor): what symfony/ux-turbo's tests/Kernel/FrameworkAppKernel.php runs on, as `composer install` in symfony/ux-turbo v3.6.0 gives it: its require and the require-dev packages the kernel and its tests load (FrameworkBundle, TwigBundle, MercureBundle with symfony/mercure and lcobucci/jwt, BrowserKit for WebTestCase, PropertyAccess for IdAccessor, ExpressionLanguage for #[Broadcast]). DoctrineBundle and the ORM are left out: the kernel tests do not use them, and the Doctrine tests have their own entity manager. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/ux-turbo from upstream/.",
+    "description": "The Composer install of the ux-turbo kernel recorder (scripts/record.sh turbo-kernel installs it in upstream/turbo-kernel-vendor): what symfony/ux-turbo's tests/Kernel/FrameworkAppKernel.php runs on, as `composer install` in symfony/ux-turbo v3.9.1 gives it: its require and the require-dev packages the kernel and its tests load (FrameworkBundle, TwigBundle, TwigComponentBundle, MercureBundle with symfony/mercure and lcobucci/jwt, BrowserKit for WebTestCase, PropertyAccess for IdAccessor, ExpressionLanguage for #[Broadcast]). DoctrineBundle and the ORM are left out: the kernel tests do not use them, and the Doctrine tests have their own entity manager. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/ux-turbo from upstream/.",
     "require": {
-        "symfony/stimulus-bundle": "3.6.0",
+        "symfony/stimulus-bundle": "3.9.0",
         "symfony/framework-bundle": "8.2.2",
         "symfony/twig-bundle": "8.2.1",
+        "symfony/ux-twig-component": "3.9.1",
         "symfony/mercure-bundle": "0.7.0",
         "symfony/mercure": "0.10.0",
         "lcobucci/jwt": "5.7.0",

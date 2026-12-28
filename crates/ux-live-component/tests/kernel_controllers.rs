@@ -15,14 +15,20 @@ use std::sync::Arc;
 use php_value::constants::Registry;
 use php_value::ops::{to_float, to_int};
 use php_value::vectors::decode;
-use php_value::{Handle, PhpString, Thrown, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Thrown, Value};
 use serde_json::Value as Json;
+use symfony_form::dependency_injection::services::form_factory_of;
+use symfony_form::exception::Error as FormError;
+use symfony_form::extension::core::types::form_type;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::program::{self, Program};
+use symfony_http_kernel::query_parameter_value_resolver::MapQueryParameter;
 use symfony_security_http::attribute::current_user::{CURRENT_USER, CurrentUser};
 use symfony_security_http::attribute::is_granted::{IS_GRANTED, IsGranted};
 use symfony_ux_live_component::controller::batch_action_controller;
@@ -128,10 +134,50 @@ fn template_parameters() -> Vec<Parameter> {
     ]
 }
 
+/// `submitCsrfForm(Request $request)`: an empty form that handles the
+/// request, 200 if it is submitted and valid, else 422.
+fn submit_csrf_form(kernel: &Value, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
+    let form_error = |e: &FormError| throwable(e.to_thrown());
+    let request = arguments
+        .first()
+        .and_then(as_request)
+        .expect("submitCsrfForm() gets the request");
+    // a real application has a session started: the stateless CSRF
+    // strategy is stored in it
+    request
+        .with_mut(Request::get_session)
+        .and_then(|session| session.set("started", Value::Bool(true)))
+        .map_err(|e| Arc::new(e) as Throwable)?;
+
+    let container = call(kernel, "getContainer", &[])?;
+    let container = call(&container, "get", &[Value::from("test.service_container")])?;
+    let factory = call(&container, "get", &[Value::from("form.factory")])?;
+    let form = form_factory_of(&factory)
+        .expect("form.factory")
+        .create(form_type::CLASS, Value::Null, PhpArray::new())
+        .map_err(|e| form_error(&e))?;
+    form.handle_request(&RequestObject::value(request))
+        .map_err(|e| form_error(&e))?;
+    let valid = form.is_submitted() && form.is_valid().map_err(|e| form_error(&e))?;
+
+    let response = Response::new(
+        Some(PhpString::from("")),
+        if valid { 200 } else { 422 },
+        ResponseHeaderBag::empty(),
+    )
+    .map_err(|e| Arc::new(e) as Throwable)?;
+    Ok(ControllerResult::Response(Handle::new(response)))
+}
+
 /// The kernel class with its controller methods.
 fn kernel_class() -> Class {
     Class::new(KERNEL_CLASS)
         .with_method(method("index", Vec::new(), |_, _| response("index")))
+        .with_method(method(
+            "submitCsrfForm",
+            vec![Parameter::new("request").typed("Symfony\\Component\\HttpFoundation\\Request")],
+            submit_csrf_form,
+        ))
         .with_method(method(
             "renderTemplate",
             template_parameters(),
@@ -173,6 +219,13 @@ fn attribute_objects(json: &Json) -> Vec<Value> {
                     is_granted = is_granted.with_subject(subject);
                 }
                 Some(is_granted.object())
+            }
+            MapQueryParameter::CLASS => {
+                let mut map = MapQueryParameter::new();
+                if let Some(status) = arguments.get(&Key::from("validationFailedStatusCode")) {
+                    map.validation_failed_status_code = to_int(status);
+                }
+                Some(map.object())
             }
             _ => None,
         })

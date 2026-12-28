@@ -32,7 +32,7 @@ use hmac::{Hmac, KeyInit, Mac};
 use php_date::object::DateTime;
 use php_date::{DateTimeImmutable, FormatError};
 use php_value::compare::loose_equals;
-use php_value::json::encode;
+use php_value::json::{EncodeFailure, JSON_THROW_ON_ERROR, encode};
 use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
 use php_value::ops::{to_float, to_int, to_string};
 use php_value::reflection::PropertyInfo;
@@ -49,16 +49,14 @@ use symfony_type_info::{Identifier, Type, TypeIdentifier, class_table};
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use twig::runtime::escaper::EscaperRuntime;
 
-use crate::attribute::as_live_component::AsLiveComponent;
 use crate::attribute::live_prop::{CLASS as LIVE_PROP, LiveProp};
 use crate::exception::{bad_request, hydration_exception, is_hydration_exception};
 use crate::hydration::HydrationExtensionInterface;
 use crate::metadata::live_component_metadata::LiveComponentMetadata;
-use crate::metadata::live_component_metadata_factory::{
-    LiveComponentMetadataFactory, live_component_class,
-};
+use crate::metadata::live_component_metadata_factory::LiveComponentMetadataFactory;
 use crate::metadata::live_prop_metadata::LivePropMetadata;
 use crate::util::dehydrated_props::DehydratedProps;
+use crate::util::live_prop_writer::LivePropWriter;
 
 /// `LiveComponentHydrator::ATTRIBUTES_KEY`.
 pub const ATTRIBUTES_KEY: &str = "@attributes";
@@ -68,6 +66,11 @@ const CHECKSUM_KEY: &str = "@checksum";
 pub const CHECKSUM_SLOT_PROPS: &str = "props";
 /// `LiveComponentHydrator::CHECKSUM_SLOT_PROPS_FROM_PARENT`.
 pub const CHECKSUM_SLOT_PROPS_FROM_PARENT: &str = "propsFromParent";
+
+/// `LiveComponentHydrator::MAX_UPDATED_OBJECTS`: the number of objects that
+/// the updated props of a request can load through hydration extensions.
+/// Loading one object can run a query, like for an entity.
+const MAX_UPDATED_OBJECTS: u32 = 1000;
 
 /// The date class a `hydrateObjectValue()` creates.
 #[derive(Debug, Clone, Copy)]
@@ -138,11 +141,39 @@ fn poisoned<G>(poisoned: PoisonError<G>) -> G {
     poisoned.into_inner()
 }
 
+/// What `json_encode()` threw.
+fn json_failure(failure: EncodeFailure) -> Thrown {
+    match failure {
+        EncodeFailure::Json { error, previous } => {
+            let mut thrown = Thrown::new("JsonException", error.message(), error.code());
+            thrown.previous = previous.map(Box::new);
+            thrown
+        }
+        EncodeFailure::Thrown(thrown) => thrown,
+    }
+}
+
+/// `hash_equals($known, $user)`: the time does not tell where they differ.
+pub(crate) fn hash_equals(known: &[u8], user: &[u8]) -> bool {
+    known.len() == user.len()
+        && known
+            .iter()
+            .zip(user)
+            .fold(0, |difference, (a, b)| difference | (a ^ b))
+            == 0
+}
+
 /// The enum branch of `hydrateObjectValue()`: `$className::tryFrom($value)`
 /// (coercive mode), `null` for a nullable prop whose value is not a
-/// case's (`in_array()`, loose). The enum's cases are those
+/// case's (`in_array()`, loose), and a `BadRequestHttpException` for a value
+/// that `tryFrom()` does not take. The enum's cases are those
 /// `symfony_serializer::php::register_enum()` declared.
-fn hydrate_enum(value: &Value, class_name: &str, allows_null: bool) -> Result<Value, Thrown> {
+fn hydrate_enum(
+    value: &Value,
+    class_name: &str,
+    allows_null: bool,
+    property_path_for_error: &str,
+) -> Result<Value, Thrown> {
     let cases = enum_cases(class_name).ok_or_else(|| {
         Thrown::new(
             "Error",
@@ -173,11 +204,10 @@ fn hydrate_enum(value: &Value, class_name: &str, allows_null: bool) -> Result<Va
         Some(Ok(case)) => Ok(Value::Object(case)),
         // tryFrom(): null when no case has that value
         Some(Err(EnumFromError::ValueError(_))) => Ok(Value::Null),
-        Some(Err(EnumFromError::TypeError(message))) => Err(Thrown::new(
-            "TypeError",
-            message.replacen("::from()", "::tryFrom()", 1),
-            0,
-        )),
+        Some(Err(EnumFromError::TypeError(_))) => Err(bad_request(format!(
+            "The model path \"{property_path_for_error}\" was sent an invalid value of type \"{}\" for an enum.",
+            debug_type(value)
+        ))),
         None => Err(Thrown::new(
             "Error",
             format!("Call to undefined method {class_name}::tryFrom()"),
@@ -327,16 +357,46 @@ fn text(value: &Value) -> String {
         .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
-/// `recursiveKeySort($data)`.
-fn recursive_key_sort(data: &mut PhpArray) {
-    let keys: Vec<Key> = data.keys().cloned().collect();
-    for key in keys {
-        if let Some(Value::Array(mut inner)) = data.get(&key).cloned() {
-            recursive_key_sort(&mut inner);
-            data.insert(key, Value::Array(inner));
+/// `canonicalize($data)`: puts data in the form the browser sends it back
+/// in. JavaScript puts the keys that are array indexes first, in ascending
+/// order, and writes integral numbers without a fraction.
+fn canonicalize(data: &PhpArray) -> PhpArray {
+    let mut indexes = Vec::new();
+    let mut others = Vec::new();
+
+    for (key, value) in data.iter() {
+        let value = match value {
+            Value::Array(inner) => Value::Array(canonicalize(inner)),
+            Value::Float(float) => integral(*float).map_or_else(|| value.clone(), Value::Int),
+            _ => value.clone(),
+        };
+        match key {
+            Key::Int(index) if (0..0xffff_ffff).contains(index) => indexes.push((*index, value)),
+            _ => others.push((key.clone(), value)),
         }
     }
-    data.ksort();
+    indexes.sort_by_key(|(index, _)| *index);
+
+    let mut canonical = PhpArray::new();
+    for (index, value) in indexes {
+        canonical.insert(Key::Int(index), value);
+    }
+    for (key, value) in others {
+        canonical.insert(key, value);
+    }
+    canonical
+}
+
+/// `(int) $value` of a float without a fraction that an integer can hold.
+#[expect(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    reason = "PHP compares the float with its floor(), and the range is checked before the cast"
+)]
+fn integral(value: f64) -> Option<i64> {
+    // PHP_INT_MIN and PHP_INT_MAX as floats
+    const LIMIT: f64 = 9_223_372_036_854_775_808.0;
+    (value.floor() == value && (-LIMIT..LIMIT).contains(&value)).then_some(value as i64)
 }
 
 /// `coerceStringToBoolean($value)`.
@@ -452,17 +512,23 @@ impl LiveComponentHydrator {
     ///
     /// Upstream's `LogicException`s and what the component's methods
     /// throw.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "follows the order of upstream's method"
+    )]
     pub fn dehydrate(
         &self,
         component: &Object,
         attributes: &ComponentAttributes,
         component_metadata: &LiveComponentMetadata,
     ) -> Result<DehydratedProps, Thrown> {
-        if let Some(class) = live_component_class(component.class()) {
-            for method in AsLiveComponent::pre_dehydrate_methods(&class) {
-                call(component, &method.name, &[])?;
-            }
+        for method in self
+            .live_component_metadata_factory
+            .pre_dehydrate_methods(component)
+        {
+            call(component, &method, &[])?;
         }
+        let prop_writer = self.prop_writer();
 
         let component_class = class_of(component);
         let mut taken_frontend_property_names: Vec<(String, String)> = Vec::new();
@@ -491,9 +557,7 @@ impl LiveComponentHydrator {
             taken_frontend_property_names.push((frontend_name.clone(), property_name.clone()));
 
             // 1) Dehydrate main value
-            let raw_property_value = match self
-                .get_value(&Value::Object(component.clone()), &property_name)
-            {
+            let raw_property_value = match prop_writer.read(component, &property_name) {
                 Ok(value) => value,
                 Err(e) if matches!(e.class, AccessClass::UninitializedProperty) => {
                     let mut thrown = logic(format!(
@@ -548,7 +612,17 @@ impl LiveComponentHydrator {
 
         let all = attributes.all();
         if !all.is_empty() {
-            dehydrated_props.add_prop_value(ATTRIBUTES_KEY, Value::Array(all));
+            let mut dehydrated = PhpArray::new();
+            for (key, value) in all.iter() {
+                let value = match value {
+                    Value::Object(object) if object.instance_of("Stringable") => {
+                        Value::String(to_string(value)?)
+                    }
+                    _ => value.clone(),
+                };
+                dehydrated.insert(key.clone(), value);
+            }
+            dehydrated_props.add_prop_value(ATTRIBUTES_KEY, Value::Array(dehydrated));
         }
 
         let component_name = component_metadata
@@ -556,10 +630,11 @@ impl LiveComponentHydrator {
             .name()
             .map_err(|e| Thrown::new(e.class(), e.message(), 0))?;
         let checksum = self.calculate_checksum(
-            dehydrated_props.get_props().clone(),
+            dehydrated_props.get_props(),
             &component_name.to_string_lossy(),
             CHECKSUM_SLOT_PROPS,
-        );
+            "",
+        )?;
         dehydrated_props.add_prop_value(CHECKSUM_KEY, checksum);
 
         Ok(dehydrated_props)
@@ -576,6 +651,11 @@ impl LiveComponentHydrator {
     /// The `HydrationException`s of a bad checksum or a write to a prop
     /// or path that is not writable, upstream's `LogicException`s, and
     /// what the component's methods throw.
+    #[expect(
+        clippy::too_many_lines,
+        clippy::needless_pass_by_value,
+        reason = "follows the order of upstream's method, whose arrays are values"
+    )]
     pub fn hydrate(
         &self,
         component: &Object,
@@ -591,7 +671,7 @@ impl LiveComponentHydrator {
             .to_string_lossy()
             .into_owned();
         let mut dehydrated_original_props =
-            self.combine_and_validate_props(props, updated_props_from_parent, &component_name)?;
+            self.combine_and_validate_props(&props, &updated_props_from_parent, &component_name)?;
         let dehydrated_updated_props = DehydratedProps::create_from_updated_array(updated_props);
 
         let attributes = take_attributes(&mut dehydrated_original_props);
@@ -599,10 +679,12 @@ impl LiveComponentHydrator {
 
         let component_class = class_of(component);
         let mut need_process_on_updated_hooks: Vec<(String, LivePropMetadata)> = Vec::new();
-        let mut component_value = Value::Object(component.clone());
+        let prop_writer = self.prop_writer();
+        let mut updated_objects = 0;
 
-        for prop_metadata in component_metadata.live_props_metadata(Some(component)) {
-            let prop_metadata = prop_metadata?;
+        for unmodified_prop_metadata in component_metadata.live_props_metadata(None) {
+            let unmodified_prop_metadata = unmodified_prop_metadata?;
+            let mut prop_metadata = unmodified_prop_metadata.with_modifier(Some(component))?;
             let frontend_name =
                 prop_metadata.calculate_field_name(&**component, prop_metadata.get_name())?;
 
@@ -618,38 +700,62 @@ impl LiveComponentHydrator {
                 component,
             )?;
 
-            // 2) Set ORIGINAL "writable paths" data for this LiveProp.
-            let original_writable_paths = self.calculate_writable_paths(
-                &prop_metadata,
-                &property_value,
-                &dehydrated_original_props,
-                &frontend_name,
-                &component_class,
-            )?;
-            property_value = self.set_writable_paths(
-                &original_writable_paths,
-                &frontend_name,
-                property_value,
-                &dehydrated_original_props,
-            )?;
+            if unmodified_prop_metadata.has_modifier() {
+                // the modifier may read the value of the prop itself, which is only
+                // known now
+                prop_writer
+                    .write(component, prop_metadata.get_name(), property_value.clone())
+                    .map_err(|e| access_thrown(&e))?;
+                prop_metadata = unmodified_prop_metadata.with_modifier(Some(component))?;
+            }
 
-            // set this value now, in case the user sends bad data later
-            self.set_value(
-                &mut component_value,
-                prop_metadata.get_name(),
-                property_value.clone(),
-            )
-            .map_err(|e| access_thrown(&e))?;
-
-            // 3) Hydrate and set UPDATED data for this LiveProp if one was
-            // sent.
-            if let Some(value) = self.hydrate_updated_value(
+            // 2) Set ORIGINAL "writable paths" data for this LiveProp (which may
+            // represent data that was updated on a previous request).
+            // Skip them when the updated identity hydrates to another value.
+            // The previous value may be an entity, and a flush would save the
+            // changes.
+            let updated_property_value = self.hydrate_updated_value(
                 &dehydrated_updated_props,
                 &frontend_name,
                 &prop_metadata,
                 component,
-                &component_class,
-            )? {
+                &mut updated_objects,
+            )?;
+
+            if updated_property_value
+                .as_ref()
+                .is_none_or(|updated| updated.identical(&property_value))
+            {
+                let original_writable_paths = self.calculate_writable_paths(
+                    &prop_metadata,
+                    &property_value,
+                    &dehydrated_original_props,
+                    &frontend_name,
+                    &component_class,
+                )?;
+                property_value = self.set_writable_paths(
+                    &original_writable_paths,
+                    &frontend_name,
+                    property_value,
+                    &dehydrated_original_props,
+                )?;
+            }
+
+            // set this value now, in case the user sends bad data later
+            prop_writer
+                .write(component, prop_metadata.get_name(), property_value.clone())
+                .map_err(|e| access_thrown(&e))?;
+
+            // 3) Set UPDATED data for this LiveProp if one was sent.
+            if dehydrated_updated_props.has_prop_value(&frontend_name)
+                && !prop_metadata.is_identity_writable()
+            {
+                return Err(hydration_exception(format!(
+                    "The model \"{frontend_name}\" was sent for update, but it is not writable. Try adding \"writable: true\" to the ${} property in \"{component_class}\".",
+                    prop_metadata.get_name()
+                )));
+            }
+            if let Some(value) = updated_property_value {
                 property_value = value;
             }
 
@@ -668,11 +774,7 @@ impl LiveComponentHydrator {
                 &dehydrated_updated_props,
             )?;
 
-            match self.set_value(
-                &mut component_value,
-                prop_metadata.get_name(),
-                property_value,
-            ) {
+            match prop_writer.write(component, prop_metadata.get_name(), property_value) {
                 Ok(()) => {}
                 // the user likely sent a value that can't be set: the
                 // original value stays
@@ -700,41 +802,44 @@ impl LiveComponentHydrator {
             )?;
         }
 
-        if let Some(class) = live_component_class(component.class()) {
-            for method in AsLiveComponent::post_hydrate_methods(&class) {
-                call(component, &method.name, &[])?;
-            }
+        for method in self
+            .live_component_metadata_factory
+            .post_hydrate_methods(component)
+        {
+            call(component, &method, &[])?;
         }
 
         Ok(attributes)
     }
 
-    /// Step 3 of `hydrate()`: the hydrated UPDATED value of a `LiveProp`, if
-    /// one was sent and is good data.
+    /// `$this->propWriter`.
+    fn prop_writer(&self) -> LivePropWriter<'_> {
+        LivePropWriter::new(&*self.property_accessor)
+    }
+
+    /// `$updatedPropertyValue` of `hydrate()`: the hydrated UPDATED value of a
+    /// writable `LiveProp`, if one was sent and is good data.
     fn hydrate_updated_value(
         &self,
         dehydrated_updated_props: &DehydratedProps,
         frontend_name: &str,
         prop_metadata: &LivePropMetadata,
         component: &Object,
-        component_class: &str,
+        updated_objects: &mut u32,
     ) -> Result<Option<Value>, Thrown> {
-        if !dehydrated_updated_props.has_prop_value(frontend_name) {
+        if !prop_metadata.is_identity_writable()
+            || !dehydrated_updated_props.has_prop_value(frontend_name)
+        {
             return Ok(None);
         }
-        if !prop_metadata.is_identity_writable() {
-            return Err(hydration_exception(format!(
-                "The model \"{frontend_name}\" was sent for update, but it is not writable. Try adding \"writable: true\" to the ${} property in \"{component_class}\".",
-                prop_metadata.get_name()
-            )));
-        }
-        match self.hydrate_value(
+        match self.hydrate_counted_value(
             &dehydrated_updated_props.get_prop_value(frontend_name, Value::Null),
             prop_metadata,
             component,
+            Some(updated_objects),
         ) {
             Ok(value) => Ok(Some(value)),
-            // swallow this: it's bad data from the user
+            // bad data from the user: the original value is kept
             Err(e) if is_hydration_exception(&e) => Ok(None),
             Err(e) => Err(e),
         }
@@ -751,6 +856,18 @@ impl LiveComponentHydrator {
         value: &Value,
         prop_metadata: &LivePropMetadata,
         parent_object: &Object,
+    ) -> Result<Value, Thrown> {
+        self.hydrate_counted_value(value, prop_metadata, parent_object, None)
+    }
+
+    /// `hydrateValue()` with its `$updatedObjects`: the number of objects
+    /// loaded so far from the updated props, `None` for other values.
+    fn hydrate_counted_value(
+        &self,
+        value: &Value,
+        prop_metadata: &LivePropMetadata,
+        parent_object: &Object,
+        mut updated_objects: Option<&mut u32>,
     ) -> Result<Value, Thrown> {
         let parent_class = class_of(parent_object);
         if let Some(method) = prop_metadata.hydrate_method() {
@@ -782,6 +899,10 @@ impl LiveComponentHydrator {
         {
             let mut hydrated = PhpArray::new();
             for (key, object_item) in array.iter() {
+                if object_item.is_null() {
+                    hydrated.insert(key.clone(), Value::Null);
+                    continue;
+                }
                 let path = format!("{}.{}", prop_metadata.get_name(), text(&key.to_value()));
                 let object = self.hydrate_object_value(
                     object_item,
@@ -791,6 +912,7 @@ impl LiveComponentHydrator {
                     &parent_class,
                     &path,
                     parent_object,
+                    updated_objects.as_deref_mut(),
                 )?;
                 hydrated.insert(key.clone(), object);
             }
@@ -816,6 +938,7 @@ impl LiveComponentHydrator {
                 &parent_class,
                 prop_metadata.get_name(),
                 parent_object,
+                updated_objects,
             );
         }
 
@@ -861,60 +984,76 @@ impl LiveComponentHydrator {
             })
     }
 
-    /// `addChecksumToData($data, $componentName, $slot)`.
-    #[must_use]
+    /// `addChecksumToData($data, $componentName, $slot, $childId)`:
+    /// `$childId` is the id of the child component that the props from a
+    /// parent are for, else empty.
+    ///
+    /// # Errors
+    ///
+    /// `json_encode()`'s `JsonException`.
     pub fn add_checksum_to_data(
         &self,
         mut data: PhpArray,
         component_name: &str,
         slot: &str,
-    ) -> PhpArray {
-        let checksum = self.calculate_checksum(data.clone(), component_name, slot);
+        child_id: &str,
+    ) -> Result<PhpArray, Thrown> {
+        let checksum = self.calculate_checksum(&data, component_name, slot, child_id)?;
         data.insert(CHECKSUM_KEY, Value::from(checksum));
-        data
+        Ok(data)
     }
 
-    /// `calculateChecksum($dehydratedPropsData, $componentName, $slot)`:
-    /// the HMAC of the component name, the slot and the JSON of the
-    /// key-sorted data.
+    /// `calculateChecksum($dehydratedPropsData, $componentName, $slot,
+    /// $childId)`: the HMAC of the component name, the slot, the child's id
+    /// and the JSON of the canonical data.
+    ///
+    /// A `props` blob cannot be replayed as another component, nor as
+    /// `propsFromParent` (or vice-versa); `propsFromParent` blobs are also
+    /// bound to their child, so that they cannot be replayed on its
+    /// siblings.
     fn calculate_checksum(
         &self,
-        mut dehydrated_props_data: PhpArray,
+        dehydrated_props_data: &PhpArray,
         component_name: &str,
         slot: &str,
-    ) -> String {
-        // sort so it is always consistent (frontend could have re-ordered
-        // data)
-        recursive_key_sort(&mut dehydrated_props_data);
-
-        // json_encode() gives false (an empty string here) on failure
-        let json = encode(&Value::Array(dehydrated_props_data), 0, 512)
-            .ok()
-            .and_then(|encoded| encoded.json)
-            .unwrap_or_default()
-            .into_bytes();
+        child_id: &str,
+    ) -> Result<String, Thrown> {
+        let json = encode(
+            &Value::Array(canonicalize(dehydrated_props_data)),
+            JSON_THROW_ON_ERROR,
+            512,
+        )
+        .map_err(json_failure)?
+        .json
+        .unwrap_or_default();
         let mut pre_image = Vec::new();
         pre_image.extend_from_slice(component_name.as_bytes());
         pre_image.push(0);
         pre_image.extend_from_slice(slot.as_bytes());
         pre_image.push(0);
-        pre_image.extend_from_slice(&json);
+        if !child_id.is_empty() {
+            pre_image.extend_from_slice(child_id.as_bytes());
+            pre_image.push(0);
+        }
+        pre_image.extend_from_slice(json.as_bytes());
 
         // HMAC takes a key of any length
         let Ok(mut mac) = <Hmac<Sha256> as KeyInit>::new_from_slice(&self.secret) else {
-            return String::new();
+            return Ok(String::new());
         };
         mac.update(&pre_image);
-        base64::encode(&mac.finalize().into_bytes())
+        Ok(base64::encode(&mac.finalize().into_bytes()))
     }
 
-    /// `verifyChecksum($identifierPops, $componentName, $slot, $error)`.
+    /// `verifyChecksum($identifierPops, $componentName, $slot, $error,
+    /// $childId)`.
     fn verify_checksum(
         &self,
         mut identifier_props: PhpArray,
         component_name: &str,
         slot: &str,
         error: &str,
+        child_id: &str,
     ) -> Result<(), Thrown> {
         let Some(sent_checksum) = identifier_props.get(&Key::from(CHECKSUM_KEY)).cloned() else {
             return Err(hydration_exception(format!(
@@ -923,20 +1062,21 @@ impl LiveComponentHydrator {
         };
         identifier_props.remove(&Key::from(CHECKSUM_KEY));
 
-        let expected_checksum = self.calculate_checksum(identifier_props, component_name, slot);
+        let Value::String(sent_checksum) = sent_checksum else {
+            return Err(hydration_exception(error));
+        };
+        let expected_checksum = self
+            .calculate_checksum(&identifier_props, component_name, slot, child_id)
+            .map_err(|json_exception| {
+                let mut exception = hydration_exception(error);
+                exception.previous = Some(Box::new(json_exception));
+                exception
+            })?;
 
-        // hash_equals() takes strings only
-        match &sent_checksum {
-            Value::String(sent) if sent.as_bytes() == expected_checksum.as_bytes() => Ok(()),
-            Value::String(_) => Err(hydration_exception(error)),
-            other => Err(Thrown::new(
-                "TypeError",
-                format!(
-                    "hash_equals(): Argument #2 ($user_string) must be of type string, {} given",
-                    debug_type(other)
-                ),
-                0,
-            )),
+        if hash_equals(expected_checksum.as_bytes(), sent_checksum.as_bytes()) {
+            Ok(())
+        } else {
+            Err(hydration_exception(error))
         }
     }
 
@@ -951,8 +1091,9 @@ impl LiveComponentHydrator {
         let mut final_property_path = String::new();
         for part in property_path.split('.') {
             if matches!(current_value, Value::Array(_)) {
-                let _ = write!(final_property_path, "[{part}]");
-                current_value = self.get_value(raw_property_value, &final_property_path)?;
+                let index = format!("[{part}]");
+                current_value = self.get_value(&current_value, &index)?;
+                final_property_path.push_str(&index);
                 continue;
             }
 
@@ -961,8 +1102,8 @@ impl LiveComponentHydrator {
             }
             final_property_path.push_str(part);
 
-            if !current_value.is_null() {
-                current_value = self.get_value(raw_property_value, &final_property_path)?;
+            if matches!(current_value, Value::Object(_)) {
+                current_value = self.get_value(&current_value, part)?;
             }
         }
 
@@ -1072,6 +1213,11 @@ impl LiveComponentHydrator {
             {
                 let class_name = object_class(&class).unwrap_or_default();
                 for (key, object_item) in array.clone().iter() {
+                    // a null item is kept as-is: LiveCollectionTrait adds new
+                    // items as null until their form entry is filled in
+                    if object_item.is_null() {
+                        continue;
+                    }
                     if !class.accepts(object_item)? {
                         return Err(logic(format!(
                             "The LiveProp \"{name}\" on component \"{parent_class}\" is an array. We determined the array is full of \"{class_name}\" objects, but at least one key had a different value of \"{}\".",
@@ -1194,8 +1340,13 @@ impl LiveComponentHydrator {
     }
 
     /// `hydrateObjectValue($value, $className, $allowsNull, $dateFormat,
-    /// $componentClassForError, $propertyPathForError, $component)`.
+    /// $componentClassForError, $propertyPathForError, $component,
+    /// $updatedObjects)`.
     #[expect(clippy::too_many_arguments, reason = "the PHP method's parameters")]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "follows the order of upstream's method"
+    )]
     fn hydrate_object_value(
         &self,
         value: &Value,
@@ -1205,22 +1356,11 @@ impl LiveComponentHydrator {
         component_class_for_error: &str,
         property_path_for_error: &str,
         component: &Object,
+        mut updated_objects: Option<&mut u32>,
     ) -> Result<Value, Thrown> {
         // enum
         if class_table::is_a(class_name, "BackedEnum") {
-            return hydrate_enum(value, class_name, allows_null);
-        }
-
-        // uid
-        if class_table::is_a(class_name, ABSTRACT_UID) {
-            if !matches!(value, Value::String(_)) {
-                return Err(bad_request(format!(
-                    "The model path \"{property_path_for_error}\" was sent an invalid data type \"{}\" for a uuid.",
-                    debug_type(value)
-                )));
-            }
-
-            return call_static(class_name, "fromString", &php_array![value.clone()]);
+            return hydrate_enum(value, class_name, allows_null, property_path_for_error);
         }
 
         // date time
@@ -1235,22 +1375,58 @@ impl LiveComponentHydrator {
             let effective_date_format = date_format.filter(|f| !f.is_empty()).unwrap_or(RFC3339);
 
             let text = text.to_string_lossy();
-            return DateTimeImmutable::create_from_format(effective_date_format, &text, None)
-                .map(|date| match date_class {
+            // Without "|", createFromFormat() takes the fields missing from the format
+            // from the current time
+            return match DateTimeImmutable::create_from_format_with_errors(
+                &format!("{effective_date_format}|"),
+                &text,
+                None,
+            ) {
+                Ok((date, errors)) if errors.warning_count == 0 => Ok(match date_class {
                     DateClass::Immutable => Value::new_object(date),
                     DateClass::Mutable => DateTime::object(date),
-                })
-                .map_err(|e| match e {
-                    // a format php-date does not read: not PHP's `false`
-                    FormatError::Date(e) => logic(e.to_string()),
-                    FormatError::Failed(_) => bad_request(format!(
-                        "The model path \"{property_path_for_error}\" was sent invalid date data \"{text}\" or in an invalid format. Make sure it's a valid date and it matches the expected format \"{effective_date_format}\"."
-                    )),
-                });
+                }),
+                // a format php-date does not read: not PHP's `false`
+                Err(FormatError::Date(e)) => Err(logic(e.to_string())),
+                Ok(_) | Err(FormatError::Failed(_)) => Err(bad_request(format!(
+                    "The model path \"{property_path_for_error}\" was sent invalid date data \"{text}\" or in an invalid format. Make sure it's a valid date and it matches the expected format \"{effective_date_format}\"."
+                ))),
+            };
+        }
+
+        // uid
+        if class_table::is_a(class_name, ABSTRACT_UID) {
+            if !matches!(value, Value::String(_)) {
+                return Err(bad_request(format!(
+                    "The model path \"{property_path_for_error}\" was sent an invalid data type \"{}\" for a uuid.",
+                    debug_type(value)
+                )));
+            }
+
+            return call_static(class_name, "fromString", &php_array![value.clone()]).map_err(
+                |e| {
+                    if e.class.ends_with("InvalidArgumentException") {
+                        bad_request(format!(
+                            "The model path \"{property_path_for_error}\" was sent an invalid value for a uuid."
+                        ))
+                    } else {
+                        e
+                    }
+                },
+            );
         }
 
         for extension in &self.hydration_extensions {
             if extension.supports(class_name) {
+                if let Some(updated_objects) = updated_objects {
+                    *updated_objects += 1;
+                    if *updated_objects > MAX_UPDATED_OBJECTS {
+                        return Err(bad_request(format!(
+                            "The model path \"{property_path_for_error}\" was sent too many objects to load: a request can load {MAX_UPDATED_OBJECTS} objects at most."
+                        )));
+                    }
+                }
+
                 return Ok(extension
                     .hydrate(value, class_name)?
                     .map_or(Value::Null, Value::Object));
@@ -1292,7 +1468,12 @@ impl LiveComponentHydrator {
                     )));
                 }
                 let prop_metadata = self.dto_prop_metadata(class_name, &name)?;
-                let hydrated = self.hydrate_value(property_value, &prop_metadata, component)?;
+                let hydrated = self.hydrate_counted_value(
+                    property_value,
+                    &prop_metadata,
+                    component,
+                    updated_objects.as_deref_mut(),
+                )?;
                 self.set_value(&mut object_value, &name, hydrated)
                     .map_err(|e| access_thrown(&e))?;
             }
@@ -1315,10 +1496,13 @@ impl LiveComponentHydrator {
         frontend_prop_name: &str,
         component_class: &str,
     ) -> Result<Vec<String>, Thrown> {
-        let _ = self;
         let mut writable_paths = prop_metadata.writable_paths();
         if matches!(property_value, Value::Array(_)) && prop_metadata.is_identity_writable() {
-            writable_paths.extend(props.get_nested_paths_for_property(frontend_prop_name));
+            for path in props.get_nested_paths_for_property(frontend_prop_name) {
+                if !self.is_path_inside_object_of_hydration_extension(property_value, &path)? {
+                    writable_paths.push(path);
+                }
+            }
         }
 
         let expected: Vec<&str> = writable_paths.iter().map(String::as_str).collect();
@@ -1336,31 +1520,88 @@ impl LiveComponentHydrator {
         Ok(writable_paths)
     }
 
+    /// `isPathInsideObjectOfHydrationExtension($value, $path)`: whether a path
+    /// goes through an object that a hydration extension handles, like a
+    /// Doctrine entity.
+    ///
+    /// The client can change the keys of a fully-writable array and the
+    /// properties of the DTOs it holds, but objects of hydration extensions
+    /// are sent as identifiers: their properties aren't writable.
+    fn is_path_inside_object_of_hydration_extension(
+        &self,
+        value: &Value,
+        path: &str,
+    ) -> Result<bool, Thrown> {
+        let mut value = value.clone();
+        for part in path.split('.') {
+            // read each part like adjust_property_path_for_data() does, e.g. "0?"
+            // reads the index 0
+            let read = match &value {
+                Value::Object(object) => {
+                    if self
+                        .hydration_extensions
+                        .iter()
+                        .any(|extension| extension.supports(object.class()))
+                    {
+                        return Ok(true);
+                    }
+                    self.get_value(&value, part)
+                }
+                Value::Array(_) => self.get_value(&value, &format!("[{part}]")),
+                _ => return Ok(false),
+            };
+            value = match read {
+                Ok(value) => value,
+                Err(e) if is_access_exception(&e) => return Ok(false),
+                Err(e) => return Err(access_thrown(&e)),
+            };
+        }
+
+        Ok(false)
+    }
+
     /// `combineAndValidateProps($props, $updatedPropsFromParent,
     /// $componentName)`.
     fn combine_and_validate_props(
         &self,
-        props: PhpArray,
-        mut updated_props_from_parent: PhpArray,
+        props: &PhpArray,
+        updated_props_from_parent: &PhpArray,
         component_name: &str,
     ) -> Result<DehydratedProps, Thrown> {
+        // hydrate the props in the form they are signed
+        let props = canonicalize(props);
+        let mut updated_props_from_parent = canonicalize(updated_props_from_parent);
+
         let mut dehydrated_original_props = DehydratedProps::create_from_props_array(props);
         self.verify_checksum(
             dehydrated_original_props.get_props().clone(),
             component_name,
             CHECKSUM_SLOT_PROPS,
             "Invalid checksum sent when updating the live component.",
+            "",
         )?;
         dehydrated_original_props.remove_prop_value(CHECKSUM_KEY);
 
         // if a parent component is requesting some updates to the props,
         // verify their checksum and apply them as "original props"
         if !updated_props_from_parent.is_empty() {
+            let child_id =
+                match dehydrated_original_props.get_prop_value(ATTRIBUTES_KEY, Value::Null) {
+                    Value::Array(attributes) => attributes
+                        .get(&Key::from("id"))
+                        .map(to_string)
+                        .transpose()?
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .into_owned(),
+                    _ => String::new(),
+                };
             self.verify_checksum(
                 updated_props_from_parent.clone(),
                 component_name,
                 CHECKSUM_SLOT_PROPS_FROM_PARENT,
                 "Invalid checksum for the data sent from the parent component.",
+                &child_id,
             )?;
             updated_props_from_parent.remove(&Key::from(CHECKSUM_KEY));
             for (key, value) in updated_props_from_parent.iter() {

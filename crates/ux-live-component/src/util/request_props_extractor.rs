@@ -80,6 +80,10 @@ impl RequestPropsExtractor {
         if parameters.is_empty() {
             return Ok(PhpArray::new());
         }
+
+        // props mapped to the path read the route parameter when there is one
+        let path_parameters = array_merge(request.query().all(), request.attributes().all())?;
+
         let mut data = PhpArray::new();
 
         for live_prop_metadata in metadata.get_all_live_props_metadata(Some(component))? {
@@ -89,6 +93,11 @@ impl RequestPropsExtractor {
             let frontend_name = live_prop_metadata
                 .calculate_field_name(&**component, live_prop_metadata.get_name())?;
             let name = query_mapping.as_.as_deref().unwrap_or(&frontend_name);
+            let parameters = if query_mapping.map_path {
+                &path_parameters
+            } else {
+                &parameters
+            };
             let mut value = match parameters.get(&Key::from(name)) {
                 None | Some(Value::Null) => continue,
                 Some(value) => value.clone(),

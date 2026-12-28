@@ -186,8 +186,31 @@ pub fn turbo_stream_from_function(call: &Call<'_>, arguments: Vec<Value>) -> R {
     }
     let private = arguments.next().unwrap_or_default().is_truthy();
     let transport = nullable_string(&m, 4, "transport", &arguments.next().unwrap_or_default())?;
+    let attributes = array_argument(&m, 5, "attributes", arguments.next().as_ref())?;
+    let subscribe = arguments.next().filter(|subscribe| !subscribe.is_null());
+    if let Some(subscribe) = &subscribe
+        && !matches!(
+            subscribe,
+            Value::String(_) | Value::Object(_) | Value::Array(_)
+        )
+    {
+        return Err(type_error(
+            &m,
+            6,
+            "subscribe",
+            "object|array|string|null",
+            subscribe,
+        ));
+    }
     let html_string = runtime(call)?
-        .render_turbo_stream_from(call.env, &topics, private, transport.as_deref())
+        .render_turbo_stream_from(
+            call.env,
+            &topics,
+            private,
+            transport.as_deref(),
+            &attributes,
+            subscribe.as_ref(),
+        )
         .map_err(|e| twig_error(&e))?;
     Ok(html(html_string))
 }

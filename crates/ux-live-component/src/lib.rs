@@ -1,4 +1,4 @@
-//! Port of symfony/ux-live-component v3.6.0: so far `LiveResponse`, the
+//! Port of symfony/ux-live-component v3.9.1: so far `LiveResponse`, the
 //! utilities, the attributes, `LiveResponder`, the defer subscriber,
 //! the DI extension, and the template map with its cache warmer.
 //! See README.md for the contract.

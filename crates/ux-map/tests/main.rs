@@ -18,6 +18,7 @@ mod distance_calculator_test;
 mod distance_unit_test;
 mod dsn_test;
 mod dummy_options;
+mod elements_test;
 mod grid_clustering_algorithm_test;
 mod icon_test;
 mod info_window_test;

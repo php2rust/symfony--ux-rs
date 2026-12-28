@@ -2,16 +2,30 @@
 //!
 //! Upstream: symfony/ux-pagination tests/PaginationUrlGeneratorTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the paginator shares its URL generator (Arc)"
+)]
+
+use std::sync::Arc;
+
 use php_value::url::parse_url;
 use php_value::vars::parse_str;
 use php_value::{PhpArray, PhpString, php_array};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
-use symfony_routing::url_generator::ReferenceType;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_routing::url_generator::{
+    ConfigurableRequirementsInterface as _, ReferenceType, UrlGenerator,
+};
 use symfony_ux_pagination::navigation::pagination_url_generator::{
     PaginationUrlGenerator, UrlGeneratorArgs,
 };
 
-use crate::support::{MockUrlGenerator, assert_same, create, request, stack, with_route};
+use crate::support::{
+    MockUrlGenerator, assert_same, create, request, stack, url_generator, with_route,
+};
 
 /// `new PaginationUrlGenerator(basePath: '/items')`.
 fn items() -> PaginationUrlGenerator {
@@ -454,7 +468,7 @@ fn testPreservedQueryParametersCannotOverrideRouteParameters() {
     );
     let url_generator = MockUrlGenerator::expecting(
         "article_show",
-        php_array!["slug" => "php", "filter" => "recent", "page" => 2],
+        php_array!["slug" => "php", "page" => 2, "_query" => php_array!["filter" => "recent"]],
         "/articles/php?filter=recent&page=2",
     );
     let recipe = generator(UrlGeneratorArgs {
@@ -468,6 +482,70 @@ fn testPreservedQueryParametersCannotOverrideRouteParameters() {
         recipe.get_url(2).unwrap()
     );
     url_generator.assert_called(1);
+}
+
+#[test]
+fn testPreservedQueryParametersCannotFillAPlaceholderOfAnotherRoute() {
+    let mut catalog = Route::new("/catalog").unwrap();
+    catalog
+        .set_defaults(&php_array!["domain" => "example.com"])
+        .unwrap()
+        .set_requirement(b"domain", br"example\.com")
+        .unwrap()
+        .set_host("shop.{domain}")
+        .unwrap();
+    let mut routes = RouteCollection::new();
+    routes.add("home", Route::new("/").unwrap(), 0);
+    routes.add("catalog", catalog, 0);
+
+    let request = with_route(
+        create("http://shop.example.com/?domain=other.test&filter=recent"),
+        "home",
+        PhpArray::new(),
+    );
+    let mut context = RequestContext::default();
+    context.set_host("shop.example.com");
+    let mut url_generator = UrlGenerator::new(routes, context, None, None);
+    url_generator.set_strict_requirements(None);
+
+    let recipe = generator(UrlGeneratorArgs {
+        route: Some("catalog".to_owned()),
+        request_stack: Some(stack(request)),
+        url_generator: Some(Arc::new(url_generator)),
+        ..UrlGeneratorArgs::default()
+    });
+
+    assert_eq!(
+        "/catalog?page=2&domain=other.test&filter=recent",
+        recipe.get_url(2).unwrap()
+    );
+    assert_eq!(
+        "http://shop.example.com/catalog?page=2&domain=other.test&filter=recent",
+        recipe.get_absolute_url(2).unwrap()
+    );
+}
+
+#[test]
+fn testPreservedQueryParametersAreNotReadAsSpecialRouteParameters() {
+    let request = with_route(
+        create("/products?_query[page]=99&_fragment=x&category=toys"),
+        "products",
+        PhpArray::new(),
+    );
+    let recipe = generator(UrlGeneratorArgs {
+        request_stack: Some(stack(request)),
+        url_generator: Some(url_generator("products", "/products")),
+        ..UrlGeneratorArgs::default()
+    });
+
+    assert_eq!(
+        "/products?page=2&_query%5Bpage%5D=99&category=toys",
+        recipe.get_url(2).unwrap()
+    );
+    assert_eq!(
+        "/products?cursor=abc&_query%5Bpage%5D=99&category=toys",
+        recipe.get_cursor_url("abc").unwrap()
+    );
 }
 
 #[test]

@@ -129,7 +129,14 @@ fn testRenderTurboStreamFrom() {
         sources(vec![("default", Rc::clone(&renderer))]),
     );
     let html = runtime
-        .render_turbo_stream_from(&twig(), &Value::from("a_topic"), false, None)
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("a_topic"),
+            false,
+            None,
+            &PhpArray::new(),
+            None,
+        )
         .unwrap();
 
     assert_called_once_with(
@@ -155,7 +162,14 @@ fn testRenderTurboStreamFromPrivate() {
         sources(vec![("default", Rc::clone(&renderer))]),
     );
     let html = runtime
-        .render_turbo_stream_from(&twig(), &Value::from("a_topic"), true, None)
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("a_topic"),
+            true,
+            None,
+            &PhpArray::new(),
+            None,
+        )
         .unwrap();
 
     assert_called_once_with(
@@ -181,7 +195,14 @@ fn testRenderTurboStreamFromUsesCustomRenderer() {
         sources(vec![("default", renderer)]),
     );
     let html = runtime
-        .render_turbo_stream_from(&twig(), &Value::from("chat"), false, None)
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("chat"),
+            false,
+            None,
+            &PhpArray::new(),
+            None,
+        )
         .unwrap();
 
     assert_eq!(
@@ -199,7 +220,14 @@ fn testRenderTurboStreamFromUnknownTransport() {
         sources(Vec::new()),
     );
     let error = runtime
-        .render_turbo_stream_from(&twig(), &Value::from("a_topic"), false, None)
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("a_topic"),
+            false,
+            None,
+            &PhpArray::new(),
+            None,
+        )
         .unwrap_err();
 
     assert!(error.is_instance_of("InvalidArgumentException"));
@@ -272,4 +300,90 @@ fn testRenderTurboStreamListenWithDifferentsHub() {
         .unwrap_err();
 
     assert!(error.is_instance_of("InvalidArgumentException"));
+}
+
+#[test]
+fn testRenderTurboStreamFromWithAttributes() {
+    let returns = "<turbo-mercure-stream-source src=\"https://hub/.well-known/mercure?topic=a_topic\" id=\"a_topic_stream\"></turbo-mercure-stream-source>";
+    let renderer = stream_source_renderer(returns);
+    let runtime = TurboRuntime::new(
+        listeners(Vec::new()),
+        "default",
+        turbo_frame(),
+        sources(vec![("default", Rc::clone(&renderer))]),
+    );
+    let html = runtime
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("a_topic"),
+            false,
+            None,
+            &php_array!["id" => "a_topic_stream"],
+            None,
+        )
+        .unwrap();
+
+    assert_called_once_with(
+        &renderer.calls,
+        &Value::from("a_topic"),
+        &php_array!["private" => false, "attributes" => php_array!["id" => "a_topic_stream"]],
+    );
+    assert_eq!(returns, html);
+}
+
+#[test]
+fn testRenderTurboStreamFromWithSubscribe() {
+    let returns = "<turbo-mercure-stream-source src=\"https://hub/.well-known/mercure?topic=chat\" private></turbo-mercure-stream-source>";
+    let renderer = stream_source_renderer(returns);
+    let runtime = TurboRuntime::new(
+        listeners(Vec::new()),
+        "default",
+        turbo_frame(),
+        sources(vec![("default", Rc::clone(&renderer))]),
+    );
+    let html = runtime
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("chat"),
+            true,
+            None,
+            &PhpArray::new(),
+            Some(&Value::Array(php_array!["chat", "news"])),
+        )
+        .unwrap();
+
+    assert_called_once_with(
+        &renderer.calls,
+        &Value::from("chat"),
+        &php_array!["private" => true, "subscribe" => php_array!["chat", "news"]],
+    );
+    assert_eq!(returns, html);
+}
+
+#[test]
+fn testRenderTurboStreamFromRejectsSubscribeWithoutPrivate() {
+    let renderer = stream_source_renderer("");
+    let runtime = TurboRuntime::new(
+        listeners(Vec::new()),
+        "default",
+        turbo_frame(),
+        sources(vec![("default", Rc::clone(&renderer))]),
+    );
+    let error = runtime
+        .render_turbo_stream_from(
+            &twig(),
+            &Value::from("chat"),
+            false,
+            None,
+            &PhpArray::new(),
+            Some(&Value::Array(php_array!["chat", "news"])),
+        )
+        .unwrap_err();
+
+    assert!(error.is_instance_of("InvalidArgumentException"));
+    assert_eq!(
+        "The \"subscribe\" option of turbo_stream_from() needs the \"private\" option.",
+        error.message()
+    );
+    assert!(renderer.calls.lock().unwrap().is_empty());
 }

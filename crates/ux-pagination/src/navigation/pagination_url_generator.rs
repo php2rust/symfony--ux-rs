@@ -383,21 +383,36 @@ impl PaginationUrlGenerator {
     fn build_base_params(&self) -> PhpArray {
         let mut params = self.route_params.clone();
 
-        if self.query_string_policy == QueryStringPolicy::Preserve {
-            // Route parameters are canonical: a preserved query parameter must
-            // never override a path parameter of the current route.
-            let query = array_diff_key(
-                &self.get_current_query_params(),
-                &self.get_current_route_params(),
-            );
-            params = array_merge(&query, &params);
-        }
-
         for name in &self.excluded_query_parameters {
             unset(&mut params, name);
         }
 
         array_merge(&params, &self.appends)
+    }
+
+    /// `buildPreservedQueryParams($params)`: the query parameters of the
+    /// current request to preserve, except those that `params` sets.
+    fn build_preserved_query_params(&self, params: &PhpArray) -> PhpArray {
+        if self.query_string_policy != QueryStringPolicy::Preserve {
+            return PhpArray::new();
+        }
+
+        // Route parameters are canonical: a preserved query parameter must
+        // never override a path parameter of the current route.
+        let mut query = array_diff_key(
+            &array_diff_key(
+                &self.get_current_query_params(),
+                &self.get_current_route_params(),
+            ),
+            params,
+        );
+        unset(&mut query, &self.cursor_param);
+
+        for name in &self.excluded_query_parameters {
+            unset(&mut query, name);
+        }
+
+        query
     }
 
     // -------------------------------------------------------------------
@@ -410,6 +425,7 @@ impl PaginationUrlGenerator {
         } else {
             ReferenceType::AbsolutePath
         };
+        let query = self.build_preserved_query_params(&params);
 
         // 1. Explicit route: developer called ->withRoute('blog_list')
         if let (Some(route), Some(url_generator)) = (&self.route, &self.url_generator) {
@@ -417,6 +433,7 @@ impl PaginationUrlGenerator {
                 url_generator.as_ref(),
                 route,
                 params,
+                query,
                 reference_type,
             )?));
         }
@@ -425,7 +442,7 @@ impl PaginationUrlGenerator {
         //    Merges params into the current route params so the UrlGenerator
         //    places {page} in the path when the route defines it.
         if self.base_path.is_none()
-            && let Some(url) = self.generate_from_current_route(&params, reference_type)?
+            && let Some(url) = self.generate_from_current_route(&params, &query, reference_type)?
         {
             return Ok(self.append_fragment(url));
         }
@@ -463,7 +480,7 @@ impl PaginationUrlGenerator {
             path = format!("{}{path}", host.to_string_lossy());
         }
 
-        let query = http_build_query(&params, b"&").unwrap_or_default();
+        let query = http_build_query(&array_merge(&query, &params), b"&").unwrap_or_default();
         let url = if query.is_empty() {
             path
         } else {
@@ -476,6 +493,7 @@ impl PaginationUrlGenerator {
     fn generate_from_current_route(
         &self,
         params: &PhpArray,
+        query: &PhpArray,
         reference_type: ReferenceType,
     ) -> Result<Option<String>> {
         let Some(url_generator) = &self.url_generator else {
@@ -502,6 +520,7 @@ impl PaginationUrlGenerator {
             url_generator.as_ref(),
             &route_name.to_string_lossy(),
             array_merge(&route_params, params),
+            query.clone(),
             reference_type,
         )
         .map(Some)
@@ -511,16 +530,26 @@ impl PaginationUrlGenerator {
         &self,
         url_generator: &(dyn UrlGeneratorInterface + Send + Sync),
         route: &str,
-        params: PhpArray,
+        mut params: PhpArray,
+        mut query: PhpArray,
         reference_type: ReferenceType,
     ) -> Result<String> {
+        // The query string of the request must not fill a placeholder of the route, nor set its fragment
+        unset(&mut query, "_fragment");
+
+        if !query.is_empty() {
+            if let Some(Value::Array(own)) = params.get(&Key::from("_query")) {
+                query = array_merge(&query, own);
+            }
+            set(&mut params, "_query", query);
+        }
+
         let has_page = params.contains_key(&Key::from(self.query_param.as_str()));
         match url_generator.generate(route.as_bytes(), params.clone(), reference_type) {
             Ok(url) => Ok(url.to_string_lossy().into_owned()),
             Err(error)
                 if error.class() == RoutingClass::MissingMandatoryParameters && !has_page =>
             {
-                let mut params = params;
                 set(&mut params, &self.query_param, 1);
                 url_generator
                     .generate(route.as_bytes(), params, reference_type)

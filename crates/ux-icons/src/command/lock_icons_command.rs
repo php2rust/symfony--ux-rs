@@ -25,6 +25,7 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::import_icon_command::{console_error, filesystem_error, metadata_text};
 use crate::exception::Error;
+use crate::icon::Icon;
 use crate::icon_finder_interface::IconFinderInterface;
 use crate::iconify::IconifyInterface;
 use crate::registry::local_svg_icon_registry::LocalSvgIconRegistry;
@@ -77,6 +78,44 @@ impl LockIconsCommand {
             },
             None,
         )
+    }
+}
+
+impl LockIconsCommand {
+    /// `$this->iconSetAliases[$prefix] ?? $prefix`.
+    fn prefix(&self, prefix: &str) -> String {
+        self.icon_set_aliases
+            .get(&Key::from(prefix))
+            .filter(|p| !p.is_null())
+            .map_or_else(|| prefix.to_owned(), text)
+    }
+
+    /// Whether the icon directory has the icon already.
+    fn is_imported(&self, prefix: &str, name: &str) -> ConsoleResult<bool> {
+        self.registry
+            .has(&format!("{prefix}:{name}"))
+            .map_err(|e| console_error(&e))
+    }
+
+    /// `prefetch($icons, $force)`.
+    fn prefetch(&self, icons: &[String], force: bool) -> ConsoleResult<()> {
+        for icon in icons {
+            let parts: Vec<&str> = icon.split(':').collect();
+            let [prefix, name] = parts[..] else {
+                continue;
+            };
+
+            let prefix = self.prefix(prefix);
+            if !force && self.is_imported(&prefix, name)? {
+                continue;
+            }
+
+            self.iconify
+                .prefetch_icon(&prefix, name)
+                .map_err(|e| console_error(&e))?;
+        }
+
+        Ok(())
     }
 }
 
@@ -134,25 +173,20 @@ impl CommandHandler for LockIconsCommand {
             .values()
             .map(text)
             .chain(finder_icons)
+            // A finder can return any string, while a name becomes a path in the icon directory
+            .filter(|icon| Icon::is_valid_name(icon))
             .collect();
+        self.prefetch(&icons, force)?;
+
         for icon in icons {
             let parts: Vec<&str> = icon.split(':').collect();
             let [prefix, name] = parts[..] else {
                 continue;
             };
 
-            let prefix = self
-                .icon_set_aliases
-                .get(&Key::from(prefix))
-                .filter(|p| !p.is_null())
-                .map_or_else(|| prefix.to_owned(), text);
+            let prefix = self.prefix(prefix);
 
-            if !force
-                && self
-                    .registry
-                    .has(&format!("{prefix}:{name}"))
-                    .map_err(|e| console_error(&e))?
-            {
+            if !force && self.is_imported(&prefix, name)? {
                 // icon already imported
                 continue;
             }

@@ -3,7 +3,7 @@
 // (provideTestComponentRendering(): every example of every component
 // recipe of every kit shipped with the Toolkit), the strings the tests
 // give `createTemplate()` (those cases' code, KitContextRunnerTest's and
-// CalendarLocaleRenderingTest's), on the install of
+// the other rendering tests' of tests/Functional), on the install of
 // oracle/toolkit-kernel/composer.json, with ux-toolkit loaded from
 // upstream/symfony.
 // (scripts/record.sh toolkit-examples)
@@ -70,5 +70,13 @@ echo json_encode([
         '<twig:AspectRatio ratio="{{ 16 / 9 }}">Hello world</twig:AspectRatio>',
         '<twig:Calendar month="2026-09-01" today="2026-09-01" />',
         '<twig:Calendar month="2026-09-01" today="2026-09-01" locale="en" />',
+        ...array_merge(...array_map(static fn (string $recipe): array => [
+            sprintf('<twig:%1$s id="demo"><twig:%1$s:Content>Content</twig:%1$s:Content></twig:%1$s>', $recipe),
+            sprintf('<twig:%1$s id="demo"><twig:%1$s:Content closedby="closerequest">Content</twig:%1$s:Content></twig:%1$s>', $recipe),
+        ], ['Dialog', 'Sheet', 'Drawer'])),
+        '<twig:MessageScroller:Button direction="start" />',
+        '<twig:MessageScroller:Button><span class="label">Latest</span></twig:MessageScroller:Button>',
+        '<twig:Progress value="25" />',
+        '<twig:Tooltip id="demo"><twig:Tooltip:Content>Content</twig:Tooltip:Content></twig:Tooltip>',
     ],
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

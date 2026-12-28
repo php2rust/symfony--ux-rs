@@ -10,7 +10,6 @@
 )]
 
 use std::fmt;
-use std::path::Path;
 use std::sync::Arc;
 
 use symfony_translation::data_collector_translator::TranslatorBag;
@@ -25,7 +24,7 @@ pub const CLASS: &str = "Symfony\\UX\\Translator\\CacheWarmer\\TranslationsCache
 /// What the warmer calls on its `TranslationsDumper`: `dump()`.
 pub trait DumpTranslations: Send + Sync {
     /// `dump($catalogues, $dumpDir, $dumpTypeScript, $includedDomains,
-    /// $excludedDomains, $keysPatterns)`.
+    /// $excludedDomains, $keysPatterns, $defaultLocale)`.
     ///
     /// # Errors
     ///
@@ -78,9 +77,12 @@ impl fmt::Debug for TranslationsCacheWarmer {
 }
 
 impl TranslationsCacheWarmer {
+    /// `isOptional()`.
+    pub const IS_OPTIONAL: bool = true;
+
     /// `new TranslationsCacheWarmer($translatorBag, $translationsDumper,
     /// $dumpDir, $dumpTypeScript, $includedDomains, $excludedDomains,
-    /// $keysPatterns)`: the last four arguments are `options`.
+    /// $keysPatterns, $defaultLocale)`: the last five arguments are `options`.
     #[must_use]
     pub fn new(
         translator_bag: Arc<dyn TranslatorBag>,
@@ -94,15 +96,6 @@ impl TranslationsCacheWarmer {
             dump_dir,
             options,
         }
-    }
-
-    /// `isOptional()`: optional once the translations are dumped.
-    ///
-    /// The dump directory is an `AssetMapper` path, which must exist as
-    /// soon as the container is built.
-    #[must_use]
-    pub fn is_optional(&self) -> bool {
-        Path::new(&self.dump_dir).is_dir()
     }
 }
 

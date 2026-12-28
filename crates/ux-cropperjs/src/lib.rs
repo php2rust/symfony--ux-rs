@@ -1,4 +1,4 @@
-//! Port of symfony/ux-cropperjs v3.6.0: the `CropperType` form type, the
+//! Port of symfony/ux-cropperjs v3.9.1: the `CropperType` form type, the
 //! `Crop` model and its `Cropper` factory, the bundle and its extension.
 //! See README.md for the contract.
 //!

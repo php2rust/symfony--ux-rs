@@ -29,13 +29,14 @@ use symfony_dependency_injection::extension::{
     Extension, ExtensionInterface, PrependExtensionInterface,
 };
 use symfony_dependency_injection::{
-    ContainerBuilder, Error, ErrorKind, InvalidBehavior, Parameter, Reference, Result,
+    ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Parameter, Reference, Result,
 };
 use symfony_finder::fs;
 use symfony_ux_twig_component::attribute::as_twig_component::Template;
 
 use crate::attribute::as_live_component::{AsLiveComponent, AsLiveComponentArgs};
 use crate::event_listener::defer_live_component_subscriber;
+use crate::metadata::live_component_metadata_cache_warmer::LiveComponentMetadataCacheWarmer;
 
 /// `LiveComponentExtension::class`.
 pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\DependencyInjection\\LiveComponentExtension";
@@ -70,6 +71,7 @@ const LIVE_CONTROLLER_ATTRIBUTES_CREATOR: &str =
 const COMPONENT_FACTORY: &str = "Symfony\\UX\\TwigComponent\\ComponentFactory";
 const COMPONENT_RENDERER: &str = "Symfony\\UX\\TwigComponent\\ComponentRenderer";
 const ROUTER_INTERFACE: &str = "Symfony\\Component\\Routing\\RouterInterface";
+const TWIG_ENVIRONMENT: &str = "Twig\\Environment";
 /// `\sprintf('Added in %s.', LiveComponentPass::class)`.
 const ADDED_IN_PASS: &str =
     "Added in Symfony\\UX\\LiveComponent\\DependencyInjection\\Compiler\\LiveComponentPass.";
@@ -196,6 +198,10 @@ impl LiveComponentExtension {
                 Some(&format!("{NS}EventListener\\DataModelPropsSubscriber")),
             )?
             .add_tag("kernel.event_subscriber", PhpArray::new())
+            .add_tag(
+                "ux.twig_component.scoped_listener",
+                php_array!["props" => php_array!["data-model", "dataModel"]],
+            )
             .set_arguments(php_array![
                 Reference::new("ux.twig_component.live_component_stack"),
                 Reference::new("property_accessor"),
@@ -228,6 +234,17 @@ impl LiveComponentExtension {
                     LIVE_COMPONENT_METADATA_FACTORY,
                     "ux.live_component.metadata_factory",
                 ),
+            )
+            .add_tag(
+                "container.service_subscriber",
+                subscriber(
+                    LIVE_CONTROLLER_ATTRIBUTES_CREATOR,
+                    "ux.live_component.live_controller_attributes_creator",
+                ),
+            )
+            .add_tag(
+                "container.service_subscriber",
+                subscriber(TWIG_ENVIRONMENT, "twig"),
             );
 
         container
@@ -255,7 +272,9 @@ impl LiveComponentExtension {
                 subscriber(ROUTER_INTERFACE, "router"),
             );
 
-        container.register("ux.live_component.live_responder", Some(LIVE_RESPONDER))?;
+        container
+            .register("ux.live_component.live_responder", Some(LIVE_RESPONDER))?
+            .add_tag("kernel.reset", php_array!["method" => "reset"]);
         container.set_alias(LIVE_RESPONDER, "ux.live_component.live_responder")?;
 
         container
@@ -279,6 +298,10 @@ impl LiveComponentExtension {
             )])
             .add_tag(
                 "container.service_subscriber",
+                subscriber(COMPONENT_FACTORY, "ux.twig_component.component_factory"),
+            )
+            .add_tag(
+                "container.service_subscriber",
                 subscriber(
                     DETERMINISTIC_TWIG_ID_CALCULATOR,
                     "ux.live_component.deterministic_id_calculator",
@@ -291,7 +314,11 @@ impl LiveComponentExtension {
                     "ux.live_component.child_component_partial_renderer",
                 ),
             )
-            .add_tag("kernel.event_subscriber", PhpArray::new());
+            .add_tag("kernel.event_subscriber", PhpArray::new())
+            .add_tag(
+                "ux.twig_component.scoped_listener",
+                php_array!["metadata" => "live"],
+            );
 
         container
             .register(
@@ -331,19 +358,6 @@ impl LiveComponentExtension {
 
         container
             .register(
-                "ux.live_component.reset_deterministic_id_subscriber",
-                Some(&format!(
-                    "{NS}EventListener\\ResetDeterministicIdSubscriber"
-                )),
-            )?
-            .set_arguments(php_array![
-                Reference::new("ux.live_component.deterministic_id_calculator"),
-                Reference::new("ux.twig_component.component_stack"),
-            ])
-            .add_tag("kernel.event_subscriber", PhpArray::new());
-
-        container
-            .register(
                 "ux.live_component.twig.component_extension",
                 Some(&format!("{NS}Twig\\LiveComponentExtension")),
             )?
@@ -364,6 +378,21 @@ impl LiveComponentExtension {
             .add_tag("twig.runtime", PhpArray::new());
 
         container
+            .set_definition("cache.ux.live_component", Definition::child("cache.system"))?
+            .add_tag("cache.pool", PhpArray::new());
+
+        // Editing a private property does not rebuild the container, so
+        // cached metadata would go stale in debug mode
+        let metadata_cache = if container.get_parameter("kernel.debug")?.is_truthy() {
+            Value::Null
+        } else {
+            Value::from(Reference::with_behavior(
+                "cache.ux.live_component",
+                InvalidBehavior::Ignore,
+            ))
+        };
+
+        container
             .register(
                 "ux.live_component.metadata_factory",
                 Some(LIVE_COMPONENT_METADATA_FACTORY),
@@ -372,8 +401,27 @@ impl LiveComponentExtension {
                 Reference::new("ux.twig_component.component_factory"),
                 Reference::new("property_info"),
                 Reference::new("type_info.resolver"),
+                metadata_cache,
             ])
             .add_tag("kernel.reset", php_array!["method" => "reset"]);
+
+        container
+            .register(
+                "ux.live_component.metadata_cache_warmer",
+                Some(LiveComponentMetadataCacheWarmer::CLASS),
+            )?
+            .set_arguments(php_array![
+                Reference::new("Psr\\Container\\ContainerInterface"),
+                AbstractArgument::new(ADDED_IN_PASS),
+            ])
+            .add_tag("kernel.cache_warmer", PhpArray::new())
+            .add_tag(
+                "container.service_subscriber",
+                subscriber(
+                    LIVE_COMPONENT_METADATA_FACTORY,
+                    "ux.live_component.metadata_factory",
+                ),
+            );
 
         container.register(COMPONENT_VALIDATOR, None)?.add_tag(
             "container.service_subscriber",
@@ -414,6 +462,10 @@ impl LiveComponentExtension {
             ])
             .add_tag("kernel.event_subscriber", PhpArray::new())
             .add_tag(
+                "ux.twig_component.scoped_listener",
+                php_array!["metadata" => "live"],
+            )
+            .add_tag(
                 "container.service_subscriber",
                 subscriber(
                     LIVE_CONTROLLER_ATTRIBUTES_CREATOR,
@@ -441,28 +493,42 @@ impl LiveComponentExtension {
                 Reference::new("ux.live_component.query_string_props_extractor"),
                 Reference::new("property_accessor"),
             ])
-            .add_tag("kernel.event_subscriber", PhpArray::new());
+            .add_tag("kernel.event_subscriber", PhpArray::new())
+            .add_tag(
+                "ux.twig_component.scoped_listener",
+                php_array!["metadata" => "live"],
+            );
 
         container
             .register(
                 "ux.live_component.defer_live_component_subscriber",
                 Some(defer_live_component_subscriber::CLASS),
             )?
-            .add_tag("kernel.event_subscriber", PhpArray::new());
+            .add_tag("kernel.event_subscriber", PhpArray::new())
+            .add_tag(
+                "ux.twig_component.scoped_listener",
+                php_array!["metadata" => "live"],
+            );
 
         container
             .register(
                 "ux.live_component.deterministic_id_calculator",
                 Some(DETERMINISTIC_TWIG_ID_CALCULATOR),
             )?
+            .set_arguments(php_array![Reference::new(
+                "ux.twig_component.component_stack"
+            )])
             .add_tag("kernel.reset", php_array!["method" => "reset"]);
         container
             .register(
                 "ux.live_component.fingerprint_calculator",
                 Some(&format!("{NS}Util\\FingerprintCalculator")),
             )?
-            // default to %kernel.secret%
-            .set_arguments(php_array![secret]);
+            .set_arguments(php_array![
+                // default to %kernel.secret%
+                secret,
+                IteratorArgument::tagged(HYDRATION_EXTENSION_TAG, None, false, Vec::new(), true),
+            ]);
 
         container.set_alias(COMPONENT_VALIDATOR_INTERFACE, COMPONENT_VALIDATOR)?;
 

@@ -2,4 +2,5 @@
 import { Message, NoParametersType, LocaleType } from '@symfony/ux-translator';
 
 export declare const localeFallbacks: Record<LocaleType, LocaleType>;
+export declare const defaultLocale: LocaleType;
 export declare const messages: {

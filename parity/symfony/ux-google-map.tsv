@@ -1,4 +1,4 @@
-# symfony/ux-google-map at 4e83488fa5ce8b4449977fe7c6416894bc004bd1: upstream test	method	status	rust test
+# symfony/ux-google-map at c17d364450fc5937f4403fc69e10354ef73c5a4e: upstream test	method	status	rust test
 tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfiguration	ported	crates/ux-google-map/tests/google_options_test.rs::testWithMinimalConfiguration
 tests/GoogleOptionsTest.php	GoogleOptionsTest::testWithMinimalConfigurationAndWithoutControls	ported	crates/ux-google-map/tests/google_options_test.rs::testWithMinimalConfigurationAndWithoutControls
 tests/GoogleRendererFactoryTest.php	GoogleRendererFactoryTest::testCreate	ported	crates/ux-google-map/tests/google_renderer_factory_test.rs::testCreate

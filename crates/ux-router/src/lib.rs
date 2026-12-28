@@ -1,4 +1,4 @@
-//! Port of symfony/ux-router v3.6.0: dumps the Symfony routes as
+//! Port of symfony/ux-router v3.9.1: dumps the Symfony routes as
 //! JavaScript and TypeScript files for `@symfony/ux-router`. See
 //! README.md for the contract.
 //!

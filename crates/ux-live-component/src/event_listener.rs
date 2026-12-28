@@ -9,4 +9,3 @@ pub mod intercept_child_component_render_subscriber;
 pub mod live_component_subscriber;
 pub mod live_url_subscriber;
 pub mod request_initialize_subscriber;
-pub mod reset_deterministic_id_subscriber;

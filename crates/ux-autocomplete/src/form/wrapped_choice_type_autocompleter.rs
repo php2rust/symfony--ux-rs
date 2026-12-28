@@ -6,12 +6,15 @@
 //! Upstream: symfony/ux-autocomplete src/Form/WrappedChoiceTypeAutocompleter.php
 
 use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_form::choice_list::values::choice_list_of;
+use symfony_form::choice_list::view::ChoiceGroupView;
 use symfony_form::form_factory_interface::FormFactoryRef;
+use symfony_form::form_view::FormViewRef;
 
 use super::wrapped_autocompleter_trait::WrappedForm;
 use crate::autocomplete_results::AutocompleteResults;
+use crate::autocomplete_results_executor::page_out_of_range;
 use crate::autocompleter_interface::AutocompleterInterface;
 use crate::security::SecurityHelper;
 
@@ -19,7 +22,8 @@ use crate::security::SecurityHelper;
 pub const CLASS: &str = "Symfony\\UX\\Autocomplete\\Form\\WrappedChoiceTypeAutocompleter";
 
 /// `final class WrappedChoiceTypeAutocompleter implements
-/// OptionsAwareAutocompleterInterface, ResetInterface`.
+/// OptionsAwareAutocompleterInterface,
+/// ExcludedValuesAwareAutocompleterInterface, ResetInterface`.
 #[derive(Debug)]
 pub struct WrappedChoiceTypeAutocompleter {
     wrapped: WrappedForm,
@@ -29,6 +33,32 @@ pub struct WrappedChoiceTypeAutocompleter {
 struct Choice {
     text: String,
     value: Value,
+}
+
+/// The key PHP makes of a value: `$array[$value]`.
+fn array_key(value: &Value) -> Key {
+    Key::from_bytes(value.to_php_string().unwrap_or_default().as_bytes())
+}
+
+/// The value and the label of each `ChoiceView` of a view's choices, those
+/// of a `ChoiceGroupView` in its place.
+fn choice_views(choices: &Value) -> Vec<(Key, Value)> {
+    let Value::Array(choices) = choices else {
+        return Vec::new();
+    };
+    choices
+        .values()
+        .filter_map(Value::as_object)
+        .flat_map(|view| {
+            if view.instance_of(ChoiceGroupView::CLASS) {
+                return choice_views(&view.property(b"choices").unwrap_or_default());
+            }
+            vec![(
+                array_key(&view.property(b"value").unwrap_or_default()),
+                view.property(b"label").unwrap_or_default(),
+            )]
+        })
+        .collect()
 }
 
 impl WrappedChoiceTypeAutocompleter {
@@ -45,25 +75,38 @@ impl WrappedChoiceTypeAutocompleter {
         self.wrapped.reset();
     }
 
-    /// `getChoicesFromForm($form)`.
-    fn get_choices_from_form(&self) -> Result<Vec<Choice>, Thrown> {
+    /// `getChoicesFromForm($form, $view)`.
+    fn get_choices_from_form(&self, view: &FormViewRef) -> Result<Vec<Choice>, Thrown> {
         let form = self.wrapped.get_form()?;
         let choice_list = form.get_config().get_attribute("choice_list", Value::Null);
         let Some(choice_list) = choice_list_of(&choice_list) else {
             return Ok(Vec::new());
         };
 
+        // the views hold the labels computed with the "choice_label" option
+        let mut labels = PhpArray::new();
+        for name in ["choices", "preferred_choices"] {
+            for (value, label) in choice_views(&view.var(name)) {
+                if labels.get(&value).is_none_or(Value::is_null) {
+                    labels.insert(value, label);
+                }
+            }
+        }
+
         let original_keys = choice_list.get_original_keys().map_err(|e| e.to_thrown())?;
         let values = choice_list.get_values().map_err(|e| e.to_thrown())?;
         Ok(values
             .values()
             .map(|value| {
-                let key = Key::from_bytes(value.to_php_string().unwrap_or_default().as_bytes());
-                let text = original_keys
+                let key = array_key(value);
+                let label = labels
                     .get(&key)
-                    .filter(|text| !text.is_null())
-                    .unwrap_or(value)
-                    .to_php_string()
+                    .filter(|label| !label.is_null())
+                    .or_else(|| original_keys.get(&key).filter(|label| !label.is_null()))
+                    .unwrap_or(value);
+                // `(string) false` is an empty string, too
+                let text = label
+                    .to_php_string_or_stringable()
                     .unwrap_or_default()
                     .to_string_lossy()
                     .into_owned();
@@ -73,6 +116,35 @@ impl WrappedChoiceTypeAutocompleter {
                 }
             })
             .collect())
+    }
+
+    /// `orderPreferredChoicesFirst($form, $view, $choices)`.
+    fn order_preferred_choices_first(
+        &self,
+        view: &FormViewRef,
+        mut choices: Vec<Choice>,
+    ) -> Result<Vec<Choice>, Thrown> {
+        if !self
+            .wrapped
+            .get_form()?
+            .get_config()
+            .get_option("preferred_choices", Value::Null)
+            .is_truthy()
+        {
+            return Ok(choices);
+        }
+
+        let mut ordered = Vec::with_capacity(choices.len());
+        for (value, _) in choice_views(&view.var("preferred_choices")) {
+            if let Some(position) = choices
+                .iter()
+                .position(|choice| array_key(&choice.value) == value)
+            {
+                ordered.push(choices.remove(position));
+            }
+        }
+        ordered.append(&mut choices);
+        Ok(ordered)
     }
 
     /// `getMaxResults()`.
@@ -91,7 +163,21 @@ impl WrappedChoiceTypeAutocompleter {
 
 impl AutocompleterInterface for WrappedChoiceTypeAutocompleter {
     fn fetch_results(&self, query: &str, page: i64) -> Result<AutocompleteResults, Thrown> {
-        let mut choices = self.get_choices_from_form()?;
+        let view = self
+            .wrapped
+            .get_form()?
+            .create_view(None)
+            .map_err(|e| e.to_thrown())?;
+
+        let choices = self.get_choices_from_form(&view)?;
+        let mut choices = self.order_preferred_choices_first(&view, choices)?;
+
+        let excluded_values = self.wrapped.excluded_values();
+        if !excluded_values.is_empty() {
+            choices.retain(
+                |choice| !matches!(&choice.value, Value::String(value) if excluded_values.contains(value)),
+            );
+        }
 
         // case-insensitive matching on the labels
         if !query.is_empty() {
@@ -101,7 +187,9 @@ impl AutocompleterInterface for WrappedChoiceTypeAutocompleter {
 
         let max_results = self.get_max_results()?.unwrap_or(10);
         let page = page.max(1);
-        let offset = (page - 1).saturating_mul(max_results);
+        let offset = (page - 1)
+            .checked_mul(max_results)
+            .ok_or_else(page_out_of_range)?;
 
         let count = i64::try_from(choices.len()).unwrap_or(i64::MAX);
         let has_next_page = count > offset.saturating_add(max_results);
@@ -138,5 +226,13 @@ impl AutocompleterInterface for WrappedChoiceTypeAutocompleter {
 
     fn set_options(&self, options: PhpArray) -> Option<Result<(), Thrown>> {
         Some(self.wrapped.set_options(options))
+    }
+
+    fn is_excluded_values_aware(&self) -> bool {
+        true
+    }
+
+    fn set_excluded_values(&self, values: Vec<PhpString>) {
+        self.wrapped.set_excluded_values(values);
     }
 }

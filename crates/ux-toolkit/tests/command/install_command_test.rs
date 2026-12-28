@@ -5,8 +5,10 @@
 //! with `--ansi`. The kernel's registry factory holds the local registry.
 
 use std::any::Any;
+use std::env::{current_dir, set_current_dir};
 use std::fs;
-use std::path::Path as StdPath;
+use std::path::{Path as StdPath, PathBuf};
+use std::process::Command as StdCommand;
 
 use php_value::{Key, PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
@@ -15,11 +17,13 @@ use symfony_filesystem::{Filesystem, Path};
 use symfony_process::env;
 use symfony_ux_toolkit::command::InstallCommand;
 use symfony_ux_toolkit::exception::Result;
+use symfony_ux_toolkit::installer::InstallationDirectories;
 use symfony_ux_toolkit::kit::Kit;
 use symfony_ux_toolkit::registry::{LocalRegistry, RegistryFactory, RegistryInterface, Type};
 use tempfile::TempDir;
 
-use crate::support::{kits_dir, load_fixture_kit};
+use crate::support::{fixture_kit_path, kits_dir, load_kit_at, local_kit_path};
+use crate::test_kernel::one_at_a_time;
 
 /// `$this->tmpDir`: an empty temporary directory.
 #[fixture]
@@ -81,8 +85,26 @@ fn registry_factory() -> RegistryFactory {
 
 /// Runs `ux:install` with `args`: interactive when `inputs` has answers.
 fn run(registry_factory: RegistryFactory, args: PhpArray, inputs: &[&str], decorated: bool) -> Run {
-    let mut tester =
-        CommandTester::new(InstallCommand::command(registry_factory, Filesystem::new()).unwrap());
+    run_in(
+        registry_factory,
+        InstallationDirectories::default(),
+        args,
+        inputs,
+        decorated,
+    )
+}
+
+/// [`run()`] with the installation directories `directories`.
+fn run_in(
+    registry_factory: RegistryFactory,
+    directories: InstallationDirectories,
+    args: PhpArray,
+    inputs: &[&str],
+    decorated: bool,
+) -> Run {
+    let mut tester = CommandTester::new(
+        InstallCommand::command(registry_factory, Filesystem::new(), directories).unwrap(),
+    );
     tester.set_inputs(inputs.iter().copied());
     let status = tester
         .execute(
@@ -167,11 +189,18 @@ fn testShouldAbleToInstallComponentTableAndItsDependencies(tmp_dir: TempDir) {
 /// The anonymous registry of `createInstallCommand()`: the same kit for
 /// every name.
 #[derive(Debug)]
-struct OneKitRegistry(&'static str);
+struct OneKitRegistry(String);
+
+impl OneKitRegistry {
+    /// The registry factory with this registry only.
+    fn factory(kit_path: String) -> RegistryFactory {
+        RegistryFactory::new(vec![(Type::Local, Box::new(Self(kit_path)))])
+    }
+}
 
 impl RegistryInterface for OneKitRegistry {
     fn get_kit(&self, _kit_name: &str) -> Result<Kit> {
-        Ok(load_fixture_kit(self.0))
+        Ok(load_kit_at(&self.0))
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -185,10 +214,7 @@ impl RegistryInterface for OneKitRegistry {
 #[rstest]
 fn testShouldReportWhereTheInstalledFilesLanded(tmp_dir: TempDir) {
     let tmp = dir(&tmp_dir);
-    let registry_factory = RegistryFactory::new(vec![(
-        Type::Local,
-        Box::new(OneKitRegistry("with-renamed-copy-files")),
-    )]);
+    let registry_factory = OneKitRegistry::factory(fixture_kit_path("with-renamed-copy-files"));
 
     let result = run(
         registry_factory,
@@ -210,19 +236,84 @@ fn testShouldReportWhereTheInstalledFilesLanded(tmp_dir: TempDir) {
         .assert_output_not_contains(&normalize(&format!("{tmp}/ui/Notice.html.twig")));
 }
 
+/// `ux:install alert-dialog --kit=shadcn` with the subdirectory `ui` of
+/// the default directories.
+fn install_alert_dialog_in_ui(tmp: &str, inputs: &[&str]) -> Run {
+    run_in(
+        OneKitRegistry::factory(local_kit_path("shadcn")),
+        InstallationDirectories::new(
+            "templates/components",
+            Some("ui"),
+            "assets/controllers",
+            Some("ui"),
+        )
+        .unwrap(),
+        php_array! {
+            "recipe" => "alert-dialog",
+            "--kit" => "shadcn",
+            "--destination" => tmp,
+        },
+        inputs,
+        false,
+    )
+}
+
+#[rstest]
+fn testShouldInstallInTheConfiguredDirectories(tmp_dir: TempDir) {
+    let tmp = dir(&tmp_dir);
+
+    install_alert_dialog_in_ui(&tmp, &[])
+        .assert_successful()
+        .assert_output_contains(&normalize(&format!(
+            "{tmp}/templates/components/ui/AlertDialog.html.twig"
+        )))
+        .assert_output_contains(&normalize(&format!(
+            "{tmp}/assets/controllers/ui/alert_dialog_controller.js"
+        )));
+
+    let action = format!("{tmp}/templates/components/ui/AlertDialog/Action.html.twig");
+    assert!(
+        fs::read_to_string(action)
+            .unwrap()
+            .contains("<twig:ui:Button")
+    );
+}
+
+#[rstest]
+fn testShouldShowTheDiffWithTheRewrittenFileBeforeAskingToOverwriteIt(tmp_dir: TempDir) {
+    let tmp = dir(&tmp_dir);
+    let installed_file = format!("{tmp}/templates/components/ui/AlertDialog/Action.html.twig");
+    install_alert_dialog_in_ui(&tmp, &[]).assert_successful();
+    let local_content = fs::read_to_string(&installed_file)
+        .unwrap()
+        .replace("twig:ui:Button", "twig:Button");
+    fs::write(&installed_file, &local_content).unwrap();
+
+    let result = install_alert_dialog_in_ui(&tmp, &["no"]);
+
+    result
+        .assert_successful()
+        .assert_output_contains("\n-<twig:Button ")
+        .assert_output_contains("\n+<twig:ui:Button ")
+        .assert_output_contains("already exists. Do you want to overwrite it?");
+    assert_eq!(fs::read_to_string(installed_file).unwrap(), local_content);
+}
+
 #[rstest]
 fn testShouldSuggestFrontendInstallationCommands(tmp_dir: TempDir) {
     install("button", Some("flowbite-4"), &dir(&tmp_dir), &[])
         .assert_successful()
-        .assert_output_contains("npm install --save flowbite")
-        .assert_output_contains("php bin/console importmap:require flowbite");
+        .assert_output_contains("npm install --save flowbite@^4")
+        .assert_output_contains(
+            "php bin/console importmap:require flowbite@^4 flowbite/dist/flowbite.min.css@^4",
+        );
 }
 
 #[rstest]
 fn testShouldSuggestBootstrapDependencies(tmp_dir: TempDir) {
     install("button", Some("bootstrap"), &dir(&tmp_dir), &[])
         .assert_successful()
-        .assert_output_contains("npm install --save bootstrap@^5.3.0")
+        .assert_output_contains("npm install --save bootstrap@^5.3.9")
         .assert_output_contains(
             "php bin/console importmap:require bootstrap bootstrap/dist/css/bootstrap.min.css",
         );
@@ -350,6 +441,57 @@ fn testShouldNotColorDiffWhenOutputIsNotDecorated(tmp_dir: TempDir) {
         .assert_output_not_contains("\x1b[");
 }
 
+/// Restores the working directory, also when the test fails.
+struct WorkingDirectory(PathBuf);
+
+impl WorkingDirectory {
+    fn change(path: &str) -> Self {
+        let previous = Self(current_dir().unwrap());
+        set_current_dir(path).unwrap();
+        previous
+    }
+}
+
+impl Drop for WorkingDirectory {
+    fn drop(&mut self) {
+        set_current_dir(&self.0).unwrap();
+    }
+}
+
+#[rstest]
+fn testShouldNotUseTheGitConfigurationOfTheProjectToShowTheDiff(tmp_dir: TempDir) {
+    // The kernel tests must not see the changed working directory.
+    let _one = one_at_a_time();
+    let tmp = dir(&tmp_dir);
+    let git = StdCommand::new("git")
+        .args(["init", "--quiet"])
+        .current_dir(&tmp)
+        .status()
+        .unwrap();
+    assert!(git.success());
+    let mut config = fs::read_to_string(format!("{tmp}/.git/config")).unwrap();
+    config.push_str("[filter \"project\"]\n\tclean = \"echo ran > filter-ran.txt; cat\"\n");
+    fs::write(format!("{tmp}/.git/config"), config).unwrap();
+    Filesystem::new()
+        .dump_file(
+            format!("{tmp}/.git/info/attributes").as_bytes(),
+            b"* filter=project\n",
+        )
+        .unwrap();
+    install_button_with_local_variant(&tmp, "variant = 'outline',");
+
+    let result = {
+        let _previous = WorkingDirectory::change(&tmp);
+        install("button", Some("shadcn"), &tmp, &["no"])
+    };
+
+    result
+        .assert_successful()
+        .assert_output_contains("\n-    variant = 'outline',\n")
+        .assert_output_contains("\n+    variant = 'default',\n");
+    assert!(!StdPath::new(&format!("{tmp}/filter-ran.txt")).exists());
+}
+
 #[rstest]
 fn testShouldAskWithoutDiffWhenGitIsNotAvailable(tmp_dir: TempDir) {
     let tmp = dir(&tmp_dir);
@@ -381,4 +523,98 @@ fn testShouldNotAskToOverwriteIdenticalFile(tmp_dir: TempDir) {
         .assert_successful()
         .assert_output_not_contains("already exists")
         .assert_output_contains("[OK] The recipe has been installed.");
+}
+
+/// `createKit($recipeDirectory, $recipeName, $copyFiles, $files)`: a kit
+/// with one recipe, whose file `ui/Notice.html.twig` goes to `destination`.
+fn create_kit(tmp: &str, recipe_directory: &str, recipe_name: &str, destination: &str) -> String {
+    let kit_path = format!("{tmp}/kit");
+    for (file, contents) in [
+        (
+            "manifest.json".to_owned(),
+            r#"{"name": "kit", "description": "Kit", "license": "MIT", "homepage": "https://ux.symfony.com/"}"#.to_owned(),
+        ),
+        (
+            format!("{recipe_directory}/manifest.json"),
+            format!(
+                r#"{{"type": "component", "name": "{recipe_name}", "copy-files": {{"ui/": "{destination}"}}}}"#
+            ),
+        ),
+        (
+            format!("{recipe_directory}/ui/Notice.html.twig"),
+            "<div>Notice</div>\n".to_owned(),
+        ),
+    ] {
+        Filesystem::new()
+            .dump_file(format!("{kit_path}/{file}").as_bytes(), contents.as_bytes())
+            .unwrap();
+    }
+    kit_path
+}
+
+#[rstest]
+fn testShouldPrintTheNamesOfTheRecipesLiterally(tmp_dir: TempDir) {
+    let tmp = dir(&tmp_dir);
+    let kit_path = create_kit(
+        &tmp,
+        "notice",
+        "<comment>Notice</comment>",
+        "templates/components/",
+    );
+    let project = format!("{tmp}/project");
+
+    let result = run(
+        OneKitRegistry::factory(kit_path),
+        php_array! { "--kit" => "kit", "--destination" => project.as_str() },
+        &["notice"],
+        false,
+    );
+
+    result
+        .assert_successful()
+        .assert_output_contains("[notice] <comment>Notice</comment>");
+    let installed_file = format!("{project}/templates/components/Notice.html.twig");
+    assert!(StdPath::new(&installed_file).is_file());
+}
+
+#[rstest]
+#[cfg_attr(
+    windows,
+    ignore = "Windows does not allow \"<\" and \">\" in file names"
+)]
+fn testShouldPrintThePathsOfAKitLiterally(tmp_dir: TempDir) {
+    let tmp = dir(&tmp_dir);
+    let kit_path = create_kit(&tmp, "<info>notice", "Notice", "templates/<comment>ui/");
+    let project = format!("{tmp}/project");
+    let installed_file = format!("{project}/templates/<comment>ui/Notice.html.twig");
+    let install = |inputs: &[&str]| {
+        run(
+            OneKitRegistry::factory(kit_path.clone()),
+            php_array! {
+                "recipe" => "<info>notice",
+                "--kit" => "kit",
+                "--destination" => project.as_str(),
+            },
+            inputs,
+            false,
+        )
+    };
+
+    install(&[])
+        .assert_successful()
+        .assert_output_contains("Installing recipe \"<info>notice\" from the kit kit...")
+        .assert_output_contains(&format!(" * {installed_file}"));
+
+    fs::write(&installed_file, "<div>Local</div>\n").unwrap();
+    let mut result = install(&["no"]);
+
+    result.output = result
+        .output
+        .split('\n')
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join(" ");
+    result.assert_successful().assert_output_contains(&format!(
+        "File \"{installed_file}\" already exists. Do you want to overwrite it?"
+    ));
 }

@@ -1,10 +1,10 @@
 {
-    "description": "The Composer install of the ux-chartjs kernel recorder (scripts/record.sh chartjs-kernel installs it in upstream/chartjs-kernel-vendor): what symfony/ux-chartjs' tests/Kernel/TwigAppKernel.php runs on, as `composer install` in symfony/ux-chartjs v3.6.0 gives it: its require and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/ux-chartjs from upstream/.",
+    "description": "The Composer install of the ux-chartjs kernel recorder (scripts/record.sh chartjs-kernel installs it in upstream/chartjs-kernel-vendor): what symfony/ux-chartjs' tests/Kernel/TwigAppKernel.php runs on, as `composer install` in symfony/ux-chartjs v3.9.0 gives it: its require and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/ux-chartjs from upstream/.",
     "require": {
         "symfony/config": "8.2.2",
         "symfony/dependency-injection": "8.2.2",
         "symfony/http-kernel": "8.2.2",
-        "symfony/stimulus-bundle": "3.6.0"
+        "symfony/stimulus-bundle": "3.9.0"
     },
     "require-dev": {
         "symfony/asset-mapper": "8.2.1",

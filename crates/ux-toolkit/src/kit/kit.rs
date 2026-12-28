@@ -2,14 +2,17 @@
 //!
 //! Upstream: symfony/ux-toolkit src/Kit/Kit.php
 
+use std::sync::OnceLock;
+
 use symfony_filesystem::path::Path;
 
 use crate::exception::{Error, Result};
+use crate::file::File;
 use crate::kit::KitManifest;
 use crate::recipe::{Recipe, RecipeType};
 
 /// `final class Kit`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Kit {
     /// `$absolutePath`.
     pub absolute_path: String,
@@ -18,7 +21,19 @@ pub struct Kit {
     /// `$installAsMarkdown`: the kit's INSTALL.md.
     pub install_as_markdown: Option<String>,
     recipes: Vec<Recipe>,
+    files: OnceLock<Vec<File>>,
 }
+
+impl PartialEq for Kit {
+    fn eq(&self, other: &Self) -> bool {
+        self.absolute_path == other.absolute_path
+            && self.manifest == other.manifest
+            && self.install_as_markdown == other.install_as_markdown
+            && self.recipes == other.recipes
+    }
+}
+
+impl Eq for Kit {}
 
 impl Kit {
     /// `new Kit($absolutePath, $manifest)`.
@@ -38,7 +53,22 @@ impl Kit {
             manifest,
             install_as_markdown: None,
             recipes: Vec::new(),
+            files: OnceLock::new(),
         })
+    }
+
+    /// `getFiles()`: the kit-global files (e.g. fonts) to install with every
+    /// recipe of the kit, read once from disk.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`File::collect`].
+    pub fn get_files(&self) -> Result<&[File]> {
+        if let Some(files) = self.files.get() {
+            return Ok(files);
+        }
+        let files = File::collect(&self.absolute_path, &self.manifest.copy_files)?;
+        Ok(self.files.get_or_init(|| files))
     }
 
     /// `addRecipe($recipe)`.

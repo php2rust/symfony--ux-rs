@@ -11,6 +11,7 @@ use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service,
 };
 
+use crate::cache_warmer::dump_directory_cache_warmer::CLASS as DUMP_DIRECTORY_CACHE_WARMER;
 use crate::cache_warmer::routes_cache_warmer::CLASS as ROUTES_CACHE_WARMER;
 use crate::command::warm_cache_command::CLASS as WARM_CACHE_COMMAND;
 use crate::route_normalizer::CLASS as ROUTE_NORMALIZER;
@@ -33,6 +34,17 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             abstract_arg("dump_typescript"),
             abstract_arg("routes_patterns"),
             param("kernel.default_locale"),
+        ])?
+        .tag("kernel.cache_warmer", PhpArray::new())?;
+
+    services
+        .set(
+            Some("ux.router.cache_warmer.dump_directory_cache_warmer"),
+            Some(DUMP_DIRECTORY_CACHE_WARMER),
+        )?
+        .args(php_array![
+            service("filesystem"),
+            abstract_arg("dump_directory"),
         ])?
         .tag("kernel.cache_warmer", PhpArray::new())?;
 

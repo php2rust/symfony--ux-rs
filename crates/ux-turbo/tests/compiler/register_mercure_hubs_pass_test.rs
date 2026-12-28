@@ -10,6 +10,8 @@ use std::rc::Rc;
 
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{ClassRegistry, ContainerBuilder};
 use symfony_deprecation_contracts::with_handler;
 use symfony_ux_turbo::classes::TURBO_STREAM_LISTEN_RENDERER;
@@ -128,6 +130,50 @@ fn testProcessWithDefault() {
                 "turbo.mercure.default_hub.stream_source_renderer",
                 "turbo.stream_source_renderer",
             )),
+        )
+    );
+}
+
+#[test]
+fn testProcessPassesTheCookieDomainErrorsSettingToTheStreamSourceRenderer() {
+    let mut container = ContainerBuilder::new();
+    container
+        .set_parameter(
+            ".turbo.mercure.ignore_cookie_domain_errors",
+            Value::Bool(true),
+        )
+        .unwrap();
+    container
+        .register("hub", None)
+        .unwrap()
+        .add_tag("mercure.hub", PhpArray::new());
+    RegisterMercureHubsPass.process(&mut container).unwrap();
+
+    let definition = container
+        .get_definition("turbo.mercure.hub.stream_source_renderer")
+        .unwrap();
+    assert!(Value::Bool(true).identical(&definition.argument(4).unwrap()));
+    assert_eq!(
+        Some(&Reference::with_behavior("logger", InvalidBehavior::Null)),
+        Reference::from_value(&definition.argument(5).unwrap())
+    );
+    assert!(
+        Value::Array(php_array![php_array!["channel" => "turbo"]])
+            .identical(&Value::Array(definition.tag("monolog.logger")))
+    );
+}
+
+#[test]
+fn testProcessDoesNotIgnoreCookieDomainErrorsByDefault() {
+    let container = processed();
+
+    assert!(
+        Value::Bool(false).identical(
+            &container
+                .get_definition("turbo.mercure.hub.stream_source_renderer")
+                .unwrap()
+                .argument(4)
+                .unwrap()
         )
     );
 }

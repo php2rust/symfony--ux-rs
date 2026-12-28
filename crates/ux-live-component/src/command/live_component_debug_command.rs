@@ -38,7 +38,8 @@ use crate::attribute::LiveComponentClass;
 use crate::attribute::as_live_component::AsLiveComponent;
 use crate::metadata::live_component_metadata::LiveComponentMetadata;
 use crate::metadata::live_component_metadata_factory::{
-    Error as MetadataError, LiveComponentMetadataFactory, live_component_class,
+    Error as MetadataError, LiveComponentMetadataFactory, attribute, live_component_class,
+    properties_for,
 };
 
 /// `LiveComponentDebugCommand::class`.
@@ -336,10 +337,10 @@ fn get_component_live_props(component: &LiveComponentMetadata, class: &str) -> R
         .map_err(|e| thrown_error(&e))?
     {
         let name = live_prop.get_name();
-        let reflection = reflection_class
-            .info
-            .properties
-            .iter()
+        let declaring_class = find_live_prop_class(&reflection_class, name)?;
+        // a child class can redeclare the property to change its default value
+        let reflection = properties_for(&reflection_class.info)
+            .into_iter()
             .find(|property| property.name == name)
             .ok_or_else(|| ConsoleError::Other {
                 class: "ReflectionException".to_owned(),
@@ -349,7 +350,7 @@ fn get_component_live_props(component: &LiveComponentMetadata, class: &str) -> R
         let property_name = format!("${name}");
         // an untyped property's default is null, which displays as nothing
         let default_value_display = display_default_value(reflection.default.as_ref());
-        let arguments = reflection_class.live_prop_arguments_of(name);
+        let arguments = declaring_class.live_prop_arguments_of(name);
         let arguments_display = match arguments {
             Some(arguments) if !arguments.is_empty() => {
                 let arguments: Vec<String> = arguments
@@ -367,6 +368,32 @@ fn get_component_live_props(component: &LiveComponentMetadata, class: &str) -> R
     }
 
     Ok(live_props)
+}
+
+/// `findLivePropReflection($class, $name)`: the class, or the nearest
+/// parent, whose property `name` has the `#[LiveProp]` attribute.
+fn find_live_prop_class(class: &LiveComponentClass, name: &str) -> Result<LiveComponentClass> {
+    let has_live_prop = |class: &LiveComponentClass| {
+        class
+            .info
+            .properties
+            .iter()
+            .any(|property| property.name == name && attribute(property).is_some())
+    };
+    if has_live_prop(class) {
+        return Ok(class.clone());
+    }
+    class
+        .info
+        .parents
+        .iter()
+        .filter_map(|parent| live_component_class(parent))
+        .find(has_live_prop)
+        .ok_or_else(|| {
+            ConsoleError::Logic(format!(
+                "Property \"{name}\" has no \"#[LiveProp]\" attribute."
+            ))
+        })
 }
 
 /// `getComponentLiveListeners($class)`.

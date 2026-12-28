@@ -18,7 +18,6 @@ use std::sync::Arc;
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_foundation::request::{Duplicate, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{
     Controller, ControllerResult, Parameter, REQUEST_CLASS, as_request,
 };
@@ -26,6 +25,8 @@ use symfony_http_kernel::controller_resolver::{Class, Method};
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::HttpKernelObject;
+
+use crate::live_response::LiveResponse;
 
 /// `Symfony\UX\LiveComponent\Controller\BatchActionController`.
 pub const CLASS: &str = "Symfony\\UX\\LiveComponent\\Controller\\BatchActionController";
@@ -50,14 +51,15 @@ impl BatchActionController {
     }
 
     /// `__invoke($request, $_mounted_component, $serviceId, $actions)`:
-    /// the first redirect response of an action, else the last
-    /// `LiveResponse` of an action (or `null`), for `kernel.view` to
-    /// render the component.
+    /// the first response of an action that is not rendered (its own, or a
+    /// listener's), else the last `LiveResponse` of an action (or `null`),
+    /// for `kernel.view` to render the component. The render is only skipped
+    /// when every action asks for it.
     ///
     /// # Errors
     ///
-    /// `BadRequestHttpException` for too many actions or an action
-    /// without a name, and what a sub-request throws.
+    /// `BadRequestHttpException` for no actions, too many actions or an
+    /// action without a name, and what a sub-request throws.
     pub fn invoke(
         &self,
         request: &RequestHandle,
@@ -65,13 +67,35 @@ impl BatchActionController {
         service_id: &PhpString,
         actions: &PhpArray,
     ) -> Result<ControllerResult, Throwable> {
+        // controller attributes of the component, like #[IsGranted], are only checked
+        // by the sub-request of each action
+        if actions.is_empty() {
+            return Err(bad_request("No actions in batch."));
+        }
+
         if actions.len() > Self::MAX_ACTIONS_PER_BATCH {
             return Err(bad_request("Too many actions in batch."));
         }
 
         // sub-requests are not rendered, so a directive returned by one of
         // them has to be carried up to the final render. The last one wins.
+        // The render is only skipped when every action asks for it, otherwise the
+        // skip is ignored.
         let mut live_response = Value::Null;
+        let route_attributes = request.with(|r| {
+            let route_params = r
+                .attributes()
+                .get("_route_params", Value::Array(PhpArray::new()));
+            let mut attributes = match &route_params {
+                Value::Array(params) => params.clone(),
+                _ => PhpArray::new(),
+            };
+            attributes.insert("_route", r.attributes().get("_route", Value::Null));
+            attributes.insert("_route_params", route_params);
+            attributes
+        });
+        let mut no_render_response = Value::Null;
+        let mut every_action_returns_no_render = true;
 
         for (_, action) in actions.iter() {
             let entry = |key: &str| match action {
@@ -85,7 +109,7 @@ impl BatchActionController {
             let mut controller = PhpArray::new();
             controller.insert(0, Value::String(service_id.clone()));
             controller.insert(1, name);
-            let mut attributes = PhpArray::new();
+            let mut attributes = route_attributes.clone();
             attributes.insert("_controller", Value::Array(controller));
             attributes.insert(
                 "_component_action_args",
@@ -110,17 +134,39 @@ impl BatchActionController {
                 self.kernel
                     .handle(&sub_request, <dyn HttpKernelInterface>::SUB_REQUEST, false)?;
 
-            if sub_request.with(|r| r.attributes().has("_live_response")) {
-                live_response =
-                    sub_request.with(|r| r.attributes().get("_live_response", Value::Null));
+            let (is_rendered, action_response) = sub_request.with(|r| {
+                let attributes = r.attributes();
+                (
+                    attributes.has("_live_response"),
+                    attributes.get("_live_response", Value::Null),
+                )
+            });
+
+            if action_response
+                .as_object()
+                .and_then(|response| response.downcast_ref::<LiveResponse>())
+                .is_some_and(LiveResponse::is_no_render)
+            {
+                no_render_response = action_response;
+            } else {
+                every_action_returns_no_render = false;
+                if !action_response.is_null() {
+                    live_response = action_response;
+                }
             }
 
-            if response.with(Response::is_redirection) {
+            // the action returned a response, or a listener answered instead of it,
+            // like a denied access
+            if !is_rendered {
                 return Ok(ControllerResult::Response(response));
             }
         }
 
-        Ok(ControllerResult::Value(live_response))
+        Ok(ControllerResult::Value(if every_action_returns_no_render {
+            no_render_response
+        } else {
+            live_response
+        }))
     }
 }
 

@@ -8,5 +8,6 @@
 $name = 'dropzone';
 $namespace = 'Symfony\\UX\\Dropzone';
 $tmp = 'dropzone_bundle';
+$translationDirs = ['symfony/form/Resources/translations', 'symfony/validator/Resources/translations'];
 $kernels = ['EmptyAppKernel', 'FrameworkAppKernel', 'TwigAppKernel'];
 require __DIR__.'/lib/twig_app_kernel.php';

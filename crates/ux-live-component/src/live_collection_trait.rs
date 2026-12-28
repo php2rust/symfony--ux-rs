@@ -25,7 +25,7 @@ use symfony_property_access::{PathArg, PropertyAccessorInterface};
 pub enum Error {
     /// A property access exception.
     PropertyAccess(PropertyAccessError),
-    /// A PHP error (`max(array_keys($data)) + 1` on a key that is not a
+    /// A PHP error (`max($usedKeys) + 1` on a key that is not a
     /// number).
     Thrown(Thrown),
 }
@@ -44,24 +44,36 @@ pub trait LiveCollectionTrait {
     /// `$this->formValues`.
     fn form_values_mut(&mut self) -> &mut PhpArray;
 
+    /// `#[LiveProp] public array $liveCollectionRemovedKeys`: the indexes
+    /// removed from each collection, so an added item never takes one: the
+    /// form would bind it to the item removed at that index.
+    fn live_collection_removed_keys_mut(&mut self) -> &mut PhpArray;
+
     /// `#[LiveAction] addCollectionItem($propertyAccessor, $name)`: an
-    /// empty item after the largest index (an empty array when the
-    /// collection is not one).
+    /// empty item after the largest index, removed ones included (an empty
+    /// array when the collection is not one).
     ///
     /// # Errors
     ///
     /// What the property accessor throws, or the `TypeError` of
-    /// `max(array_keys($data)) + 1`.
+    /// `max($usedKeys) + 1`.
     fn add_collection_item(
         &mut self,
         property_accessor: &dyn PropertyAccessorInterface,
         name: &str,
     ) -> Result<(), Error> {
         let property_path = field_name_to_property_path(name, self.form_name());
+        let removed_keys = match self
+            .live_collection_removed_keys_mut()
+            .get(&Key::from(name))
+        {
+            Some(Value::Array(removed)) => removed.values().cloned().collect(),
+            _ => Vec::new(),
+        };
         with_form_values(self, |form_values| {
             let data = property_accessor.get_value(form_values, PathArg::String(&property_path))?;
-            let keys = if let Value::Array(data) = data {
-                data.keys().cloned().collect::<Vec<_>>()
+            let mut used_keys = if let Value::Array(data) = data {
+                data.keys().map(Key::to_value).collect::<Vec<_>>()
             } else {
                 property_accessor.set_value(
                     form_values,
@@ -71,7 +83,8 @@ pub trait LiveCollectionTrait {
                 Vec::new()
             };
 
-            let index = match max_key(&keys) {
+            used_keys.extend(removed_keys);
+            let index = match max(used_keys) {
                 Some(max) => add(&max, &Value::Int(1)).map_err(Error::Thrown)?,
                 None => Value::Int(0),
             };
@@ -109,7 +122,17 @@ pub trait LiveCollectionTrait {
             }
             property_accessor.set_value(form_values, PathArg::String(&property_path), data)?;
             Ok(())
-        })
+        })?;
+
+        // $this->liveCollectionRemovedKeys[$name][] = $index
+        let removed_keys = self.live_collection_removed_keys_mut();
+        let mut removed = match removed_keys.get(&Key::from(name)) {
+            Some(Value::Array(removed)) => removed.clone(),
+            _ => PhpArray::new(),
+        };
+        let _ = removed.push(Value::Int(index));
+        removed_keys.insert(Key::from(name), Value::Array(removed));
+        Ok(())
     }
 }
 
@@ -127,14 +150,12 @@ fn with_form_values<T: LiveCollectionTrait + ?Sized>(
     result
 }
 
-/// `max(array_keys($data))`: the first of the largest keys.
-fn max_key(keys: &[Key]) -> Option<Value> {
-    keys.iter()
-        .map(Key::to_value)
-        .fold(None, |max, key| match max {
-            Some(max) if compare(&key, &max) != Ordering::Greater => Some(max),
-            _ => Some(key),
-        })
+/// `max($usedKeys)`: the first of the largest keys.
+fn max(keys: Vec<Value>) -> Option<Value> {
+    keys.into_iter().fold(None, |max, key| match max {
+        Some(max) if compare(&key, &max) != Ordering::Greater => Some(max),
+        _ => Some(key),
+    })
 }
 
 /// `fieldNameToPropertyPath($collectionFieldName, $rootFormName)`: the

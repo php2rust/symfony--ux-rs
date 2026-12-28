@@ -39,11 +39,11 @@ impl CalendarLinkProviderInterface for OutlookCalendarLinkProvider {
     }
 
     fn generate(&self, event: &CalendarEvent) -> Result<CalendarLink> {
-        Ok(abstract_outlook_calendar_link_provider::generate(
+        abstract_outlook_calendar_link_provider::generate(
             self.get_name(),
             self.get_label(),
             Self::get_base_url(),
             event,
-        ))
+        )
     }
 }

@@ -1,5 +1,9 @@
 //! Upstream: symfony/ux-toolkit tests/Kit/KitManifestTest.php
 
+use std::fs;
+use std::path::PathBuf;
+
+use rstest::rstest;
 use symfony_ux_toolkit::dependency::Dependency;
 use symfony_ux_toolkit::kit::KitManifest;
 
@@ -140,5 +144,78 @@ fn testFromJsonRejectsRecipeDependency() {
     }
 }"#,
         "The dependency types \"recipe\" are not supported.",
+    );
+}
+
+/// The manifest of a kit with one `copy-files` entry.
+fn with_copy_files(source: &str, destination: &str) -> String {
+    format!(
+        r#"{{
+    "name": "kit",
+    "description": "A kit",
+    "license": "MIT",
+    "homepage": "https://example.com",
+    "copy-files": {{
+        "{source}": "{destination}"
+    }}
+}}"#
+    )
+}
+
+#[test]
+fn testFromJsonWithCopyFiles() {
+    let manifest =
+        KitManifest::from_json(&with_copy_files("assets/fonts/", "assets/fonts/")).unwrap();
+
+    assert_eq!(
+        manifest.copy_files,
+        [("assets/fonts/".to_owned(), "assets/fonts/".to_owned())]
+    );
+}
+
+#[rstest]
+#[case(
+    "/etc/fonts/",
+    "assets/fonts/",
+    "Copy file source \"/etc/fonts/\" must be a relative path."
+)]
+#[case(
+    "assets/fonts/",
+    "/var/www/",
+    "Copy file destination \"/var/www/\" must be a relative path."
+)]
+#[case(
+    "../fonts/",
+    "assets/fonts/",
+    "The path \"../fonts/\" must not escape its target directory."
+)]
+#[case(
+    "assets/fonts/",
+    "assets/../../fonts/",
+    "The path \"assets/../../fonts/\" must not escape its target directory."
+)]
+#[case("vcs/", ".git/", "The path \".git/\" is reserved by Git.")]
+#[case("assets/fonts/", "%FONTS_DIR%/", "Unknown placeholder \"%FONTS_DIR%\"")]
+fn testFromJsonRejectsInvalidCopyFiles(
+    #[case] source: &str,
+    #[case] destination: &str,
+    #[case] expected_message: &str,
+) {
+    invalid(&with_copy_files(source, destination), expected_message);
+}
+
+#[rstest]
+fn testBundledKitHomepageIsItsPageOnUxSymfonyCom(
+    #[files("kits/*")]
+    #[dirs]
+    kit_path: PathBuf,
+) {
+    let manifest = fs::read_to_string(kit_path.join("manifest.json")).unwrap();
+    let manifest = KitManifest::from_json(&manifest).unwrap();
+
+    let kit_name = kit_path.file_name().unwrap().to_str().unwrap();
+    assert_eq!(
+        manifest.homepage,
+        format!("https://ux.symfony.com/toolkit/kits/{kit_name}")
     );
 }

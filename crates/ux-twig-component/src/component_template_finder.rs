@@ -63,6 +63,13 @@ impl<L: Loader> ComponentTemplateFinder<L> {
             .map(|&b| if b == b':' { b'/' } else { b })
             .collect();
         let component_path = rtrim(&replaced);
+        let mut segments = component_path
+            .split(|&b| b == b'/' || b == b'\\')
+            .peekable();
+        if segments.peek() == Some(&b"".as_slice()) || segments.any(|segment| segment == b"..") {
+            return None;
+        }
+
         let directory = rtrim_slashes(&self.directory);
 
         let in_directory = |suffix: &[u8]| [directory, b"/", component_path, suffix].concat();

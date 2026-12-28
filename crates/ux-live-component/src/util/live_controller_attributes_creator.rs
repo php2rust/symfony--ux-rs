@@ -22,11 +22,10 @@ use symfony_ux_twig_component::component_metadata::ComponentMetadata;
 use symfony_ux_twig_component::mounted_component::MountedComponent;
 use twig::Error;
 
-use crate::attribute::as_live_component::AsLiveComponent;
 use crate::live_component_hydrator::LiveComponentHydrator;
 use crate::live_responder::LiveResponder;
 use crate::metadata::live_component_metadata_factory::{
-    Error as MetadataError, LiveComponentMetadataFactory, live_component_class,
+    Error as MetadataError, LiveComponentMetadataFactory,
 };
 use crate::twig::deterministic_twig_id_calculator::DeterministicTwigIdCalculator;
 use crate::twig::template_map::TemplateMap;
@@ -167,14 +166,9 @@ impl LiveControllerAttributesCreator {
             .map_err(|e| Error::exception(e.class().name(), e.message().as_bytes().to_vec()))?;
         attributes_collection.set_url(&url.to_string_lossy());
 
-        let live_listeners = live_component_class(component.class())
-            .map_or_else(Vec::new, |class| AsLiveComponent::live_listeners(&class));
+        let live_listeners = self.metadata_factory.live_listeners(component);
         if !live_listeners.is_empty() {
-            let mut listeners = PhpArray::new();
-            for listener in live_listeners {
-                let _ = listeners.push(Value::Array(listener));
-            }
-            attributes_collection.set_listeners(listeners);
+            attributes_collection.set_listeners(live_listeners);
         }
 
         let (events_to_emit, browser_events_to_dispatch) =
@@ -290,7 +284,8 @@ impl LiveControllerAttributesCreator {
         if is_child_component {
             let fingerprint = self
                 .fingerprint_calculator
-                .calculate_fingerprint(mounted.input_props()?, &live_metadata);
+                .calculate_fingerprint(mounted.input_props()?, &live_metadata)
+                .map_err(thrown)?;
             if !fingerprint.is_empty() && fingerprint != "0" {
                 attributes_collection.set_fingerprint(&fingerprint);
             }

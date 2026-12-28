@@ -19,6 +19,7 @@ use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 
 mod autocomplete_results_executor_test;
 mod doctrine;
+mod form;
 mod wiring_test;
 
 /// `$kernel->getContainer()->get($id)`.

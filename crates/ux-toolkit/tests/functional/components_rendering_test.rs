@@ -1,6 +1,6 @@
 //! Port of tests/Functional/ComponentsRenderingTest.php.
 //!
-//! The data provider's 771 cases run in the one test, on one booted
+//! The data provider's 1,821 cases run in the one test, on one booted
 //! kernel (PHPUnit boots one per case; the Rust kernel's `twig` service
 //! and its compiled templates are the same for each), and the test fails
 //! with the list of the cases that differ. The cases come from the

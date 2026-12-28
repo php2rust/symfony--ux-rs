@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/ux-live-component tests/Functional/Metadata/LiveComponentMetadataFactoryTest.php
 
+use php_value::PhpArray;
 use rstest::{fixture, rstest};
 use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_type_info::type_resolver::TypeResolver;
@@ -35,6 +36,8 @@ fn metadata_factory() -> LiveComponentMetadataFactory {
         Box::new(NoComponents),
         Box::new(ReflectionExtractor::default()),
         TypeResolver::create(None),
+        None,
+        PhpArray::new(),
     )
 }
 

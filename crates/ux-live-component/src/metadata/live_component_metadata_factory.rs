@@ -12,22 +12,32 @@
 //!
 //! Upstream: symfony/ux-live-component src/Metadata/LiveComponentMetadataFactory.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "the cache pool is a service that the container shares (Arc), as PHP shares it"
+)]
+
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::Thrown;
-use php_value::reflection::{ClassInfo, PropertyInfo, Type as ReflectionType};
+use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Type as ReflectionType};
+use php_value::value::new_object;
+use php_value::{Key, Object, PhpArray, Thrown, Value};
+use psr_cache::CacheItemInterface;
+use symfony_cache::AdapterInterface;
 use symfony_property_info::{Context, PropertyTypeExtractor};
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::{TypeResolver, TypeResolverInterface};
 use symfony_type_info::{Exception, Type};
-use symfony_ux_twig_component::component_factory::ComponentFactory;
+use symfony_ux_twig_component::component_factory::{ComponentFactory, declare_live_actions};
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
+use twox_hash::XxHash3_128;
 
 use super::live_component_metadata::LiveComponentMetadata;
 use super::live_prop_metadata::LivePropMetadata;
 use crate::attribute::LiveComponentClass;
+use crate::attribute::as_live_component::{AsLiveComponent, is_live_action};
 use crate::attribute::live_prop::LiveProp;
 
 /// The declared classes, by lowercased name.
@@ -37,6 +47,13 @@ static CLASSES: LazyLock<Mutex<BTreeMap<String, LiveComponentClass>>> =
 /// Declares a class with its `#[LiveProp]`s, as PHP's reflection finds
 /// it.
 pub fn register_live_component_class(class: LiveComponentClass) {
+    declare_live_actions(
+        &class.info.name,
+        class
+            .attribute_methods_for(is_live_action)
+            .into_iter()
+            .map(|method| method.name.clone()),
+    );
     // a poisoned registry stays as a failed registration left it
     if let Ok(mut classes) = CLASSES.lock() {
         classes.insert(class.info.name.to_ascii_lowercase(), class);
@@ -102,6 +119,10 @@ pub struct LiveComponentMetadataFactory {
     component_factory: Box<dyn ComponentMetadataProvider>,
     property_type_extractor: Box<dyn PropertyTypeExtractor>,
     type_resolver: TypeResolver,
+    cache: Option<Arc<dyn AdapterInterface>>,
+    /// `$hookMethods`: the methods of each live component class, listed
+    /// when the container is compiled.
+    hook_methods: PhpArray,
     /// `$liveComponentMetadata`, by component name.
     live_component_metadata: Mutex<HashMap<Vec<u8>, LiveComponentMetadata>>,
 }
@@ -114,22 +135,113 @@ impl fmt::Debug for LiveComponentMetadataFactory {
 
 impl LiveComponentMetadataFactory {
     /// `new LiveComponentMetadataFactory($componentFactory,
-    /// $propertyTypeExtractor, $typeResolver)`.
+    /// $propertyTypeExtractor, $typeResolver, $cache, $hookMethods)`.
     #[must_use]
     pub fn new(
         component_factory: Box<dyn ComponentMetadataProvider>,
         property_type_extractor: Box<dyn PropertyTypeExtractor>,
         type_resolver: TypeResolver,
+        cache: Option<Arc<dyn AdapterInterface>>,
+        hook_methods: PhpArray,
     ) -> Self {
         Self {
             component_factory,
             property_type_extractor,
             type_resolver,
+            cache,
+            hook_methods,
             live_component_metadata: Mutex::default(),
         }
     }
 
-    /// `getMetadata($name)`, kept for the next call.
+    /// `$this->hookMethods[$component::class][$kind]`.
+    fn listed(&self, component: &Object, kind: &str) -> Option<&PhpArray> {
+        match self.hook_methods.get(&Key::from(component.class()))? {
+            Value::Array(kinds) => match kinds.get(&Key::from(kind))? {
+                Value::Array(methods) => Some(methods),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// The listed methods of a kind, else those that `find` gives for the
+    /// class.
+    fn hook_methods(
+        &self,
+        component: &Object,
+        kind: &str,
+        find: impl FnOnce(&LiveComponentClass) -> Vec<String>,
+    ) -> Vec<String> {
+        self.listed(component, kind).map_or_else(
+            || live_component_class(component.class()).map_or_else(Vec::new, |class| find(&class)),
+            |methods| {
+                methods
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .collect()
+            },
+        )
+    }
+
+    /// `preDehydrateMethods($component)`.
+    #[must_use]
+    pub fn pre_dehydrate_methods(&self, component: &Object) -> Vec<String> {
+        self.hook_methods(component, "pre_dehydrate", |class| {
+            names(&AsLiveComponent::pre_dehydrate_methods(class))
+        })
+    }
+
+    /// `postHydrateMethods($component)`.
+    #[must_use]
+    pub fn post_hydrate_methods(&self, component: &Object) -> Vec<String> {
+        self.hook_methods(component, "post_hydrate", |class| {
+            names(&AsLiveComponent::post_hydrate_methods(class))
+        })
+    }
+
+    /// `preReRenderMethods($component)`.
+    #[must_use]
+    pub fn pre_re_render_methods(&self, component: &Object) -> Vec<String> {
+        self.hook_methods(component, "pre_re_render", |class| {
+            names(&AsLiveComponent::pre_re_render_methods(class))
+        })
+    }
+
+    /// `isActionAllowed($component, $action)`.
+    #[must_use]
+    pub fn is_action_allowed(&self, component: &Object, action: &str) -> bool {
+        self.listed(component, "actions").map_or_else(
+            || {
+                live_component_class(component.class())
+                    .is_some_and(|class| AsLiveComponent::is_action_allowed(&class, action))
+            },
+            |actions| {
+                let action = Value::from(action);
+                actions.values().any(|allowed| allowed.identical(&action))
+            },
+        )
+    }
+
+    /// `liveListeners($component)`: a list of `['action' => ..., 'event'
+    /// => ...]`.
+    #[must_use]
+    pub fn live_listeners(&self, component: &Object) -> PhpArray {
+        self.listed(component, "listeners")
+            .cloned()
+            .unwrap_or_else(|| {
+                PhpArray::list(
+                    live_component_class(component.class())
+                        .map_or_else(Vec::new, |class| AsLiveComponent::live_listeners(&class))
+                        .into_iter()
+                        .map(Value::Array),
+                )
+            })
+    }
+
+    /// `getMetadata($name)`, kept for the next call; the live props come
+    /// from the cache when it has them.
     ///
     /// # Errors
     ///
@@ -148,20 +260,73 @@ impl LiveComponentMetadataFactory {
         let component_metadata = self.component_factory.metadata_for(name)?;
         let class = component_metadata.class()?;
         let class = class.to_string_lossy();
-        let Some(reflection_class) = live_component_class(&class) else {
-            return Err(Error::Thrown(Thrown::new(
-                "ReflectionException",
-                format!("Class \"{class}\" does not exist"),
-                -1,
-            )));
+        let live_props_metadata = match self.cached_prop_metadatas(&class)? {
+            Some(metadatas) => metadatas,
+            None => self.create_prop_metadatas(&reflection_class(&class)?.info)?,
         };
-        let live_props_metadata = self.create_prop_metadatas(&reflection_class.info)?;
 
         let metadata = LiveComponentMetadata::new(component_metadata, live_props_metadata);
         if let Ok(mut cache) = self.live_component_metadata.lock() {
             cache.insert(name.to_vec(), metadata.clone());
         }
         Ok(metadata)
+    }
+
+    /// The cached live props of a class; a value that is not a list of
+    /// `LivePropMetadata` counts as none.
+    fn cached_prop_metadatas(&self, class: &str) -> Result<Option<Vec<LivePropMetadata>>, Thrown> {
+        let Some(cache) = &self.cache else {
+            return Ok(None);
+        };
+        let item = cache
+            .get_item(cache_key(class).as_bytes())
+            .map_err(|e| Thrown::new("Psr\\Cache\\InvalidArgumentException", e.to_string(), 0))?;
+        let Value::Array(metadatas) = item.get() else {
+            return Ok(None);
+        };
+        Ok(metadatas
+            .values()
+            .map(|metadata| {
+                metadata
+                    .as_object()
+                    .and_then(|object| object.downcast_ref::<LivePropMetadata>())
+                    .cloned()
+            })
+            .collect())
+    }
+
+    /// `warmUp($classes)`.
+    ///
+    /// # Errors
+    ///
+    /// What the cache throws.
+    pub fn warm_up(&self, classes: &[String]) -> Result<(), Thrown> {
+        let Some(cache) = &self.cache else {
+            return Ok(());
+        };
+
+        for class in classes {
+            // an invalid component must keep failing when it is used, not when the
+            // cache is warmed up
+            let Ok(metadatas) =
+                reflection_class(class).and_then(|class| self.create_prop_metadatas(&class.info))
+            else {
+                continue;
+            };
+
+            let mut item = cache.get_item(cache_key(class).as_bytes()).map_err(|e| {
+                Thrown::new("Psr\\Cache\\InvalidArgumentException", e.to_string(), 0)
+            })?;
+            item.set(Value::Array(PhpArray::list(
+                metadatas
+                    .into_iter()
+                    .map(|metadata| Value::Object(new_object(metadata))),
+            )));
+            cache.save_deferred(&item);
+        }
+
+        cache.commit();
+        Ok(())
     }
 
     /// `createPropMetadatas($class)`: the properties of the class and its
@@ -262,6 +427,27 @@ impl LiveComponentMetadataFactory {
     }
 }
 
+/// `array_column($methods, 'name')`.
+fn names(methods: &[&MethodInfo]) -> Vec<String> {
+    methods.iter().map(|method| method.name.clone()).collect()
+}
+
+/// `cacheKey($class)`: `hash('xxh128', $class)`.
+fn cache_key(class: &str) -> String {
+    format!("{:032x}", XxHash3_128::oneshot(class.as_bytes()))
+}
+
+/// `new \ReflectionClass($class)`.
+fn reflection_class(class: &str) -> Result<LiveComponentClass, Thrown> {
+    live_component_class(class).ok_or_else(|| {
+        Thrown::new(
+            "ReflectionException",
+            format!("Class \"{class}\" does not exist"),
+            -1,
+        )
+    })
+}
+
 /// `Type::mixed()`.
 fn mixed() -> Type {
     // "mixed" is a builtin type
@@ -287,7 +473,7 @@ fn is_union_or_intersection(ty: &ReflectionType) -> bool {
 
 /// `$property->getAttributes(LiveProp::class)[0]`: the attribute its
 /// declaring class gives it.
-fn attribute(property: &PropertyInfo) -> Option<LiveProp> {
+pub(crate) fn attribute(property: &PropertyInfo) -> Option<LiveProp> {
     live_component_class(&property.class).and_then(|class| {
         class
             .live_props
@@ -299,7 +485,7 @@ fn attribute(property: &PropertyInfo) -> Option<LiveProp> {
 
 /// `propertiesFor($class)`: `getProperties()` of the class, then of each
 /// parent (a parent's private properties included).
-fn properties_for(class: &ClassInfo) -> Vec<PropertyInfo> {
+pub(crate) fn properties_for(class: &ClassInfo) -> Vec<PropertyInfo> {
     let mut properties: Vec<PropertyInfo> = class
         .properties
         .iter()

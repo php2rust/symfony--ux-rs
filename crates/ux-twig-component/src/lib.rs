@@ -1,4 +1,4 @@
-//! Port of symfony/ux-twig-component v3.6.0: so far the `<twig:...>`
+//! Port of symfony/ux-twig-component v3.9.1: so far the `<twig:...>`
 //! syntax (`TwigPreLexer`, `ComponentLexer`), `ComponentAttributes`,
 //! `ComponentTemplateFinder`, `ComponentStack`, `MountedComponent` and
 //! `BlockStack`. See README.md for the

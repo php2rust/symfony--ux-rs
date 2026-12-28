@@ -6,7 +6,7 @@
 use std::any::Any;
 use std::fmt;
 
-use php_value::url::rawurlencode;
+use php_value::url::{rawurldecode, rawurlencode};
 use php_value::{PhpArray, Value, base64};
 use sha1::{Digest, Sha1};
 use symfony_ux_image::provider::{PathEncoder, ProviderInterface};
@@ -29,6 +29,29 @@ impl fmt::Debug for CloudinaryProvider {
             .field("origin", &self.origin)
             .finish_non_exhaustive()
     }
+}
+
+/// The names of `self::TRANSFORMATION_PARAMETER`: the parameters of the
+/// transformation reference. A variable starts with `$`.
+///
+/// See <https://cloudinary.com/documentation/transformation_reference>.
+const TRANSFORMATION_PARAMETERS: &[&str] = &[
+    "a", "ac", "af", "ar", "b", "bl", "bo", "br", "c", "co", "cs", "d", "dl", "dn", "dpr", "dr",
+    "du", "e", "eo", "f", "fl", "fn", "fps", "g", "h", "if", "ki", "l", "o", "pg", "q", "r", "so",
+    "sp", "t", "u", "vc", "vs", "w", "x", "y", "z",
+];
+
+/// Whether a path segment holds a parameter of the transformation
+/// reference, or a variable, at its start or after a ",".
+fn reads_as_transformation(segment: &str) -> bool {
+    segment.split(',').any(|parameter| {
+        parameter.starts_with('$')
+            || parameter.split_once('_').is_some_and(|(name, _)| {
+                TRANSFORMATION_PARAMETERS
+                    .iter()
+                    .any(|parameter| parameter.eq_ignore_ascii_case(name))
+            })
+    })
 }
 
 /// `(string) $value`.
@@ -71,6 +94,25 @@ impl CloudinaryProvider {
         }
 
         Ok(String::from_utf8_lossy(&rawurlencode(value.as_bytes())).replace("%3A", ":"))
+    }
+
+    /// `checkPublicId()`: Cloudinary reads the leading segments of an
+    /// upload URL as transformations, and nothing separates them from the
+    /// public ID in the signed string: a first folder that reads as a
+    /// transformation would get the signature of that transformation.
+    fn check_public_id(public_id: &str) -> Result<(), Error> {
+        // Cloudinary decodes the URL before parsing it, so an escaped folder would still be read as a transformation.
+        let decoded = rawurldecode(public_id.as_bytes());
+        let decoded = String::from_utf8_lossy(&decoded);
+
+        match decoded.trim_start_matches('/').split_once('/') {
+            Some((folder, _)) if reads_as_transformation(folder) => {
+                Err(Error::invalid_argument(format!(
+                    "The first folder \"{folder}\" of the Cloudinary public ID \"{public_id}\" must not read as a transformation when URLs are signed."
+                )))
+            }
+            _ => Ok(()),
+        }
     }
 
     /// `sign()`: see
@@ -139,6 +181,10 @@ impl ProviderInterface for CloudinaryProvider {
         .to_owned();
 
         if let Some(api_secret) = &self.api_secret {
+            if self.origin.is_none() {
+                Self::check_public_id(&transformation.path)?;
+            }
+
             let source = format!("{prefix}{}", transformation.path.trim_start_matches('/'));
             path = format!(
                 "{}/{path}",

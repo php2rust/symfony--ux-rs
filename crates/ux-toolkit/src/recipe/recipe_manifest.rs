@@ -3,11 +3,10 @@
 //! Upstream: symfony/ux-toolkit src/Recipe/RecipeManifest.php
 
 use php_value::Value;
-use symfony_filesystem::path::Path;
 
 use crate::assert::Assert;
 use crate::dependency::{Dependency, DependencyParser};
-use crate::exception::{Error, ErrorClass, Result};
+use crate::exception::{Error, Result};
 use crate::json_data;
 use crate::recipe::RecipeType;
 
@@ -34,8 +33,8 @@ impl RecipeManifest {
     ///
     /// # Errors
     ///
-    /// An `\InvalidArgumentException` for a copy-files path that is
-    /// absolute or escapes its directory.
+    /// An `\InvalidArgumentException` for an invalid name or an invalid
+    /// copy-files entry.
     pub fn new(
         r#type: RecipeType,
         name: impl Into<String>,
@@ -56,24 +55,13 @@ impl RecipeManifest {
         dependencies: Vec<Dependency>,
         version_added: Option<String>,
     ) -> Result<Self> {
-        for (source, destination) in &copy_files {
-            if !Path::is_relative(source.as_bytes()) {
-                return Err(Error::invalid_argument(format!(
-                    "Copy file source \"{source}\" must be a relative path."
-                )));
-            }
-            if !Path::is_relative(destination.as_bytes()) {
-                return Err(Error::invalid_argument(format!(
-                    "Copy file destination \"{destination}\" must be a relative path."
-                )));
-            }
-            Assert::path_does_not_escape_directory(source)?;
-            Assert::path_does_not_escape_directory(destination)?;
-        }
+        let name = name.into();
+        Assert::recipe_name(&name)?;
+        Assert::copy_files(&copy_files)?;
 
         Ok(Self {
             r#type,
-            name: name.into(),
+            name,
             copy_files,
             dependencies,
             version_added,
@@ -131,30 +119,7 @@ impl RecipeManifest {
         let copy_files = json_data::get(&data, "copy-files");
         let name = json_data::string_argument(name, CONSTRUCT, 2, "name")?;
 
-        let copy_files = match copy_files {
-            None => Vec::new(),
-            Some(value) => {
-                let array = json_data::array_argument(value, CONSTRUCT, 3, "copyFiles")?;
-                array
-                    .iter()
-                    .map(|(source, destination)| {
-                        let destination = destination.to_php_string().ok_or_else(|| {
-                            Error::new(
-                                ErrorClass::Type,
-                                format!(
-                                    "Symfony\\Component\\Filesystem\\Path::isRelative(): Argument #1 ($path) must be of type string, {} given",
-                                    destination.debug_type()
-                                ),
-                            )
-                        })?;
-                        Ok((
-                            json_data::key_string(source),
-                            destination.to_string_lossy().into_owned(),
-                        ))
-                    })
-                    .collect::<Result<Vec<_>>>()?
-            }
-        };
+        let copy_files = json_data::copy_files_argument(copy_files, CONSTRUCT, 3)?;
 
         Self::with(r#type, name, copy_files, dependencies, version_added)
     }

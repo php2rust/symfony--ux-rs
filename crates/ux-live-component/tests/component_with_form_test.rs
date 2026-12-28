@@ -422,10 +422,13 @@ fn testHandleCheckboxChanges() {
         "choice_required_with_empty_preferred_choices" => "ok",
         "choice_expanded" => "",
         "choice_multiple" => strings(&["2"]),
+        "choice_multiple_disabled" => list(Vec::new()),
+        "choice_expanded_disabled" => "",
         "select_multiple" => strings(&["2"]),
         "entity" => Value::from(id.to_php_string().expect("(string) $id")),
         "checkbox" => Value::Null,
         "checkbox_checked" => "1",
+        "checkbox_checked_disabled" => Value::Null,
         "file" => "",
         "hidden" => "",
         "complexType" => Value::Array(php_array! { "sub_field" => "" }),
@@ -585,4 +588,113 @@ fn testFormWithLivePropContainingAnEntityImplementingAnInterface() {
         &Value::from("Nicolas"),
         &get(&user.properties(), "username")
     ));
+}
+
+/// `ini_get('max_input_vars')`: PHP's default.
+const MAX_INPUT_VARS: usize = 1000;
+
+/// A browser and the props of a new `name` component.
+fn dehydrated(name: &str) -> (Browser, PhpArray) {
+    let browser = Browser::new(CLASS);
+    let props = browser.dehydrate_component(&browser.mount_component(name, PhpArray::new()));
+    (browser, props)
+}
+
+#[test]
+fn testLiveCollectionTypeDoesNotReuseTheIndexOfARemovedItem() {
+    let (browser, props) = dehydrated("form_with_live_collection_type");
+
+    post(
+        &browser,
+        "/_components/form_with_live_collection_type/removeCollectionItem",
+        &props,
+        None,
+        Some(php_array! { "name" => "blog_post_form[comments]", "index" => "0" }),
+    );
+    browser
+        .assert_status(200)
+        .assert_not_contains("<textarea id=\"blog_post_form_comments_0_content\"");
+    let props = live_props(&browser);
+    post(
+        &browser,
+        "/_components/form_with_live_collection_type/addCollectionItem",
+        &props,
+        None,
+        Some(php_array! { "name" => "blog_post_form[comments]" }),
+    );
+    browser
+        .assert_status(200)
+        .assert_not_contains("<textarea id=\"blog_post_form_comments_0_content\"")
+        .assert_contains("<textarea id=\"blog_post_form_comments_1_content\"");
+}
+
+#[test]
+fn testFormValuesAreLimitedByMaxInputVars() {
+    let (browser, props) = dehydrated("form_with_live_collection_type");
+
+    // "title" and "content" are the two other values of the form
+    for (comments, status) in [(MAX_INPUT_VARS - 2, 200), (MAX_INPUT_VARS - 1, 400)] {
+        let comment = Value::Array(php_array! { "content" => "Comment" });
+        post(
+            &browser,
+            "/_components/form_with_live_collection_type",
+            &props,
+            Some(php_array! {
+                "blog_post_form" => php_array! {
+                    "title" => "Title",
+                    "content" => "Content",
+                    "comments" => list(vec![comment; comments]),
+                },
+            }),
+            None,
+        );
+        browser.assert_status(status);
+    }
+}
+
+#[test]
+fn testEmptyCollectionEntriesCountAsFormValues() {
+    let (browser, props) = dehydrated("form_with_live_collection_type");
+
+    let empty = list(vec![list(Vec::new()); MAX_INPUT_VARS]);
+    post(
+        &browser,
+        "/_components/form_with_live_collection_type",
+        &props,
+        Some(php_array! { "blog_post_form.comments" => empty }),
+        None,
+    );
+    browser.assert_status(400);
+}
+
+#[test]
+fn testTooManyValidatedFieldsAreRejected() {
+    let (browser, props) = dehydrated("form_with_collection_type");
+
+    let fields = (1..=1001)
+        .map(|i| Value::from(format!("blog_post_form.field{i}")))
+        .collect();
+    post(
+        &browser,
+        "/_components/form_with_collection_type",
+        &props,
+        Some(php_array! { "validatedFields" => list(fields) }),
+        None,
+    );
+    browser.assert_status(400);
+}
+
+#[test]
+fn testNonStringValidatedFieldIsRejected() {
+    let (browser, props) = dehydrated("form_with_collection_type");
+
+    let field = list(vec![Value::from("blog_post_form.content")]);
+    post(
+        &browser,
+        "/_components/form_with_collection_type",
+        &props,
+        Some(php_array! { "validatedFields" => list(vec![field]) }),
+        None,
+    );
+    browser.assert_status(400);
 }

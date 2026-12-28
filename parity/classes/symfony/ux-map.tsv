@@ -1,11 +1,11 @@
-# symfony/ux-map at f9808350b0b45f367310de450b798e0ba15694e4: upstream file	classes	code lines	status	rust files
+# symfony/ux-map at 79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e: upstream file	classes	code lines	status	rust files
 config/services.php	-	38	ported	crates/ux-map/src/config/services.rs
 config/twig_component.php	-	8	ported	crates/ux-map/src/config/twig_component.rs
 src/Circle.php	Circle	40	ported	crates/ux-map/src/circle.rs
 src/Circles.php	Circles	12	ported	crates/ux-map/src/elements.rs
 src/Cluster/Cluster.php	Cluster	36	ported	crates/ux-map/src/cluster/cluster.rs
 src/Cluster/ClusteringAlgorithmInterface.php	ClusteringAlgorithmInterface	6	ported	crates/ux-map/src/cluster/clustering_algorithm_interface.rs
-src/Cluster/GridClusteringAlgorithm.php	GridClusteringAlgorithm	25	ported	crates/ux-map/src/cluster/grid_clustering_algorithm.rs
+src/Cluster/GridClusteringAlgorithm.php	GridClusteringAlgorithm	26	ported	crates/ux-map/src/cluster/grid_clustering_algorithm.rs
 src/Cluster/MortonClusteringAlgorithm.php	MortonClusteringAlgorithm	33	ported	crates/ux-map/src/cluster/morton_clustering_algorithm.rs
 src/Distance/DistanceCalculator.php	DistanceCalculator	15	ported	crates/ux-map/src/distance/distance_calculator.rs
 src/Distance/DistanceCalculatorInterface.php	DistanceCalculatorInterface	6	ported	crates/ux-map/src/distance/distance_calculator_interface.rs
@@ -14,7 +14,7 @@ src/Distance/HaversineDistanceCalculator.php	HaversineDistanceCalculator	16	port
 src/Distance/SphericalCosineDistanceCalculator.php	SphericalCosineDistanceCalculator	17	ported	crates/ux-map/src/distance/spherical_cosine_distance_calculator.rs
 src/Distance/VincentyDistanceCalculator.php	VincentyDistanceCalculator	52	ported	crates/ux-map/src/distance/vincenty_distance_calculator.rs
 src/Element.php	Element	4	ported	crates/ux-map/src/element.rs
-src/Elements.php	Elements	52	ported	crates/ux-map/src/elements.rs
+src/Elements.php	Elements	70	ported	crates/ux-map/src/elements.rs
 src/Exception/Exception.php	Exception	4	ported	crates/ux-map/src/error.rs
 src/Exception/IncompleteDsnException.php	IncompleteDsnException	4	ported	crates/ux-map/src/error.rs
 src/Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/ux-map/src/error.rs
@@ -43,9 +43,10 @@ src/Polyline.php	Polyline	32	ported	crates/ux-map/src/polyline.rs
 src/Polylines.php	Polylines	12	ported	crates/ux-map/src/elements.rs
 src/Rectangle.php	Rectangle	38	ported	crates/ux-map/src/rectangle.rs
 src/Rectangles.php	Rectangles	12	ported	crates/ux-map/src/elements.rs
-src/Renderer/AbstractRenderer.php	AbstractRenderer	80	ported	crates/ux-map/src/renderer/abstract_renderer.rs
+src/Renderer/AbstractRenderer.php	AbstractRenderer	85	ported	crates/ux-map/src/renderer/abstract_renderer.rs
 src/Renderer/AbstractRendererFactory.php	AbstractRendererFactory	21	ported	crates/ux-map/src/renderer/abstract_renderer_factory.rs
 src/Renderer/Dsn.php	Dsn	53	ported	crates/ux-map/src/renderer/dsn.rs
+src/Renderer/JsonList.php	JsonList	12	ported	crates/ux-map/src/renderer/abstract_renderer.rs
 src/Renderer/NullRenderer.php	NullRenderer	22	ported	crates/ux-map/src/renderer/null_renderer.rs
 src/Renderer/NullRendererFactory.php	NullRendererFactory	20	ported	crates/ux-map/src/renderer/null_renderer_factory.rs
 src/Renderer/Renderer.php	Renderer	30	ported	crates/ux-map/src/renderer/renderer.rs

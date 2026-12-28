@@ -1,6 +1,6 @@
 # Symfony UX Chart.js
 
-Private workspace crate: a port of `symfony/ux-chartjs` v3.6.0 (`723fac29`).
+Private workspace crate: a port of `symfony/ux-chartjs` v3.9.0 (`c1d7ad46`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

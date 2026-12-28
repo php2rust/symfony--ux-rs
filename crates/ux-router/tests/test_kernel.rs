@@ -56,6 +56,7 @@ use symfony_ux_router::dependency_injection::service_objects::register_classes a
 use symfony_ux_router::ux_router_bundle::UxRouterBundle;
 
 use crate::fixture_routes::routes_php;
+use crate::route_loaders::{self, Routes};
 
 pub static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(include_str!("data/kernel.json")).expect("data/kernel.json")
@@ -155,6 +156,7 @@ pub fn classes(r#use: Use) -> ClassRegistry {
     container_bag_object::register_classes(&mut registry);
     registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
     register_php_file_loader(&mut registry);
+    route_loaders::register_classes(&mut registry);
     registry
 }
 
@@ -214,6 +216,7 @@ pub struct AppKernelSubclass {
     r#use: Use,
     /// `StableCacheDirAppKernel`'s `$tmpDir`.
     tmp_dir: Option<String>,
+    routes: Routes,
 }
 
 impl AppKernelSubclass {
@@ -238,12 +241,15 @@ impl AppKernelSubclass {
             bundle_classes,
             r#use,
             tmp_dir: None,
+            routes: Routes::File,
         }
     }
 
-    /// `new StableCacheDirAppKernel($tmpDir)`'s subclass.
-    pub fn stable_cache_dir(tmp_dir: &str) -> Self {
+    /// `new StableCacheDirAppKernel($tmpDir)`'s subclass, or that of the
+    /// kernel that extends it for `routes`.
+    pub fn stable_cache_dir(tmp_dir: &str, routes: Routes) -> Self {
         Self {
+            routes,
             tmp_dir: Some(tmp_dir.to_owned()),
             ..Self::new(Which::Framework, Use::Boot)
         }
@@ -271,10 +277,16 @@ impl AppKernelSubclass {
 
 impl KernelSubclass for AppKernelSubclass {
     fn class(&self) -> &'static str {
-        if self.tmp_dir.is_some() {
-            return "Symfony\\UX\\Router\\Tests\\Kernel\\StableCacheDirAppKernel";
+        match (self.routes, &self.tmp_dir) {
+            (Routes::Entity, _) => "Symfony\\UX\\Router\\Tests\\Kernel\\EntityRoutesAppKernel",
+            (Routes::Database, _) => {
+                "Symfony\\UX\\Router\\Tests\\Kernel\\UnreachableDatabaseAppKernel"
+            }
+            (Routes::File, Some(_)) => {
+                "Symfony\\UX\\Router\\Tests\\Kernel\\StableCacheDirAppKernel"
+            }
+            (Routes::File, None) => self.which.class(),
         }
-        self.which.class()
     }
 
     fn register_bundles(&self, _kernel: &AppKernel<Self>) -> Result<Vec<Arc<dyn BundleInterface>>> {
@@ -320,7 +332,8 @@ impl KernelSubclass for AppKernelSubclass {
                 configure_framework(&mut container, self.r#use)?;
                 self.tmp_dir.as_ref().map_or(Ok(()), |tmp_dir| {
                     configure_dump_directory(&mut container, tmp_dir)
-                })
+                })?;
+                route_loaders::configure(&mut container, self.routes)
             }
         }
     }
@@ -377,17 +390,18 @@ pub fn kernel(which: Which, r#use: Use) -> Arc<AppKernel<AppKernelSubclass>> {
     Kernel::create("test", true, AppKernelSubclass::new(which, r#use)).unwrap()
 }
 
-/// `new StableCacheDirAppKernel($tmpDir, $environment)`, after
-/// [`install()`].
+/// `new StableCacheDirAppKernel($tmpDir, $environment)`, or the kernel that
+/// extends it for `routes`, after [`install()`].
 pub fn stable_cache_dir_kernel(
     tmp_dir: &str,
     environment: &str,
+    routes: Routes,
 ) -> Arc<AppKernel<AppKernelSubclass>> {
     install();
     Kernel::create(
         environment,
         true,
-        AppKernelSubclass::stable_cache_dir(tmp_dir),
+        AppKernelSubclass::stable_cache_dir(tmp_dir, routes),
     )
     .unwrap()
 }

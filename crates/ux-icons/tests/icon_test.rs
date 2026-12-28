@@ -6,6 +6,7 @@
 
 use php_value::{PhpArray, Value};
 use rstest::rstest;
+use symfony_ux_icons::exception::Error;
 use symfony_ux_icons::icon::Icon;
 
 use crate::{array, strings};
@@ -67,6 +68,7 @@ fn testNameToId(#[case] name: &str, #[case] id: &str) {
 #[case("foo::bar")]
 #[case("foo_bar--baz")]
 #[case("foo--bar_baz")]
+#[case("foo--bar\n")]
 fn testIdToNameThrowsException(#[case] id: &str) {
     let error = Icon::id_to_name(id).unwrap_err();
     assert_eq!(
@@ -104,6 +106,7 @@ fn testIdToNameThrowsException(#[case] id: &str) {
 #[case("foo_bar:baz")]
 #[case("foo:bar_baz")]
 #[case("foo_bar:baz_qux")]
+#[case("foo:bar\n")]
 fn testNameToIdThrowsException(#[case] name: &str) {
     let error = Icon::name_to_id(name).unwrap_err();
     assert_eq!(
@@ -150,6 +153,7 @@ fn testIsValidIdWithValidIds(#[case] id: &str) {
 #[case("foo::bar")]
 #[case("foo_bar--baz")]
 #[case("foo--bar_baz")]
+#[case("foo\n")]
 fn testIsValidIdWithInvalidIds(#[case] id: &str) {
     assert!(!Icon::is_valid_id(id));
 }
@@ -194,6 +198,7 @@ fn testIsValidNameWithValidNames(#[case] name: &str) {
 #[case("foo_bar:baz")]
 #[case("foo:bar_baz")]
 #[case("foo_bar:baz_qux")]
+#[case("foo\n")]
 fn testIsValidNameWithInvalidNames(#[case] name: &str) {
     assert!(!Icon::is_valid_name(name));
 }
@@ -295,4 +300,47 @@ fn testWithAttributes(
     let icon = Icon::new("foo", attributes);
     let icon = icon.with_attributes(&with_attributes).unwrap();
     assert_eq!(&expected, icon.attributes());
+}
+
+/// `provideInvalidAttributeNames()`.
+#[rstest]
+#[case::space("data-foo bar")]
+#[case::equals_sign("data-foo=bar")]
+#[case::double_quote("data-foo\"")]
+#[case::single_quote("data-foo'")]
+#[case::closing_bracket("data-foo>")]
+#[case::opening_bracket("data-<foo")]
+#[case::slash("data-foo/")]
+#[case::tab("data-foo\tbar")]
+#[case::trailing_newline("data-foo\n")]
+#[case::markup("x-\"><img src=x onerror=alert(1)>")]
+#[case::empty("")]
+fn testWithAttributesRejectsInvalidAttributeName(#[case] name: &str) {
+    let error = Icon::new("foo", PhpArray::new())
+        .with_attributes(&strings(&[(name, "value")]))
+        .unwrap_err();
+
+    assert!(matches!(error, Error::InvalidArgument(_)));
+    assert_eq!(
+        format!("Invalid attribute name \"{name}\"."),
+        error.message()
+    );
+}
+
+/// `provideValidAttributeNames()`.
+#[rstest]
+#[case("class")]
+#[case("viewBox")]
+#[case("aria-hidden")]
+#[case("data-foo-bar")]
+#[case("stroke-width")]
+#[case("x-on:click")]
+#[case("data-foo_bar.baz")]
+fn testWithAttributesAcceptsValidAttributeName(#[case] name: &str) {
+    let attributes = strings(&[(name, "value")]);
+    let icon = Icon::new("foo", PhpArray::new())
+        .with_attributes(&attributes)
+        .unwrap();
+
+    assert_eq!(&attributes, icon.attributes());
 }

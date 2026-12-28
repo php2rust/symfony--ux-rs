@@ -12,12 +12,16 @@
 //! Upstream: symfony/ux-live-component tests/Integration/LiveComponentHydratorTest.php
 
 #![expect(
+    clippy::significant_drop_tightening,
+    reason = "the test keeps the test kernel until the test ends, when PHPUnit's tearDown() runs"
+)]
+#![expect(
     clippy::disallowed_types,
     reason = "the kernel test case is shared as Rc and method bodies as Arc, as PHP shares them"
 )]
 
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, MutexGuard};
 
 use foundry::factory::{Attributes, Factory};
 use foundry::persistence::functions::{delete, persist};
@@ -30,22 +34,27 @@ use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo};
 use php_value::value::same_object;
 use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
 use php2rust_doctrine_orm::object::{EntityObject, construct};
+use php2rust_doctrine_persistence::ObjectManager;
 use php2rust_doctrine_persistence::php_reflection::{
     ClassInfo as ReflectionClassInfo, register_class,
 };
 use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_doctrine_bridge::form::values::ObjectManagerObject;
 use symfony_framework_bundle::test::kernel_test_case::KernelTestCase;
 use symfony_framework_bundle::test::test_container::TestContainer;
 use symfony_serializer::php::{self as serializer_php, attribute as serializer_attribute};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
+use symfony_uid::value::UidValue;
 use symfony_ux_live_component::attribute::LiveComponentClass;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
 };
 use symfony_ux_live_component::exception::{is_bad_request, is_hydration_exception};
-use symfony_ux_live_component::live_component_hydrator::register_instantiator;
+use symfony_ux_live_component::live_component_hydrator::{
+    CHECKSUM_SLOT_PROPS, LiveComponentHydrator, register_instantiator,
+};
 use symfony_ux_live_component::metadata::live_component_metadata::LiveComponentMetadata;
 use symfony_ux_twig_component::component_attributes::ComponentAttributes;
 use symfony_ux_twig_component::component_metadata::ComponentMetadata;
@@ -54,7 +63,8 @@ use twig::runtime::escaper::EscaperRuntime;
 
 use crate::fixture_enums::enum_case;
 use crate::foundry::{
-    CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, product_fixture_entity_factory,
+    CATEGORY, ENTITY1, FoundryTest, PRODUCT, USER, UUID_ID, declare_entity_methods,
+    product_fixture_entity_factory,
 };
 use crate::kernel_components::{class_info, recorded};
 use crate::live_fixtures::{Body, FixtureClass, live_prop, writable};
@@ -644,6 +654,27 @@ fn associative_array_fully_writable_allows_partial_changes() -> HydrationTest {
     ))
 }
 
+fn associative_array_fully_writable_ignores_the_paths_that_go_through_a_scalar() -> HydrationTest {
+    let options = |main: &str| {
+        php_array! {
+            "show" => "Arrested development",
+            "characters" => arr(php_array! { "main" => main }),
+        }
+    };
+    HydrationTest::create(array_class(
+        "AssociativeArrayThroughScalar",
+        "options",
+        writable(),
+    ))
+    .mount_with(php_array! { "options" => arr(options("Michael Bluth")) })
+    .user_updates_props(php_array! {
+        "options.show.title" => "Simpsons",
+        "options.show.title.original" => "Simpsons",
+        "options.characters.main" => "Buster Bluth",
+    })
+    .assert_object_after_hydration(assert_prop_same(options("Buster Bluth"), "options"))
+}
+
 /// A line item of the invoice case.
 fn line_item(name: &str, quantity: i64, price: i64) -> Value {
     arr(php_array! { "name" => name, "quantity" => quantity, "price" => price })
@@ -942,6 +973,21 @@ fn persisted_entity_writable_can_be_changed_via_id() -> HydrationTest {
     .mount_with(php_array! { "entity1" => entity_original })
     .user_updates_props(php_array! { "entity1" => prop(&entity_next, "id") })
     .assert_object_after_hydration(assert_same_id(&entity_next, "entity1"))
+}
+
+fn persisted_entity_writable_is_not_changed_via_a_list_of_ids() -> HydrationTest {
+    let entity_original = persist_entity(ENTITY1, PhpArray::new());
+    let entity_next = persist_entity(ENTITY1, PhpArray::new());
+    let ids = php_array![prop(&entity_next, "id"), prop(&entity_original, "id")];
+    HydrationTest::create(entity_class(
+        "PersistedEntityListOfIds",
+        "entity1",
+        ENTITY1,
+        writable(),
+    ))
+    .mount_with(php_array! { "entity1" => entity_original.clone() })
+    .user_updates_props(php_array! { "entity1" => arr(php_array! { "id" => arr(ids) }) })
+    .assert_object_after_hydration(assert_same_id(&entity_original, "entity1"))
 }
 
 fn persisted_entity_writable_via_identity_can_be_changed_via_id() -> HydrationTest {
@@ -1252,6 +1298,54 @@ fn object_dehydrates_correctly_array_of_dto() -> HydrationTest {
     })
 }
 
+fn array_of_dtos_a_null_item_dehydrates_correctly() -> HydrationTest {
+    declare_dtos();
+    let mount: Body = Arc::new(|store, _| {
+        // an item added by LiveCollectionTrait is null until its form
+        // entry has been filled in
+        store.set(
+            "customerDetailsCollection",
+            arr(php_array![customer_details(), Value::Null]),
+        );
+        Ok(Value::Null)
+    });
+    HydrationTest::create(anonymous_with_docs(
+        "ArrayOfDtoNullItem",
+        vec![(
+            "customerDetailsCollection",
+            "array",
+            Some(arr(PhpArray::new())),
+            Some(read_only()),
+        )],
+        vec![("mount", mount)],
+        &[(
+            "customerDetailsCollection",
+            "/**\n                 * @var Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\CustomerDetails[] $customerDetailsCollection\n                 */",
+        )],
+    ))
+    .mount_with(PhpArray::new())
+    .assert_dehydrates_to(php_array! {
+        "customerDetailsCollection" => arr(php_array![
+            customer_details_array("1 rue du Bac"),
+            Value::Null,
+        ]),
+    })
+    .assert_object_after_hydration(|object| {
+        let Value::Array(collection) = FixtureClass::get(object, "customerDetailsCollection")
+        else {
+            panic!("not an array");
+        };
+        assert_eq!(2, collection.len());
+        assert!(
+            collection
+                .get(&Key::Int(0))
+                .and_then(Value::as_object)
+                .is_some_and(|item| item.class() == CUSTOMER_DETAILS)
+        );
+        assert_eq!(Some(&Value::Null), collection.get(&Key::Int(1)));
+    })
+}
+
 /// `@var \...\Address[]` on `$addresses`.
 const ADDRESSES_DOC: &str = "/**\n                 * @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Address[]\n                 */";
 
@@ -1440,6 +1534,9 @@ const PARENT_DTO: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Pare
 const CHILD_DTO: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ChildDTO";
 const BLOG_POST_WITH_SERIALIZATION_CONTEXT: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\BlogPostWithSerializationContext";
+const PRODUCT_LINE: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\ProductLine";
+const HOLDS_ARRAY_OF_ENTITIES: &str =
+    "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\HoldsArrayOfEntities";
 const GROUPS: &str = "Symfony\\Component\\Serializer\\Attribute\\Groups";
 
 /// A DTO of tests/Fixtures/Dto as the kernel recorded it, with its
@@ -1461,6 +1558,14 @@ fn recorded_dto(class: &str) -> FixtureClass {
         Ok(Value::Null)
     });
     FixtureClass::plain(info).with_body("__construct", construct)
+}
+
+fn new_product_line() -> Object {
+    recorded_dto(PRODUCT_LINE).create()
+}
+
+fn new_holds_array_of_entities() -> Object {
+    recorded_dto(HOLDS_ARRAY_OF_ENTITIES).create()
 }
 
 fn new_temperature() -> Object {
@@ -1580,6 +1685,32 @@ fn using_serializer() -> LiveProp {
     })
 }
 
+/// `/** @var $class[] */ public array $$prop = [];` with `$live_prop`.
+fn objects_component(name: &str, prop: &str, class: &str, live_prop: LiveProp) -> FixtureClass {
+    anonymous_with_docs(
+        name,
+        vec![(prop, "array", Some(arr(PhpArray::new())), Some(live_prop))],
+        Vec::new(),
+        &[(
+            prop,
+            &format!("/**\n                 * @var \\{class}[]\n                 */"),
+        )],
+    )
+}
+
+/// `self::assertSame($expected, $object->$prop)`: the same objects.
+fn assert_same_objects(expected: Vec<Value>, prop: &'static str) -> impl Fn(&Object) + 'static {
+    move |object| {
+        let Value::Array(actual) = FixtureClass::get(object, prop) else {
+            panic!("{prop} is not an array");
+        };
+        assert_eq!(expected.len(), actual.len());
+        for (expected, actual) in expected.iter().zip(actual.values()) {
+            assert_same(expected, actual);
+        }
+    }
+}
+
 fn array_with_objects_dehydrates_correctly() -> HydrationTest {
     let prod1 = persist_entity(PRODUCT, php_array! { "name" => "item1" });
     let prod2 = Value::Object(construct(PRODUCT, &[]).expect("new ProductFixtureEntity()"));
@@ -1626,6 +1757,29 @@ fn array_with_objects_dehydrates_correctly() -> HydrationTest {
     })
 }
 
+fn array_with_objects_dehydrates_entities_with_a_uuid_identifier() -> HydrationTest {
+    declare_entity_methods();
+    let entity1 = persist_entity(UUID_ID, PhpArray::new());
+    let entity2 = persist_entity(UUID_ID, PhpArray::new());
+    let rfc4122 = |entity: &Value| {
+        let id = UidValue::of(&prop(entity, "id")).expect("a uid");
+        Value::from(id.as_abstract().to_rfc4122())
+    };
+    HydrationTest::create(objects_component(
+        "EntitiesWithAUuid",
+        "entities",
+        UUID_ID,
+        read_only(),
+    ))
+    .mount_with(php_array! {
+        "entities" => arr(php_array![entity1.clone(), entity2.clone()]),
+    })
+    .assert_dehydrates_to(php_array! {
+        "entities" => arr(php_array![rfc4122(&entity1), rfc4122(&entity2)]),
+    })
+    .assert_object_after_hydration(assert_same_objects(vec![entity1, entity2], "entities"))
+}
+
 fn object_dehydrates_nested_objects_with_phpdoc_typehints() -> HydrationTest {
     declare_more_dtos();
     let mount: Body = Arc::new(|store, _| {
@@ -1667,6 +1821,92 @@ fn object_dehydrates_nested_objects_with_phpdoc_typehints() -> HydrationTest {
         let parent = FixtureClass::get(object, "parent");
         assert_same(&Value::Null, &prop(&parent, "child"));
     })
+}
+
+/// `ProductFixtureEntity[] $products`, fully writable, mounted with a
+/// product named 'original name'.
+fn products_component(name: &str, updated: fn(Value) -> PhpArray) -> HydrationTest {
+    let product = persist_entity(PRODUCT, php_array! { "name" => "original name" });
+    let id = Value::String(prop(&product, "id").to_php_string().expect("an id"));
+    HydrationTest::create(objects_component(name, "products", PRODUCT, writable()))
+        .mount_with(php_array! { "products" => arr(php_array![product]) })
+        .user_updates_props(updated(id))
+}
+
+fn array_of_entities_fully_writable_allows_changing_the_entities() -> HydrationTest {
+    let product1 = persist_entity(PRODUCT, php_array! { "name" => "product1" });
+    let product2 = persist_entity(PRODUCT, php_array! { "name" => "product2" });
+    let id = |product: &Value| Value::String(prop(product, "id").to_php_string().expect("an id"));
+    HydrationTest::create(objects_component(
+        "EntitiesFullyWritable",
+        "products",
+        PRODUCT,
+        writable(),
+    ))
+    .mount_with(php_array! { "products" => arr(php_array![product1.clone()]) })
+    .assert_dehydrates_to(php_array! { "products" => arr(php_array![prop(&product1, "id")]) })
+    .user_updates_props(php_array! {
+        "products" => arr(php_array![id(&product2), id(&product1)]),
+    })
+    .assert_object_after_hydration(assert_same_objects(vec![product2, product1], "products"))
+}
+
+fn array_of_entities_fully_writable_does_not_allow_changing_their_properties() -> HydrationTest {
+    products_component("EntitiesProperties", |id| {
+        php_array! { "products" => arr(php_array![id]), "products.0.name" => "changed name" }
+    })
+    .expects_exception_during_hydration(
+        is_hydration_exception,
+        Some("/The model \"products\\.0\\.name\" was sent for update, but it is not writable/"),
+    )
+}
+
+fn array_of_entities_fully_writable_does_not_allow_a_nullsafe_index() -> HydrationTest {
+    products_component("EntitiesNullsafeIndex", |id| {
+        php_array! { "products" => arr(php_array![id]), "products.0?.name" => "changed name" }
+    })
+    .expects_exception_during_hydration(
+        is_hydration_exception,
+        Some("/The model \"products\\.0\\?\\.name\" was sent for update, but it is not writable/"),
+    )
+}
+
+/// `ProductLine[] $lines`, fully writable, mounted with one line.
+fn lines_component(name: &str) -> (HydrationTest, Value) {
+    declare_dto(PRODUCT_LINE, &[], new_product_line);
+    let product = persist_entity(PRODUCT, php_array! { "name" => "original name" });
+    let id = prop(&product, "id");
+    let line = new_product_line();
+    let store = line.property_store().expect("properties");
+    store.set("product", product);
+    store.set("quantity", Value::Int(1));
+    let test = HydrationTest::create(objects_component(name, "lines", PRODUCT_LINE, writable()))
+        .mount_with(php_array! { "lines" => arr(php_array![Value::Object(line)]) });
+    (test, id)
+}
+
+fn array_with_dtos_fully_writable_does_not_allow_a_nullsafe_index() -> HydrationTest {
+    let (test, _) = lines_component("DtosNullsafeIndex");
+    test.user_updates_props(php_array! { "lines.0?.product.name" => "changed name" })
+        .expects_exception_during_hydration(
+            is_hydration_exception,
+            Some("/The model \"lines\\.0\\?\\.product\\.name\" was sent for update, but it is not writable/"),
+        )
+}
+
+fn array_with_dtos_fully_writable_does_not_allow_changing_their_entities() -> HydrationTest {
+    let (test, id) = lines_component("DtosEntities");
+    test.assert_dehydrates_to(php_array! {
+        "lines" => arr(php_array![arr(php_array! { "product" => id, "quantity" => 1 })]),
+    })
+    .user_updates_props(php_array! {
+        "lines.0.quantity" => 2,
+        "lines.0.product.name" => "changed name",
+    })
+    .expects_exception_during_hydration(
+        is_hydration_exception,
+        Some("/The model \"lines\\.0\\.product\\.name\" was sent for update, but it is not writable/"),
+    )
 }
 
 fn object_using_serializer_using_custom_normalizer() -> HydrationTest {
@@ -1986,6 +2226,32 @@ fn format_less_date_prop_rejects_permissive_relative_date_input() -> HydrationTe
 
 fn format_less_date_prop_rejects_tomorrow_relative_keyword() -> HydrationTest {
     format_less_date_rejects("FormatLessRejectsTomorrow", "tomorrow")
+}
+
+fn format_less_date_prop_rejects_overflown_day() -> HydrationTest {
+    format_less_date_rejects("FormatLessRejectsOverflownDay", "2026-02-31T12:00:00+00:00")
+}
+
+fn format_less_date_prop_rejects_overflown_time() -> HydrationTest {
+    format_less_date_rejects(
+        "FormatLessRejectsOverflownTime",
+        "2026-01-01T25:61:00+00:00",
+    )
+}
+
+fn date_prop_with_custom_format_rejects_overflown_day() -> HydrationTest {
+    HydrationTest::create(created_at_component(
+        "CustomFormatRejectsOverflownDay",
+        "\\DateTime",
+        live_prop(LivePropArgs {
+            writable: Writable::Bool(true),
+            format: Some("Y-m-d".to_owned()),
+            ..LivePropArgs::default()
+        }),
+    ))
+    .mount_with(php_array! { "createdAt" => date_time("2024-04-05 10:00:00", "UTC") })
+    .user_updates_props(php_array! { "createdAt" => "2026-02-31" })
+    .expects_exception_during_hydration(is_bad_request, Some("/invalid date data/i"))
 }
 
 fn format_less_date_time_immutable_prop_accepts_rfc3339_round_trip() -> HydrationTest {
@@ -2347,6 +2613,9 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
 #[case::associative_array_fully_writable_allows_partial_changes(
     associative_array_fully_writable_allows_partial_changes
 )]
+#[case::associative_array_fully_writable_ignores_the_paths_that_go_through_a_scalar(
+    associative_array_fully_writable_ignores_the_paths_that_go_through_a_scalar
+)]
 #[case::associative_array_fully_writable_allows_deep_partial_changes(
     associative_array_fully_writable_allows_deep_partial_changes
 )]
@@ -2372,6 +2641,9 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
 #[case::persisted_entity_writable_can_be_changed_via_id(
     persisted_entity_writable_can_be_changed_via_id
 )]
+#[case::persisted_entity_writable_is_not_changed_via_a_list_of_ids(
+    persisted_entity_writable_is_not_changed_via_a_list_of_ids
+)]
 #[case::persisted_entity_writable_via_identity_can_be_changed_via_id(
     persisted_entity_writable_via_identity_can_be_changed_via_id
 )]
@@ -2389,6 +2661,9 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
     object_dehydrates_correctly_multidimensional_dto
 )]
 #[case::object_dehydrates_correctly_array_of_dto(object_dehydrates_correctly_array_of_dto)]
+#[case::array_of_dtos_a_null_item_dehydrates_correctly(
+    array_of_dtos_a_null_item_dehydrates_correctly
+)]
 #[case::array_with_dtos_using_serializer_fully_writable_allows_anything_to_change(
     array_with_dtos_using_serializer_fully_writable_allows_anything_to_change
 )]
@@ -2405,6 +2680,24 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
     array_with_dtos_using_serializer_fully_writable_allows_deep_partial_changes
 )]
 #[case::array_with_objects_dehydrates_correctly(array_with_objects_dehydrates_correctly)]
+#[case::array_with_objects_dehydrates_entities_with_a_uuid_identifier(
+    array_with_objects_dehydrates_entities_with_a_uuid_identifier
+)]
+#[case::array_of_entities_fully_writable_allows_changing_the_entities(
+    array_of_entities_fully_writable_allows_changing_the_entities
+)]
+#[case::array_of_entities_fully_writable_does_not_allow_changing_their_properties(
+    array_of_entities_fully_writable_does_not_allow_changing_their_properties
+)]
+#[case::array_of_entities_fully_writable_does_not_allow_a_nullsafe_index(
+    array_of_entities_fully_writable_does_not_allow_a_nullsafe_index
+)]
+#[case::array_with_dtos_fully_writable_does_not_allow_a_nullsafe_index(
+    array_with_dtos_fully_writable_does_not_allow_a_nullsafe_index
+)]
+#[case::array_with_dtos_fully_writable_does_not_allow_changing_their_entities(
+    array_with_dtos_fully_writable_does_not_allow_changing_their_entities
+)]
 #[case::object_dehydrates_nested_objects_with_phpdoc_typehints(
     object_dehydrates_nested_objects_with_phpdoc_typehints
 )]
@@ -2431,6 +2724,11 @@ fn persisted_entity_using_serializer_with_custom_normalizer_and_embeddable() -> 
 )]
 #[case::format_less_date_prop_rejects_tomorrow_relative_keyword(
     format_less_date_prop_rejects_tomorrow_relative_keyword
+)]
+#[case::format_less_date_prop_rejects_overflown_day(format_less_date_prop_rejects_overflown_day)]
+#[case::format_less_date_prop_rejects_overflown_time(format_less_date_prop_rejects_overflown_time)]
+#[case::date_prop_with_custom_format_rejects_overflown_day(
+    date_prop_with_custom_format_rejects_overflown_day
 )]
 #[case::format_less_date_time_immutable_prop_accepts_rfc3339_round_trip(
     format_less_date_time_immutable_prop_accepts_rfc3339_round_trip
@@ -2562,4 +2860,241 @@ fn writable_path_with_type_problem_ignored() -> HydrationTest {
 #[case::writable_path_with_type_problem_ignored(writable_path_with_type_problem_ignored)]
 fn testInvalidTypeHydration(#[case] test_factory: fn() -> HydrationTest) {
     execute_hydration_test_case(test_factory);
+}
+
+/// A booted kernel with the database, its hydrator and the
+/// `__testing` metadata of a class.
+struct HydratorTest {
+    _foundry: FoundryTest,
+    case: Rc<KernelTestCase<Hooks>>,
+    hydrator: Rc<LiveComponentHydrator>,
+    live_metadata: LiveComponentMetadata,
+    class: FixtureClass,
+    _one: MutexGuard<'static, ()>,
+}
+
+impl HydratorTest {
+    fn new(class: FixtureClass) -> Self {
+        let one = one_at_a_time();
+        let case = Rc::new(kernel_test_case(CLASS));
+        let foundry = FoundryTest::kernel(CLASS, &case);
+        let metadata_factory =
+            metadata_factory_of(&service(&case, "ux.live_component.metadata_factory"))
+                .expect("metadata factory");
+        let hydrator =
+            hydrator_of(&service(&case, "ux.live_component.component_hydrator")).expect("hydrator");
+        let live_metadata = LiveComponentMetadata::new(
+            ComponentMetadata::new(php_array! { "key" => "__testing" }),
+            metadata_factory
+                .create_prop_metadatas(&class.info)
+                .expect("createPropMetadatas()"),
+        );
+        Self {
+            _foundry: foundry,
+            case,
+            hydrator,
+            live_metadata,
+            class,
+            _one: one,
+        }
+    }
+
+    /// `addChecksumToData($props, '__testing', CHECKSUM_SLOT_PROPS)`.
+    fn signed(&self, props: PhpArray) -> PhpArray {
+        self.hydrator
+            .add_checksum_to_data(props, "__testing", CHECKSUM_SLOT_PROPS, "")
+            .expect("addChecksumToData()")
+    }
+
+    /// A new component hydrated from `props` and `updated_props`.
+    fn hydrate(&self, props: PhpArray, updated_props: &PhpArray) -> Result<Object, Thrown> {
+        let component = self.class.create();
+        self.hydrator
+            .hydrate(
+                &component,
+                props,
+                updated_props,
+                &self.live_metadata,
+                PhpArray::new(),
+            )
+            .map(|_| component)
+    }
+
+    /// `self::getContainer()->get('doctrine')->getManager()`.
+    fn manager(&self) -> Arc<dyn ObjectManager> {
+        let manager = service(&self.case, "doctrine")
+            .as_object()
+            .and_then(|doctrine| doctrine.call_method("getManager", &[]))
+            .expect("getManager()")
+            .expect("getManager()");
+        ObjectManagerObject::manager_of(&manager).expect("an ObjectManager")
+    }
+
+    /// `$entityManager->clear()`.
+    fn clear(&self) {
+        self.manager().clear().expect("clear()");
+    }
+
+    /// `$entityManager->find(ProductFixtureEntity::class, $id)->price`.
+    fn price(&self, id: &Value) -> Value {
+        let product = self.manager().find(PRODUCT, id).expect("find()");
+        prop(&Value::Object(product.expect("the product")), "price")
+    }
+}
+
+/// `range(1, $end)`.
+fn range(end: i64) -> Value {
+    arr(PhpArray::list((1..=end).map(Value::Int)))
+}
+
+/// `array_fill(0, $count, ['products' => range(1, 100)])`.
+fn holders(count: usize) -> Value {
+    arr(PhpArray::list(vec![
+        arr(
+            php_array! { "products" => range(100) }
+        );
+        count
+    ]))
+}
+
+/// `ProductFixtureEntity[] $products` and `HoldsArrayOfEntities[]
+/// $holders`, both fully writable.
+fn products_and_holders(name: &str) -> FixtureClass {
+    declare_dto(
+        HOLDS_ARRAY_OF_ENTITIES,
+        &[(
+            "products",
+            "/**\n     * @var \\Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Entity\\ProductFixtureEntity[]\n     */",
+        )],
+        new_holds_array_of_entities,
+    );
+    anonymous_with_docs(
+        name,
+        vec![
+            (
+                "products",
+                "array",
+                Some(arr(PhpArray::new())),
+                Some(writable()),
+            ),
+            (
+                "holders",
+                "array",
+                Some(arr(PhpArray::new())),
+                Some(writable()),
+            ),
+        ],
+        Vec::new(),
+        &[
+            ("products", &format!("/** @var \\{PRODUCT}[] */")),
+            (
+                "holders",
+                &format!("/** @var \\{HOLDS_ARRAY_OF_ENTITIES}[] */"),
+            ),
+        ],
+    )
+}
+
+#[rstest]
+#[case::one_collection(php_array! { "products" => range(1001) })]
+#[case::collections_in_objects(php_array! { "holders" => holders(11) })]
+#[case::two_props(php_array! { "products" => range(600), "holders" => holders(5) })]
+fn testTooManyUpdatedObjectsAreRejected(#[case] updated_props: PhpArray) {
+    let test = HydratorTest::new(products_and_holders("TooManyUpdatedObjects"));
+    let props = test.signed(php_array! {
+        "products" => arr(PhpArray::new()),
+        "holders" => arr(PhpArray::new()),
+    });
+
+    let error = test.hydrate(props, &updated_props).unwrap_err();
+
+    assert!(is_bad_request(&error), "{error:?}");
+    let message = error.message.to_string_lossy();
+    assert!(
+        message.contains("was sent too many objects to load"),
+        "{message}"
+    );
+}
+
+/// `assertCount($count, $component->products)`.
+fn assert_product_count(count: usize, component: &Object) {
+    let Value::Array(products) = FixtureClass::get(component, "products") else {
+        panic!("products is not an array");
+    };
+    assert_eq!(count, products.len());
+}
+
+#[rstest]
+fn testUpdatedObjectsAreLoadedUpToTheLimit() {
+    let test = HydratorTest::new(objects_component(
+        "UpToTheLimit",
+        "products",
+        PRODUCT,
+        writable(),
+    ));
+    let props = test.signed(php_array! { "products" => arr(PhpArray::new()) });
+
+    let component = test
+        .hydrate(props, &php_array! { "products" => range(1000) })
+        .unwrap();
+
+    assert_product_count(1000, &component);
+}
+
+#[rstest]
+fn testObjectsOfSignedPropsAreNotLimited() {
+    let test = HydratorTest::new(objects_component(
+        "SignedPropsAreNotLimited",
+        "products",
+        PRODUCT,
+        writable(),
+    ));
+    let props = test.signed(php_array! { "products" => range(1001) });
+
+    let component = test.hydrate(props, &PhpArray::new()).unwrap();
+
+    assert_product_count(1001, &component);
+}
+
+#[rstest]
+fn testWritablePathsOfThePreviousEntityAreNotSetWhenItsIdentityChanges() {
+    let test = HydratorTest::new(entity_class(
+        "WritablePathsOfThePreviousEntity",
+        "product",
+        PRODUCT,
+        writable_paths(&[LiveProp::IDENTITY, "price"]),
+    ));
+    let product1 = persist_entity(PRODUCT, php_array! { "name" => "product1", "price" => 100 });
+    let product2 = persist_entity(PRODUCT, php_array! { "name" => "product2", "price" => 200 });
+    let (id1, id2) = (prop(&product1, "id"), prop(&product2, "id"));
+    set_entity_prop(&product2, "price", Value::Int(1));
+    let component = test.class.create();
+    component.property_store().unwrap().set("product", product2);
+    let props = test
+        .hydrator
+        .dehydrate(&component, &attributes(), &test.live_metadata)
+        .unwrap()
+        .get_props()
+        .clone();
+    let as_string = |id: &Value| Value::String(id.to_php_string().unwrap());
+
+    // the other product by its id, also when it is sent as `true`
+    for updated in [as_string(&id1), Value::Bool(true)] {
+        test.clear();
+        let component = test
+            .hydrate(props.clone(), &php_array! { "product" => updated })
+            .unwrap();
+        let product = FixtureClass::get(&component, "product");
+        assert_same(&id1, &prop(&product, "id"));
+        assert_same(&Value::Int(100), &prop(&product, "price"));
+        assert_same(&Value::Int(200), &test.price(&id2));
+    }
+
+    test.clear();
+    let component = test
+        .hydrate(props, &php_array! { "product" => as_string(&id2) })
+        .unwrap();
+    let product = FixtureClass::get(&component, "product");
+    assert_same(&id2, &prop(&product, "id"));
+    assert_same(&Value::Int(1), &prop(&product, "price"));
 }

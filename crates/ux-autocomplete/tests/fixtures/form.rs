@@ -1,6 +1,6 @@
 //! The fixture form types of tests/Fixtures/Form and their constructors.
 //!
-//! Upstream: symfony/ux-autocomplete tests/Fixtures/Form/AlternateRouteAutocompleteType.php tests/Fixtures/Form/CategoryAutocompleteType.php tests/Fixtures/Form/CategoryNoChoiceLabelAutocompleteType.php tests/Fixtures/Form/CategoryWithCallbackAsCustomValue.php tests/Fixtures/Form/CategoryWithPropertyNameAsCustomValue.php tests/Fixtures/Form/ColorAutocompleteType.php tests/Fixtures/Form/IngredientAutocompleteType.php tests/Fixtures/Form/ProductType.php tests/Fixtures/Form/ProductWithTagsAutocompleteType.php
+//! Upstream: symfony/ux-autocomplete tests/Fixtures/Form/AlternateRouteAutocompleteType.php tests/Fixtures/Form/CategoryAutocompleteType.php tests/Fixtures/Form/CategoryNoChoiceLabelAutocompleteType.php tests/Fixtures/Form/CategoryWithCallbackAsCustomValue.php tests/Fixtures/Form/CategoryWithPropertyNameAsCustomValue.php tests/Fixtures/Form/CategoryWithChoiceFilterAutocompleteType.php tests/Fixtures/Form/CategoryWithChoicesAutocompleteType.php tests/Fixtures/Form/CategoryWithDefaultExtraOptionsAutocompleteType.php tests/Fixtures/Form/CategoryWithFilterQueryAutocompleteType.php tests/Fixtures/Form/CategoryWithPreferredChoicesAutocompleteType.php tests/Fixtures/Form/ColorAutocompleteType.php tests/Fixtures/Form/ColorWithChoiceLabelAutocompleteType.php tests/Fixtures/Form/ColorWithPreferredChoicesAutocompleteType.php tests/Fixtures/Form/IngredientAutocompleteType.php tests/Fixtures/Form/ProductType.php tests/Fixtures/Form/ProductWithTagsAutocompleteType.php
 
 #![expect(
     clippy::disallowed_types,
@@ -11,9 +11,12 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rust_doctrine_orm::run_now::run_now;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Result as DiResult;
-use symfony_doctrine_bridge::form::values::{EntityRepositoryObject, QueryBuilderObject};
+use symfony_doctrine_bridge::form::values::{
+    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
+};
 use symfony_form::callable::Callable;
 use symfony_form::dependency_injection::services::form_type_value;
 use symfony_form::exception::Error;
@@ -23,10 +26,11 @@ use symfony_form::form_type_interface::FormTypeInterface;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_options_resolver::exception::Error as OptionsError;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
+use symfony_ux_autocomplete::form::wrapped_entity_type_autocompleter::FilterQueryBuilder;
 use symfony_ux_autocomplete::form::{autocomplete_choice_type, base_entity_autocomplete_type};
 use symfony_ux_autocomplete::security::SecurityHelper;
 
-use super::autocompleter::{is_granted_unless_test_security, request_stack};
+use super::autocompleter::{argument, is_granted_unless_test_security, request_stack};
 use super::entity::{CATEGORY, INGREDIENT, PRODUCT, call};
 use super::{
     ALTERNATE_ROUTE_AUTOCOMPLETE_TYPE, CATEGORY_WITH_CALLBACK_AS_CUSTOM_VALUE,
@@ -39,6 +43,25 @@ pub const CATEGORY_AUTOCOMPLETE_TYPE: &str =
 /// `CategoryNoChoiceLabelAutocompleteType::class`.
 pub const CATEGORY_NO_CHOICE_LABEL_AUTOCOMPLETE_TYPE: &str =
     "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryNoChoiceLabelAutocompleteType";
+/// `CategoryWithChoiceFilterAutocompleteType::class`.
+pub const CATEGORY_WITH_CHOICE_FILTER_AUTOCOMPLETE_TYPE: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryWithChoiceFilterAutocompleteType";
+/// `CategoryWithChoicesAutocompleteType::class`.
+pub const CATEGORY_WITH_CHOICES_AUTOCOMPLETE_TYPE: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryWithChoicesAutocompleteType";
+/// `CategoryWithDefaultExtraOptionsAutocompleteType::class`.
+pub const CATEGORY_WITH_DEFAULT_EXTRA_OPTIONS_AUTOCOMPLETE_TYPE: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryWithDefaultExtraOptionsAutocompleteType";
+/// `CategoryWithFilterQueryAutocompleteType::class`.
+pub const CATEGORY_WITH_FILTER_QUERY_AUTOCOMPLETE_TYPE: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryWithFilterQueryAutocompleteType";
+/// `CategoryWithPreferredChoicesAutocompleteType::class`.
+pub const CATEGORY_WITH_PREFERRED_CHOICES_AUTOCOMPLETE_TYPE: &str = "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\CategoryWithPreferredChoicesAutocompleteType";
+/// `ColorWithChoiceLabelAutocompleteType::class`.
+pub const COLOR_WITH_CHOICE_LABEL_AUTOCOMPLETE_TYPE: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\ColorWithChoiceLabelAutocompleteType";
+/// `ColorWithPreferredChoicesAutocompleteType::class`.
+pub const COLOR_WITH_PREFERRED_CHOICES_AUTOCOMPLETE_TYPE: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\ColorWithPreferredChoicesAutocompleteType";
 /// `ColorAutocompleteType::class`.
 pub const COLOR_AUTOCOMPLETE_TYPE: &str =
     "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Form\\ColorAutocompleteType";
@@ -222,6 +245,230 @@ fn color_defaults() -> Vec<(&'static str, DefaultValue)> {
         ("placeholder", value("Pick a color")),
         ("max_results", value(5)),
     ]
+}
+
+/// `$repository->findBy($criteria, $orderBy)` of the categories.
+fn find_categories(
+    entity_manager: &Value,
+    criteria: &PhpArray,
+    order_by: Option<&PhpArray>,
+) -> Result<Value, OptionsError> {
+    let find = || {
+        let repository = ObjectManagerObject::entity_manager_of(entity_manager)
+            .ok_or_else(|| Thrown::new("TypeError", "not an entity manager", 0))?
+            .get_repository(CATEGORY)?;
+        run_now(repository.find_by(criteria, order_by, None, None))
+    };
+    find()
+        .map(|entities| Value::Array(PhpArray::list(entities.into_iter().map(Value::Object))))
+        .map_err(|e| OptionsError::other(e.class, e.message))
+}
+
+/// `CategoryWithChoiceFilterAutocompleteType::configureOptions()`.
+fn category_with_choice_filter_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        ("class", value(CATEGORY)),
+        ("choice_label", value("name")),
+        (
+            "choice_filter",
+            value(
+                Callable::new(|arguments| match arguments.first() {
+                    None | Some(Value::Null) => Ok(Value::Bool(false)),
+                    Some(category) => Ok(Value::Bool(
+                        call(category, "getCode", &[])?.identical(&Value::from("public")),
+                    )),
+                })
+                .to_value(),
+            ),
+        ),
+    ]
+}
+
+/// `CategoryWithChoicesAutocompleteType::configureOptions()`.
+fn category_with_choices_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        ("class", value(CATEGORY)),
+        ("choice_label", value("name")),
+        (
+            "choices",
+            DefaultValue::lazy(|options| {
+                find_categories(
+                    &options.offset_get("em")?,
+                    &php_array! { "code" => "public" },
+                    None,
+                )
+            }),
+        ),
+    ]
+}
+
+/// `CategoryWithDefaultExtraOptionsAutocompleteType::configureOptions()`.
+fn category_with_default_extra_options_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        ("class", value(CATEGORY)),
+        ("choice_label", value("name")),
+        ("extra_options", value(php_array! { "code" => "public" })),
+        (
+            "query_builder",
+            DefaultValue::lazy(|options| {
+                let code = match &options.offset_get("extra_options")? {
+                    Value::Array(extra) => extra.get(&Key::from("code")).cloned(),
+                    _ => None,
+                };
+                Ok(Callable::new(move |arguments| {
+                    let make = repository(arguments)?.create_query_builder("category");
+                    let code = code.clone();
+                    Ok(QueryBuilderObject::value(Arc::new(move || {
+                        let mut qb = make()?;
+                        if let Some(code) = &code {
+                            qb.and_where(vec![Value::from("category.code = :code")])?
+                                .set_parameter("code", code.clone(), None);
+                        }
+                        Ok(qb)
+                    })))
+                })
+                .to_value())
+            }),
+        ),
+    ]
+}
+
+/// `CategoryWithFilterQueryAutocompleteType::configureOptions()`.
+fn category_with_filter_query_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        ("class", value(CATEGORY)),
+        (
+            "filter_query",
+            value(
+                Callable::new(|arguments| {
+                    let query = arguments.get(1).cloned().unwrap_or(Value::Null);
+                    if !query.is_truthy() {
+                        return Ok(Value::Null);
+                    }
+                    let query = query.to_php_string().unwrap_or_default();
+                    let builder = arguments.first().cloned().unwrap_or(Value::Null);
+                    FilterQueryBuilder::with(&builder, |qb| {
+                        qb.and_where(vec![Value::from("entity.name LIKE :filter")])?
+                            .set_parameter(
+                                "filter",
+                                format!("%{}%", query.to_string_lossy()),
+                                None,
+                            );
+                        Ok::<_, Thrown>(())
+                    })
+                    .expect("the query builder")?;
+                    Ok(Value::Null)
+                })
+                .to_value(),
+            ),
+        ),
+    ]
+}
+
+/// `ColorWithChoiceLabelAutocompleteType::configureOptions()`.
+fn color_with_choice_label_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        (
+            "choices",
+            value(php_array! {
+                "Red (#ff0000)" => "red",
+                "Green (#00ff00)" => "green",
+            }),
+        ),
+        (
+            "choice_label",
+            value(
+                Callable::new(|arguments| {
+                    // `strstr($key, ' (', true)`
+                    let key = arguments
+                        .get(1)
+                        .and_then(Value::to_php_string)
+                        .unwrap_or_default();
+                    let key = key.to_string_lossy();
+                    Ok(Value::from(key.split(" (").next().unwrap_or_default()))
+                })
+                .to_value(),
+            ),
+        ),
+    ]
+}
+
+/// `ColorWithPreferredChoicesAutocompleteType::configureOptions()`.
+fn color_with_preferred_choices_defaults() -> Vec<(&'static str, DefaultValue)> {
+    vec![
+        (
+            "choices",
+            value(php_array! {
+                "Red" => "red",
+                "Green" => "green",
+                "Blue" => "blue",
+                "Yellow" => "yellow",
+                "Orange" => "orange",
+                "Pink" => "pink",
+            }),
+        ),
+        (
+            "preferred_choices",
+            value(PhpArray::list([Value::from("pink"), Value::from("blue")])),
+        ),
+        ("max_results", value(3)),
+    ]
+}
+
+/// `CategoryWithPreferredChoicesAutocompleteType`: its preferred choices
+/// come from the entity manager.
+struct CategoryWithPreferredChoicesAutocompleteType {
+    entity_manager: Value,
+}
+
+impl FormTypeInterface for CategoryWithPreferredChoicesAutocompleteType {
+    fn class(&self) -> &'static str {
+        CATEGORY_WITH_PREFERRED_CHOICES_AUTOCOMPLETE_TYPE
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        let entity_manager = self.entity_manager.clone();
+        set_defaults(
+            resolver,
+            vec![
+                ("class", value(CATEGORY)),
+                ("choice_label", value("name")),
+                (
+                    "query_builder",
+                    value(
+                        Callable::new(|arguments| {
+                            let make = repository(arguments)?.create_query_builder("category");
+                            Ok(QueryBuilderObject::value(Arc::new(move || {
+                                let mut qb = make()?;
+                                qb.order_by("category.name", Some("ASC".into()))?;
+                                Ok(qb)
+                            })))
+                        })
+                        .to_value(),
+                    ),
+                ),
+                (
+                    "preferred_choices",
+                    DefaultValue::lazy(move |_| {
+                        find_categories(
+                            &entity_manager,
+                            &php_array! { "code" => "preferred" },
+                            Some(&php_array! { "name" => "DESC" }),
+                        )
+                    }),
+                ),
+                ("max_results", value(2)),
+            ],
+        )
+    }
+
+    fn get_parent(&self) -> Option<String> {
+        Some(Parent::Entity.class())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
 }
 
 /// `IngredientAutocompleteType::configureOptions()`.
@@ -440,7 +687,37 @@ impl FormTypeInterface for ProductType {
 type Defaults = fn() -> Vec<(&'static str, DefaultValue)>;
 
 /// The fixture types that only set defaults.
-const DEFAULTS_TYPES: [(&str, Parent, Defaults); 7] = [
+const DEFAULTS_TYPES: [(&str, Parent, Defaults); 13] = [
+    (
+        CATEGORY_WITH_CHOICE_FILTER_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        category_with_choice_filter_defaults,
+    ),
+    (
+        CATEGORY_WITH_CHOICES_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        category_with_choices_defaults,
+    ),
+    (
+        CATEGORY_WITH_DEFAULT_EXTRA_OPTIONS_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        category_with_default_extra_options_defaults,
+    ),
+    (
+        CATEGORY_WITH_FILTER_QUERY_AUTOCOMPLETE_TYPE,
+        Parent::Entity,
+        category_with_filter_query_defaults,
+    ),
+    (
+        COLOR_WITH_CHOICE_LABEL_AUTOCOMPLETE_TYPE,
+        Parent::Choice,
+        color_with_choice_label_defaults,
+    ),
+    (
+        COLOR_WITH_PREFERRED_CHOICES_AUTOCOMPLETE_TYPE,
+        Parent::Choice,
+        color_with_preferred_choices_defaults,
+    ),
     (
         ALTERNATE_ROUTE_AUTOCOMPLETE_TYPE,
         Parent::Entity,
@@ -504,6 +781,17 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             request_stack,
         })))
     });
+    add_constructor(
+        registry,
+        CATEGORY_WITH_PREFERRED_CHOICES_AUTOCOMPLETE_TYPE,
+        |arguments| {
+            Ok(form_type_value(Arc::new(
+                CategoryWithPreferredChoicesAutocompleteType {
+                    entity_manager: argument(arguments, 0, "entityManager"),
+                },
+            )))
+        },
+    );
     add_constructor(registry, PRODUCT_TYPE, |_| {
         Ok(form_type_value(Arc::new(ProductType)))
     });

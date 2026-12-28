@@ -1,4 +1,4 @@
-//! Port of symfony/ux-chartjs v3.6.0: the chart model and builder, the
+//! Port of symfony/ux-chartjs v3.9.0: the chart model and builder, the
 //! `render_chart()` Twig function, the bundle and its extension. See
 //! README.md for the contract.
 //!

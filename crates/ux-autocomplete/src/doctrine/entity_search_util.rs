@@ -5,6 +5,9 @@
 //!
 //! Upstream: symfony/ux-autocomplete src/Doctrine/EntitySearchUtil.php
 
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
 use php_value::numeric::{Number, numeric_value};
 use php_value::{PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::WrapperParameterType;
@@ -107,8 +110,8 @@ impl EntitySearchUtil {
             let _ = words_query.push(Value::from(word));
         }
 
-        let mut entities_already_joined: Vec<String> = Vec::new();
-        let mut alias_already_used: Vec<String> = Vec::new();
+        // the alias of each joined association, by path
+        let mut join_aliases = HashMap::new();
         let searchable_properties = match searchable_properties {
             Some(properties) if !properties.is_empty() => properties.to_vec(),
             _ => entity_metadata.get_all_property_names(),
@@ -121,8 +124,7 @@ impl EntitySearchUtil {
                         query_builder,
                         &entity_metadata,
                         &property_name,
-                        &mut entities_already_joined,
-                        &mut alias_already_used,
+                        &mut join_aliases,
                     )?
                 } else {
                     let data_type = entity_metadata.get_property_data_type(&property_name)?;
@@ -191,8 +193,7 @@ impl EntitySearchUtil {
         query_builder: &mut QueryBuilder,
         entity_metadata: &EntityMetadata,
         property_name: &str,
-        entities_already_joined: &mut Vec<String>,
-        alias_already_used: &mut Vec<String>,
+        join_aliases: &mut HashMap<String, String>,
     ) -> Result<(String, String, String), Thrown> {
         let associated_properties: Vec<&str> = property_name.split('.').collect();
         let num_associated_properties = associated_properties.len();
@@ -213,48 +214,28 @@ impl EntitySearchUtil {
             .metadata_factory
             .create(&target_entity(&original_property_metadata))?;
 
-        let mut associated_entity_alias = String::new();
+        // each association is joined from the alias of its parent, and gets
+        // an alias made of its whole path
+        let mut associated_entity_alias = root_alias(query_builder)?;
         let mut associated_property_name = "";
         for i in 0..num_associated_properties - 1 {
-            let associated_entity_name = associated_properties[i];
-            associated_entity_alias = escape_dql_alias(associated_entity_name);
+            let associated_path = associated_properties[..=i].join(".");
             associated_property_name = associated_properties[i + 1];
 
-            let associated_parent_name =
-                if i > 0 && root_alias(query_builder)? != associated_properties[i - 1] {
-                    Some(associated_properties[i - 1])
-                } else {
-                    None
-                };
-
-            // `$associatedParentName ? ... : ...`: "" and "0" are falsy.
-            if let Some(parent) = associated_parent_name
-                && !parent.is_empty()
-                && parent != "0"
-            {
-                associated_entity_alias = format!("{parent}_{associated_entity_alias}");
-            }
-
-            if !entities_already_joined
-                .iter()
-                .any(|joined| joined == associated_entity_name)
-                || !alias_already_used.contains(&associated_entity_alias)
-            {
-                let parent_entity_name = if i == 0 {
-                    root_alias(query_builder)?
-                } else {
-                    associated_properties[i - 1].to_owned()
-                };
-                query_builder.left_join(
-                    &format!("{parent_entity_name}.{associated_entity_name}"),
-                    &associated_entity_alias,
-                    None,
-                    None,
-                    None,
-                )?;
-                entities_already_joined.push(associated_entity_name.to_owned());
-                alias_already_used.push(associated_entity_alias.clone());
-            }
+            associated_entity_alias = match join_aliases.entry(associated_path) {
+                Entry::Occupied(alias) => alias.get().clone(),
+                Entry::Vacant(entry) => {
+                    let alias = escape_dql_alias(&entry.key().replace('.', "_"));
+                    query_builder.left_join(
+                        &format!("{associated_entity_alias}.{}", associated_properties[i]),
+                        &alias,
+                        None,
+                        None,
+                        None,
+                    )?;
+                    entry.insert(alias).clone()
+                }
+            };
 
             if i + 2 < num_associated_properties {
                 let property_metadata =

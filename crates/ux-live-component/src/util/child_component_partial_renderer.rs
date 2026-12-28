@@ -127,7 +127,7 @@ impl ChildComponentPartialRenderer {
             .map_err(metadata_error)?;
         let new_props_fingerprint = self
             .fingerprint_calculator
-            .calculate_fingerprint(&input_props, &live_metadata);
+            .calculate_fingerprint(&input_props, &live_metadata)?;
 
         if current_props_fingerprint == new_props_fingerprint {
             // the props passed to create this child have *not* changed
@@ -157,6 +157,10 @@ impl ChildComponentPartialRenderer {
             true,
             Some(deterministic_id),
         )?;
+        // the frontend matches the placeholder with the current child by its id, also
+        // when the child got an explicit "id", which attributes_for_rendering() leaves
+        // to the rendered template
+        attributes_collection.set_live_id(deterministic_id);
 
         let props = attributes_collection.get_props()?;
 
@@ -167,7 +171,8 @@ impl ChildComponentPartialRenderer {
             readonly_dehydrated_props,
             component_name,
             CHECKSUM_SLOT_PROPS_FROM_PARENT,
-        );
+            deterministic_id,
+        )?;
 
         attributes_collection.set_props_updated_from_parent(readonly_dehydrated_props);
         let mut attributes = attributes_collection.to_array()?;

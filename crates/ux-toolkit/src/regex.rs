@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_pcre::Pcre;
+use php_pcre::{Pcre, preg_quote};
 
 /// The groups of one match.
 #[derive(Debug, Clone)]
@@ -129,6 +129,11 @@ pub fn replace_callback(
     }
     out.push_str(subject.get(last..).unwrap_or_default());
     out
+}
+
+/// `preg_quote($text, '/')`.
+pub fn quote(text: &str) -> String {
+    String::from_utf8_lossy(&preg_quote(text.as_bytes(), Some(b'/'))).into_owned()
 }
 
 /// `preg_replace($pattern, $replacement, $subject)`.

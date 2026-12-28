@@ -77,6 +77,14 @@ symfony-twig-bundle = { workspace = true }
 # `class_exists()` of the live fixture components (type-info's class table).
 symfony-type-info = { workspace = true }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
+# The deprecations of the ORM adapter tests.
+php2rs-doctrine-deprecations = { workspace = true }
+# XliffUtils, for the schema of the translations.
+php-dom = { workspace = true }
+php-pcre = { workspace = true }
+symfony-translation = { workspace = true }
+# The Uuid and the Ulid of the `Ticket` entity.
+symfony-uid = { workspace = true }
 # The query collector of the ORM adapter tests (the logger of
 # php2rust-doctrine-dbal's logging middleware).
 psr-log = { workspace = true }

@@ -2,10 +2,14 @@
 //!
 //! Upstream: symfony/ux-icons tests/Unit/IconifyTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_cache::NullAdapter;
-use symfony_http_client::{FactoryItem, JsonMockResponse, MockHttpClient, ResponseFactory};
+use symfony_http_client::{
+    FactoryItem, JsonMockResponse, MockHttpClient, ResponseFactory, Returned,
+};
 use symfony_ux_icons::exception::Error;
 use symfony_ux_icons::icon::Icon;
 use symfony_ux_icons::icon_factory::IconFactory;
@@ -16,6 +20,13 @@ use crate::fixture;
 /// `new JsonMockResponse($data, $info)`.
 pub fn json(data: PhpArray, info: PhpArray) -> FactoryItem {
     JsonMockResponse::new(&Value::Array(data), info)
+        .unwrap()
+        .into()
+}
+
+/// [`json`], for a response factory's callback.
+pub fn returned(data: PhpArray) -> Returned {
+    JsonMockResponse::new(&Value::Array(data), PhpArray::new())
         .unwrap()
         .into()
 }
@@ -385,4 +396,66 @@ fn testChunkThrowWithIconNameTooLong() {
         format!("The icon name \"{name}\" is too long."),
         error.message()
     );
+}
+
+/// An Iconify whose client counts its requests in `requests`.
+fn counting_iconify(
+    requests: &'static AtomicUsize,
+    icons: PhpArray,
+) -> Iconify<NullAdapter, MockHttpClient> {
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(move |_, url, _| {
+        requests.fetch_add(1, Ordering::SeqCst);
+        let is_collections = String::from_utf8_lossy(url).contains("/collections");
+        Ok(returned(if is_collections {
+            php_array!["bi" => PhpArray::new()]
+        } else {
+            icons.clone()
+        }))
+    }));
+    iconify("https://example.com", client, None)
+}
+
+#[rstest]
+fn testPrefetchedIconIsFetchedWithoutASecondRequest() {
+    static REQUESTS: AtomicUsize = AtomicUsize::new(0);
+    let icon = php_array!["body" => "<path d=\"M0 0h24v24H0z\"/>", "height" => 24];
+    let iconify = counting_iconify(
+        &REQUESTS,
+        php_array!["icons" => php_array!["heart" => icon]],
+    );
+
+    iconify.prefetch_icon("bi", "heart").unwrap();
+    let requests_after_prefetch = REQUESTS.load(Ordering::SeqCst);
+    let icon = iconify.fetch_icon("bi", "heart").unwrap();
+
+    assert_eq!("<path d=\"M0 0h24v24H0z\"/>", icon.inner_svg());
+    assert_eq!(
+        &php_array!["xmlns" => "http://www.w3.org/2000/svg", "viewBox" => "0 0 24 24"],
+        icon.attributes()
+    );
+    assert_eq!(
+        requests_after_prefetch,
+        REQUESTS.load(Ordering::SeqCst),
+        "fetchIcon() must consume the prefetched response."
+    );
+}
+
+#[rstest]
+fn testPrefetchIgnoresAnUnknownIconSet() {
+    static REQUESTS: AtomicUsize = AtomicUsize::new(0);
+    let iconify = counting_iconify(&REQUESTS, PhpArray::new());
+
+    iconify.prefetch_icon("not-a-set", "heart").unwrap();
+
+    // only the collections list
+    assert_eq!(1, REQUESTS.load(Ordering::SeqCst));
+}
+
+#[rstest]
+fn testFetchIconsThrowsWithTrailingNewline() {
+    let iconify = iconify_with(php_array!["bi" => PhpArray::new()], PhpArray::new());
+
+    let error = iconify.fetch_icons("bi", &["heart\n"]).unwrap_err();
+
+    assert!(matches!(error, Error::InvalidArgument(_)));
 }

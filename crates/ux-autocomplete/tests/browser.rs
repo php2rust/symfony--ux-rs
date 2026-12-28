@@ -14,8 +14,9 @@
 use std::rc::Rc;
 use std::sync::MutexGuard;
 
-use php_value::PhpArray;
+use php_value::{PhpArray, Value};
 use serde_json::Value as Json;
+use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dom_crawler::Crawler;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
@@ -24,6 +25,7 @@ use symfony_framework_bundle::test::web_test_case::SharedClient;
 use symfony_security_core::user::user_interface::UserRef;
 
 use crate::foundry::FoundryTest;
+use crate::integration::test_service;
 use crate::kernel_controllers;
 use crate::test_kernel::{Hooks, kernel_test_case, one_at_a_time};
 
@@ -78,6 +80,14 @@ impl Browser {
         self.request("GET", url, RequestOptions::default())
     }
 
+    /// The exception `->get($url)` throws.
+    pub fn get_error(&self, url: &str) -> Error {
+        self.client
+            .with_mut(|browser| browser.request("GET", url, RequestOptions::default()))
+            .err()
+            .unwrap_or_else(|| panic!("GET {url}: no exception"))
+    }
+
     /// `->get($url, ['server' => $server])`.
     pub fn get_with_server(&self, url: &str, server: PhpArray) -> &Self {
         self.request(
@@ -100,6 +110,26 @@ impl Browser {
                 ..RequestOptions::default()
             },
         )
+    }
+
+    /// A new `$this->browser()`, which does not throw the exceptions.
+    pub fn catch_exceptions(&self) -> &Self {
+        self.client
+            .with_mut(|browser| browser.catch_exceptions(true));
+        self
+    }
+
+    /// `self::getContainer()->get($id)`.
+    pub fn service(&self, id: &str) -> Value {
+        test_service(&self.case, id)
+    }
+
+    /// `crawler()->filter($selector)->attr($attribute)`.
+    pub fn element_attribute(&self, selector: &str, attribute: &str) -> String {
+        self.elements(selector)
+            .attr(attribute, None)
+            .expect("attr()")
+            .unwrap_or_else(|| panic!("no {attribute}"))
     }
 
     /// `->throwExceptions()`.
@@ -129,6 +159,12 @@ impl Browser {
                 .to_string_lossy()
                 .into_owned()
         })
+    }
+
+    /// `json()->decoded()`.
+    pub fn json(&self) -> Json {
+        let content = self.content();
+        serde_json::from_str(&content).unwrap_or_else(|e| panic!("not JSON: {e}\n{content}"))
     }
 
     /// `->assertStatus($expected)`.

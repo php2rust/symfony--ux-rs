@@ -5,7 +5,8 @@
 //!
 //! Upstream: symfony/ux-icons src/Iconify.php
 
-use std::sync::{Mutex, OnceLock};
+use std::collections::HashMap;
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::{iter, mem};
 
 use php_value::array::Key;
@@ -82,6 +83,8 @@ pub struct Iconify<K, C = NativeHttpClient> {
     http: OnceLock<ScopingHttpClient<IconifyClient<C>>>,
     /// `$sets`.
     sets: OnceLock<Value>,
+    /// `$pendingIcons`: the responses of the icons `prefix:name`.
+    pending_icons: Mutex<HashMap<String, Response>>,
 }
 
 impl<K: CacheInterface, C: HttpClientInterface> Iconify<K, C> {
@@ -104,6 +107,7 @@ impl<K: CacheInterface, C: HttpClientInterface> Iconify<K, C> {
                 .min(MAX_ICONS_QUERY_LENGTH),
             http: OnceLock::new(),
             sets: OnceLock::new(),
+            pending_icons: Mutex::new(HashMap::new()),
         }
     }
 
@@ -121,7 +125,49 @@ impl<K: CacheInterface, C: HttpClientInterface> Iconify<K, C> {
         })
     }
 
-    /// `fetchIcon($prefix, $name)`.
+    /// `prefetchIcon($prefix, $name)`: starts the request of an icon, for
+    /// [`Self::fetch_icon`]. Responses are lazy: requests started in a row
+    /// run concurrently. Nothing happens for an icon that is pending or a
+    /// set that does not exist.
+    ///
+    /// # Errors
+    ///
+    /// What fetching the sets and the HTTP client throw.
+    pub fn prefetch_icon(&self, prefix: &str, name: &str) -> Result<(), Error> {
+        let key = format!("{prefix}:{name}");
+        let is_pending = self.pending().contains_key(&key);
+        if is_pending || isset(self.sets()?, &[prefix]).is_none() {
+            return Ok(());
+        }
+
+        let response = self.request_icon(prefix, name)?;
+        self.pending().insert(key, response);
+
+        Ok(())
+    }
+
+    /// The pending requests, by icon name.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "each change of the map is one insert or remove, so a poisoned lock holds a whole map"
+    )]
+    fn pending(&self) -> MutexGuard<'_, HashMap<String, Response>> {
+        self.pending_icons
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The request of one icon.
+    fn request_icon(&self, prefix: &str, name: &str) -> Result<Response, Error> {
+        Ok(self.http()?.request(
+            "GET",
+            format!("/{prefix}.json?icons={name}").as_bytes(),
+            PhpArray::new(),
+        )?)
+    }
+
+    /// `fetchIcon($prefix, $name)`: the icon of the pending request, or of
+    /// a new one.
     ///
     /// # Errors
     ///
@@ -139,11 +185,11 @@ impl<K: CacheInterface, C: HttpClientInterface> Iconify<K, C> {
             return Err(not_found(name));
         }
 
-        let response = self.http()?.request(
-            "GET",
-            format!("/{prefix}.json?icons={name}").as_bytes(),
-            PhpArray::new(),
-        )?;
+        let pending = self.pending().remove(&format!("{prefix}:{name}"));
+        let response = match pending {
+            Some(response) => response,
+            None => self.request_icon(prefix, name)?,
+        };
 
         if response.get_status_code()? != 200 {
             return Err(not_found(name));
@@ -481,7 +527,6 @@ fn view_box_attributes(view_box: String) -> PhpArray {
 /// `preg_match('#^[a-z0-9-,]+$#', $queryString)`: `$` also matches
 /// before a final newline.
 fn is_valid_query(query: &str) -> bool {
-    let query = query.strip_suffix('\n').unwrap_or(query);
     !query.is_empty()
         && query
             .bytes()
@@ -500,6 +545,13 @@ pub trait IconifyInterface: Send + Sync {
     ///
     /// As [`Iconify::metadata_for`].
     fn metadata_for(&self, prefix: &str) -> Result<Value, Error>;
+
+    /// [`Iconify::prefetch_icon`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::prefetch_icon`].
+    fn prefetch_icon(&self, prefix: &str, name: &str) -> Result<(), Error>;
 
     /// [`Iconify::fetch_icon`].
     ///
@@ -543,6 +595,10 @@ pub trait IconifyInterface: Send + Sync {
 impl<K: CacheInterface, C: HttpClientInterface> IconifyInterface for Iconify<K, C> {
     fn metadata_for(&self, prefix: &str) -> Result<Value, Error> {
         Self::metadata_for(self, prefix)
+    }
+
+    fn prefetch_icon(&self, prefix: &str, name: &str) -> Result<(), Error> {
+        Self::prefetch_icon(self, prefix, name)
     }
 
     fn fetch_icon(&self, prefix: &str, name: &str) -> Result<Icon, Error> {

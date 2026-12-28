@@ -1,4 +1,4 @@
-# symfony/ux-notify at 11e74b5bf50564686082fdd58bedcb7cc45e0c83: upstream file	classes	code lines	status	rust files
+# symfony/ux-notify at 4d947dd10e2a8375563508debb7663349f227e10: upstream file	classes	code lines	status	rust files
 src/DependencyInjection/Configuration.php	Configuration	20	ported	crates/ux-notify/src/dependency_injection/configuration.rs
 src/DependencyInjection/NotifyExtension.php	NotifyExtension	49	ported	crates/ux-notify/src/dependency_injection/notify_extension.rs
 src/NotifyBundle.php	NotifyBundle	9	ported	crates/ux-notify/src/notify_bundle.rs

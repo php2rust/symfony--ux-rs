@@ -114,16 +114,8 @@ impl ComputedPropertiesProxy {
             .lock()
             .map_err(|_| exception("Error", "The computed properties are not available"))?
             .get(&method)
-            .filter(|v| !v.is_null())
         {
             return Ok(value.clone());
-        }
-
-        if self.required_parameters(&method) > 0 {
-            return Err(exception(
-                "LogicException",
-                "Cannot use computed methods for methods with required parameters.",
-            ));
         }
 
         let value = engine::call(&self.component, &method, &[])?;
@@ -135,6 +127,19 @@ impl ComputedPropertiesProxy {
     }
 
     fn normalize_method(&self, name: &str) -> Result<String, Thrown> {
+        let method = self.find_method(name)?;
+
+        if self.required_parameters(&method) > 0 {
+            return Err(exception(
+                "LogicException",
+                "Cannot use computed methods for methods with required parameters.",
+            ));
+        }
+
+        Ok(method)
+    }
+
+    fn find_method(&self, name: &str) -> Result<String, Thrown> {
         if self.method_exists(name) {
             return Ok(name.to_owned());
         }

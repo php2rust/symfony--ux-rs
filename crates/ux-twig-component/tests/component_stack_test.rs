@@ -75,3 +75,15 @@ fn testPushAndPopAndFetchingComponents() {
     assert!(stack.current_component().unwrap().is_none());
     assert!(stack.parent_component().unwrap().is_none());
 }
+
+#[rstest]
+fn testResetRemovesAllComponents() {
+    let stack = ComponentStack::new();
+    stack.push(mounted("component1")).unwrap();
+    stack.push(mounted("component2")).unwrap();
+
+    stack.reset().unwrap();
+
+    assert!(stack.current_component().unwrap().is_none());
+    assert!(stack.pop().unwrap().is_none());
+}

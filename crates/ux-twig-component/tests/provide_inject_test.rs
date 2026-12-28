@@ -4,7 +4,9 @@
 //!
 //! Upstream: symfony/ux-twig-component tests/Integration/ProvideInjectTest.php
 
-use crate::kernel::render;
+use php_value::PhpArray;
+
+use crate::kernel::{component_runtime, render, twig};
 
 #[test]
 fn testSlotInjectsMaxLengthFromInputOtpRoot() {
@@ -150,4 +152,24 @@ fn testSiblingComponentsDoNotLeakContext() {
     );
     // Standalone slot: falls back to defaults (maxLength=4, name=otp).
     assert!(output.contains(r#"name="otp[0]" maxlength="1" data-index="1" data-max-length="4""#));
+}
+
+#[test]
+fn testFailedRenderDoesNotLeakProvidedValuesIntoTheNextRequest() {
+    let twig = twig();
+    let e = twig
+        .render(b"provide_inject_failing_content.html.twig", PhpArray::new())
+        .unwrap_err();
+    assert_eq!("Twig\\Error\\LoaderError", e.class());
+    // the "kernel.reset" method of the renderer service
+    component_runtime(&twig).renderer().reset().unwrap();
+
+    let output = twig
+        .render(b"provide_inject_default.html.twig", PhpArray::new())
+        .unwrap();
+
+    assert!(
+        String::from_utf8_lossy(&output)
+            .contains(r#"name="otp[0]" maxlength="1" data-index="1" data-max-length="4""#)
+    );
 }

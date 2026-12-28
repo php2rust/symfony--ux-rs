@@ -133,6 +133,7 @@ fn test() {
         included_domains: Vec::new(),
         excluded_domains: Vec::new(),
         keys_patterns: Vec::new(),
+        default_locale: "fr".to_owned(),
     };
 
     let translations_dumper_mock = Arc::new(RecordingDumper::default());

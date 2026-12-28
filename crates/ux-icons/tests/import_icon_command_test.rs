@@ -78,6 +78,18 @@ fn testImportInvalidIconName() {
 }
 
 #[test]
+fn testImportIconNameWithTrailingNewline() {
+    let _icon_dir = icon_dir_lock();
+    let _cleanup = Cleanup::new();
+    let (status, output) = execute_console_command(CLASS, "ux:icons:import \"lucide:circle\n\"");
+    assert_eq!(1, status, "{output}");
+    assert!(
+        output.contains("[ERROR] Invalid icon name \"lucide:circle"),
+        "{output}"
+    );
+}
+
+#[test]
 fn testImportNonExistentIconSet() {
     if !iconify_online() {
         return;

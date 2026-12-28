@@ -1,5 +1,6 @@
 //! Port of `Symfony\UX\Autocomplete\Checksum\ChecksumCalculator`: the
-//! HMAC-SHA256 of the JSON of an array, its keys sorted recursively.
+//! HMAC-SHA256 of the path of an endpoint and the JSON of an array, its keys
+//! sorted recursively.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -7,8 +8,8 @@
 
 use hmac::{Hmac, KeyInit as _, Mac as _};
 use php_value::base64::encode as base64_encode;
-use php_value::json::encode as json_encode;
-use php_value::{PhpArray, Value};
+use php_value::json::{JSON_PRESERVE_ZERO_FRACTION, encode as json_encode};
+use php_value::{PhpArray, Thrown, Value};
 use sha2::Sha256;
 
 /// `ChecksumCalculator::class`.
@@ -29,22 +30,37 @@ impl ChecksumCalculator {
         }
     }
 
-    /// `calculateForArray($data)`:
-    /// `base64_encode(hash_hmac('sha256', json_encode($data), $secret, true))`.
-    #[must_use]
-    pub fn calculate_for_array(&self, data: &PhpArray) -> String {
+    /// `calculateForArray($data, $path)`: the checksum of `data` signed for
+    /// the endpoint at `path`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` for an empty secret.
+    pub fn calculate_for_array(&self, data: &PhpArray, path: &[u8]) -> Result<String, Thrown> {
+        // checked here rather than in the constructor, so that forms work
+        // without a secret as long as they have no extra options
+        if self.secret.is_empty() {
+            return Err(Thrown::new(
+                "LogicException",
+                "A non-empty secret is required to compute the checksum of the extra options.",
+                0,
+            ));
+        }
+
         let mut data = data.clone();
         sort_keys_recursively(&mut data);
         // json_encode() returns false for a value it cannot encode, and
-        // hash_hmac() hashes '' then.
-        let json = json_encode(&Value::Array(data), 0, 512)
+        // the hashed string ends with the "\0" then.
+        let json = json_encode(&Value::Array(data), JSON_PRESERVE_ZERO_FRACTION, 512)
             .ok()
             .and_then(|encoded| encoded.json)
             .unwrap_or_default();
         let mut mac = Hmac::<Sha256>::new_from_slice(&self.secret)
             .unwrap_or_else(|_| unreachable!("HMAC takes a key of any length"));
+        mac.update(path);
+        mac.update(b"\0");
         mac.update(json.as_bytes());
-        base64_encode(&mac.finalize().into_bytes())
+        Ok(base64_encode(&mac.finalize().into_bytes()))
     }
 }
 

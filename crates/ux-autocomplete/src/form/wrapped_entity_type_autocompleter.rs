@@ -12,20 +12,28 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::{fmt, slice};
 
+use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
 use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rust_doctrine_dbal::WrapperParameterType;
 use php2rust_doctrine_orm::entity_repository::EntityRepository;
+use php2rust_doctrine_orm::query::expr::OrderBy;
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
-use symfony_doctrine_bridge::form::values::{EntityRepositoryObject, QueryBuilderObject};
+use symfony_doctrine_bridge::form::values::{
+    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
+};
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::factory::cache::choice_label::ChoiceLabel;
 use symfony_form::form_factory_interface::FormFactoryRef;
 use symfony_property_access::property_path::PropertyPath;
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
+use symfony_uid::value::{Uid, UidValue};
+use symfony_uid::{ulid, uuid};
 
 use super::wrapped_autocompleter_trait::WrappedForm;
 use crate::autocompleter_interface::EntityAutocompleterInterface;
@@ -41,7 +49,8 @@ pub const CLASS: &str = "Symfony\\UX\\Autocomplete\\Form\\WrappedEntityTypeAutoc
 pub type SharedPropertyAccessor = Arc<dyn PropertyAccessorInterface + Send + Sync>;
 
 /// `final class WrappedEntityTypeAutocompleter implements
-/// OptionsAwareEntityAutocompleterInterface, ResetInterface`.
+/// OptionsAwareEntityAutocompleterInterface,
+/// ExcludedValuesAwareAutocompleterInterface, ResetInterface`.
 pub struct WrappedEntityTypeAutocompleter {
     wrapped: WrappedForm,
     metadata_factory: EntityMetadataFactory,
@@ -120,6 +129,238 @@ impl WrappedEntityTypeAutocompleter {
     }
 }
 
+/// The clauses of the options and of the excluded values.
+impl WrappedEntityTypeAutocompleter {
+    /// `orderPreferredChoicesFirst($queryBuilder)`.
+    fn order_preferred_choices_first(
+        &self,
+        query_builder: &mut QueryBuilder,
+    ) -> Result<(), Thrown> {
+        let preferred_choices = self.get_form_option("preferred_choices")?;
+
+        // a callable or a property path cannot be translated into the query
+        if Callable::from_value(&preferred_choices).is_some() {
+            return Ok(());
+        }
+        let choices: Vec<Value> = match &preferred_choices {
+            Value::Array(choices) => choices.values().cloned().collect(),
+            Value::Object(object) => match object.traverse() {
+                Some(choices) => choices?.into_iter().map(|(_, choice)| choice).collect(),
+                None => return Ok(()),
+            },
+            _ => return Ok(()),
+        };
+
+        let entity_class = self.get_entity_class()?;
+        let preferred_choices: Vec<Value> = choices
+            .into_iter()
+            .filter(|choice| {
+                choice
+                    .as_object()
+                    .is_some_and(|object| object.instance_of(&entity_class))
+            })
+            .collect();
+
+        if preferred_choices.is_empty() {
+            return Ok(());
+        }
+
+        let root_alias = root_alias(query_builder)?;
+        let mut when_clauses = String::new();
+        let count = preferred_choices.len();
+
+        for (position, preferred_choice) in preferred_choices.into_iter().enumerate() {
+            // A string takes all text.
+            let _ = write!(
+                when_clauses,
+                " WHEN {root_alias} = :ux_autocomplete_preferred_choice_{position} THEN {position}"
+            );
+            query_builder.set_parameter(
+                format!("ux_autocomplete_preferred_choice_{position}"),
+                preferred_choice,
+                None,
+            );
+        }
+
+        let order_by = query_builder.get_dql_part("orderBy");
+
+        query_builder
+            .add_select(vec![Value::from(format!(
+                "CASE{when_clauses} ELSE {count} END AS HIDDEN ux_autocomplete_preferred_choices_order"
+            ))])?
+            .order_by("ux_autocomplete_preferred_choices_order", None)?;
+
+        if let Value::Array(order_by) = order_by {
+            for part in order_by.values() {
+                if let Some(part) = part
+                    .as_object()
+                    .and_then(|object| object.downcast_ref::<OrderBy>())
+                {
+                    query_builder.add_order_by(part.clone(), None)?;
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    /// `addChoicesClause($queryBuilder)`: restricts the results to the
+    /// "choices" of the field, which the form accepts.
+    fn add_choices_clause(&self, query_builder: &mut QueryBuilder) -> Result<(), Thrown> {
+        if !self.get_form_option("choice_filter")?.is_null() {
+            return Err(Thrown::new(
+                "LogicException",
+                format!(
+                    "The \"choice_filter\" option of the \"{}\" field cannot be applied by the autocomplete endpoint: use the \"query_builder\" or the \"filter_query\" option instead.",
+                    self.wrapped.form_type()
+                ),
+                0,
+            ));
+        }
+
+        let Value::Array(choices) = self.get_form_option("choices")? else {
+            return Ok(());
+        };
+        let mut entities = PhpArray::new();
+        leaves(&choices, &mut entities);
+
+        let root_alias = root_alias(query_builder)?;
+        query_builder
+            .and_where(vec![Value::from(format!(
+                "{root_alias} IN (:ux_autocomplete_choices)"
+            ))])?
+            .set_parameter("ux_autocomplete_choices", Value::Array(entities), None);
+        Ok(())
+    }
+
+    /// `addExcludedValuesClause($queryBuilder)`: excludes the entities
+    /// whose value (see `getValue()`) is one of the excluded values.
+    ///
+    /// This is skipped when the value cannot be mapped to a single field
+    /// (e.g. a `choice_value` callback or a composite identifier).
+    fn add_excluded_values_clause(&self, query_builder: &mut QueryBuilder) -> Result<(), Thrown> {
+        let excluded_values = self.wrapped.excluded_values();
+        if excluded_values.is_empty() {
+            return Ok(());
+        }
+        let Some(field) = self.get_value_field()? else {
+            return Ok(());
+        };
+
+        let data_type = self.get_entity_metadata()?.get_property_data_type(&field)?;
+        let values: Vec<Value> = excluded_values
+            .iter()
+            .filter_map(|value| normalize_excluded_value(value, &data_type))
+            .collect();
+
+        if values.is_empty() {
+            return Ok(());
+        }
+
+        let mut parameters = Vec::with_capacity(values.len());
+        for (i, value) in values.into_iter().enumerate() {
+            parameters.push(format!(":ux_autocomplete_excluded_{i}"));
+            query_builder.set_parameter(
+                format!("ux_autocomplete_excluded_{i}"),
+                value,
+                Some(WrapperParameterType::from(data_type.as_str())),
+            );
+        }
+
+        let root_alias = root_alias(query_builder)?;
+        query_builder.and_where(vec![Value::from(format!(
+            "{root_alias}.{field} NOT IN ({})",
+            parameters.join(", ")
+        ))])?;
+        Ok(())
+    }
+
+    /// `getValueField()`.
+    fn get_value_field(&self) -> Result<Option<String>, Thrown> {
+        let choice_value = self.get_form_option("choice_value")?;
+
+        let path = match &choice_value {
+            Value::String(path) => Some(path.to_string_lossy().into_owned()),
+            Value::Object(object) if object.instance_of("Closure") => return Ok(None),
+            Value::Object(object) => object
+                .downcast_ref::<PropertyPath>()
+                .map(ToString::to_string),
+            _ => None,
+        };
+        let metadata = self.get_entity_metadata()?;
+        if let Some(path) = path {
+            return Ok(metadata.has_field(&path).then_some(path));
+        }
+
+        let mut identifier_fields = metadata.get_identifier_field_names();
+        if identifier_fields.len() != 1 {
+            return Ok(None);
+        }
+        Ok(identifier_fields
+            .pop()
+            .filter(|field| metadata.has_field(field)))
+    }
+}
+
+/// `$queryBuilder->getRootAliases()[0]` (null, so "", without one).
+fn root_alias(query_builder: &QueryBuilder) -> Result<String, Thrown> {
+    Ok(query_builder
+        .get_root_aliases()?
+        .into_iter()
+        .next()
+        .unwrap_or_default())
+}
+
+/// `array_walk_recursive()`: adds the values of `choices` that are not
+/// arrays to `entities`.
+fn leaves(choices: &PhpArray, entities: &mut PhpArray) {
+    for choice in choices.values() {
+        if let Value::Array(group) = choice {
+            leaves(group, entities);
+        } else {
+            // a new list always has a next index
+            let _ = entities.push(choice.clone());
+        }
+    }
+}
+
+/// `normalizeExcludedValue($value, $type)`: `None` for values that cannot
+/// be compared with the field, so they are ignored.
+fn normalize_excluded_value(value: &PhpString, data_type: &str) -> Option<Value> {
+    match data_type {
+        "smallint" | "integer" | "bigint" => filter_var(
+            &Value::String(value.clone()),
+            FILTER_VALIDATE_INT,
+            &Value::Null,
+        )
+        .ok()
+        .filter(|int| matches!(int, Value::Int(_))),
+        "string" | "ascii_string" | "text" => Some(Value::String(value.clone())),
+        "guid" => is_guid(value.as_bytes()).then(|| Value::String(value.clone())),
+        "uuid" => uuid::Uuid::is_valid(value.as_bytes(), uuid::FORMAT_ALL)
+            .then(|| uuid::Uuid::from_string(value.as_bytes()).ok())
+            .flatten()
+            .map(|uuid| UidValue::value(Uid::Uuid(uuid))),
+        "ulid" => ulid::Ulid::is_valid(value.as_bytes(), ulid::FORMAT_BASE_32)
+            .then(|| ulid::Ulid::from_string(value.as_bytes()).ok())
+            .flatten()
+            .map(|ulid| UidValue::value(Uid::Ulid(ulid))),
+        _ => None,
+    }
+}
+
+/// `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i`: the
+/// `$` also matches before a last newline.
+fn is_guid(value: &[u8]) -> bool {
+    let value = value.strip_suffix(b"\n").unwrap_or(value);
+    let groups: Vec<&[u8]> = value.split(|&c| c == b'-').collect();
+    groups.len() == 5
+        && groups
+            .iter()
+            .zip([8, 4, 4, 4, 12])
+            .all(|(group, length)| group.len() == length && group.iter().all(u8::is_ascii_hexdigit))
+}
+
 /// A value coerced to the `string` return type of `method`.
 fn string_return(method: &str, value: &Value) -> Result<String, Thrown> {
     value
@@ -144,14 +385,30 @@ impl EntityAutocompleterInterface for WrappedEntityTypeAutocompleter {
 
     fn create_filtered_query_builder(
         &self,
-        repository: &Arc<EntityRepository>,
+        _repository: &Arc<EntityRepository>,
         query: &str,
     ) -> Result<QueryBuilder, Thrown> {
+        // the "em" option of the field can name another entity manager than
+        // the default one of the class
+        let entity_manager = self.get_form_option("em")?;
+        let repository = ObjectManagerObject::entity_manager_of(&entity_manager)
+            .ok_or_else(|| {
+                Thrown::new(
+                    "TypeError",
+                    format!(
+                        "The \"em\" option must be an entity manager, {} given",
+                        entity_manager.debug_type()
+                    ),
+                    0,
+                )
+            })?
+            .get_repository(&self.get_entity_class()?)?;
         let query_builder = self.get_form_option("query_builder")?;
         let mut query_builder = match QueryBuilderObject::make_of(&query_builder) {
             Some(make) if query_builder.is_truthy() => make()?,
             _ => repository.create_query_builder("entity", None)?,
         };
+        self.add_choices_clause(&mut query_builder)?;
 
         let filter_query = self
             .wrapped
@@ -167,7 +424,10 @@ impl EntityAutocompleterInterface for WrappedEntityTypeAutocompleter {
             filter_query
                 .call(&[builder.clone(), Value::from(query), repository_value])
                 .map_err(|e| e.to_thrown())?;
-            return FilterQueryBuilder::take(&builder);
+            let mut query_builder = FilterQueryBuilder::take(&builder)?;
+            self.add_excluded_values_clause(&mut query_builder)?;
+            self.order_preferred_choices_first(&mut query_builder)?;
+            return Ok(query_builder);
         }
 
         // apply the max results limit (null for none)
@@ -182,8 +442,11 @@ impl EntityAutocompleterInterface for WrappedEntityTypeAutocompleter {
         };
         query_builder.set_max_results(max_results)?;
 
+        self.add_excluded_values_clause(&mut query_builder)?;
+
         // no filter without a query
         if query.is_empty() || query == "0" {
+            self.order_preferred_choices_first(&mut query_builder)?;
             return Ok(query_builder);
         }
 
@@ -213,6 +476,7 @@ impl EntityAutocompleterInterface for WrappedEntityTypeAutocompleter {
             &self.get_entity_class()?,
             searchable_fields.as_deref(),
         )?;
+        self.order_preferred_choices_first(&mut query_builder)?;
         Ok(query_builder)
     }
 
@@ -332,6 +596,14 @@ impl EntityAutocompleterInterface for WrappedEntityTypeAutocompleter {
 
     fn set_options(&self, options: PhpArray) -> Option<Result<(), Thrown>> {
         Some(self.wrapped.set_options(options))
+    }
+
+    fn is_excluded_values_aware(&self) -> bool {
+        true
+    }
+
+    fn set_excluded_values(&self, values: Vec<PhpString>) {
+        self.wrapped.set_excluded_values(values);
     }
 }
 

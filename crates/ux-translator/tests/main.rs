@@ -9,6 +9,7 @@
     reason = "test code; a panic is a test failure, and test names are PHPUnit's"
 )]
 
+mod entity_translations;
 mod functional_test;
 mod intl_message_parser_test;
 mod kernel_recorded;

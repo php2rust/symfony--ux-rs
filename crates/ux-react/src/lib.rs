@@ -1,4 +1,4 @@
-//! Port of symfony/ux-react v3.6.0: the `react_component()` Twig
+//! Port of symfony/ux-react v3.9.0: the `react_component()` Twig
 //! function, the `AssetMapper` compilers of the package's JavaScript, the
 //! bundle and its extension. See README.md for the contract.
 //!

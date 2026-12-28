@@ -1,17 +1,17 @@
-# symfony/ux-pagination at f394daa41995ad55aef6ffd30fc4bee8053b5ff5: upstream file	classes	code lines	status	rust files
+# symfony/ux-pagination at 4dac1a823389adc7ea029f3cd77377ee3023d366: upstream file	classes	code lines	status	rust files
 config/services.php	-	31	ported	crates/ux-pagination/src/config/services.rs
 config/twig.php	-	17	ported	crates/ux-pagination/src/config/twig.rs
 src/Adapter/ArrayPaginationAdapter.php	ArrayPaginationAdapter	150	ported	crates/ux-pagination/src/adapter/array_pagination_adapter.rs
 src/Adapter/CallablePaginationAdapter.php	CallablePaginationAdapter	42	ported	crates/ux-pagination/src/adapter/callable_pagination_adapter.rs
 src/Adapter/CursorAdapterInterface.php	CursorAdapterInterface	15	ported	crates/ux-pagination/src/adapter.rs
-src/Adapter/CursorValuesTrait.php	CursorValuesTrait	77	ported	crates/ux-pagination/src/adapter/cursor_values.rs
+src/Adapter/CursorValuesTrait.php	CursorValuesTrait	84	ported	crates/ux-pagination/src/adapter/cursor_values.rs
 src/Adapter/DoctrineDbalAdapter.php	DoctrineDbalAdapter	238	ported	crates/ux-pagination/src/adapter/doctrine_dbal_adapter.rs
-src/Adapter/DoctrineOrmAdapter.php	DoctrineOrmAdapter	395	ported	crates/ux-pagination/src/adapter/doctrine_orm_adapter.rs
+src/Adapter/DoctrineOrmAdapter.php	DoctrineOrmAdapter	589	ported	crates/ux-pagination/src/adapter/doctrine_orm_adapter.rs
 src/Adapter/LookaheadAdapterInterface.php	LookaheadAdapterInterface	5	ported	crates/ux-pagination/src/adapter.rs
 src/Adapter/OffsetAdapterInterface.php	OffsetAdapterInterface	6	ported	crates/ux-pagination/src/adapter.rs
 src/Adapter/PaginationAdapterInterface.php	PaginationAdapterInterface	7	ported	crates/ux-pagination/src/adapter.rs
 src/Cursor/CursorBoundary.php	CursorBoundary	17	ported	crates/ux-pagination/src/cursor/cursor_boundary.rs
-src/Cursor/CursorCodec.php	CursorCodec	100	ported	crates/ux-pagination/src/cursor/cursor_codec.rs
+src/Cursor/CursorCodec.php	CursorCodec	104	ported	crates/ux-pagination/src/cursor/cursor_codec.rs
 src/Cursor/CursorCodecInterface.php	CursorCodecInterface	6	ported	crates/ux-pagination/src/cursor/cursor_codec.rs
 src/Cursor/CursorOrder.php	CursorOrder	53	ported	crates/ux-pagination/src/cursor/cursor_order.rs
 src/Cursor/CursorSlice.php	CursorSlice	27	ported	crates/ux-pagination/src/cursor/cursor_slice.rs
@@ -30,7 +30,7 @@ src/LiveComponent/ComponentWithPaginationTrait.php	ComponentWithPaginationTrait	
 src/Navigation/Navigation.php	Navigation	182	ported	crates/ux-pagination/src/navigation/navigation.rs crates/ux-pagination/src/php_object.rs
 src/Navigation/NavigationMode.php	NavigationMode	7	ported	crates/ux-pagination/src/navigation/navigation_mode.rs
 src/Navigation/PageLink.php	PageLink	27	ported	crates/ux-pagination/src/navigation/page_link.rs crates/ux-pagination/src/php_object.rs
-src/Navigation/PaginationUrlGenerator.php	PaginationUrlGenerator	320	ported	crates/ux-pagination/src/navigation/pagination_url_generator.rs
+src/Navigation/PaginationUrlGenerator.php	PaginationUrlGenerator	332	ported	crates/ux-pagination/src/navigation/pagination_url_generator.rs
 src/Navigation/QueryStringPolicy.php	QueryStringPolicy	6	ported	crates/ux-pagination/src/navigation/query_string_policy.rs
 src/NumberedPaginationInterface.php	NumberedPaginationInterface	18	ported	crates/ux-pagination/src/pagination_interface.rs
 src/Pagination.php	Pagination	317	ported	crates/ux-pagination/src/pagination.rs crates/ux-pagination/src/php_object.rs

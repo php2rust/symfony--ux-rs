@@ -1,6 +1,7 @@
 //! Port of tests/Functional: `WarmupTest` (on what tests/bootstrap.php's
-//! cache warm-up dumps) and `DumpOnContainerBuildTest`, on the booted
-//! test kernels.
+//! cache warm-up dumps), `DumpOnContainerBuildTest`,
+//! `CacheWarmupCommandTest` and `WarmCacheCommandTest`, on the booted test
+//! kernels.
 //!
 //! Upstream: symfony/ux-router tests/Functional/WarmupTest.php
 
@@ -14,6 +15,7 @@ use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_framework_bundle::console::Application;
 
+use crate::route_loaders::Routes;
 use crate::test_kernel::{
     ROOT, Use, Which, dump_dir, kernel, project_dir, stable_cache_dir_kernel,
 };
@@ -105,21 +107,52 @@ fn container_build() -> (TearDown, String) {
 }
 
 #[test]
-fn testDumpsRoutesWhenTheDumpDirectoryDoesNotExist() {
+fn testCreatesTheDumpDirectoryWithoutDumpingTheRoutes() {
     let (tmp, environment) = container_build();
-    let kernel = stable_cache_dir_kernel(&tmp.0, &environment);
+    let kernel = stable_cache_dir_kernel(&tmp.0, &environment, Routes::File);
+
     kernel.boot().unwrap();
+
+    assert!(Path::new(&dump_dir(&tmp.0)).is_dir());
+    assert!(!Path::new(&format!("{}/index.js", dump_dir(&tmp.0))).exists());
+}
+
+#[test]
+fn testCreatesTheDumpDirectoryWhenTheRoutesCannotBeLoaded() {
+    let (tmp, environment) = container_build();
+    let kernel = stable_cache_dir_kernel(&tmp.0, &environment, Routes::Database);
+
+    kernel.boot().unwrap();
+
+    assert!(Path::new(&dump_dir(&tmp.0)).is_dir());
+}
+
+/// Runs the console command `name` of the kernel for `routes`.
+fn run(tmp: &TearDown, routes: Routes, name: &str) -> Result<i64, String> {
+    let kernel = stable_cache_dir_kernel(&tmp.0, "test", routes);
+    let mut application = Application::new(kernel).unwrap();
+    let mut tester = CommandTester::new(application.find(name).unwrap());
+    tester
+        .execute(PhpArray::new(), ExecuteOptions::default())
+        .map_err(|e| e.to_string())
+}
+
+/// `CacheWarmupCommandTest`.
+#[test]
+fn testRunsTheCacheWarmersInPriorityOrderWithoutADumpDirectory() {
+    let tmp = TearDown(tmp_dir("cache_warmup_"));
+
+    assert_eq!(Ok(0), run(&tmp, Routes::Entity, "cache:warmup"));
 
     assert!(Path::new(&format!("{}/index.js", dump_dir(&tmp.0))).exists());
 }
 
+/// `WarmCacheCommandTest` (functional).
 #[test]
-fn testDoesNotDumpRoutesWhenTheDumpDirectoryExists() {
-    let (tmp, environment) = container_build();
-    let kernel = stable_cache_dir_kernel(&tmp.0, &environment);
-    fs::create_dir_all(dump_dir(&tmp.0)).unwrap();
+fn testFailsWhenTheRoutesCannotBeLoaded() {
+    let tmp = TearDown(tmp_dir("warm_cache_"));
 
-    kernel.boot().unwrap();
+    let error = run(&tmp, Routes::Database, "ux:router:warm-cache").unwrap_err();
 
-    assert!(!Path::new(&format!("{}/index.js", dump_dir(&tmp.0))).exists());
+    assert!(error.contains("The database is not reachable."), "{error}");
 }

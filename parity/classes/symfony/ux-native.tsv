@@ -1,6 +1,7 @@
-# symfony/ux-native at 5cc611db4febd776085c479177eeb754db7cd656: upstream file	classes	code lines	status	rust files
+# symfony/ux-native at 3642b8938db3b54eb684a2b40fb75a23a203ecf0: upstream file	classes	code lines	status	rust files
 config/debug.php	-	12	ported	crates/ux-native/src/config/debug.rs
-config/services.php	-	26	ported	crates/ux-native/src/config/services.rs
+config/routes.php	-	15	ported	crates/ux-native/src/config/routes.rs
+config/services.php	-	35	ported	crates/ux-native/src/config/services.rs
 src/Attribute/AsNativeConfiguration.php	AsNativeConfiguration	9	ported	crates/ux-native/src/attribute/as_native_configuration.rs
 src/Attribute/AsNativeConfigurationProvider.php	AsNativeConfigurationProvider	5	ported	crates/ux-native/src/attribute/as_native_configuration_provider.rs
 src/Command/BuildConfigurationsCommand.php	BuildConfigurationsCommand	27	ported	crates/ux-native/src/command/build_configurations_command.rs
@@ -8,9 +9,12 @@ src/Configuration/Configuration.php	Configuration	16	ported	crates/ux-native/src
 src/Configuration/Rule.php	Rule	16	ported	crates/ux-native/src/configuration/rule.rs
 src/ConfigurationBuilder.php	ConfigurationBuilder	39	ported	crates/ux-native/src/configuration_builder.rs
 src/ConfigurationCompilerPass.php	ConfigurationCompilerPass	64	ported	crates/ux-native/src/configuration_compiler_pass.rs
+src/Controller/HistoricalLocationController.php	HistoricalLocationController	25	ported	crates/ux-native/src/controller/historical_location_controller.rs
 src/EventListener/DevServerEventListener.php	DevServerEventListener	25	ported	crates/ux-native/src/event_listener/dev_server_event_listener.rs
 src/EventListener/NativeListener.php	NativeListener	11	ported	crates/ux-native/src/event_listener/native_listener.rs
 src/Maker/MakeNativeBridgeController.php	MakeNativeBridgeController	76	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
+src/Navigation/HistoricalLocation.php	HistoricalLocation	7	ported	crates/ux-native/src/navigation/historical_location.rs
+src/Navigation/NativeNavigator.php	NativeNavigator	55	ported	crates/ux-native/src/navigation/native_navigator.rs
 src/Resources/skeleton/bridge_controller.tpl.php	-	1	n/a: MakerBundle command; symfony/maker-bundle is not ported (port later with it)	
 src/Twig/NativeExtension.php	NativeExtension	26	ported	crates/ux-native/src/twig/native_extension.rs
 src/UXNativeBundle.php	UXNativeBundle	49	ported	crates/ux-native/src/ux_native_bundle.rs

@@ -33,9 +33,57 @@ impl<K: CacheInterface, C: HttpClientInterface> IconifyOnDemandRegistry<K, C> {
         }
     }
 
+    /// `prefetch($names)`: starts the requests of the icons, which then run
+    /// concurrently. A name that is no `prefix:name` is skipped.
+    ///
+    /// # Errors
+    ///
+    /// As [`Iconify::prefetch_icon`].
+    pub fn prefetch(&self, names: &[String]) -> Result<(), Error> {
+        for name in names {
+            let parts: Vec<&str> = name.split(':').collect();
+            let [prefix, icon] = parts[..] else {
+                continue;
+            };
+            self.iconify.prefetch_icon(self.prefix(prefix), icon)?;
+        }
+
+        Ok(())
+    }
+
+    /// `$this->prefixAliases[$prefix] ?? $prefix`.
+    fn prefix<'a>(&'a self, prefix: &'a str) -> &'a str {
+        self.prefix_aliases
+            .get(prefix)
+            .map_or(prefix, String::as_str)
+    }
+
     /// The Iconify service.
     pub const fn iconify(&self) -> &Iconify<K, C> {
         &self.iconify
+    }
+}
+
+/// `IconifyOnDemandRegistry::prefetch()`, for a warmer that takes any such
+/// registry (its cache pool and HTTP client are type parameters).
+pub trait PrefetchIcons: Send + Sync {
+    /// [`IconifyOnDemandRegistry::prefetch`].
+    ///
+    /// # Errors
+    ///
+    /// As [`IconifyOnDemandRegistry::prefetch`].
+    fn prefetch(&self, names: &[String]) -> Result<(), Error>;
+}
+
+impl<K: CacheInterface, C: HttpClientInterface> PrefetchIcons for IconifyOnDemandRegistry<K, C> {
+    fn prefetch(&self, names: &[String]) -> Result<(), Error> {
+        Self::prefetch(self, names)
+    }
+}
+
+impl<T: PrefetchIcons + ?Sized> PrefetchIcons for &T {
+    fn prefetch(&self, names: &[String]) -> Result<(), Error> {
+        (**self).prefetch(names)
     }
 }
 
@@ -51,10 +99,6 @@ impl<K: CacheInterface, C: HttpClientInterface> IconRegistryInterface
             .into());
         };
 
-        let prefix = self
-            .prefix_aliases
-            .get(*prefix)
-            .map_or(*prefix, String::as_str);
-        self.iconify.fetch_icon(prefix, icon)
+        self.iconify.fetch_icon(self.prefix(prefix), icon)
     }
 }

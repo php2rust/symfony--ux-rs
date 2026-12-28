@@ -16,12 +16,22 @@ use crate::icon::Icon;
 use crate::icon_finder_interface::IconFinderInterface;
 use crate::icon_registry_interface::IconRegistryInterface;
 use crate::registry::cache_icon_registry::CacheIconRegistry;
+use crate::registry::iconify_on_demand_registry::PrefetchIcons;
+use crate::registry::local_svg_icon_registry::LocalSvgIconRegistry;
+
+/// `$iconifyOnDemand` and `$localIcons`: what starts the requests of the
+/// icons together, but for those of the icon directory.
+struct Remote {
+    iconify_on_demand: Box<dyn PrefetchIcons>,
+    local_icons: Option<LocalSvgIconRegistry>,
+}
 
 /// `IconCacheWarmer`. The registry `P` is a `CacheIconRegistry<R, C>`,
 /// owned or shared (a container's service).
 pub struct IconCacheWarmer<R, C, F, P = CacheIconRegistry<R, C>> {
     registry: P,
     icons: F,
+    remote: Option<Remote>,
     cache_icon_registry: PhantomData<fn() -> (R, C)>,
 }
 
@@ -37,8 +47,26 @@ where
         Self {
             registry,
             icons,
+            remote: None,
             cache_icon_registry: PhantomData,
         }
+    }
+
+    /// `new IconCacheWarmer($registry, $icons, $iconifyOnDemand,
+    /// $localIcons)`: [`Self::warm`] starts the requests of the icons that
+    /// `local_icons` does not have together. `iconify_on_demand` is the
+    /// registry that `$registry` asks for them.
+    #[must_use]
+    pub fn with_prefetch(
+        mut self,
+        iconify_on_demand: Box<dyn PrefetchIcons>,
+        local_icons: Option<LocalSvgIconRegistry>,
+    ) -> Self {
+        self.remote = Some(Remote {
+            iconify_on_demand,
+            local_icons,
+        });
+        self
     }
 
     /// The registry.
@@ -60,10 +88,51 @@ where
     /// `IconNotFoundException`.
     pub fn warm(
         &self,
+        on_success: impl FnMut(&str, &Icon),
+        on_failure: impl FnMut(&str, &Error),
+    ) -> Result<(), Error> {
+        let Some(remote) = &self.remote else {
+            return self.warm_all(self.icons.icons(), on_success, on_failure);
+        };
+
+        // all the names are needed before the first fetch, to start their requests together
+        let mut names = Vec::new();
+        let mut finder_error = None;
+        for name in self.icons.icons() {
+            match name {
+                Ok(name) => names.push(name),
+                Err(e) => {
+                    finder_error = Some(e);
+                    break;
+                }
+            }
+        }
+
+        let mut remote_names = Vec::new();
+        for name in &names {
+            let is_local = match &remote.local_icons {
+                Some(local_icons) => local_icons.has(name)?,
+                None => false,
+            };
+            if !is_local {
+                remote_names.push(name.clone());
+            }
+        }
+
+        remote.iconify_on_demand.prefetch(&remote_names)?;
+        self.warm_all(names.into_iter().map(Ok), on_success, on_failure)?;
+
+        finder_error.map_or(Ok(()), Err)
+    }
+
+    /// `warmAll($names, $onSuccess, $onFailure)`.
+    fn warm_all(
+        &self,
+        names: impl Iterator<Item = Result<String, Error>>,
         mut on_success: impl FnMut(&str, &Icon),
         mut on_failure: impl FnMut(&str, &Error),
     ) -> Result<(), Error> {
-        for name in self.icons.icons() {
+        for name in names {
             let name = name?;
             match self.registry().get_with_refresh(&name, true) {
                 Ok(icon) => on_success(&name, &icon),

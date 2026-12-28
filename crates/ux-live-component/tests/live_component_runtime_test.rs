@@ -68,6 +68,8 @@ fn runtime() -> LiveComponentRuntime {
         Box::new(NoComponents),
         Box::new(ReflectionExtractor::default()),
         TypeResolver::create(None),
+        None,
+        PhpArray::new(),
     ));
     let hydrator = LiveComponentHydrator::new(
         Vec::new(),
@@ -132,4 +134,27 @@ fn testGetLiveAction(
         .unwrap();
 
     assert_eq!(expected, props.render().unwrap().to_string_lossy());
+}
+
+#[rstest]
+#[case::a_closing_parenthesis("F-2042)|approve files(F-2042")]
+#[case::a_comma("F-2042, rev 2")]
+fn testLiveActionRejectsAModifierValueThatTheActionParameterCannotHold(
+    runtime: LiveComponentRuntime,
+    #[case] value: &str,
+) {
+    let error = runtime
+        .live_action(
+            "attachReceipt",
+            php_array![],
+            &php_array!["files" => value],
+            None,
+        )
+        .unwrap_err();
+
+    assert_eq!("InvalidArgumentException", error.class());
+    assert_eq!(
+        "The value of the \"files\" modifier cannot contain \")\" or \",\".",
+        String::from_utf8_lossy(error.message())
+    );
 }

@@ -11,19 +11,23 @@
     reason = "throwables are shared (Arc), as the kernel takes them"
 )]
 
+use std::collections::HashSet;
 use std::error::Error;
 use std::sync::Arc;
 
 use php_value::base64::decode as base64_decode;
 use php_value::json::decode_assoc;
-use php_value::{Handle, Key, PhpArray, Thrown, Value};
+use php_value::url::rawurldecode;
+use php_value::{Handle, Key, PhpArray, PhpString, Thrown, Value};
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
 use symfony_security_core::exception::Error as SecurityError;
 
-use crate::autocomplete_results_executor::{ACCESS_DENIED_EXCEPTION, AutocompleteResultsExecutor};
+use crate::autocomplete_results_executor::{
+    ACCESS_DENIED_EXCEPTION, AutocompleteResultsExecutor, BAD_REQUEST_HTTP_EXCEPTION,
+};
 use crate::autocompleter_registry::AutocompleterRegistry;
 use crate::checksum::checksum_calculator::ChecksumCalculator;
 use crate::form::autocomplete_choice_type_extension::CHECKSUM_KEY;
@@ -38,6 +42,13 @@ pub const ENTITY_CLASS: &str =
 
 /// `AutocompleteController::EXTRA_OPTIONS`.
 pub const EXTRA_OPTIONS: &str = "extra_options";
+
+/// `AutocompleteController::EXCLUDED_VALUES`.
+pub const EXCLUDED_VALUES: &str = "excluded";
+
+/// `MAX_EXCLUDED_VALUES`: keeps the excluded values below the bound
+/// parameters limit of the databases.
+const MAX_EXCLUDED_VALUES: usize = 500;
 
 /// `class AutocompleteController`.
 #[derive(Debug, Clone)]
@@ -54,12 +65,16 @@ fn throwable(thrown: Thrown) -> Throwable {
 }
 
 /// What the executor throws: its `AccessDeniedException` is Security's,
-/// which the firewall's exception listener handles.
+/// which the firewall's exception listener handles, and its
+/// `BadRequestHttpException` is `HttpKernel`'s.
 fn executor_error(thrown: Thrown) -> Throwable {
     if thrown.class == ACCESS_DENIED_EXCEPTION {
         return Arc::new(SecurityError::access_denied(
             thrown.message.to_string_lossy().into_owned(),
         ));
+    }
+    if thrown.class == BAD_REQUEST_HTTP_EXCEPTION {
+        return bad_request(&thrown.message.to_string_lossy(), None);
     }
     throwable(thrown)
 }
@@ -96,6 +111,39 @@ fn array_merge(arrays: &[&PhpArray]) -> PhpArray {
     merged
 }
 
+/// `hash_equals($known, $user)`: the time does not tell where the strings
+/// differ.
+fn hash_equals(known: &[u8], user: &[u8]) -> bool {
+    known.len() == user.len()
+        && known
+            .iter()
+            .zip(user)
+            .fold(0, |difference, (known, user)| difference | (known ^ user))
+            == 0
+}
+
+/// `getExcludedValuesFromRequest($request)`: the excluded values are
+/// neither signed nor validated, as they can only restrict the results,
+/// never widen them. The values beyond the limit are ignored, so they may
+/// be returned again.
+fn get_excluded_values_from_request(request: &Request) -> Vec<PhpString> {
+    let Some(Value::Array(excluded)) = request.query().all().get(&Key::from(EXCLUDED_VALUES))
+    else {
+        return Vec::new();
+    };
+    let mut seen = HashSet::new();
+    excluded
+        .values()
+        .filter_map(|value| match value {
+            Value::String(value) if !value.is_empty() => Some(value),
+            _ => None,
+        })
+        .filter(|value| seen.insert(value.as_bytes()))
+        .take(MAX_EXCLUDED_VALUES)
+        .cloned()
+        .collect()
+}
+
 impl AutocompleteController {
     /// `new AutocompleteController($autocompleteFieldRegistry,
     /// $autocompleteResultsExecutor, $urlGenerator, $checksumCalculator)`.
@@ -118,9 +166,14 @@ impl AutocompleteController {
     ///
     /// # Errors
     ///
-    /// A `NotFoundHttpException` for an unknown alias, a
+    /// A `NotFoundHttpException` for an unknown alias or a route that does
+    /// not serve the autocompleter, a
     /// `BadRequestHttpException` for bad extra options, and what the
     /// autocompleter throws.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "follows the order of upstream's method"
+    )]
     pub fn invoke(&self, alias: &str, request: &Handle<Request>) -> Result<Response, Throwable> {
         let Some(autocompleter) = self
             .autocomplete_field_registry
@@ -137,14 +190,38 @@ impl AutocompleteController {
             ))));
         };
 
+        if let Some(route) = self
+            .autocomplete_field_registry
+            .get_autocompleter_route(alias)
+        {
+            let request_route = request.with(|request| {
+                let canonical = request.attributes().get("_canonical_route", Value::Null);
+                if canonical.is_null() {
+                    request.attributes().get("_route", Value::Null)
+                } else {
+                    canonical
+                }
+            });
+            if !matches!(&request_route, Value::String(name) if name.as_bytes() == route.as_bytes())
+            {
+                return Err(Arc::new(HttpException::not_found(HttpArgs::message(
+                    format!("Autocompleter \"{alias}\" is only served by route \"{route}\"."),
+                ))));
+            }
+        }
+
         if autocompleter.is_options_aware() {
             let extra_options =
-                request.with(|request| self.get_extra_options_from_request(request))?;
+                request.with_mut(|request| self.get_extra_options_from_request(request))?;
             let mut options = PhpArray::new();
             options.insert(Key::from(EXTRA_OPTIONS), Value::Array(extra_options));
             if let Some(result) = autocompleter.set_options(options) {
                 result.map_err(throwable)?;
             }
+        }
+
+        if autocompleter.is_excluded_values_aware() {
+            autocompleter.set_excluded_values(request.with(get_excluded_values_from_request));
         }
 
         let (page, query) = request.with(|request| {
@@ -215,7 +292,7 @@ impl AutocompleteController {
     }
 
     /// `getExtraOptionsFromRequest($request)`.
-    fn get_extra_options_from_request(&self, request: &Request) -> Result<PhpArray, Throwable> {
+    fn get_extra_options_from_request(&self, request: &mut Request) -> Result<PhpArray, Throwable> {
         if !request.query().has(EXTRA_OPTIONS) {
             return Ok(PhpArray::new());
         }
@@ -227,16 +304,7 @@ impl AutocompleteController {
         // `json_decode(base64_decode(...), true, flags: JSON_THROW_ON_ERROR)`
         let extra_options = match decode_assoc(&base64_decode(encoded.as_bytes()), 512, false) {
             Ok(Value::Array(extra_options)) => extra_options,
-            Ok(other) => {
-                return Err(throwable(Thrown::new(
-                    "TypeError",
-                    format!(
-                        "{CLASS}::decodeExtraOptions(): Return value must be of type array, {} returned",
-                        other.debug_type()
-                    ),
-                    0,
-                )));
-            }
+            Ok(_) => return Err(bad_request("The extra options cannot be parsed.", None)),
             Err(e) => {
                 let previous = throwable(Thrown::new("JsonException", e.message(), e.code()));
                 return Err(bad_request(
@@ -253,27 +321,24 @@ impl AutocompleteController {
             ));
         };
 
-        self.validate_extra_options_checksum(checksum, &extra_options)?;
+        let Value::String(checksum) = checksum else {
+            return Err(bad_request("The extra options checksum is invalid.", None));
+        };
+
+        let mut path = request.get_base_url().map_err(error)?.as_bytes().to_vec();
+        path.extend_from_slice(request.get_path_info().map_err(error)?.as_bytes());
+        self.validate_extra_options_checksum(checksum, &extra_options, &rawurldecode(&path))?;
 
         Ok(extra_options)
     }
 
-    /// `validateExtraOptionsChecksum($checksum, $extraOptions)`.
+    /// `validateExtraOptionsChecksum($checksum, $extraOptions, $path)`.
     fn validate_extra_options_checksum(
         &self,
-        checksum: &Value,
+        checksum: &PhpString,
         extra_options: &PhpArray,
+        path: &[u8],
     ) -> Result<(), Throwable> {
-        let Value::String(checksum) = checksum else {
-            return Err(throwable(Thrown::new(
-                "TypeError",
-                format!(
-                    "{CLASS}::validateExtraOptionsChecksum(): Argument #1 ($checksum) must be of type string, {} given",
-                    checksum.debug_type()
-                ),
-                0,
-            )));
-        };
         let mut without_checksum = PhpArray::new();
         for (key, value) in extra_options.iter() {
             if *key != Key::from(CHECKSUM_KEY) {
@@ -281,12 +346,11 @@ impl AutocompleteController {
             }
         }
 
-        if self
+        let expected = self
             .checksum_calculator
-            .calculate_for_array(&without_checksum)
-            .as_bytes()
-            != checksum.as_bytes()
-        {
+            .calculate_for_array(&without_checksum, path)
+            .map_err(throwable)?;
+        if !hash_equals(expected.as_bytes(), checksum.as_bytes()) {
             return Err(bad_request(
                 "The extra options have been tampered with.",
                 None,

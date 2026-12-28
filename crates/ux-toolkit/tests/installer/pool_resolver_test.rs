@@ -9,7 +9,7 @@ use symfony_ux_toolkit::installer::{Pool, PoolResolver};
 use symfony_ux_toolkit::kit::KitSynchronizer;
 use symfony_ux_toolkit::recipe::RecipeSynchronizer;
 
-use crate::support::{create_fixture_kit, create_local_kit};
+use crate::support::{KitFiles, create_fixture_kit, create_local_kit};
 
 fn kit_synchronizer() -> KitSynchronizer {
     KitSynchronizer::new(Filesystem::new(), RecipeSynchronizer)
@@ -25,11 +25,11 @@ fn file_keys<'a>(pool: &'a Pool, absolute_path: &str) -> Vec<&'a str> {
 }
 
 fn php(name: &str, version: &str) -> PhpPackageDependency {
-    PhpPackageDependency::new(name, Some(ConstraintVersion::new(version))).unwrap()
+    PhpPackageDependency::new(name, Some(ConstraintVersion::new(version).unwrap())).unwrap()
 }
 
 fn npm(name: &str, version: &str) -> NpmPackageDependency {
-    NpmPackageDependency::new(name, Some(ConstraintVersion::new(version))).unwrap()
+    NpmPackageDependency::new(name, Some(ConstraintVersion::new(version).unwrap())).unwrap()
 }
 
 fn keyed<D: Clone>(entries: &[(&str, D)]) -> Vec<(String, D)> {
@@ -53,7 +53,7 @@ fn testCanResolveDependencies() {
 
     assert_eq!(
         file_keys(&pool, &recipe_button.absolute_path),
-        ["templates/components/Button.html.twig"]
+        ["%COMPONENTS_DIR%/Button.html.twig"]
     );
     assert_eq!(pool.get_php_package_dependencies().len(), 4);
 
@@ -65,14 +65,14 @@ fn testCanResolveDependencies() {
     assert_eq!(
         file_keys(&pool, &recipe_table.absolute_path),
         [
-            "templates/components/Table.html.twig",
-            "templates/components/Table/Body.html.twig",
-            "templates/components/Table/Caption.html.twig",
-            "templates/components/Table/Cell.html.twig",
-            "templates/components/Table/Footer.html.twig",
-            "templates/components/Table/Head.html.twig",
-            "templates/components/Table/Header.html.twig",
-            "templates/components/Table/Row.html.twig",
+            "%COMPONENTS_DIR%/Table.html.twig",
+            "%COMPONENTS_DIR%/Table/Body.html.twig",
+            "%COMPONENTS_DIR%/Table/Caption.html.twig",
+            "%COMPONENTS_DIR%/Table/Cell.html.twig",
+            "%COMPONENTS_DIR%/Table/Footer.html.twig",
+            "%COMPONENTS_DIR%/Table/Head.html.twig",
+            "%COMPONENTS_DIR%/Table/Header.html.twig",
+            "%COMPONENTS_DIR%/Table/Row.html.twig",
         ]
     );
     assert_eq!(pool.get_php_package_dependencies().len(), 3);
@@ -138,7 +138,9 @@ fn testCanHandleAllPossibleDependencies() {
             Dependency::PhpPackage(php("tales-from-a-dev/twig-tailwind-extra", "^1.0.0")),
             Dependency::NpmPackage(npm("tailwindcss", "^4.0.0")),
             Dependency::NpmPackage(npm("@tailwindplus/elements", "1")),
-            Dependency::ImportmapPackage(ImportmapPackageDependency::new("@hotwired/stimulus")),
+            Dependency::ImportmapPackage(
+                ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap()
+            ),
         ]
     );
 
@@ -148,9 +150,9 @@ fn testCanHandleAllPossibleDependencies() {
             Dependency::PhpPackage(php("twig/html-extra", "^3.12.0")),
             Dependency::PhpPackage(php("another/php-package", "^2.0")),
             Dependency::NpmPackage(npm("another-npm-package", "^1.0.0")),
-            Dependency::ImportmapPackage(ImportmapPackageDependency::new(
-                "another-importmap-package"
-            )),
+            Dependency::ImportmapPackage(
+                ImportmapPackageDependency::new("another-importmap-package", None).unwrap()
+            ),
         ]
     );
 
@@ -188,16 +190,39 @@ fn testCanHandleAllPossibleDependencies() {
         keyed(&[
             (
                 "global-importmap-package",
-                ImportmapPackageDependency::new("global-importmap-package")
+                ImportmapPackageDependency::new("global-importmap-package", None).unwrap()
             ),
             (
                 "@hotwired/stimulus",
-                ImportmapPackageDependency::new("@hotwired/stimulus")
+                ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap()
             ),
             (
                 "another-importmap-package",
-                ImportmapPackageDependency::new("another-importmap-package")
+                ImportmapPackageDependency::new("another-importmap-package", None).unwrap()
             ),
         ])
+    );
+}
+
+#[test]
+fn testResolvesTheKitFiles() {
+    let kit_files = KitFiles::new();
+    let kit = kit_files.kit();
+
+    let recipe = kit.get_recipe("button", None).unwrap();
+    let pool = PoolResolver.resolve_for_recipe(&kit, recipe).unwrap();
+
+    let directories: Vec<&str> = pool
+        .get_files()
+        .iter()
+        .map(|(path, _)| path.as_str())
+        .collect();
+    assert_eq!(directories, [&kit.absolute_path, &recipe.absolute_path]);
+    assert_eq!(
+        file_keys(&pool, &kit.absolute_path),
+        [
+            "assets/fonts/Inter-Regular.woff2",
+            "assets/fonts/Inter-SemiBold.woff2"
+        ]
     );
 }

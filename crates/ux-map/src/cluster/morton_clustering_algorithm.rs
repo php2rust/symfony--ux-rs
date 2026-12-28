@@ -19,14 +19,14 @@ use crate::point::Point;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct MortonClusteringAlgorithm;
 
-/// The bits of `v` (16 of them) spread to the even positions.
-fn spread(v: i64) -> Result<i64, Error> {
-    let mut v = v & 0xffff;
-    v = (v | shl(v, 8)?) & 0x00ff_00ff;
-    v = (v | shl(v, 4)?) & 0x0f0f_0f0f;
-    v = (v | shl(v, 2)?) & 0x3333_3333;
-    v = (v | shl(v, 1)?) & 0x5555_5555;
-    Ok(v)
+/// The low 32 bits of `v` spread to the even positions.
+const fn spread(mut v: i64) -> i64 {
+    v = (v | (v << 16)) & 0x0000_ffff_0000_ffff;
+    v = (v | (v << 8)) & 0x00ff_00ff_00ff_00ff;
+    v = (v | (v << 4)) & 0x0f0f_0f0f_0f0f_0f0f;
+    v = (v | (v << 2)) & 0x3333_3333_3333_3333;
+    v = (v | (v << 1)) & 0x5555_5555_5555_5555;
+    v
 }
 
 impl ClusteringAlgorithmInterface for MortonClusteringAlgorithm {
@@ -41,13 +41,13 @@ impl ClusteringAlgorithmInterface for MortonClusteringAlgorithm {
         let mut index: HashMap<i64, usize> = HashMap::new();
 
         for point in points {
-            let x_norm = (point.get_latitude() + 180.0) / 360.0;
-            let y_norm = (point.get_longitude() + 90.0) / 180.0;
+            let x_norm = (point.get_longitude() + 180.0) / 360.0;
+            let y_norm = (point.get_latitude() + 90.0) / 180.0;
 
-            let x = spread(float_to_int((x_norm * resolution as f64).floor()))?;
-            let y = spread(float_to_int((y_norm * resolution as f64).floor()))?;
+            let x = spread(float_to_int((x_norm * resolution as f64).floor()));
+            let y = spread(float_to_int((y_norm * resolution as f64).floor()));
 
-            let code = shl(y, 1)? | x;
+            let code = (y << 1) | x;
 
             if let Some(cluster) = index.get(&code).and_then(|i| clusters_map.get_mut(*i)) {
                 cluster.add_point(*point);

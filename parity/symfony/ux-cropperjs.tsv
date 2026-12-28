@@ -1,4 +1,4 @@
-# symfony/ux-cropperjs at 215a6cd75c52ff5f862bea453ec0d749e0fff3f8: upstream test	method	status	rust test
+# symfony/ux-cropperjs at e4bc7b499fdda0a2af0d47fcde5660dc740775de: upstream test	method	status	rust test
 tests/CropperjsBundleTest.php	CropperjsBundleTest::testBootKernel	ported	crates/ux-cropperjs/tests/cropperjs_bundle_test.rs::testBootKernel
 tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testDefaultConfiguration	ported	crates/ux-cropperjs/tests/configuration_test.rs::testDefaultConfiguration
 tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testInvalidDriverIsRejected	ported	crates/ux-cropperjs/tests/configuration_test.rs::testInvalidDriverIsRejected
@@ -16,8 +16,14 @@ tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::tes
 tests/DependencyInjection/CropperjsExtensionTest.php	CropperjsExtensionTest::testVipsDriverThrowsWhenDriverPackageNotInstalled	ported	crates/ux-cropperjs/tests/cropperjs_extension_test.rs::testVipsDriverThrowsWhenDriverPackageNotInstalled
 tests/Form/CropperTypeTest.php	CropperTypeTest::testRenderFull	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testRenderFull
 tests/Form/CropperTypeTest.php	CropperTypeTest::testRenderNoOptions	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testRenderNoOptions
+tests/Form/CropperTypeTest.php	CropperTypeTest::testSubmitInvalidOptionsIsAFormError	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testSubmitInvalidOptionsIsAFormError
+tests/Form/CropperTypeTest.php	CropperTypeTest::testSubmitValidOptions	ported	crates/ux-cropperjs/tests/cropper_type_test.rs::testSubmitValidOptions
 tests/Model/CropTest.php	CropTest::testGetCroppedImageCropsTheRequestedRegion	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageCropsTheRequestedRegion
 tests/Model/CropTest.php	CropTest::testGetCroppedImageEncodesTheRequestedFormat	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageEncodesTheRequestedFormat
+tests/Model/CropTest.php	CropTest::testGetCroppedImageFarOutsideOfTheImage	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageFarOutsideOfTheImage
+tests/Model/CropTest.php	CropTest::testGetCroppedImageLargerThanTheImage	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageLargerThanTheImage
+tests/Model/CropTest.php	CropTest::testGetCroppedImageLargerThanTheImageKeepsThePixelsItCovers	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageLargerThanTheImageKeepsThePixelsItCovers
+tests/Model/CropTest.php	CropTest::testGetCroppedImagePartlyOutsideOfTheImage	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImagePartlyOutsideOfTheImage
 tests/Model/CropTest.php	CropTest::testGetCroppedImageRespectsMaxSize	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageRespectsMaxSize
 tests/Model/CropTest.php	CropTest::testGetCroppedImageRotatesClockwise	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageRotatesClockwise
 tests/Model/CropTest.php	CropTest::testGetCroppedImageWithRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedImageWithRotation
@@ -25,3 +31,7 @@ tests/Model/CropTest.php	CropTest::testGetCroppedImageWithoutRotation	ported	cra
 tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailDownscales	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailDownscales
 tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailWithRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailWithRotation
 tests/Model/CropTest.php	CropTest::testGetCroppedThumbnailWithoutRotation	ported	crates/ux-cropperjs/tests/crop_test.rs::testGetCroppedThumbnailWithoutRotation
+tests/Model/CropTest.php	CropTest::testSetOptionsAcceptsCropperjsOutput	ported	crates/ux-cropperjs/tests/crop_test.rs::testSetOptionsAcceptsCropperjsOutput
+tests/Model/CropTest.php	CropTest::testSetOptionsAcceptsNullDimensions	ported	crates/ux-cropperjs/tests/crop_test.rs::testSetOptionsAcceptsNullDimensions
+tests/Model/CropTest.php	CropTest::testSetOptionsKeepsUnknownKeys	ported	crates/ux-cropperjs/tests/crop_test.rs::testSetOptionsKeepsUnknownKeys
+tests/Model/CropTest.php	CropTest::testSetOptionsRejectsInvalidOptions	ported	crates/ux-cropperjs/tests/crop_test.rs::testSetOptionsRejectsInvalidOptions

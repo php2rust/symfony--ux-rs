@@ -1,4 +1,4 @@
-//! Port of symfony/ux-toolkit v3.6.0: kits of Twig components and the
+//! Port of symfony/ux-toolkit v3.9.1: kits of Twig components and the
 //! recipes that install them. See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.

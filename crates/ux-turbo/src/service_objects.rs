@@ -28,6 +28,7 @@ use php_value::{PhpArray, PhpObject, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
+use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
@@ -233,6 +234,8 @@ pub struct StreamSourceRendererObject {
     twig: Value,
     hub_name: String,
     hub: Option<SharedHub>,
+    ignore_cookie_domain_errors: bool,
+    logger: Value,
 }
 
 impl StreamSourceRendererObject {
@@ -247,6 +250,8 @@ impl StreamSourceRendererObject {
             environment(&self.twig)?,
             self.hub_name.clone(),
             self.hub.clone(),
+            self.ignore_cookie_domain_errors,
+            logger_of(&self.logger),
         ))
     }
 }
@@ -270,7 +275,8 @@ impl PhpObject for StreamSourceRendererObject {
     }
 }
 
-/// `new MercureStreamSourceRenderer($idAccessor, $twig, $hubName, $hub)`.
+/// `new MercureStreamSourceRenderer($idAccessor, $twig, $hubName, $hub,
+/// $ignoreCookieDomainErrors, $logger)`.
 fn new_mercure_stream_source_renderer(arguments: &PhpArray) -> DiResult<Value> {
     let class = MERCURE_STREAM_SOURCE_RENDERER;
     let id_accessor = id_accessor_argument(class, 1, &argument(arguments, 0))?;
@@ -291,6 +297,8 @@ fn new_mercure_stream_source_renderer(arguments: &PhpArray) -> DiResult<Value> {
         twig,
         hub_name,
         hub,
+        ignore_cookie_domain_errors: argument(arguments, 4).is_truthy(),
+        logger: argument(arguments, 5),
     }))
 }
 

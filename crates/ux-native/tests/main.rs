@@ -17,6 +17,8 @@ mod event_listener;
 mod fixtures;
 mod functional;
 mod kernel_recorded;
+mod navigation;
+mod navigation_kernel;
 mod support;
 mod test_kernel;
 mod twig;

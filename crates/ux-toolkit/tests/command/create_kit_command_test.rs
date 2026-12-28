@@ -53,7 +53,7 @@ fn testShouldBeAbleToCreateAKit() {
     "$schema": "../vendor/symfony/ux-toolkit/schema-kit-recipe-v1.json",
     "name": "Button",
     "copy-files": {
-        "templates/": "templates/"
+        "templates/components/": "%COMPONENTS_DIR%/"
     },
     "dependencies": {
         "composer": [

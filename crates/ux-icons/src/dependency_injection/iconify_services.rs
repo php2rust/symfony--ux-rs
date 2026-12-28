@@ -45,7 +45,7 @@ use crate::icon::Icon;
 use crate::icon_factory::IconFactory;
 use crate::icon_registry_interface::IconRegistryInterface;
 use crate::iconify::{Iconify, IconifyInterface};
-use crate::registry::iconify_on_demand_registry::IconifyOnDemandRegistry;
+use crate::registry::iconify_on_demand_registry::{IconifyOnDemandRegistry, PrefetchIcons};
 use crate::registry::local_svg_icon_registry::LocalSvgIconRegistry;
 
 /// `Symfony\UX\Icons\Iconify`.
@@ -145,6 +145,10 @@ impl IconifyInterface for SharedIconify {
         self.0.search_icons(prefix, query)
     }
 
+    fn prefetch_icon(&self, prefix: &str, name: &str) -> Result<(), Error> {
+        self.0.prefetch_icon(prefix, name)
+    }
+
     fn chunk(&self, prefix: &str, names: &[&str]) -> Vec<Result<Vec<String>, Error>> {
         IconifyInterface::chunk(&*self.0, prefix, names)
     }
@@ -162,6 +166,32 @@ impl fmt::Debug for IconifyOnDemandRegistryObject {
 impl IconRegistryInterface for IconifyOnDemandRegistryObject {
     fn get(&self, name: &str) -> Result<Icon, Error> {
         self.0.get(name)
+    }
+}
+
+/// The [`IconifyOnDemandRegistryObject`] service that a warmer prefetches
+/// with.
+pub(super) struct SharedPrefetch(Object);
+
+impl SharedPrefetch {
+    /// `value`, when it is an `IconifyOnDemandRegistry`.
+    pub(super) fn of(value: &Value) -> Option<Self> {
+        value
+            .as_object()
+            .filter(|object| {
+                object
+                    .downcast_ref::<IconifyOnDemandRegistryObject>()
+                    .is_some()
+            })
+            .map(|object| Self(object.clone()))
+    }
+}
+
+impl PrefetchIcons for SharedPrefetch {
+    fn prefetch(&self, names: &[String]) -> Result<(), Error> {
+        self.0
+            .downcast_ref::<IconifyOnDemandRegistryObject>()
+            .map_or(Ok(()), |registry| registry.0.prefetch(names))
     }
 }
 

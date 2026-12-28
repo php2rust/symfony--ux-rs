@@ -1,6 +1,7 @@
-# symfony/ux-icons at 7df597be46d9fb681bdf34dcd5d6102f952db8f4: upstream test	method	status	rust test
+# symfony/ux-icons at 898bc7b89fc58db8ac86f40c3ba5ae731636af62: upstream test	method	status	rust test
 tests/Integration/CacheWarmupTest.php	CacheWarmupTest::testCacheWarmupWarmsLocalIconsOnly	ported	crates/ux-icons/tests/cache_warmup_test.rs::testCacheWarmupWarmsLocalIconsOnly
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testCanImportIcon	ported	crates/ux-icons/tests/import_icon_command_test.rs::testCanImportIcon
+tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportIconNameWithTrailingNewline	ported	crates/ux-icons/tests/import_icon_command_test.rs::testImportIconNameWithTrailingNewline
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportInvalidIconName	ported	crates/ux-icons/tests/import_icon_command_test.rs::testImportInvalidIconName
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportNonExistentIcon	ported	crates/ux-icons/tests/import_icon_command_test.rs::testImportNonExistentIcon
 tests/Integration/Command/ImportIconCommandTest.php	ImportIconCommandTest::testImportNonExistentIconSet	ported	crates/ux-icons/tests/import_icon_command_test.rs::testImportNonExistentIconSet
@@ -27,10 +28,17 @@ tests/UXIconsBundleTest.php	UXIconsBundleTest::testInvalidAliasConfiguration	por
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testInvalidIconAttributeConfiguration	ported	crates/ux-icons/tests/ux_icons_bundle_test.rs::testInvalidIconAttributeConfiguration
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testValidAliasConfiguration	ported	crates/ux-icons/tests/ux_icons_bundle_test.rs::testValidAliasConfiguration
 tests/UXIconsBundleTest.php	UXIconsBundleTest::testValidIconAttributeConfiguration	ported	crates/ux-icons/tests/ux_icons_bundle_test.rs::testValidIconAttributeConfiguration
+tests/Unit/Command/LockIconsCommandTest.php	LockIconsCommandTest::testIgnoresTheFinderNamesThatAreNotIconNames	ported	crates/ux-icons/tests/lock_icons_command_test.rs::testIgnoresTheFinderNamesThatAreNotIconNames
 tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testDuplicateIconsAreReturnedOnce	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testDuplicateIconsAreReturnedOnce
 tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testMergesIconsFromAllFinders	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testMergesIconsFromAllFinders
 tests/Unit/Finder/ChainIconFinderTest.php	ChainIconFinderTest::testNoFinders	ported	crates/ux-icons/tests/chain_icon_finder_test.rs::testNoFinders
+tests/Unit/Finder/TemplateIconFinderTest.php	TemplateIconFinderTest::testADirectoryRegisteredSeveralTimesIsScannedOnce	ported	crates/ux-icons/tests/template_icon_finder_test.rs::testADirectoryRegisteredSeveralTimesIsScannedOnce
+tests/Unit/Finder/TemplateIconFinderTest.php	TemplateIconFinderTest::testATemplateNestedInTwoRegisteredDirectoriesIsScannedOnce	ported	crates/ux-icons/tests/template_icon_finder_test.rs::testATemplateNestedInTwoRegisteredDirectoriesIsScannedOnce
+tests/Unit/Finder/TemplateIconFinderTest.php	TemplateIconFinderTest::testChainLoaderDoesNotScanTheSameTemplateTwice	ported	crates/ux-icons/tests/template_icon_finder_test.rs::testChainLoaderDoesNotScanTheSameTemplateTwice
+tests/Unit/Finder/TemplateIconFinderTest.php	TemplateIconFinderTest::testFindsIconNamesAndPrefixLessLocalIcons	ported	crates/ux-icons/tests/template_icon_finder_test.rs::testFindsIconNamesAndPrefixLessLocalIcons
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testIsOptional	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testIsOptional
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmPrefetchesOnlyTheIconsTheLocalDirectoryCannotServe	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmPrefetchesOnlyTheIconsTheLocalDirectoryCannotServe
+tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmStillWarmsWhatTheFinderYieldedBeforeFailing	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmStillWarmsWhatTheFinderYieldedBeforeFailing
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpCachesFoundIcons	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpCachesFoundIcons
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpIgnoresFailures	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpIgnoresFailures
 tests/Unit/IconCacheWarmerTest.php	IconCacheWarmerTest::testWarmUpKeepsCachedIcons	ported	crates/ux-icons/tests/icon_cache_warmer_test.rs::testWarmUpKeepsCachedIcons
@@ -39,7 +47,10 @@ tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyKeepsSafeContentVerb
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodySanitizes	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodySanitizes
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromBodyThrowsOnInvalidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromBodyThrowsOnInvalidSvg
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileReadsValidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileReadsValidSvg
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileReplacesEntityReferences	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileReplacesEntityReferences
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesDataAttributesOfTheRootElement	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileSanitizesDataAttributesOfTheRootElement
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesMaliciousIcon	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileSanitizesMaliciousIcon
+tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileSanitizesPrefixedAttributesOfTheRootElement	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileSanitizesPrefixedAttributesOfTheRootElement
 tests/Unit/IconFactoryTest.php	IconFactoryTest::testFromFileThrowsOnInvalidSvg	ported	crates/ux-icons/tests/icon_factory_test.rs::testFromFileThrowsOnInvalidSvg
 tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIcon	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIcon
 tests/Unit/IconRendererTest.php	IconRendererTest::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes	ported	crates/ux-icons/tests/icon_renderer_test.rs::testRenderIconDoesNotMixUpAttributeValuesOfDifferentTypes
@@ -73,6 +84,8 @@ tests/Unit/IconTest.php	IconTest::testNameToIdThrowsException	ported	crates/ux-i
 tests/Unit/IconTest.php	IconTest::testRenderAttributes	ported	crates/ux-icons/tests/icon_test.rs::testRenderAttributes
 tests/Unit/IconTest.php	IconTest::testSerialize	n/a: tests PHP's serialize() and unserialize() of an Icon; the port has no PHP serializer (Icon is Clone)	
 tests/Unit/IconTest.php	IconTest::testWithAttributes	ported	crates/ux-icons/tests/icon_test.rs::testWithAttributes
+tests/Unit/IconTest.php	IconTest::testWithAttributesAcceptsValidAttributeName	ported	crates/ux-icons/tests/icon_test.rs::testWithAttributesAcceptsValidAttributeName
+tests/Unit/IconTest.php	IconTest::testWithAttributesRejectsInvalidAttributeName	ported	crates/ux-icons/tests/icon_test.rs::testWithAttributesRejectsInvalidAttributeName
 tests/Unit/IconifyTest.php	IconifyTest::testChunk	ported	crates/ux-icons/tests/iconify_test.rs::testChunk
 tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconNameTooLong	ported	crates/ux-icons/tests/iconify_test.rs::testChunkThrowWithIconNameTooLong
 tests/Unit/IconifyTest.php	IconifyTest::testChunkThrowWithIconPrefixTooLong	ported	crates/ux-icons/tests/iconify_test.rs::testChunkThrowWithIconPrefixTooLong
@@ -90,7 +103,10 @@ tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSanitizesBody	ported	crate
 tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsSkipsIconsWithInvalidBody	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsSkipsIconsWithInvalidBody
 tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithInvalidIconNames	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsThrowsWithInvalidIconNames
 tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithTooManyIcons	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsThrowsWithTooManyIcons
+tests/Unit/IconifyTest.php	IconifyTest::testFetchIconsThrowsWithTrailingNewline	ported	crates/ux-icons/tests/iconify_test.rs::testFetchIconsThrowsWithTrailingNewline
 tests/Unit/IconifyTest.php	IconifyTest::testGetMetadata	ported	crates/ux-icons/tests/iconify_test.rs::testGetMetadata
+tests/Unit/IconifyTest.php	IconifyTest::testPrefetchIgnoresAnUnknownIconSet	ported	crates/ux-icons/tests/iconify_test.rs::testPrefetchIgnoresAnUnknownIconSet
+tests/Unit/IconifyTest.php	IconifyTest::testPrefetchedIconIsFetchedWithoutASecondRequest	ported	crates/ux-icons/tests/iconify_test.rs::testPrefetchedIconIsFetchedWithoutASecondRequest
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testPropagatesIconNotFoundAndWritesNothing	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testPropagatesIconNotFoundAndWritesNothing
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testReturnsIconFromInnerAndPersistsItToDisk	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testReturnsIconFromInnerAndPersistsItToDisk
 tests/Unit/Registry/AutoLockIconRegistryTest.php	AutoLockIconRegistryTest::testWriteFailureIsNonFatalAndLogged	ported	crates/ux-icons/tests/auto_lock_icon_registry_test.rs::testWriteFailureIsNonFatalAndLogged
@@ -108,3 +124,4 @@ tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testI
 tests/Unit/Registry/LocalSvgIconRegistryTest.php	LocalSvgIconRegistryTest::testValidSvgs	ported	crates/ux-icons/tests/local_svg_icon_registry_test.rs::testValidSvgs
 tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconIgnoreNotFound	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconIgnoreNotFound
 tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testRenderIconResolvesAttributeValues	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testRenderIconResolvesAttributeValues
+tests/Unit/Twig/UXIconRuntimeTest.php	UXIconRuntimeTest::testStringAttributesReachTheRendererExactlyAsHtmlAttrValueWouldLeaveThem	ported	crates/ux-icons/tests/ux_icon_runtime_test.rs::testStringAttributesReachTheRendererExactlyAsHtmlAttrValueWouldLeaveThem

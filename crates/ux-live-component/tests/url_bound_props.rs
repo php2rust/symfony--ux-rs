@@ -25,6 +25,8 @@ use symfony_ux_live_component::live_component_hydrator::register_instantiator;
 use symfony_ux_live_component::metadata::live_component_metadata_factory::register_live_component_class;
 use symfony_ux_live_component::metadata::url_mapping::UrlMapping;
 
+use crate::kernel_components::response;
+
 pub const COMPONENT_WITH_URL_BOUND_PROPS: &str =
     "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Component\\ComponentWithUrlBoundProps";
 pub const ADDRESS: &str = "Symfony\\UX\\LiveComponent\\Tests\\Fixtures\\Dto\\Address";
@@ -185,6 +187,7 @@ pub fn component_with_url_bound_props() -> LiveComponentClass {
         "modifyMaybeBoundProp",
         "modifyBoundPropWithCustomAlias",
         "updateLiveProp",
+        "plainResponse",
         "getArrayFieldName",
         "__invoke",
     ] {
@@ -405,6 +408,11 @@ impl PhpObject for UrlBoundProps {
                         0,
                     ))
                 }
+            }
+            "plainresponse" => {
+                self.store
+                    .set("stringProp", Value::from("server-side value"));
+                response("Not a render of the component.", 200)
             }
             "__invoke" => Ok(Value::Null),
             _ => return None,

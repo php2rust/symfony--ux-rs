@@ -1,4 +1,4 @@
-//! Port of symfony/ux-calendar-link v3.6.0: "Add to calendar" links for
+//! Port of symfony/ux-calendar-link v3.9.1: "Add to calendar" links for
 //! Google Calendar, Outlook.com, Office 365 and iCalendar (.ics) files,
 //! in Twig templates. See README.md for the contract.
 //!

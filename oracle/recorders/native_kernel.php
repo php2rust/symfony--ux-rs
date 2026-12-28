@@ -36,7 +36,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Dumper\XmlDumper;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\UX\Native\ConfigurationBuilder;
+use Symfony\Component\HttpKernel\Kernel;
 use Symfony\UX\Native\Tests\AppKernel;
+use Symfony\UX\Native\Tests\Fixtures\Navigation\NavigationKernel;
 
 $project = '/tmp/ux-native';
 (new Filesystem())->remove($project);
@@ -77,15 +79,17 @@ foreach (InstalledVersions::getAllRawData() as $data) {
 ksort($versions);
 sort($dev);
 
-$kernel = new AppKernel('test');
-$compile = \Closure::bind(static function (AppKernel $kernel): ContainerBuilder {
+$compile = \Closure::bind(static function (Kernel $kernel): ContainerBuilder {
     $kernel->initializeBundles();
     $container = $kernel->buildContainer();
     $container->compile();
 
     return $container;
-}, null, AppKernel::class);
-$container = $compile($kernel);
+}, null, Kernel::class);
+$container = $compile(new AppKernel('test'));
+
+// The kernel of tests/Functional/NavigationTest.php, as WebTestCase makes it.
+$navigation = $compile(new NavigationKernel('test', true));
 
 // The configuration factories of tests/config.php.
 class_exists(Symfony\UX\Native\Tests\IosConfigurationFactory::class);
@@ -104,5 +108,7 @@ echo json_encode([
     'dev' => $dev,
     'classes' => declared_classes($root),
     'container' => $root((new XmlDumper($container))->dump()),
+    'extensions' => get_loaded_extensions(),
+    'navigation_container' => $root((new XmlDumper($navigation))->dump()),
     'messages' => $messages,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";

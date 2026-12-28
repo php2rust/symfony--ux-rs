@@ -4,7 +4,9 @@
 //!
 //! PHP reads the attributes with reflection; here they come from the
 //! [`ComponentClass`] of each class. The class metadata keeps PHP's
-//! array shape, so the cache pool holds the same value.
+//! array shape, so the cache pool holds the same value. Only its `direct`
+//! key is not there: PHP reads the properties that have it without the
+//! property accessor, to save time, and gets the same value.
 //!
 //! Upstream: symfony/ux-twig-component src/ComponentProperties.php
 
@@ -91,7 +93,8 @@ fn lcfirst(text: &str) -> String {
 
 impl ComponentProperties {
     /// `new ComponentProperties($propertyAccessor, $classMetadata,
-    /// $cache)`: the metadata in the cache, then `class_metadata` over it.
+    /// $cache)`: the metadata in the cache, completed with
+    /// `class_metadata`.
     ///
     /// # Errors
     ///
@@ -114,7 +117,9 @@ impl ComponentProperties {
             }
         }
         for (class, value) in class_metadata.iter() {
-            metadata.insert(class.clone(), value.clone());
+            if !metadata.contains_key(class) {
+                metadata.insert(class.clone(), value.clone());
+            }
         }
 
         Ok(Self {
@@ -156,9 +161,14 @@ impl ComponentProperties {
     ) -> Result<PhpArray, Error> {
         let metadata = self.class_metadata_for(component.class())?;
 
-        // get_object_vars($component) from outside the class
-        let mut properties = if public_props {
-            component.properties()
+        // get_object_vars($component) from outside the class: the names of the other properties are mangled
+        let mut properties: PhpArray = if public_props {
+            component
+                .properties()
+                .iter()
+                .filter(|(name, _)| !name.bytes().starts_with(b"\0"))
+                .map(|(name, value)| (name.clone(), value.clone()))
+                .collect()
         } else {
             PhpArray::new()
         };
@@ -209,8 +219,8 @@ impl ComponentProperties {
         Ok(properties)
     }
 
-    /// `warmup()`: loads the metadata that is still `null` and saves it
-    /// all in the cache.
+    /// `warmup()`: loads the metadata of every class again and saves it in
+    /// the cache.
     ///
     /// # Errors
     ///
@@ -220,13 +230,8 @@ impl ComponentProperties {
             return Ok(());
         };
 
-        let pending: Vec<Key> = self
-            .metadata()?
-            .iter()
-            .filter(|(_, metadata)| metadata.is_null())
-            .map(|(class, _)| class.clone())
-            .collect();
-        for class in pending {
+        let classes: Vec<Key> = self.metadata()?.keys().cloned().collect();
+        for class in classes {
             let metadata = self.load_class_metadata(&String::from_utf8_lossy(&class.bytes()))?;
             self.metadata()?.insert(class, Value::Array(metadata));
         }

@@ -12,6 +12,7 @@ use symfony_ux_live_component::live_collection_trait::LiveCollectionTrait;
 struct Component {
     form_name: String,
     form_values: PhpArray,
+    live_collection_removed_keys: PhpArray,
 }
 
 impl LiveCollectionTrait for Component {
@@ -21,6 +22,10 @@ impl LiveCollectionTrait for Component {
 
     fn form_values_mut(&mut self) -> &mut PhpArray {
         &mut self.form_values
+    }
+
+    fn live_collection_removed_keys_mut(&mut self) -> &mut PhpArray {
+        &mut self.live_collection_removed_keys
     }
 }
 
@@ -35,6 +40,7 @@ fn create_component(posted_form_data: &PhpArray) -> Component {
         form_name: String::from_utf8_lossy(&name.to_value().to_php_string().unwrap_or_default())
             .into_owned(),
         form_values: values.clone(),
+        live_collection_removed_keys: PhpArray::new(),
     }
 }
 
@@ -97,6 +103,28 @@ fn testAddCollectionItem(
         .unwrap();
 
     assert_same_form_values(&expected_form_data, &component);
+}
+
+#[rstest]
+fn testAddCollectionItemDoesNotReusePreviouslyRemovedIndex() {
+    let mut component = create_component(&php_array!["" => php_array![
+        "items" => php_array![0 => empty(), 1 => empty(), 2 => empty()],
+    ]]);
+    let property_accessor = PropertyAccess::create_property_accessor();
+
+    component
+        .remove_collection_item(&property_accessor, "items", 2)
+        .unwrap();
+    component
+        .add_collection_item(&property_accessor, "items")
+        .unwrap();
+
+    assert_same_form_values(
+        &php_array!["" => php_array![
+            "items" => php_array![0 => empty(), 1 => empty(), 3 => empty()],
+        ]],
+        &component,
+    );
 }
 
 #[rstest]

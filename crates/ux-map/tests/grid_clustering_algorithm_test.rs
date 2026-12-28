@@ -77,3 +77,21 @@ fn testZeroZoomLevel() {
     assert_eq!(1, clusters.len());
     assert_eq!(2, clusters[0].get_points().len());
 }
+
+#[test]
+fn testDistantPointsAreNotClusteredAtHighZoom() {
+    let clusters = GridClusteringAlgorithm
+        .cluster(&[point(0.0, -180.0), point(-90.0, -179.998)], 18.0)
+        .unwrap();
+
+    assert_eq!(2, clusters.len());
+}
+
+#[test]
+fn testPointsOnTheAntimeridianAreNotClusteredWithTheNextRow() {
+    let clusters = GridClusteringAlgorithm
+        .cluster(&[point(-90.0, 180.0), point(90.0, -180.0)], 1.0)
+        .unwrap();
+
+    assert_eq!(2, clusters.len());
+}

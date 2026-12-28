@@ -50,6 +50,18 @@ impl LiveComponentContainer for StubContainer {
         unreachable!("isLiveComponentRequest() does not ask the container")
     }
 
+    fn render_root_element(&self, _mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown> {
+        unreachable!("isLiveComponentRequest() does not ask the container")
+    }
+
+    fn is_action_allowed(&self, _component: &Object, _action: &str) -> Result<bool, Thrown> {
+        unreachable!("isLiveComponentRequest() does not ask the container")
+    }
+
+    fn pre_re_render_methods(&self, _component: &Object) -> Result<Vec<String>, Thrown> {
+        unreachable!("isLiveComponentRequest() does not ask the container")
+    }
+
     fn hydrate(
         &self,
         _component: &Object,
@@ -200,6 +212,18 @@ impl LiveComponentContainer for RecorderContainer {
     }
 
     fn render(&self, _mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown> {
+        unreachable!("the recorded cases do not render")
+    }
+
+    fn render_root_element(&self, _mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown> {
+        unreachable!("the recorded cases do not render")
+    }
+
+    fn is_action_allowed(&self, _component: &Object, _action: &str) -> Result<bool, Thrown> {
+        unreachable!("the recorded cases do not render")
+    }
+
+    fn pre_re_render_methods(&self, _component: &Object) -> Result<Vec<String>, Thrown> {
         unreachable!("the recorded cases do not render")
     }
 

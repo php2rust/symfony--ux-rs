@@ -1,12 +1,12 @@
 {
     "name": "symfony/ux-native",
-    "description": "The Composer install of the ux-native kernel recorder (scripts/record.sh native-kernel installs it in upstream/native-kernel-vendor): what symfony/ux-native's tests/AppKernel.php runs on, as `composer install` in symfony/ux-native v3.6.0 gives it: its require and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/ux-native from upstream/.",
+    "description": "The Composer install of the ux-native kernel recorder (scripts/record.sh native-kernel installs it in upstream/native-kernel-vendor): what symfony/ux-native's tests/AppKernel.php runs on, as `composer install` in symfony/ux-native v3.9.0 gives it: its require and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/ux-native from upstream/.",
     "require": {
         "symfony/asset": "8.2.2",
         "symfony/filesystem": "8.2.2",
         "symfony/process": "8.2.2",
-        "symfony/stimulus-bundle": "3.6.0",
-        "symfony/ux-turbo": "3.6.0"
+        "symfony/stimulus-bundle": "3.9.0",
+        "symfony/ux-turbo": "3.9.1"
     },
     "require-dev": {
         "symfony/browser-kit": "8.2.2",

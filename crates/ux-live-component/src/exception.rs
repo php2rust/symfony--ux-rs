@@ -44,19 +44,30 @@ pub fn is_bad_request(thrown: &Thrown) -> bool {
 pub const UNPROCESSABLE_ENTITY_HTTP_EXCEPTION: &str =
     "Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException";
 
-/// The kernel's exception for a PHP exception that a component method
-/// threw: an `UnprocessableEntityHttpException` (what
-/// `ComponentWithFormTrait::submitForm()` throws) keeps its status code.
+/// The kernel's exception for a PHP exception that a component method or
+/// the hydrator threw.
+///
+/// An `UnprocessableEntityHttpException` (what
+/// `ComponentWithFormTrait::submitForm()` throws), a
+/// `BadRequestHttpException` and a `HydrationException` keep their status
+/// code.
 #[must_use]
 pub fn http_exception(thrown: &Thrown) -> Option<HttpException> {
-    thrown
+    let args = || HttpArgs {
+        message: thrown.message.clone(),
+        code: thrown.code,
+        ..HttpArgs::default()
+    };
+    if thrown
         .class
         .eq_ignore_ascii_case(UNPROCESSABLE_ENTITY_HTTP_EXCEPTION)
-        .then(|| {
-            HttpException::unprocessable_entity(HttpArgs {
-                message: thrown.message.clone(),
-                code: thrown.code,
-                ..HttpArgs::default()
-            })
-        })
+    {
+        Some(HttpException::unprocessable_entity(args()))
+    } else if is_hydration_exception(thrown) {
+        Some(HttpException::subclass(HYDRATION_EXCEPTION, 400, args()))
+    } else if is_bad_request(thrown) {
+        Some(HttpException::bad_request(args()))
+    } else {
+        None
+    }
 }

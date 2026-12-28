@@ -16,7 +16,11 @@ fn testCanResolveDependencies() {
 
     let php = |name: &str, version: Option<&str>| {
         Dependency::PhpPackage(
-            PhpPackageDependency::new(name, version.map(ConstraintVersion::new)).unwrap(),
+            PhpPackageDependency::new(
+                name,
+                version.map(|version| ConstraintVersion::new(version).unwrap()),
+            )
+            .unwrap(),
         )
     };
     assert_eq!(

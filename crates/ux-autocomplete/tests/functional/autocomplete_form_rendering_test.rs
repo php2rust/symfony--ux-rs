@@ -2,12 +2,20 @@
 //!
 //! Upstream: symfony/ux-autocomplete tests/Functional/AutocompleteFormRenderingTest.php
 
+#![expect(
+    clippy::significant_drop_tightening,
+    reason = "the browser (one test at a time) lives as long as the test"
+)]
+
 use php_value::base64::encode as base64_encode;
+use php_value::vars::parse_str;
 use php_value::{PhpArray, Value, php_array};
+use symfony_ux_autocomplete::checksum::checksum_calculator::ChecksumCalculator;
 
 use crate::browser::Browser;
 use crate::fixtures::factory::{category_factory, create_one, ingredient_factory};
-use crate::functional::id_string;
+use crate::fixtures::form::CATEGORY_AUTOCOMPLETE_TYPE;
+use crate::functional::{category_autocomplete_url, id_string, query_string};
 
 const CLASS: &str = "Symfony\\UX\\Autocomplete\\Tests\\Functional\\AutocompleteFormRenderingTest";
 
@@ -200,7 +208,7 @@ fn testItReturnsErrorWhenSendingMalformedExtraOptions() {
     let extra_options_without_checksum = encode_data(r#"{"foo":"bar"}"#);
     let extra_options_with_invalid_checksum = encode_data(r#"{"foo":"bar","@checksum":"invalid"}"#);
     let extra_options_with_valid_checksum =
-        encode_data(r#"{"foo":"bar","@checksum":"O2nYjcGr\/l8GmUuYUSfE52hoyEL0NtDhBzUbn17KVHQ="}"#);
+        encode_data(r#"{"foo":"bar","@checksum":"uS8w5hHFQ+Bzoni7lp6yTr96Z+4F1hal9TLWkyt74bc="}"#);
 
     Browser::new(CLASS)
         .post(
@@ -224,4 +232,87 @@ fn testItReturnsErrorWhenSendingMalformedExtraOptions() {
             PhpArray::new(),
         )
         .assert_status(200);
+}
+
+#[test]
+fn testItReturnsErrorWhenSendingTheExtraOptionsOfAnotherField() {
+    let browser = Browser::new(CLASS);
+    browser.throw_exceptions().get("/test-form");
+
+    let url = "data-symfony--ux-autocomplete--autocomplete-url-value";
+    let category_url = browser.element_attribute("#product_category", url);
+    let ingredients_url = browser.element_attribute("#product_ingredients", url);
+    let (_, category_query) = category_url.split_once('?').expect("a query");
+    let category_query = parse_str(category_query.as_bytes());
+
+    browser
+        .get(&category_url)
+        .assert_status(200)
+        .get(&ingredients_url)
+        .assert_status(200);
+
+    browser
+        .catch_exceptions()
+        .get(&format!(
+            "/test/autocomplete/ingredient_autocomplete_type?{}",
+            query_string(&php_array! {
+                "extra_options" => category_query
+                    .get(&"extra_options".into())
+                    .cloned()
+                    .expect("the extra options"),
+            })
+        ))
+        .assert_status(400);
+}
+
+/// `->post('/test/autocomplete/category_autocomplete_type?extra_options='.$extraOptions)
+/// ->assertStatus($status)`.
+fn post_extra_options(browser: &Browser, extra_options: &str, status: i64) {
+    browser
+        .post(
+            &format!("/test/autocomplete/category_autocomplete_type?extra_options={extra_options}"),
+            PhpArray::new(),
+        )
+        .assert_status(status);
+}
+
+#[test]
+fn testItReturnsErrorWhenSendingAnIntegerExtraOptionAsAFloat() {
+    let checksum = ChecksumCalculator::new("S3CRET")
+        .calculate_for_array(
+            &php_array! { "foo" => 1 },
+            b"/test/autocomplete/category_autocomplete_type",
+        )
+        .expect("a checksum");
+
+    let browser = Browser::new(CLASS);
+    for (foo, status) in [("1", 200), ("1.0", 400)] {
+        let extra_options = encode_data(&format!(r#"{{"foo":{foo},"@checksum":"{checksum}"}}"#));
+        post_extra_options(&browser, &extra_options, status);
+    }
+}
+
+#[test]
+fn testItAcceptsTheFloatExtraOptionsOfAField() {
+    let browser = Browser::new(CLASS);
+    let url = category_autocomplete_url(
+        &browser,
+        CATEGORY_AUTOCOMPLETE_TYPE,
+        php_array! { "foo" => 1.0 },
+    );
+
+    browser.get(&url).assert_status(200);
+}
+
+#[test]
+fn testItReturnsErrorWhenExtraOptionsAreNotAnObject() {
+    let browser = Browser::new(CLASS);
+    let not_base64 = "!!!".to_owned();
+    let not_json = encode_data("{not json");
+    let json_scalar = encode_data("1");
+    let checksum_not_a_string = encode_data(r#"{"@checksum":[]}"#);
+
+    for extra_options in [not_base64, not_json, json_scalar, checksum_not_a_string] {
+        post_extra_options(&browser, &extra_options, 400);
+    }
 }

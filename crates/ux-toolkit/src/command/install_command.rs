@@ -6,11 +6,12 @@
 use std::collections::BTreeSet;
 use std::{env, fmt, mem};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::input::SuggestedValues;
-use symfony_console::input::input::Input;
+use symfony_console::input::input::{Input, escapeshellarg};
 use symfony_console::input::input_argument::OPTIONAL;
 use symfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_OPTIONAL};
 use symfony_console::output::output::{OUTPUT_NORMAL, OutputInterface};
@@ -21,9 +22,10 @@ use symfony_process::{ExecutableFinder, Process};
 
 use crate::command::{console_error, text};
 use crate::exception::Error;
-use crate::installer::{DiffHighlighter, Installer};
+use crate::installer::{DiffHighlighter, InstallationDirectories, Installer};
 use crate::kit::Kit;
 use crate::recipe::Recipe;
+use crate::regex;
 use crate::registry::{LocalRegistry, RegistryFactory};
 
 /// `InstallCommand::class`.
@@ -36,6 +38,7 @@ const HELP: &str = include_str!("install_command_help.txt");
 pub struct InstallCommand {
     registry_factory: RegistryFactory,
     filesystem: Filesystem,
+    directories: InstallationDirectories,
 }
 
 impl fmt::Debug for InstallCommand {
@@ -45,16 +48,21 @@ impl fmt::Debug for InstallCommand {
 }
 
 impl InstallCommand {
-    /// `new InstallCommand($registryFactory, $filesystem)`.
+    /// `new InstallCommand($registryFactory, $filesystem, $directories)`.
     ///
     /// # Errors
     ///
     /// The errors of `Command::__construct()`.
-    pub fn command(registry_factory: RegistryFactory, filesystem: Filesystem) -> Result<Command> {
+    pub fn command(
+        registry_factory: RegistryFactory,
+        filesystem: Filesystem,
+        directories: InstallationDirectories,
+    ) -> Result<Command> {
         Command::with_handler(
             Self {
                 registry_factory,
                 filesystem,
+                directories,
             },
             None,
         )
@@ -149,8 +157,9 @@ impl CommandHandler for InstallCommand {
                 Selection::Recipe(kit, recipe_name) => {
                     io.writeln_all(
                         &[format!(
-                            "Installing recipe \"<info>{recipe_name}</>\" from the <info>{}</> kit...",
-                            kit.manifest.name
+                            "Installing recipe \"<info>{}</>\" from the <info>{}</> kit...",
+                            escape(&recipe_name),
+                            escape(&kit.manifest.name)
                         )],
                         OUTPUT_NORMAL,
                     )?;
@@ -172,21 +181,25 @@ impl CommandHandler for InstallCommand {
         let report = {
             let io = &mut io;
             let ask_error = &mut ask_error;
+            let filesystem = self.filesystem;
             let mut installer = Installer::new(
-                self.filesystem,
-                Box::new(move |question: &str, existing_file: &str, new_file: &str| {
-                    let confirmed = (|| {
-                        if interactive {
-                            display_diff(io, existing_file, new_file)?;
-                        }
+                filesystem,
+                Box::new(
+                    move |question: &str, existing_file: &str, new_contents: &[u8]| {
+                        let confirmed = (|| {
+                            if interactive {
+                                display_diff(io, filesystem, existing_file, new_contents)?;
+                            }
 
-                        io.confirm(question, interactive)
-                    })();
-                    confirmed.map_err(|e| {
-                        *ask_error = Some(e);
-                        Error::runtime("The confirmation failed.")
-                    })
-                }),
+                            io.confirm(&escape(question), interactive)
+                        })();
+                        confirmed.map_err(|e| {
+                            *ask_error = Some(e);
+                            Error::runtime("The confirmation failed.")
+                        })
+                    },
+                ),
+                self.directories.clone(),
             );
             installer.install_recipe(&kit, recipe, &destination_path, force)
         };
@@ -213,26 +226,13 @@ impl CommandHandler for InstallCommand {
             .map_err(|e| {
                 ConsoleError::Runtime(String::from_utf8_lossy(e.message()).into_owned())
             })?;
-            installed.push(String::from_utf8_lossy(&path).into_owned());
+            installed.push(escape(&String::from_utf8_lossy(&path)));
         }
         io.listing(&installed.iter().map(String::as_str).collect::<Vec<_>>())?;
 
-        // implode() uses each dependency's __toString()
-        let php: Vec<String> = report
-            .suggested_php_packages
-            .iter()
-            .map(|(_, d)| d.to_string())
-            .collect();
-        let npm: Vec<String> = report
-            .suggested_npm_packages
-            .iter()
-            .map(|(_, d)| d.to_string())
-            .collect();
-        let importmap: Vec<String> = report
-            .suggested_importmap_packages
-            .iter()
-            .map(|(_, d)| d.to_string())
-            .collect();
+        let php = format_packages(&report.suggested_php_packages);
+        let npm = format_packages(&report.suggested_npm_packages);
+        let importmap = format_packages(&report.suggested_importmap_packages);
 
         if !php.is_empty() || !npm.is_empty() || !importmap.is_empty() {
             io.section("Next steps")?;
@@ -258,7 +258,7 @@ impl CommandHandler for InstallCommand {
                 &[
                     "Install suggested PHP package(s) with the command:".to_owned(),
                     String::new(),
-                    format!(" $ <info>composer require {}</>", php.join(" ")),
+                    format!(" $ <info>composer require {php}</>"),
                     String::new(),
                 ],
             )?;
@@ -272,13 +272,10 @@ impl CommandHandler for InstallCommand {
                         .to_owned(),
                     String::new(),
                     " # with npm/pnpm/yarn".to_owned(),
-                    format!(" $ <info>npm install --save {}</>", npm.join(" ")),
+                    format!(" $ <info>npm install --save {npm}</>"),
                     String::new(),
                     " # or with Importmap".to_owned(),
-                    format!(
-                        " $ <info>php bin/console importmap:require {}</>",
-                        importmap.join(" ")
-                    ),
+                    format!(" $ <info>php bin/console importmap:require {importmap}</>"),
                     String::new(),
                 ],
             )?;
@@ -288,7 +285,7 @@ impl CommandHandler for InstallCommand {
                 &[
                     "Install suggested front-end package(s) with the command:".to_owned(),
                     String::new(),
-                    format!(" $ <info>npm install --save {}</>", npm.join(" ")),
+                    format!(" $ <info>npm install --save {npm}</>"),
                     String::new(),
                 ],
             )?;
@@ -298,10 +295,7 @@ impl CommandHandler for InstallCommand {
                 &[
                     "Install suggested front-end package(s) with the command:".to_owned(),
                     String::new(),
-                    format!(
-                        " $ <info>php bin/console importmap:require {}</>",
-                        importmap.join(" ")
-                    ),
+                    format!(" $ <info>php bin/console importmap:require {importmap}</>"),
                     String::new(),
                 ],
             )?;
@@ -358,13 +352,14 @@ impl InstallCommand {
             if available_kits.len() > 1 {
                 let mut choices = PhpArray::new();
                 for (key, i) in (0_i64..).zip(&available_kits) {
-                    choices.insert(Key::Int(key), Value::from(kits[*i].manifest.name.as_str()));
+                    choices.insert(Key::Int(key), Value::from(escape(&kits[*i].manifest.name)));
                 }
                 let question = recipe_name.as_ref().map_or_else(
                     || "Which Kit do you want to use?".to_owned(),
                     |recipe_name| {
                         format!(
-                            "The recipe \"{recipe_name}\" exists in multiple Kits. Which one do you want to use?"
+                            "The recipe \"{}\" exists in multiple Kits. Which one do you want to use?",
+                            escape(recipe_name)
                         )
                     },
                 );
@@ -374,7 +369,7 @@ impl InstallCommand {
                 let index = available_kits
                     .iter()
                     .copied()
-                    .find(|i| kits[*i].manifest.name == chosen)
+                    .find(|i| escape(&kits[*i].manifest.name) == chosen)
                     .unwrap_or(kits.len() - 1);
                 kits.swap_remove(index)
             } else if let [index] = available_kits[..] {
@@ -414,8 +409,11 @@ impl InstallCommand {
         let Some(recipe_name) = recipe_name else {
             // Ask for the recipe name if not provided
             let mut choices = PhpArray::new();
-            for (key, recipe) in (0_i64..).zip(kit.get_recipes(None)) {
-                choices.insert(Key::Int(key), Value::from(recipe.manifest.name.as_str()));
+            for recipe in kit.get_recipes(None) {
+                choices.insert(
+                    Key::from(escape(&recipe.name)),
+                    Value::from(escape(&recipe.manifest.name)),
+                );
             }
             let chosen = text(&io.choice(
                 "Which recipe do you want to install?",
@@ -423,7 +421,11 @@ impl InstallCommand {
                 Value::Null,
                 false,
             )?);
-            let Some(recipe) = kit.get_recipe(&chosen, None) else {
+            let Some(recipe) = kit
+                .get_recipes(None)
+                .into_iter()
+                .find(|recipe| escape(&recipe.name) == chosen)
+            else {
                 return Err(ConsoleError::Logic(format!(
                     "The recipe \"{chosen}\" does not exist."
                 )));
@@ -449,7 +451,7 @@ impl InstallCommand {
             if io.confirm(
                 &format!(
                     "Do you want to install the recipe \"{}\" instead?",
-                    alternative.name
+                    escape(&alternative.name)
                 ),
                 true,
             )? {
@@ -532,23 +534,31 @@ fn levenshtein(s1: &[u8], s2: &[u8], cost_ins: usize, cost_rep: usize, cost_del:
     p1[s2.len()]
 }
 
-fn display_diff(io: &mut SymfonyStyle<'_>, existing_file: &str, new_file: &str) -> Result<()> {
+/// `OutputFormatter::escape($text)`.
+fn escape(text: &str) -> String {
+    OutputFormatter::escape(text)
+}
+
+fn display_diff(
+    io: &mut SymfonyStyle<'_>,
+    filesystem: Filesystem,
+    existing_file: &str,
+    new_contents: &[u8],
+) -> Result<()> {
     let Some(git) = ExecutableFinder::new().find("git", None, &[]) else {
         return Ok(());
     };
 
-    let process = Process::new([
-        git.as_str(),
-        "diff",
-        "--no-index",
-        "--no-ext-diff",
-        "--color=never",
-        "--",
-        existing_file,
-        new_file,
-    ]);
-    let process_error = |e: symfony_process::Error| ConsoleError::Runtime(e.to_string());
-    process.run().map_err(process_error)?;
+    let filesystem_error = |e: symfony_filesystem::Error| console_error(&Error::filesystem(&e));
+    let new_file = filesystem
+        .tempnam(env::temp_dir().to_string_lossy().as_bytes(), b"ux_toolkit_")
+        .map_err(filesystem_error)?;
+    let process = filesystem
+        .dump_file(&new_file, new_contents)
+        .map_err(filesystem_error)
+        .and_then(|()| run_diff(&git, existing_file, &String::from_utf8_lossy(&new_file)));
+    filesystem.remove(&[&new_file]).map_err(filesystem_error)?;
+    let process = process?;
 
     // "git diff --no-index" exits with 1 when the files differ, and above 1 on error
     if process.get_exit_code() != Some(1) {
@@ -557,4 +567,50 @@ fn display_diff(io: &mut SymfonyStyle<'_>, existing_file: &str, new_file: &str) 
 
     let lines = DiffHighlighter.highlight(&process.get_output().map_err(process_error)?);
     io.writeln_all(&lines, OUTPUT_NORMAL)
+}
+
+fn run_diff(git: &str, existing_file: &str, new_file: &str) -> Result<Process> {
+    // The repository around the files could configure Git to run commands.
+    // GIT_DIR keeps Git out of any repository, since nothing can exist below a file.
+    let process = Process::with(
+        [
+            git,
+            "diff",
+            "--no-index",
+            "--no-ext-diff",
+            "--color=never",
+            "--",
+            existing_file,
+            new_file,
+        ],
+        None,
+        Some(php_array!["GIT_DIR" => format!("{new_file}/.git")]),
+        None,
+        Some(60.0),
+    )
+    .map_err(process_error)?;
+    process.run().map_err(process_error)?;
+    Ok(process)
+}
+
+#[expect(clippy::needless_pass_by_value, reason = "given to map_err()")]
+fn process_error(e: symfony_process::Error) -> ConsoleError {
+    ConsoleError::Runtime(e.to_string())
+}
+
+/// `formatPackages($packages)`: each dependency's `__toString()`, quoted
+/// for a shell when it needs to be.
+fn format_packages<T: fmt::Display>(packages: &[(String, T)]) -> String {
+    let arguments: Vec<String> = packages
+        .iter()
+        .map(|(_, package)| {
+            let argument = package.to_string();
+            if regex::is_match("/^[A-Za-z0-9_.:@\\/^~=+-]+$/D", &argument) {
+                argument
+            } else {
+                escapeshellarg(&argument)
+            }
+        })
+        .collect();
+    escape(&arguments.join(" "))
 }

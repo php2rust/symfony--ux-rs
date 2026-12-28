@@ -1,6 +1,6 @@
 # Symfony UX Pagination
 
-Private workspace crate: a port of `symfony/ux-pagination` v3.6.0 (`f394daa4`).
+Private workspace crate: a port of `symfony/ux-pagination` v3.9.0 (`4dac1a82`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

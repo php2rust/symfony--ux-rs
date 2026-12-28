@@ -1,0 +1,15 @@
+# symfony/ux-imagor-image at ad5f4f326b1701db25b14cf57378f67e57e253ff: upstream test	method	status	rust test
+tests/ImagorProviderTest.php	ImagorProviderTest::testAnAbsoluteSourceStaysUnderTheOrigin	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testAnAbsoluteSourceStaysUnderTheOrigin
+tests/ImagorProviderTest.php	ImagorProviderTest::testBundleRegistersAndResolvesTheProvider	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testBundleRegistersAndResolvesTheProvider
+tests/ImagorProviderTest.php	ImagorProviderTest::testFactory	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testFactory
+tests/ImagorProviderTest.php	ImagorProviderTest::testFactorySigningOptions	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testFactorySigningOptions
+tests/ImagorProviderTest.php	ImagorProviderTest::testInvalidDsn	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testInvalidDsn
+tests/ImagorProviderTest.php	ImagorProviderTest::testInvalidOperations	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testInvalidOperations
+tests/ImagorProviderTest.php	ImagorProviderTest::testMissingHost	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testMissingHost
+tests/ImagorProviderTest.php	ImagorProviderTest::testOriginEncodesFilenameBeforeEncodingTheSource	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testOriginEncodesFilenameBeforeEncodingTheSource
+tests/ImagorProviderTest.php	ImagorProviderTest::testStockImagorSignatures	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testStockImagorSignatures
+tests/ImagorProviderTest.php	ImagorProviderTest::testUrlGeneratorDefaultsToCoverAndRejectsAutoFormat	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testUrlGeneratorDefaultsToCoverAndRejectsAutoFormat
+tests/ImagorProviderTest.php	ImagorProviderTest::testUrlGeneratorRejectsUnsupportedOperations	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testUrlGeneratorRejectsUnsupportedOperations
+tests/ImagorProviderTest.php	ImagorProviderTest::testUrls	ported	crates/ux-imagor-image/tests/imagor_provider_test.rs::testUrls
+tests/ImagorRendererSnapshotTest.php	ImagorRendererSnapshotTest::testRenderedPictureUrls	ported	crates/ux-imagor-image/tests/imagor_renderer_snapshot_test.rs::testRenderedPictureUrls
+tests/ImagorRendererSnapshotTest.php	ImagorRendererSnapshotTest::testRenderedUrls	ported	crates/ux-imagor-image/tests/imagor_renderer_snapshot_test.rs::testRenderedUrls

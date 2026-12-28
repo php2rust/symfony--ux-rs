@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::LazyLock;
 
-use php_value::object::GenericObject;
+use php_value::object::{GenericObject, StdClass};
 use php_value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
@@ -29,15 +29,16 @@ pub const NS: &str = "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\Component\\";
 pub const ACME_NS: &str = "Symfony\\UX\\TwigComponent\\Tests\\Fixtures\\AcmeComponent\\";
 
 /// A method body: the object and the arguments.
-type Body = fn(&Fixture, &[Value]) -> Result<Value, Thrown>;
+pub type Body = fn(&Fixture, &[Value]) -> Result<Value, Thrown>;
 
 /// A fixture class: its model, its method bodies and what its
 /// constructor sets.
 pub struct Spec {
     /// The class and its attributes.
     pub class: LazyLock<ComponentClass>,
-    bodies: &'static [(&'static str, Body)],
-    init: fn(&Fixture),
+    /// The bodies of its methods; `$name::set` is the `set` hook of a property.
+    pub bodies: &'static [(&'static str, Body)],
+    pub init: fn(&Fixture),
 }
 
 impl Spec {
@@ -68,13 +69,18 @@ impl fmt::Debug for Fixture {
 
 impl Fixture {
     /// `$this->name`.
-    fn get(&self, name: &str) -> Value {
+    pub fn get(&self, name: &str) -> Value {
         self.store.get(name).unwrap_or_default()
     }
 
     /// `$this->name = $value`.
-    fn set(&self, name: &str, value: Value) {
+    pub fn set(&self, name: &str, value: Value) {
         self.store.set(name, value);
+    }
+
+    /// `unset($this->name)`.
+    pub fn unset(&self, name: &str) {
+        self.store.unset(name);
     }
 }
 
@@ -122,6 +128,10 @@ impl PhpObject for Fixture {
             .map(|(_, body)| body(self, arguments))
     }
 
+    fn hook(&self, name: &str, value: Option<Value>) -> Option<Result<Value, Thrown>> {
+        self.call_method(&format!("${name}::set"), &[value?])
+    }
+
     fn class_info(&self) -> Option<&ClassInfo> {
         Some(&self.spec.class.info)
     }
@@ -131,9 +141,9 @@ impl PhpObject for Fixture {
     }
 }
 
-const fn no_init(_: &Fixture) {}
+pub const fn no_init(_: &Fixture) {}
 
-fn arg(arguments: &[Value], i: usize) -> Value {
+pub fn arg(arguments: &[Value], i: usize) -> Value {
     arguments.get(i).cloned().unwrap_or_default()
 }
 
@@ -723,6 +733,53 @@ pub static WITH_EXPOSED_TRAIT_CHILD: Spec = Spec {
     init: no_init,
 };
 
+/// `FailingExposedVariable`.
+pub static FAILING_EXPOSED_VARIABLE: Spec = Spec {
+    class: LazyLock::new(|| {
+        ComponentClass::new(
+            component("FailingExposedVariable")
+                .method(MethodInfo::new("getValue").returns("string")),
+        )
+        .with_as_twig_component(AsTwigComponent::named("failing_exposed_variable"))
+        .expose_method("getValue", ExposeInTemplate::new())
+    }),
+    bodies: &[("getValue", |_, _| {
+        Err(Thrown::new(
+            "RuntimeException",
+            "Cannot expose the value.",
+            0,
+        ))
+    })],
+    init: no_init,
+};
+
+/// `ObjectDefaultMount`: `mount(object $fresh = new \stdClass())`.
+pub static OBJECT_DEFAULT_MOUNT: Spec = Spec {
+    class: LazyLock::new(|| {
+        ComponentClass::new(
+            component("ObjectDefaultMount")
+                .property(public("fresh").typed("?object").default_value(Value::Null))
+                .method(
+                    MethodInfo::new("mount").parameter(
+                        ParameterInfo::new("fresh")
+                            .typed("object")
+                            .optional(StdClass::object(PhpArray::new())),
+                    ),
+                ),
+        )
+        .with_as_twig_component(AsTwigComponent::named("object_default_mount"))
+    }),
+    bodies: &[("mount", |o, a| {
+        let fresh = a
+            .first()
+            .cloned()
+            .unwrap_or_else(|| StdClass::object(PhpArray::new()));
+        o.set("fresh", fresh);
+        Ok(Value::Null)
+    })],
+    init: no_init,
+};
+
 /// Every fixture class the kernel loads, in the order of the files
 /// (`->load(__NAMESPACE__.'\\', __DIR__)`).
 pub static ALL: &[&Spec] = &[
@@ -749,6 +806,7 @@ pub static ALL: &[&Spec] = &[
     &DIV_COMPONENT_WRAPPER3,
     &DYNAMIC_NAME_COMPONENT1,
     &DYNAMIC_NAME_COMPONENT2,
+    &FAILING_EXPOSED_VARIABLE,
     &FLASH_MESSAGE,
     &FOO_BAR_BAZ,
     &GENERIC_ELEMENT,
@@ -758,6 +816,7 @@ pub static ALL: &[&Spec] = &[
     &NO_PUBLIC_PROPS,
     &NULLABLE_CLASS_PROPS,
     &NULLABLE_CONFLICT,
+    &OBJECT_DEFAULT_MOUNT,
     &STRING_TEMPLATE_COMPONENT,
     &COMPONENT_IN_SUB_DIRECTORY,
     &TABLE,

@@ -17,6 +17,9 @@ use symfony_ux_autocomplete::form::as_autocomplete_field::{
 /// `CustomProductAutocompleter::class`.
 pub const CUSTOM_PRODUCT_AUTOCOMPLETER: &str =
     "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Autocompleter\\CustomProductAutocompleter";
+/// `ExcludedValuesProductAutocompleter::class`.
+pub const EXCLUDED_VALUES_PRODUCT_AUTOCOMPLETER: &str =
+    "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Autocompleter\\ExcludedValuesProductAutocompleter";
 /// `CustomGroupByProductAutocompleter::class`.
 pub const CUSTOM_GROUP_BY_PRODUCT_AUTOCOMPLETER: &str =
     "Symfony\\UX\\Autocomplete\\Tests\\Fixtures\\Autocompleter\\CustomGroupByProductAutocompleter";
@@ -52,6 +55,11 @@ pub fn declare() {
         "CategoryAutocompleteType",
         "CategoryNoChoiceLabelAutocompleteType",
         "CategoryWithCallbackAsCustomValue",
+        "CategoryWithChoiceFilterAutocompleteType",
+        "CategoryWithChoicesAutocompleteType",
+        "CategoryWithDefaultExtraOptionsAutocompleteType",
+        "CategoryWithFilterQueryAutocompleteType",
+        "CategoryWithPreferredChoicesAutocompleteType",
         "CategoryWithPropertyNameAsCustomValue",
         "IngredientAutocompleteType",
         "ProductWithTagsAutocompleteType",
@@ -62,11 +70,17 @@ pub fn declare() {
             AsAutocompleteField::new(None, None),
         );
     }
-    declare_class_attribute(
-        &format!("{FORM}ColorAutocompleteType"),
-        Kind::Choice,
-        AsAutocompleteField::new(None, None),
-    );
+    for name in [
+        "ColorAutocompleteType",
+        "ColorWithChoiceLabelAutocompleteType",
+        "ColorWithPreferredChoicesAutocompleteType",
+    ] {
+        declare_class_attribute(
+            &format!("{FORM}{name}"),
+            Kind::Choice,
+            AsAutocompleteField::new(None, None),
+        );
+    }
 }
 
 /// The Rust constructors of the fixture services.

@@ -1,6 +1,9 @@
-//! Port of `TemplateCacheWarmer`: writes the map of
+//! Port of `TemplateCacheWarmer`.
+//!
+//! It writes the map of
 //! `hash('xxh128', $template.$secret)` to each template name, sorted by
-//! name, to a `PhpArrayAdapter` file that `TemplateMap` reads.
+//! name, and the map from each name to its hash, to a `PhpArrayAdapter`
+//! file that `TemplateMap` reads.
 //!
 //! The `\IteratorAggregate` of template names is a function that gives
 //! them, called on each warm-up. Like twig-bundle's warmer in symfony-rs,
@@ -13,8 +16,10 @@
 use std::fmt;
 
 use php_value::ops::compare;
-use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php_value::{Key, PhpArray, Thrown, Value};
 use symfony_cache::{NullAdapter, PhpArrayAdapter};
+
+use super::template_map::cache_items;
 
 /// What gives the template names (`$templateIterator`).
 pub type TemplateIterator = Box<dyn Fn() -> Vec<String> + Send + Sync>;
@@ -89,7 +94,7 @@ impl TemplateCacheWarmer {
 
         let cache_file = format!("{}/{}", build_dir.unwrap_or(cache_dir), self.cache_filename);
         PhpArrayAdapter::create(cache_file, NullAdapter::new())
-            .warm_up(&php_array!["map" => array])
+            .warm_up(&cache_items(array))
             .map_err(|e| super::thrown(&e))
     }
 

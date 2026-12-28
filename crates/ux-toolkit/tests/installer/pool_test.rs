@@ -20,11 +20,19 @@ fn recipe() -> Recipe {
 }
 
 fn php(name: &str, version: Option<&str>) -> PhpPackageDependency {
-    PhpPackageDependency::new(name, version.map(ConstraintVersion::new)).unwrap()
+    PhpPackageDependency::new(
+        name,
+        version.map(|version| ConstraintVersion::new(version).unwrap()),
+    )
+    .unwrap()
 }
 
 fn npm(name: &str, version: Option<&str>) -> NpmPackageDependency {
-    NpmPackageDependency::new(name, version.map(ConstraintVersion::new)).unwrap()
+    NpmPackageDependency::new(
+        name,
+        version.map(|version| ConstraintVersion::new(version).unwrap()),
+    )
+    .unwrap()
 }
 
 /// `(string) $pool->get...Dependencies()[$name]`.
@@ -44,11 +52,11 @@ fn testCanAddFiles() {
 
     let recipe = recipe();
     pool.add_file(
-        &recipe,
+        &recipe.absolute_path,
         File::new("path/to/file.html.twig", "file.html.twig").unwrap(),
     );
     pool.add_file(
-        &recipe,
+        &recipe.absolute_path,
         File::new("path/to/another-file.html.twig", "another-file.html.twig").unwrap(),
     );
 
@@ -62,11 +70,11 @@ fn testCantAddSameFileTwice() {
 
     let recipe = recipe();
     pool.add_file(
-        &recipe,
+        &recipe.absolute_path,
         File::new("path/to/file.html.twig", "file.html.twig").unwrap(),
     );
     pool.add_file(
-        &recipe,
+        &recipe.absolute_path,
         File::new("path/to/file.html.twig", "file.html.twig").unwrap(),
     );
 
@@ -173,7 +181,9 @@ fn testCanAddNpmPackageDependencyWithHigherVersion() {
 fn testCanAddImportmapPackageDependencies() {
     let mut pool = Pool::new();
 
-    pool.add_importmap_package_dependency(ImportmapPackageDependency::new("@hotwired/stimulus"));
+    pool.add_importmap_package_dependency(
+        ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap(),
+    );
 
     assert_eq!(pool.get_importmap_package_dependencies().len(), 1);
 }
@@ -182,8 +192,34 @@ fn testCanAddImportmapPackageDependencies() {
 fn testCantAddSameImportmapPackageDependencyTwice() {
     let mut pool = Pool::new();
 
-    pool.add_importmap_package_dependency(ImportmapPackageDependency::new("@hotwired/stimulus"));
-    pool.add_importmap_package_dependency(ImportmapPackageDependency::new("@hotwired/stimulus"));
+    pool.add_importmap_package_dependency(
+        ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap(),
+    );
+    pool.add_importmap_package_dependency(
+        ImportmapPackageDependency::new("@hotwired/stimulus", None).unwrap(),
+    );
 
     assert_eq!(pool.get_importmap_package_dependencies().len(), 1);
+}
+
+#[test]
+fn testKeepsTheHighestConstraintVersionOfAnImportmapPackageDependency() {
+    let mut pool = Pool::new();
+
+    for version in [Some("^4.0"), Some("^3.0"), None] {
+        pool.add_importmap_package_dependency(
+            ImportmapPackageDependency::new(
+                "flowbite",
+                version.map(|version| ConstraintVersion::new(version).unwrap()),
+            )
+            .unwrap(),
+        );
+    }
+
+    let dependencies: Vec<(&str, String)> = pool
+        .get_importmap_package_dependencies()
+        .iter()
+        .map(|(name, dependency)| (name.as_str(), dependency.to_string()))
+        .collect();
+    assert_eq!(dependencies, [("flowbite", "flowbite@^4.0".to_owned())]);
 }

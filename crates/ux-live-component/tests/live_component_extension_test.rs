@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
+use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
 use symfony_ux_live_component::dependency_injection::live_component_extension::LiveComponentExtension;
 use symfony_ux_live_component::register_classes;
@@ -93,4 +94,34 @@ fn testCustomSecretIsUsedInDefinition(mut container: ContainerBuilder) {
         Value::from("custom_secret"),
         argument(&container, "ux.live_component.fingerprint_calculator", 0)
     );
+}
+
+#[rstest]
+fn testMetadataFactoryReadsTheCacheWhenNotInDebugMode(mut container: ContainerBuilder) {
+    container.register_extension(Arc::new(LiveComponentExtension::new()));
+    container
+        .load_from_extension("live_component", Some(PhpArray::new()))
+        .unwrap();
+    compile_container(&mut container);
+
+    let cache = argument(&container, "ux.live_component.metadata_factory", 3);
+
+    let reference = Reference::from_value(&cache).expect("a Reference");
+    assert_eq!("cache.ux.live_component", reference.id());
+}
+
+#[rstest]
+fn testMetadataFactoryHasNoCacheInDebugMode(mut container: ContainerBuilder) {
+    container
+        .set_parameter("kernel.debug", Value::Bool(true))
+        .unwrap();
+    container.register_extension(Arc::new(LiveComponentExtension::new()));
+    container
+        .load_from_extension("live_component", Some(PhpArray::new()))
+        .unwrap();
+    compile_container(&mut container);
+
+    let cache = argument(&container, "ux.live_component.metadata_factory", 3);
+
+    assert!(cache.is_null());
 }

@@ -1,4 +1,4 @@
-# symfony/ux-image at 2045b25e29fde18e12a0e14a35ff02736ef3042e: upstream test	method	status	rust test
+# symfony/ux-image at 60c14ec7cd5d9a4de3a835bdc58d612de9b2e939: upstream test	method	status	rust test
 tests/DependencyInjection/UXImageExtensionTest.php	UXImageExtensionTest::testANameKeyInsideAPresetIsRejectedRatherThanRenamingIt	ported	crates/ux-image/tests/dependency_injection/ux_image_extension_test.rs::testANameKeyInsideAPresetIsRejectedRatherThanRenamingIt
 tests/DependencyInjection/UXImageExtensionTest.php	UXImageExtensionTest::testANonStringPresetFormatIsRejected	ported	crates/ux-image/tests/dependency_injection/ux_image_extension_test.rs::testANonStringPresetFormatIsRejected
 tests/DependencyInjection/UXImageExtensionTest.php	UXImageExtensionTest::testANullPresetOperationIsRejected	ported	crates/ux-image/tests/dependency_injection/ux_image_extension_test.rs::testANullPresetOperationIsRejected
@@ -87,6 +87,7 @@ tests/Provider/AbstractProviderFactoryTest.php	AbstractProviderFactoryTest::test
 tests/Provider/DsnTest.php	DsnTest::testItKeepsTheOriginalDsn	ported	crates/ux-image/tests/provider/dsn_test.rs::testItKeepsTheOriginalDsn
 tests/Provider/DsnTest.php	DsnTest::testItParsesADsnWithAPlaceholderHostAPathAndOptions	ported	crates/ux-image/tests/provider/dsn_test.rs::testItParsesADsnWithAPlaceholderHostAPathAndOptions
 tests/Provider/DsnTest.php	DsnTest::testItParsesAHostOnlyDsn	ported	crates/ux-image/tests/provider/dsn_test.rs::testItParsesAHostOnlyDsn
+tests/Provider/DsnTest.php	DsnTest::testItParsesAPort	ported	crates/ux-image/tests/provider/dsn_test.rs::testItParsesAPort
 tests/Provider/DsnTest.php	DsnTest::testItParsesASchemeOnlyDsnWithoutAHost	ported	crates/ux-image/tests/provider/dsn_test.rs::testItParsesASchemeOnlyDsnWithoutAHost
 tests/Provider/DsnTest.php	DsnTest::testItRejectsADsnWithoutAScheme	ported	crates/ux-image/tests/provider/dsn_test.rs::testItRejectsADsnWithoutAScheme
 tests/Provider/DsnTest.php	DsnTest::testItRejectsAnEmptyAuthorityDsn	ported	crates/ux-image/tests/provider/dsn_test.rs::testItRejectsAnEmptyAuthorityDsn

@@ -9,12 +9,8 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/ux-autocomplete src/AutocompleteBundle.php translations/AutocompleteBundle.ar.php translations/AutocompleteBundle.bg.php translations/AutocompleteBundle.ca.php translations/AutocompleteBundle.cs.php translations/AutocompleteBundle.da.php translations/AutocompleteBundle.de.php translations/AutocompleteBundle.el.php translations/AutocompleteBundle.en.php translations/AutocompleteBundle.es.php translations/AutocompleteBundle.eu.php translations/AutocompleteBundle.fa.php translations/AutocompleteBundle.fi.php translations/AutocompleteBundle.fr.php translations/AutocompleteBundle.gl.php translations/AutocompleteBundle.hr.php translations/AutocompleteBundle.hu.php translations/AutocompleteBundle.id.php translations/AutocompleteBundle.it.php translations/AutocompleteBundle.lb.php translations/AutocompleteBundle.lt.php translations/AutocompleteBundle.nl.php translations/AutocompleteBundle.pl.php translations/AutocompleteBundle.pt.php translations/AutocompleteBundle.pt_BR.php translations/AutocompleteBundle.ro.php translations/AutocompleteBundle.ru.php translations/AutocompleteBundle.sk.php translations/AutocompleteBundle.sl.php translations/AutocompleteBundle.sr_RS.php translations/AutocompleteBundle.sv.php translations/AutocompleteBundle.tr.php translations/AutocompleteBundle.uk.php translations/AutocompleteBundle.zh_CN.php
+//! Upstream: symfony/ux-autocomplete src/AutocompleteBundle.php
 
-#![expect(
-    clippy::doc_markdown,
-    reason = "the Upstream line lists file paths (zh_CN, pt_BR, sr_RS)"
-)]
 #![expect(
     clippy::disallowed_types,
     reason = "the bundle's extension is shared (Arc), as the kernel and container hold it"
@@ -44,136 +40,248 @@ const FILES: &[(&str, &[u8])] = &[
         include_bytes!("../templates/autocomplete_form_theme.html.twig"),
     ),
     (
-        "translations/AutocompleteBundle.ar.php",
-        include_bytes!("../translations/AutocompleteBundle.ar.php"),
+        "translations/AutocompleteBundle.af.xlf",
+        include_bytes!("../translations/AutocompleteBundle.af.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.bg.php",
-        include_bytes!("../translations/AutocompleteBundle.bg.php"),
+        "translations/AutocompleteBundle.ar.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ar.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.ca.php",
-        include_bytes!("../translations/AutocompleteBundle.ca.php"),
+        "translations/AutocompleteBundle.az.xlf",
+        include_bytes!("../translations/AutocompleteBundle.az.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.cs.php",
-        include_bytes!("../translations/AutocompleteBundle.cs.php"),
+        "translations/AutocompleteBundle.be.xlf",
+        include_bytes!("../translations/AutocompleteBundle.be.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.da.php",
-        include_bytes!("../translations/AutocompleteBundle.da.php"),
+        "translations/AutocompleteBundle.bg.xlf",
+        include_bytes!("../translations/AutocompleteBundle.bg.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.de.php",
-        include_bytes!("../translations/AutocompleteBundle.de.php"),
+        "translations/AutocompleteBundle.bs.xlf",
+        include_bytes!("../translations/AutocompleteBundle.bs.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.el.php",
-        include_bytes!("../translations/AutocompleteBundle.el.php"),
+        "translations/AutocompleteBundle.ca.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ca.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.en.php",
-        include_bytes!("../translations/AutocompleteBundle.en.php"),
+        "translations/AutocompleteBundle.ckb.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ckb.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.es.php",
-        include_bytes!("../translations/AutocompleteBundle.es.php"),
+        "translations/AutocompleteBundle.cs.xlf",
+        include_bytes!("../translations/AutocompleteBundle.cs.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.eu.php",
-        include_bytes!("../translations/AutocompleteBundle.eu.php"),
+        "translations/AutocompleteBundle.cy.xlf",
+        include_bytes!("../translations/AutocompleteBundle.cy.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.fa.php",
-        include_bytes!("../translations/AutocompleteBundle.fa.php"),
+        "translations/AutocompleteBundle.da.xlf",
+        include_bytes!("../translations/AutocompleteBundle.da.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.fi.php",
-        include_bytes!("../translations/AutocompleteBundle.fi.php"),
+        "translations/AutocompleteBundle.de.xlf",
+        include_bytes!("../translations/AutocompleteBundle.de.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.fr.php",
-        include_bytes!("../translations/AutocompleteBundle.fr.php"),
+        "translations/AutocompleteBundle.el.xlf",
+        include_bytes!("../translations/AutocompleteBundle.el.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.gl.php",
-        include_bytes!("../translations/AutocompleteBundle.gl.php"),
+        "translations/AutocompleteBundle.en.xlf",
+        include_bytes!("../translations/AutocompleteBundle.en.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.hr.php",
-        include_bytes!("../translations/AutocompleteBundle.hr.php"),
+        "translations/AutocompleteBundle.es.xlf",
+        include_bytes!("../translations/AutocompleteBundle.es.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.hu.php",
-        include_bytes!("../translations/AutocompleteBundle.hu.php"),
+        "translations/AutocompleteBundle.et.xlf",
+        include_bytes!("../translations/AutocompleteBundle.et.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.id.php",
-        include_bytes!("../translations/AutocompleteBundle.id.php"),
+        "translations/AutocompleteBundle.eu.xlf",
+        include_bytes!("../translations/AutocompleteBundle.eu.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.it.php",
-        include_bytes!("../translations/AutocompleteBundle.it.php"),
+        "translations/AutocompleteBundle.fa.xlf",
+        include_bytes!("../translations/AutocompleteBundle.fa.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.lb.php",
-        include_bytes!("../translations/AutocompleteBundle.lb.php"),
+        "translations/AutocompleteBundle.fi.xlf",
+        include_bytes!("../translations/AutocompleteBundle.fi.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.lt.php",
-        include_bytes!("../translations/AutocompleteBundle.lt.php"),
+        "translations/AutocompleteBundle.fr.xlf",
+        include_bytes!("../translations/AutocompleteBundle.fr.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.nl.php",
-        include_bytes!("../translations/AutocompleteBundle.nl.php"),
+        "translations/AutocompleteBundle.gl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.gl.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.pl.php",
-        include_bytes!("../translations/AutocompleteBundle.pl.php"),
+        "translations/AutocompleteBundle.he.xlf",
+        include_bytes!("../translations/AutocompleteBundle.he.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.pt.php",
-        include_bytes!("../translations/AutocompleteBundle.pt.php"),
+        "translations/AutocompleteBundle.hr.xlf",
+        include_bytes!("../translations/AutocompleteBundle.hr.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.pt_BR.php",
-        include_bytes!("../translations/AutocompleteBundle.pt_BR.php"),
+        "translations/AutocompleteBundle.hu.xlf",
+        include_bytes!("../translations/AutocompleteBundle.hu.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.ro.php",
-        include_bytes!("../translations/AutocompleteBundle.ro.php"),
+        "translations/AutocompleteBundle.hy.xlf",
+        include_bytes!("../translations/AutocompleteBundle.hy.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.ru.php",
-        include_bytes!("../translations/AutocompleteBundle.ru.php"),
+        "translations/AutocompleteBundle.id.xlf",
+        include_bytes!("../translations/AutocompleteBundle.id.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.sk.php",
-        include_bytes!("../translations/AutocompleteBundle.sk.php"),
+        "translations/AutocompleteBundle.it.xlf",
+        include_bytes!("../translations/AutocompleteBundle.it.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.sl.php",
-        include_bytes!("../translations/AutocompleteBundle.sl.php"),
+        "translations/AutocompleteBundle.ja.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ja.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.sr_RS.php",
-        include_bytes!("../translations/AutocompleteBundle.sr_RS.php"),
+        "translations/AutocompleteBundle.ko.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ko.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.sv.php",
-        include_bytes!("../translations/AutocompleteBundle.sv.php"),
+        "translations/AutocompleteBundle.lb.xlf",
+        include_bytes!("../translations/AutocompleteBundle.lb.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.tr.php",
-        include_bytes!("../translations/AutocompleteBundle.tr.php"),
+        "translations/AutocompleteBundle.lt.xlf",
+        include_bytes!("../translations/AutocompleteBundle.lt.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.uk.php",
-        include_bytes!("../translations/AutocompleteBundle.uk.php"),
+        "translations/AutocompleteBundle.lv.xlf",
+        include_bytes!("../translations/AutocompleteBundle.lv.xlf"),
     ),
     (
-        "translations/AutocompleteBundle.zh_CN.php",
-        include_bytes!("../translations/AutocompleteBundle.zh_CN.php"),
+        "translations/AutocompleteBundle.mk.xlf",
+        include_bytes!("../translations/AutocompleteBundle.mk.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.mn.xlf",
+        include_bytes!("../translations/AutocompleteBundle.mn.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.my.xlf",
+        include_bytes!("../translations/AutocompleteBundle.my.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.nb.xlf",
+        include_bytes!("../translations/AutocompleteBundle.nb.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.nl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.nl.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.nn.xlf",
+        include_bytes!("../translations/AutocompleteBundle.nn.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.no.xlf",
+        include_bytes!("../translations/AutocompleteBundle.no.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.pl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.pl.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.pt.xlf",
+        include_bytes!("../translations/AutocompleteBundle.pt.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.pt_BR.xlf",
+        include_bytes!("../translations/AutocompleteBundle.pt_BR.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.ro.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ro.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.ru.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ru.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sk.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sk.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sl.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sq.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sq.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sr_Cyrl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sr_Cyrl.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sr_Latn.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sr_Latn.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sr_RS.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sr_RS.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.sv.xlf",
+        include_bytes!("../translations/AutocompleteBundle.sv.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.th.xlf",
+        include_bytes!("../translations/AutocompleteBundle.th.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.tl.xlf",
+        include_bytes!("../translations/AutocompleteBundle.tl.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.tr.xlf",
+        include_bytes!("../translations/AutocompleteBundle.tr.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.uk.xlf",
+        include_bytes!("../translations/AutocompleteBundle.uk.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.ur.xlf",
+        include_bytes!("../translations/AutocompleteBundle.ur.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.uz.xlf",
+        include_bytes!("../translations/AutocompleteBundle.uz.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.vi.xlf",
+        include_bytes!("../translations/AutocompleteBundle.vi.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.zh.xlf",
+        include_bytes!("../translations/AutocompleteBundle.zh.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.zh_CN.xlf",
+        include_bytes!("../translations/AutocompleteBundle.zh_CN.xlf"),
+    ),
+    (
+        "translations/AutocompleteBundle.zh_TW.xlf",
+        include_bytes!("../translations/AutocompleteBundle.zh_TW.xlf"),
     ),
 ];
 

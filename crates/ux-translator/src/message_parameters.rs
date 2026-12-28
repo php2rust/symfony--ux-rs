@@ -46,6 +46,13 @@ impl Parameters {
         }
     }
 
+    /// `$parameters[$name] ??= $parameter`.
+    pub fn set_default(&mut self, name: Key, parameter: Parameter) {
+        if !self.0.iter().any(|(key, _)| *key == name) {
+            self.0.push((name, parameter));
+        }
+    }
+
     /// `[] === $parameters`.
     #[must_use]
     pub const fn is_empty(&self) -> bool {

@@ -1,5 +1,5 @@
 {
-    "description": "The Composer install of the stimulus-bundle kernel recorder (scripts/record.sh stimulus-kernel installs it in upstream/stimulus-kernel-vendor): what symfony/stimulus-bundle's tests/fixtures/StimulusTestKernel.php and tests/StimulusIntegrationTestKernel.php run on, as `composer install` in symfony/stimulus-bundle v3.6.0 gives it: its require and require-dev (phpunit/phpunit left out). `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/stimulus-bundle from upstream/.",
+    "description": "The Composer install of the stimulus-bundle kernel recorder (scripts/record.sh stimulus-kernel installs it in upstream/stimulus-kernel-vendor): what symfony/stimulus-bundle's tests/fixtures/StimulusTestKernel.php and tests/StimulusIntegrationTestKernel.php run on, as `composer install` in symfony/stimulus-bundle v3.9.0 gives it: its require and require-dev (phpunit/phpunit left out). `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/stimulus-bundle from upstream/.",
     "require": {
         "symfony/config": "8.2.2",
         "symfony/dependency-injection": "8.2.2",

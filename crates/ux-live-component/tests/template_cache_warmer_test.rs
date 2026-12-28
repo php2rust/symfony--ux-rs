@@ -1,4 +1,4 @@
-//! TemplateCacheWarmerTest.php at symfony/ux-live-component v3.6.0. Names
+//! TemplateCacheWarmerTest.php at symfony/ux-live-component v3.9.1. Names
 //! and assertions are PHPUnit's. `setUp()` is the `warmer` fixture; each
 //! test has its own cache directory, as Rust runs tests in parallel (PHP
 //! uses `sys_get_temp_dir()`).
@@ -95,6 +95,25 @@ fn testWarmUpCreatesCorrectCacheContent(
         xxh128("template2secret") => "template2",
     ]);
     assert!(item.get().identical(&expected));
+}
+
+#[rstest]
+fn testWarmUpWritesTheObscuredNameOfEachTemplate(
+    #[with("testWarmUpWritesTheObscuredNameOfEachTemplate")] warmer: SetUp,
+) {
+    warmer
+        .template_cache_warmer
+        .warm_up(warmer.cache_dir(), None)
+        .unwrap();
+    let adapter = PhpArrayAdapter::new(warmer.cache_file(), NullAdapter::new());
+
+    let obscured_names = adapter.get_item(b"obscured_names").unwrap().get();
+
+    let expected = Value::Array(php_array![
+        "template1" => xxh128("template1secret"),
+        "template2" => xxh128("template2secret"),
+    ]);
+    assert!(obscured_names.identical(&expected));
 }
 
 #[rstest]

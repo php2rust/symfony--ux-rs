@@ -110,6 +110,18 @@ impl EntityMetadata {
             .map_or_default(|s| s.to_string_lossy().into_owned()))
     }
 
+    /// `hasField($propertyName)`.
+    #[must_use]
+    pub fn has_field(&self, property_name: &str) -> bool {
+        self.metadata.read().has_field(property_name)
+    }
+
+    /// `getIdentifierFieldNames()`.
+    #[must_use]
+    pub fn get_identifier_field_names(&self) -> Vec<String> {
+        self.metadata.read().get_identifier_field_names().to_vec()
+    }
+
     /// `getIdValue($entity)`: `current($metadata->getIdentifierValues($entity))`,
     /// coerced to the `string` return type.
     ///

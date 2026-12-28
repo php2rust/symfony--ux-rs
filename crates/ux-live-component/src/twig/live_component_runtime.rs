@@ -114,7 +114,7 @@ impl LiveComponentRuntime {
         let mut params = PhpArray::new();
         params.insert(
             Key::from("_live_component"),
-            Value::String(PhpString::from(name)),
+            Value::String(PhpString::from(mounted.name())),
         );
         params.insert(Key::from("props"), json);
 
@@ -134,7 +134,8 @@ impl LiveComponentRuntime {
     ///
     /// # Errors
     ///
-    /// PHP's error for a modifier value that is not a string.
+    /// Upstream's `InvalidArgumentException` for a modifier value with `)`
+    /// or `,`, and PHP's error for one that is not a string.
     pub fn live_action(
         &self,
         action_name: &str,
@@ -152,6 +153,16 @@ impl LiveComponentRuntime {
                 .into_owned();
             modifier_parts.push(if value.is_truthy() {
                 let value = to_string(value).map_err(thrown)?;
+                // the action parameter has no escaping: these characters would end
+                // the value of the modifier
+                if value.as_bytes().iter().any(|byte| b"),".contains(byte)) {
+                    return Err(Error::exception(
+                        "InvalidArgumentException",
+                        format!(
+                            "The value of the \"{key}\" modifier cannot contain \")\" or \",\"."
+                        ),
+                    ));
+                }
                 format!("{key}({})", value.to_string_lossy())
             } else {
                 key

@@ -1,4 +1,4 @@
-//! Port of symfony/ux-image v3.6.0: provider-agnostic image URLs, the
+//! Port of symfony/ux-image v3.9.0: provider-agnostic image URLs, the
 //! responsive `<img>`/`<picture>` renderer, the Twig functions and
 //! components, and the bundle. See README.md for the contract.
 //!

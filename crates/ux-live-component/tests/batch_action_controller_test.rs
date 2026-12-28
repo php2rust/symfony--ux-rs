@@ -7,7 +7,7 @@ use php_value::json::decode_assoc;
 use php_value::{PhpArray, Value, php_array};
 use symfony_ux_live_component::controller::batch_action_controller::BatchActionController;
 
-use crate::browser::Browser;
+use crate::browser::{Browser, kevin};
 use crate::live_component_subscriber_functional_test::rawurldecode;
 
 const CLASS: &str =
@@ -274,4 +274,117 @@ fn testRejectsBatchAboveMaxActions() {
         error.message().contains("Too many actions in batch."),
         "{error:?}"
     );
+}
+
+#[test]
+fn testBatchActionsReceiveTheRouteAndItsDefaults() {
+    let (browser, props) = dehydrated("route_defaults");
+
+    browser
+        .throw_exceptions()
+        .post_json(
+            "/route-defaults/route_defaults/_batch",
+            &batch(props, vec![action("capture")]),
+            PhpArray::new(),
+        )
+        .assert_successful()
+        .assert_see("route: route_defaults_live_route, scope: storefront");
+}
+
+#[test]
+fn testResponseOfAnActionEndsTheBatch() {
+    let (browser, props) = dehydrated("with_actions");
+
+    browser
+        .post_json(
+            "/_components/with_actions/_batch",
+            &batch(props, vec![add("second"), action("deny"), add("fourth")]),
+            PhpArray::new(),
+        )
+        .assert_status(403)
+        .assert_see("Denied.");
+}
+
+#[test]
+fn testRejectsEmptyBatch() {
+    let (browser, props) = dehydrated("with_actions");
+
+    let error = browser.post_json_error(
+        "/_components/with_actions/_batch",
+        &batch(props, Vec::new()),
+    );
+
+    assert_eq!(
+        "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+        error.class()
+    );
+    assert!(
+        error.message().contains("No actions in batch."),
+        "{error:?}"
+    );
+}
+
+/// The component is refused with `status`, and an empty batch does not
+/// render it.
+fn empty_batch_does_not_render(browser: &Browser, name: &str, props: PhpArray, status: i64) {
+    let url = format!("/_components/{name}");
+    let body = batch(props, Vec::new());
+
+    browser
+        .post_json(&url, &body, PhpArray::new())
+        .assert_status(status)
+        .post_json(&format!("{url}/_batch"), &body, PhpArray::new())
+        .assert_status(400);
+}
+
+#[test]
+fn testEmptyBatchDoesNotRenderComponentWithClassLevelIsGrantedForAnonymousUser() {
+    let (browser, props) = dehydrated("with_admin_only_class");
+
+    empty_batch_does_not_render(&browser, "with_admin_only_class", props, 401);
+}
+
+#[test]
+fn testEmptyBatchDoesNotRenderComponentWithClassLevelIsGrantedForUserWithoutRole() {
+    let (browser, props) = dehydrated("with_admin_only_class");
+    browser.acting_as(kevin());
+
+    empty_batch_does_not_render(&browser, "with_admin_only_class", props, 403);
+}
+
+#[test]
+fn testEmptyBatchDoesNotRenderComponentWithIsGrantedOnDefaultAction() {
+    let (browser, props) = dehydrated("with_admin_only_default_action");
+
+    empty_batch_does_not_render(&browser, "with_admin_only_default_action", props, 401);
+}
+
+#[test]
+fn testEmptyBatchDoesNotRenderComponentWithSecurity() {
+    let (browser, props) = dehydrated("with_security");
+
+    empty_batch_does_not_render(&browser, "with_security", props, 401);
+}
+
+#[test]
+fn testBatchChecksIsGrantedForEachAction() {
+    let (browser, admin_props) = dehydrated("with_admin_only_class");
+    let props =
+        browser.dehydrate_component(&browser.mount_component("with_security", PhpArray::new()));
+
+    browser
+        .acting_as(kevin())
+        .post_json(
+            "/_components/with_admin_only_class/_batch",
+            &batch(admin_props, vec![action("noop"), action("noop")]),
+            PhpArray::new(),
+        )
+        .assert_status(403)
+        .post_json(
+            "/_components/with_security/_batch",
+            &batch(props, vec![action("setUsername"), action("setUsername")]),
+            PhpArray::new(),
+        )
+        .assert_successful()
+        .assert_see("Username: kevin");
 }

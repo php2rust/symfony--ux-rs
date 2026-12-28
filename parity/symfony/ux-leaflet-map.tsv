@@ -1,4 +1,4 @@
-# symfony/ux-leaflet-map at d329178c9663a9a51c23870a3c51ba6480fa72ba: upstream test	method	status	rust test
+# symfony/ux-leaflet-map at 77e15ba5c75c30dc7af58c2c0945742b01419563: upstream test	method	status	rust test
 tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMaximumConfiguration	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithMaximumConfiguration
 tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithMinimalConfiguration	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithMinimalConfiguration
 tests/LeafletOptionsTest.php	LeafletOptionsTest::testWithTileLayerFalse	ported	crates/ux-leaflet-map/tests/leaflet_options_test.rs::testWithTileLayerFalse

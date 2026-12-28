@@ -100,3 +100,36 @@ fn testCanInstantiateFileWithSubComponent() {
         "src-templates/components/Table/Body.html.twig"
     );
 }
+
+#[test]
+fn testShouldFailIfDestinationPathIsReservedByGit() {
+    assert_error(
+        File::new("vcs/commondir", ".git/commondir"),
+        INVALID_ARGUMENT,
+        "The path \".git/commondir\" is reserved by Git.",
+    );
+}
+
+#[test]
+fn testShouldFailIfSourcePathContainsAControlCharacter() {
+    assert_error(
+        File::new(
+            "templates/\x1b[2J/Button.html.twig",
+            "templates/components/Button.html.twig",
+        ),
+        INVALID_ARGUMENT,
+        "The path \"templates/\\x1B[2J/Button.html.twig\" must not contain control characters.",
+    );
+}
+
+#[test]
+fn testShouldFailIfDestinationPathContainsAControlCharacter() {
+    assert_error(
+        File::new(
+            "templates/components/Button.html.twig",
+            "templates/\u{202e}gnp.twig",
+        ),
+        INVALID_ARGUMENT,
+        "The path \"templates/\\u{202E}gnp.twig\" must not contain control characters.",
+    );
+}

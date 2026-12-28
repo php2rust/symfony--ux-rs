@@ -1,4 +1,4 @@
-//! Port of config/services.php: the cache warmer, the dumper, the
+//! Port of config/services.php: the cache warmers, the dumper, the
 //! parameter extractors and printer, and the warm-cache command.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -11,6 +11,7 @@ use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service,
 };
 
+use crate::cache_warmer::dump_directory_cache_warmer::CLASS as DUMP_DIRECTORY_CACHE_WARMER;
 use crate::cache_warmer::translations_cache_warmer::CLASS as TRANSLATIONS_CACHE_WARMER;
 use crate::command::warm_cache_command::CLASS as WARM_CACHE_COMMAND;
 use crate::message_parameters::extractor::intl_message_parameters_extractor::CLASS as INTL_MESSAGE_PARAMETERS_EXTRACTOR;
@@ -35,6 +36,18 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             abstract_arg("included_domains"),
             abstract_arg("excluded_domains"),
             abstract_arg("keys_patterns"),
+            param("kernel.default_locale"),
+        ])?
+        .tag("kernel.cache_warmer", PhpArray::new())?;
+
+    services
+        .set(
+            Some("ux.translator.cache_warmer.dump_directory_cache_warmer"),
+            Some(DUMP_DIRECTORY_CACHE_WARMER),
+        )?
+        .args(php_array![
+            service("filesystem"),
+            abstract_arg("dump_directory"),
         ])?
         .tag("kernel.cache_warmer", PhpArray::new())?;
 

@@ -1,4 +1,4 @@
-//! Port of symfony/ux-icons v3.6.0: icons, their rendering and the local
+//! Port of symfony/ux-icons v3.9.1: icons, their rendering and the local
 //! registries. See README.md for the contract.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.

@@ -62,6 +62,10 @@ use symfony_ux_toolkit::dependency_injection::asset_mapper_objects::{
     IMPORT_MAP_CONFIG_READER, ImportMapConfigObject, REMOTE_PACKAGE_STORAGE,
     RemotePackageStoreObject, SharedImportMapConfig, SharedRemotePackageStore,
 };
+use symfony_ux_toolkit::dependency_injection::service_objects::{
+    PREVIEW_IMPORT_ALIAS_COMPILER, import_map_aliases,
+};
+use symfony_ux_toolkit::preview::PreviewImportAliasCompiler;
 use symfony_ux_toolkit::ux_toolkit_bundle::UxToolkitBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use tailwind_bundle::SymfonycastsTailwindBundle;
@@ -244,7 +248,7 @@ type Constructor = fn(&PhpArray) -> Result<Value>;
     reason = "one table of the constructors of the AssetMapper services"
 )]
 fn asset_mapper_classes(registry: &mut ClassRegistry) {
-    let constructors: [(&str, Constructor); 12] = [
+    let constructors: [(&str, Constructor); 13] = [
         (ASSET_MAPPER, |arguments| {
             let repository = Service::of::<Arc<AssetMapperRepository>>(&argument(arguments, 0))
                 .expect("asset_mapper.repository");
@@ -353,6 +357,12 @@ fn asset_mapper_classes(registry: &mut ClassRegistry) {
                     None,
                 ));
             Ok(Service::value(JAVA_SCRIPT_IMPORT_PATH_COMPILER, compiler))
+        }),
+        (PREVIEW_IMPORT_ALIAS_COMPILER, |arguments| {
+            let compiler: Arc<dyn AssetCompilerInterface> = Arc::new(
+                PreviewImportAliasCompiler::new(import_map_aliases(arguments.get(&Key::Int(0)))),
+            );
+            Ok(Service::value(PREVIEW_IMPORT_ALIAS_COMPILER, compiler))
         }),
         (IMPORT_MAP_CONFIG_READER, |arguments| {
             let storage = RemotePackageStoreObject::of(&argument(arguments, 1))

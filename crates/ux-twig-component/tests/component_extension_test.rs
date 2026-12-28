@@ -10,7 +10,7 @@ use php_value::value::new_object;
 use php_value::{PhpArray, PhpObject, Thrown, Value};
 use rstest::rstest;
 
-use crate::kernel::{render, render_template, render_with};
+use crate::kernel::{component_runtime, render, render_template, render_with, twig};
 
 /// `[$key => $value, ...]` of strings.
 fn strings(pairs: &[(&str, &str)]) -> PhpArray {
@@ -897,4 +897,76 @@ fn testPropsWithHtmlAttrMergeFilter() {
     // When no HTML Attr Type has been defined, the very last takes precedence
     assert!(output.contains("data-no-html-attr-type=\"trigger\""));
     assert!(output.contains("data-html-attr-type-cst=\"dialog, trigger\""));
+}
+
+#[test]
+fn testDynamicAttributeShorthandPassesTheVariableWithTheSameName() {
+    let output =
+        render_template("<twig:TextField :value />", strings(&[("value", "Hello")])).unwrap();
+
+    assert!(output.contains("value=\"Hello\""), "{output}");
+}
+
+#[test]
+fn testCallerMergeableValueIsMergedIntoAPlainDefault() {
+    let output = render("mergeable_caller.html.twig").unwrap();
+
+    assert!(output.contains("data-foo=\"a b c\""), "{output}");
+}
+
+#[test]
+fn testComponentIsRemovedFromTheStackWhenItsPreRenderFails() {
+    let twig = twig();
+    let mut context = strings(&[("name", "failing_exposed_variable")]);
+    context.insert("data", Value::Array(PhpArray::new()));
+
+    let e = twig
+        .render(b"render_component.html.twig", context)
+        .unwrap_err();
+
+    assert_eq!("Twig\\Error\\RuntimeError", e.class());
+    assert!(String::from_utf8_lossy(e.message()).contains("Cannot expose the value."));
+    let runtime = component_runtime(&twig);
+    let stack = runtime.renderer().component_stack();
+    assert!(stack.current_component().unwrap().is_none());
+}
+
+#[test]
+fn testEmbeddedComponentIsRemovedFromTheStackWhenItsPreRenderFails() {
+    let twig = twig();
+    let template = twig
+        .create_template(
+            b"{% component failing_exposed_variable %}{% endcomponent %}",
+            None,
+        )
+        .unwrap();
+
+    let e = template.render(&twig, PhpArray::new()).unwrap_err();
+
+    assert_eq!("Twig\\Error\\RuntimeError", e.class());
+    assert!(String::from_utf8_lossy(e.message()).contains("Cannot expose the value."));
+    let runtime = component_runtime(&twig);
+    let stack = runtime.renderer().component_stack();
+    assert!(stack.current_component().unwrap().is_none());
+}
+
+#[test]
+fn testComponentStackIsResetBetweenRequests() {
+    let twig = twig();
+    let props = strings(&[("propA", "a"), ("propB", "b")]);
+    let mut context = strings(&[("name", "component_a")]);
+    context.insert("data", Value::Array(props.clone()));
+    twig.render(b"render_component.html.twig", context).unwrap();
+
+    let runtime = component_runtime(&twig);
+    let renderer = runtime.renderer();
+    let stack = renderer.component_stack();
+    stack
+        .push(renderer.factory().create(b"component_a", props).unwrap())
+        .unwrap();
+
+    // the "kernel.reset" method of the renderer service
+    renderer.reset().unwrap();
+
+    assert!(stack.current_component().unwrap().is_none());
 }

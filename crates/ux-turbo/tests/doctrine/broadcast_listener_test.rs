@@ -10,6 +10,7 @@
 use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
+use php2rust_doctrine_dbal::ParameterTypes;
 use php2rust_doctrine_orm::events;
 use symfony_ux_turbo::broadcaster::doctrine_ids::SharedEntityManager;
 use symfony_ux_turbo::doctrine::broadcast_listener::BroadcastListener;
@@ -21,11 +22,18 @@ use super::orm_support::{
 /// `listenTo($entityManager)`.
 fn listen_to(entity_manager: &SharedEntityManager) -> Arc<CollectingBroadcaster> {
     let broadcaster = Arc::new(CollectingBroadcaster::default());
-    let listener = Arc::new(BroadcastListener::new(broadcaster.clone()));
+    add_listener(
+        entity_manager,
+        Arc::new(BroadcastListener::new(broadcaster.clone())),
+    );
+    broadcaster
+}
+
+/// `addEventListener([Events::onFlush, Events::postFlush], $listener)`.
+fn add_listener(entity_manager: &SharedEntityManager, listener: Arc<BroadcastListener>) {
     entity_manager
         .get_event_manager()
         .add_event_listener(&[events::ON_FLUSH, events::POST_FLUSH], listener);
-    broadcaster
 }
 
 /// `[[$action, ['id' => ['player' => '1', 'team' => '2']]]]`.
@@ -87,4 +95,52 @@ fn testBroadcastAnUpdatedEntityWhoseIdentifierIsMadeOfAssociations() {
 
     let broadcasts = broadcaster.broadcasts();
     assert!(same(&expected("update"), &broadcasts), "{broadcasts:?}");
+}
+
+#[test]
+fn testResetForgetsTheEntitiesOfAFailedFlush() {
+    let broadcaster = Arc::new(CollectingBroadcaster::default());
+    let listener = Arc::new(BroadcastListener::new(broadcaster.clone()));
+
+    let entity_manager = create();
+    let (first_player, first_team) = (player(1), team(2));
+    entity_manager.persist(&first_player).unwrap();
+    entity_manager.persist(&first_team).unwrap();
+    now(entity_manager.flush()).unwrap();
+    now(entity_manager.get_connection().insert(
+        "Membership",
+        &php_array!["player_id" => 1, "team_id" => 2, "role" => "member"],
+        &ParameterTypes::default(),
+    ))
+    .unwrap();
+
+    add_listener(&entity_manager, Arc::clone(&listener));
+    entity_manager
+        .persist(&membership(&first_player, &first_team))
+        .unwrap();
+
+    // postFlush is not dispatched, so the membership is still collected
+    let error = now(entity_manager.flush()).unwrap_err();
+    assert_eq!(
+        "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+        error.class
+    );
+
+    // what the "services_resetter" does between two requests of a long-running process
+    listener.reset();
+
+    let entity_manager = create();
+    add_listener(&entity_manager, listener);
+    let (player, team) = (player(3), team(4));
+    entity_manager.persist(&player).unwrap();
+    entity_manager.persist(&team).unwrap();
+    entity_manager.persist(&membership(&player, &team)).unwrap();
+    now(entity_manager.flush()).unwrap();
+
+    let broadcasts = broadcaster.broadcasts();
+    let expected = vec![(
+        "create".to_owned(),
+        php_array!["id" => php_array!["player" => "3", "team" => "4"]],
+    )];
+    assert!(same(&expected, &broadcasts), "{broadcasts:?}");
 }

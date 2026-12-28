@@ -43,6 +43,28 @@ impl IconRendererInterface for SvgIconRenderer {
     }
 }
 
+/// The anonymous `IconRendererInterface` of the "markers sharing the same UX
+/// icon" case.
+struct NamedIconRenderer;
+
+impl IconRendererInterface for NamedIconRenderer {
+    fn render_icon(&self, name: &str, attributes: &PhpArray) -> Result<String, IconError> {
+        let attribute = |key: &str| {
+            let value = attributes.get(&key.into()).unwrap();
+            value
+                .to_php_string()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        };
+        Ok(format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}">{name}</svg>"#,
+            attribute("width"),
+            attribute("height"),
+        ))
+    }
+}
+
 /// `new LeafletRenderer(new StimulusHelper(null), new UxIconRenderer(null))`.
 fn renderer() -> LeafletRenderer {
     LeafletRenderer::new(
@@ -259,6 +281,24 @@ fn provide_test_render_map(name: &str) -> (LeafletRenderer, Map, PhpArray) {
                 ..Marker::new(point(45.8566, 2.3522))
             });
         }
+        "markers sharing the same UX icon" => {
+            renderer = LeafletRenderer::new(
+                StimulusHelper::new(None),
+                Arc::new(UxIconRenderer::new(Some(Arc::new(NamedIconRenderer)))),
+            );
+            for (latitude, longitude, title, icon, size) in [
+                (48.8566, 2.3522, "Paris", "fa:map-marker", 32),
+                (45.7640, 4.8357, "Lyon", "fa:map-marker", 32),
+                (45.8566, 2.3522, "Dijon", "fa:map-marker", 24),
+                (44.8378, -0.5792, "Bordeaux", "fa:home", 32),
+            ] {
+                map.add_marker(Marker {
+                    title: Some(PhpString::from(title)),
+                    icon: Some(Icon::ux(icon).width(size).unwrap().height(size).unwrap()),
+                    ..Marker::new(point(latitude, longitude))
+                });
+            }
+        }
         "with map extra data" => {
             map.extra(php_array!["key1" => "value1", "key2" => "value2"]);
         }
@@ -293,6 +333,7 @@ fn provide_test_render_map(name: &str) -> (LeafletRenderer, Map, PhpArray) {
     "with all rectangles removed with removeAllRectangles()"
 )]
 #[case::markers_with_icons("markers with icons")]
+#[case::markers_sharing_the_same_UX_icon("markers sharing the same UX icon")]
 #[case::with_map_extra_data("with map extra data")]
 fn testRenderMap(#[case] name: &str) {
     let (renderer, mut map, attributes) = provide_test_render_map(name);

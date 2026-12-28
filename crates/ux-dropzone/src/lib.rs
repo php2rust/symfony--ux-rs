@@ -1,4 +1,4 @@
-//! Port of symfony/ux-dropzone v3.6.0: the `DropzoneType` form type, its
+//! Port of symfony/ux-dropzone v3.9.0: the `DropzoneType` form type, its
 //! form theme, the bundle and its extension. See README.md for the
 //! contract.
 //!

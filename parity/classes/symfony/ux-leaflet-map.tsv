@@ -1,4 +1,4 @@
-# symfony/ux-leaflet-map at d329178c9663a9a51c23870a3c51ba6480fa72ba: upstream file	classes	code lines	status	rust files
+# symfony/ux-leaflet-map at 77e15ba5c75c30dc7af58c2c0945742b01419563: upstream file	classes	code lines	status	rust files
 src/LeafletOptions.php	LeafletOptions	75	ported	crates/ux-leaflet-map/src/leaflet_options.rs
 src/Option/AttributionControlOptions.php	AttributionControlOptions	23	ported	crates/ux-leaflet-map/src/option/attribution_control_options.rs
 src/Option/ControlPosition.php	ControlPosition	8	ported	crates/ux-leaflet-map/src/option/control_position.rs

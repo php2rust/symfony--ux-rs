@@ -86,6 +86,16 @@ impl CalendarEvent {
             ));
         }
 
+        if options
+            .url
+            .as_deref()
+            .is_some_and(|url| url.bytes().any(|b| b.is_ascii_control()))
+        {
+            return Err(Error::InvalidArgument(
+                "Event URL must not contain control characters.".to_owned(),
+            ));
+        }
+
         let start = DateTimeImmutable::create_from_interface(start);
         let end = DateTimeImmutable::create_from_interface(end);
 

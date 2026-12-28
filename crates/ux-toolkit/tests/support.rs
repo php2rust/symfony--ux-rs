@@ -6,11 +6,13 @@
 use std::fmt::Debug;
 use std::fs;
 
+use php_pcre::Pcre;
 use php_value::{Key, PhpArray, Value};
-use symfony_filesystem::Filesystem;
+use symfony_filesystem::{Filesystem, MirrorOptions};
 use symfony_ux_toolkit::Error;
 use symfony_ux_toolkit::kit::{Kit, KitFactory, KitManifest, KitSynchronizer};
 use symfony_ux_toolkit::recipe::{RecipeManifest, RecipeSynchronizer, RecipeType};
+use tempfile::TempDir;
 
 /// `expectException($class)` and `expectExceptionMessage($message)` (a
 /// substring, as PHPUnit checks it).
@@ -108,4 +110,82 @@ pub fn load_kit_at(path: &str) -> Kit {
     )
     .create_kit_from_absolute_path(path)
     .unwrap()
+}
+
+/// The fixture kit `with-kit-files`, copied to a temporary directory with
+/// its three font files. Upstream's are short made-up `.woff2` files; the
+/// repository keeps no binary files.
+pub struct KitFiles {
+    directory: TempDir,
+}
+
+impl KitFiles {
+    pub fn new() -> Self {
+        let directory = tempfile::Builder::new()
+            .prefix("ux_toolkit_kit_files_")
+            .tempdir()
+            .unwrap();
+        let this = Self { directory };
+        let filesystem = Filesystem::new();
+        filesystem
+            .mirror(
+                fixture_kit_path("with-kit-files").as_bytes(),
+                this.path().as_bytes(),
+                None,
+                MirrorOptions::default(),
+            )
+            .unwrap();
+        for (file, contents) in [
+            ("assets/fonts/Inter-Regular.woff2", "fake-regular"),
+            ("assets/fonts/Inter-SemiBold.woff2", "fake-semibold"),
+            ("heading/assets/fonts/Inter-Regular.woff2", "fake-heading"),
+        ] {
+            filesystem
+                .dump_file(
+                    format!("{}/{file}", this.path()).as_bytes(),
+                    format!("wOF2\0\u{1}\0\0{contents}").as_bytes(),
+                )
+                .unwrap();
+        }
+        this
+    }
+
+    /// `self::getFixtureKitPath('with-kit-files')`.
+    pub fn path(&self) -> String {
+        format!("{}/with-kit-files", self.directory.path().to_str().unwrap())
+    }
+
+    /// The synchronized kit.
+    pub fn kit(&self) -> Kit {
+        load_kit_at(&self.path())
+    }
+}
+
+/// `$this->filesystem->symlink($target, $link)`; whether the link was made.
+/// Windows gives this right only to some users.
+pub fn symlink(target: &str, link: &str) -> bool {
+    let made = Filesystem::new().symlink(target.as_bytes(), link.as_bytes());
+    assert!(cfg!(windows) || made.is_ok(), "{made:?}");
+    made.is_ok()
+}
+
+/// Every match of `pattern` (PCRE) in `subject`: the text of each group.
+pub fn preg_match_all(pattern: &str, subject: &str) -> Vec<Vec<String>> {
+    let re = Pcre::new(pattern.as_bytes()).unwrap();
+    let mut matches = Vec::new();
+    let mut offset = 0;
+    while let Some(groups) = re.captures_from(subject.as_bytes(), offset).unwrap() {
+        let (start, end) = groups[0].unwrap();
+        matches.push(
+            groups
+                .iter()
+                .map(|group| group.map_or("", |(s, e)| &subject[s..e]).to_owned())
+                .collect(),
+        );
+        offset = end.max(start + 1);
+        if offset > subject.len() {
+            break;
+        }
+    }
+    matches
 }

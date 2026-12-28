@@ -28,7 +28,18 @@ fn testKitStylesheetOnlyHoldsTheTheme(#[files("kits/*/kit.css")] kit_css: PathBu
     let content = fs::read_to_string(kit_css).unwrap();
 
     assert!(!content.contains("@import"));
-    assert!(!content.contains("@source"));
+    // `assertDoesNotMatchRegularExpression('/@source(?!\s+not\s)/')`
+    for (at, directive) in content.match_indices("@source") {
+        let rest = &content[at + directive.len()..];
+        assert!(
+            rest.starts_with(char::is_whitespace)
+                && rest
+                    .trim_start()
+                    .strip_prefix("not")
+                    .is_some_and(|rest| rest.starts_with(char::is_whitespace)),
+            "@source{rest}"
+        );
+    }
 }
 
 #[rstest]
@@ -78,5 +89,8 @@ fn testRecipeInstallsTheControllersItShips(
 
 #[test]
 fn testTailwindKitsShipAStylesheet() {
-    assert_eq!(kit_stylesheets(), ["common", "flowbite-4", "shadcn"]);
+    assert_eq!(
+        kit_stylesheets(),
+        ["common", "daisyui-5", "flowbite-4", "flowbite-5", "shadcn"]
+    );
 }

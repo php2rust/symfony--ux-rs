@@ -1,7 +1,8 @@
 //! Port of `Symfony\UX\LiveComponent\DependencyInjection\Compiler\OptionalDependencyPass`.
 //!
 //! Registers the Doctrine entity hydration extension when there is
-//! `doctrine`, and puts the live component subscriber in test mode when
+//! `doctrine`, decorates the token manager of the CSRF form extension, and
+//! puts the live component subscriber in test mode when
 //! there is `test.client`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -14,6 +15,7 @@ use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
 use crate::dependency_injection::live_component_extension::HYDRATION_EXTENSION_TAG;
+use crate::form::live_request_csrf_token_manager;
 
 /// `DoctrineEntityHydrationExtension::class`.
 const DOCTRINE_ENTITY_HYDRATION_EXTENSION: &str =
@@ -53,6 +55,29 @@ impl CompilerPassInterface for OptionalDependencyPass {
                     PhpArray::list([Value::from(Reference::new("doctrine"))]),
                 ))]))
                 .add_tag(HYDRATION_EXTENSION_TAG, PhpArray::new());
+        }
+
+        if container.has_definition("form.type_extension.csrf") {
+            // replaced at the source: FormTypeCsrfExtension applies its
+            // default token id only to the manager it was given
+            let manager = container
+                .get_definition("form.type_extension.csrf")?
+                .argument(0)?;
+            container
+                .register(
+                    "ux.live_component.form.csrf_token_manager",
+                    Some(live_request_csrf_token_manager::CLASS),
+                )?
+                .set_arguments(PhpArray::list([
+                    manager,
+                    Value::from(Reference::new("request_stack")),
+                ]));
+            container
+                .get_definition("form.type_extension.csrf")?
+                .replace_argument(
+                    0,
+                    Reference::new("ux.live_component.form.csrf_token_manager"),
+                )?;
         }
 
         if container.has_definition("test.client") {

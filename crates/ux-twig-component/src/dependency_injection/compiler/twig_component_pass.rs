@@ -18,10 +18,10 @@
 use std::cmp::Reverse;
 
 use php_value::ops::to_int;
-use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
+use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{
-    ClassRegistry, MethodMetadata, Visibility as MethodVisibility,
+    ClassRegistry, MethodMetadata, Visibility as MemberVisibility,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
@@ -41,6 +41,8 @@ pub struct TaggedComponent {
     pub class: ComponentClass,
     /// The attributes of each `twig.component` tag.
     pub tags: Vec<PhpArray>,
+    /// The public properties with a `#[WithAccessors]` attribute.
+    pub with_accessors_properties: Vec<String>,
 }
 
 impl TaggedComponent {
@@ -58,6 +60,7 @@ impl TaggedComponent {
             id: class.info.name.clone(),
             class,
             tags,
+            with_accessors_properties: Vec::new(),
         }
     }
 }
@@ -133,9 +136,11 @@ impl CompilerPassInterface for TwigComponentPass {
             // component services must not be shared
             definition.set_shared(false);
             let fqcn = definition.class().unwrap_or_default();
+            let (class, with_accessors_properties) = component_class(&classes, &fqcn);
             services.push(TaggedComponent {
                 id: id.to_owned(),
-                class: component_class(&classes, &fqcn),
+                class,
+                with_accessors_properties,
                 tags: tags
                     .values()
                     .filter_map(|tag| match tag {
@@ -185,10 +190,12 @@ impl CompilerPassInterface for TwigComponentPass {
 
 /// `new \ReflectionClass($class)`, as the pass reads it: the public
 /// methods (the class's own first, then its parents'), with their
-/// `#[PreMount]` and `#[PostMount]`. A class the registry does not know
+/// `#[PreMount]` and `#[PostMount]`, and its properties, with the names of
+/// those that have a `#[WithAccessors]`. A class the registry does not know
 /// has none.
-fn component_class(classes: &ClassRegistry, class: &str) -> ComponentClass {
+fn component_class(classes: &ClassRegistry, class: &str) -> (ComponentClass, Vec<String>) {
     let mut info = ClassInfo::new(class);
+    let mut with_accessors = Vec::new();
     let mut pre_mounts = Vec::new();
     let mut post_mounts = Vec::new();
     let mut next = classes.class(class);
@@ -203,11 +210,14 @@ fn component_class(classes: &ClassRegistry, class: &str) -> ComponentClass {
             }
             let mut method_info = MethodInfo::new(&method.name);
             method_info.class.clone_from(&metadata.name);
-            method_info.visibility = match method.visibility {
-                MethodVisibility::Public => Visibility::Public,
-                MethodVisibility::Protected => Visibility::Protected,
-                MethodVisibility::Private => Visibility::Private,
-            };
+            for parameter in &method.parameters {
+                let mut parameter_info = ParameterInfo::new(&parameter.name);
+                if let Some(default) = &parameter.default {
+                    parameter_info = parameter_info.optional(default.clone());
+                }
+                method_info = method_info.parameter(parameter_info);
+            }
+            method_info.visibility = visibility(method.visibility);
             info.methods.push(method_info);
             if let Some(priority) = hook_priority(method, PRE_MOUNT) {
                 pre_mounts.push((method.name.clone(), PreMount { priority }));
@@ -215,6 +225,22 @@ fn component_class(classes: &ClassRegistry, class: &str) -> ComponentClass {
             if let Some(priority) = hook_priority(method, POST_MOUNT) {
                 post_mounts.push((method.name.clone(), PostMount { priority }));
             }
+        }
+        for property in &metadata.properties {
+            if info.has_property(&property.name) {
+                continue;
+            }
+            if property
+                .attributes
+                .iter()
+                .any(|a| a.class.eq_ignore_ascii_case(WITH_ACCESSORS))
+            {
+                with_accessors.push(property.name.clone());
+            }
+            let mut property_info = PropertyInfo::new(&property.name);
+            property_info.visibility = visibility(property.visibility);
+            property_info.class.clone_from(&metadata.name);
+            info.properties.push(property_info);
         }
         next = metadata
             .parent
@@ -224,8 +250,19 @@ fn component_class(classes: &ClassRegistry, class: &str) -> ComponentClass {
     let mut component = ComponentClass::new(info);
     component.pre_mounts = pre_mounts;
     component.post_mounts = post_mounts;
-    component
+    (component, with_accessors)
 }
+
+/// The visibility of a member of the class registry.
+const fn visibility(visibility: MemberVisibility) -> Visibility {
+    match visibility {
+        MemberVisibility::Public => Visibility::Public,
+        MemberVisibility::Protected => Visibility::Protected,
+        MemberVisibility::Private => Visibility::Private,
+    }
+}
+
+const WITH_ACCESSORS: &str = "Symfony\\Component\\PropertyInfo\\Attribute\\WithAccessors";
 
 const PRE_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PreMount";
 const POST_MOUNT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\PostMount";
@@ -310,6 +347,17 @@ pub fn process(
                     Value::Array(PhpArray::list(methods.into_iter().map(Value::from))),
                 );
             }
+            tag.insert(
+                "mount_parameters",
+                Value::Array(mount_parameters(&service.class.info)),
+            );
+            tag.insert(
+                "direct_writes",
+                Value::Array(direct_writes(
+                    &service.class.info,
+                    &service.with_accessors_properties,
+                )),
+            );
             registry
                 .config
                 .insert(Key::from_bytes(&key_name), Value::Array(tag));
@@ -436,4 +484,62 @@ fn mount_methods(class: &ComponentClass) -> [(&'static str, Vec<String>); 3] {
         ("mount", sorted(mount)),
         ("post_mount", sorted(post_mount)),
     ]
+}
+
+/// `getMountMethods($component)`'s `mount_parameters`: the parameters of
+/// the `mount()` method, true when the parameter has a default value.
+fn mount_parameters(class: &ClassInfo) -> PhpArray {
+    class
+        .methods
+        .iter()
+        .find(|m| m.is_public() && m.name == "mount")
+        .map_or_default(|mount| {
+            mount
+                .parameters
+                .iter()
+                .map(|p| (Key::from(p.name.as_str()), Value::Bool(p.default.is_some())))
+                .collect()
+        })
+}
+
+/// `getDirectWrites($component)`: the public properties whose direct
+/// assignment gives the same result as the property accessor.
+///
+/// The accessor looks for a mutator method before falling back to the
+/// property, so a class that declares one must keep going through it.
+fn direct_writes(class: &ClassInfo, with_accessors_properties: &[String]) -> PhpArray {
+    if class.has_method("__set") {
+        return PhpArray::new();
+    }
+
+    let normalize = |name: &str| name.replace('_', "").to_ascii_lowercase();
+    let methods: Vec<String> = class
+        .methods
+        .iter()
+        .filter(|m| m.is_public())
+        .map(|m| normalize(&m.name))
+        .collect();
+    if methods
+        .iter()
+        .any(|name| name.starts_with("add") || name.starts_with("remove"))
+    {
+        return PhpArray::new();
+    }
+
+    class
+        .properties
+        .iter()
+        .filter(|property| {
+            let name = normalize(&property.name);
+            let has_mutator = methods
+                .iter()
+                .any(|method| *method == name || method.strip_prefix("set") == Some(&name));
+            property.is_public()
+                && !has_mutator
+                && !property.hooks.has_get()
+                && !property.hooks.has_set()
+                && !with_accessors_properties.contains(&property.name)
+        })
+        .map(|property| (Key::from(property.name.as_str()), Value::Bool(true)))
+        .collect()
 }

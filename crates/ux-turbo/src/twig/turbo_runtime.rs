@@ -46,20 +46,29 @@ impl TurboRuntime {
         }
     }
 
-    /// `renderTurboStreamFrom($env, $topics, $private, $transport)`:
-    /// `topics` is a string, an object or an array of them.
+    /// `renderTurboStreamFrom($env, $topics, $private, $transport,
+    /// $attributes, $subscribe)`: `topics` and `subscribe` are a string, an
+    /// object or an array of them.
     ///
     /// # Errors
     ///
-    /// `\InvalidArgumentException` when the transport does not exist, and
-    /// the renderer's errors.
+    /// `\InvalidArgumentException` when the transport does not exist or
+    /// for a `subscribe` without `private`, and the renderer's errors.
     pub fn render_turbo_stream_from(
         &self,
         _env: &Environment,
         topics: &Value,
         private: bool,
         transport: Option<&str>,
+        attributes: &PhpArray,
+        subscribe: Option<&Value>,
     ) -> Result<String> {
+        if subscribe.is_some() && !private {
+            return Err(Error::invalid_argument(
+                "The \"subscribe\" option of turbo_stream_from() needs the \"private\" option.",
+            ));
+        }
+
         let transport = transport.unwrap_or(&self.default_transport);
         let Some(renderer) = self.stream_source_renderers.get(transport) else {
             return Err(Error::invalid_argument(format!(
@@ -69,6 +78,12 @@ impl TurboRuntime {
         let renderer = renderer?;
         let mut options = PhpArray::new();
         options.insert("private", Value::Bool(private));
+        if !attributes.is_empty() {
+            options.insert("attributes", Value::Array(attributes.clone()));
+        }
+        if let Some(subscribe) = subscribe {
+            options.insert("subscribe", subscribe.clone());
+        }
         renderer.render(topics, &options)
     }
 

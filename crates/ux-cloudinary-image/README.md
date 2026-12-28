@@ -1,6 +1,6 @@
 # Symfony UX Cloudinary Image
 
-Private workspace crate: a port of `symfony/ux-cloudinary-image` v3.6.0 (`9ad6b3c8`).
+Private workspace crate: a port of `symfony/ux-cloudinary-image` v3.9.1 (`b342cc52`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -12,7 +12,7 @@ container's class registry, as installing the package does in PHP.
 
 | Contract | Source | Evidence |
 |---|---|---|
-| `CloudinaryProvider` (upload and fetch delivery, the transformation components and their value check, the `s--...--` signature with an API secret) and `CloudinaryProviderFactory` (`cloudinary://<cloud name>?origin=...&api_secret=...`, the origin check) | `src/CloudinaryProvider.php`, `src/CloudinaryProviderFactory.php` | CloudinaryProviderTest (23), CloudinaryRendererSnapshotTest (2, snapshots copied from upstream) |
+| `CloudinaryProvider` (upload and fetch delivery, the transformation components and their value check, the `s--...--` signature with an API secret) and `CloudinaryProviderFactory` (`cloudinary://<cloud name>?origin=...&api_secret=...`, the origin check) | `src/CloudinaryProvider.php`, `src/CloudinaryProviderFactory.php` | CloudinaryProviderTest (27), CloudinaryRendererSnapshotTest (2, snapshots copied from upstream) |
 
 Nothing outside this table is claimed.
 

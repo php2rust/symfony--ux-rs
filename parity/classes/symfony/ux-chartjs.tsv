@@ -1,4 +1,4 @@
-# symfony/ux-chartjs at 723fac2957c9d8274cc8d0bedcf4d8ae47df9324: upstream file	classes	code lines	status	rust files
+# symfony/ux-chartjs at c1d7ad46bba1742961ba846c61dbf9794f40fb02: upstream file	classes	code lines	status	rust files
 src/Builder/ChartBuilder.php	ChartBuilder	9	ported	crates/ux-chartjs/src/builder/chart_builder.rs
 src/Builder/ChartBuilderInterface.php	ChartBuilderInterface	6	ported	crates/ux-chartjs/src/builder/chart_builder_interface.rs
 src/ChartjsBundle.php	ChartjsBundle	9	ported	crates/ux-chartjs/src/chartjs_bundle.rs

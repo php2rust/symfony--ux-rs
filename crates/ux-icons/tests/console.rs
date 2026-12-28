@@ -51,11 +51,9 @@ pub fn execute_console_command(class: &'static str, command: &str) -> (i64, Stri
     // `new Application(self::bootKernel())`
     let kernel = test.boot_kernel(&PhpArray::new()).unwrap();
     let mut application = Application::new(kernel).unwrap();
-    let argv: Vec<&str> = ["bin/console", "--no-interaction"]
-        .into_iter()
-        .chain(command.split(' '))
-        .collect();
-    let mut input = Input::argv(&argv, None).unwrap();
+    // `new StringInput($command)`, not interactive
+    let mut input = Input::string(command).unwrap();
+    input.set_interactive(false);
     let mut output = BufferedOutput::new(None, false, None);
     application.set_auto_exit(false);
     let status = application.run(&mut input, &mut output).unwrap();

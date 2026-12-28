@@ -1,0 +1,17 @@
+<form name="form" method="post" enctype="multipart/form-data"><div id="form"><div><label for="form_photo" class="required">Photo</label><div class="dropzone-container" data-controller="mydropzone symfony--ux-dropzone--dropzone" data-symfony--ux-dropzone--dropzone-remove-label-value="Remove" data-symfony--ux-dropzone--dropzone-accept-message-value="File type not accepted: %files%" data-symfony--ux-dropzone--dropzone-max-files-message-value="Too many files, not added: %files%">
+        <input type="file" id="form_photo" name="form[photo]" required="required" class="dropzone-input" data-symfony--ux-dropzone--dropzone-target="input" />
+
+        <div class="dropzone-placeholder" data-symfony--ux-dropzone--dropzone-target="placeholder"></div>
+
+        <div class="dropzone-preview" data-symfony--ux-dropzone--dropzone-target="preview" hidden>
+            <button class="dropzone-preview-button" type="button"
+                    data-symfony--ux-dropzone--dropzone-target="previewClearButton"></button>
+
+            <div class="dropzone-preview-image" hidden
+                 data-symfony--ux-dropzone--dropzone-target="previewImage"></div>
+
+            <div data-symfony--ux-dropzone--dropzone-target="previewFilename" class="dropzone-preview-filename"></div>
+        </div>
+
+        <div class="dropzone-feedback" role="status" data-symfony--ux-dropzone--dropzone-target="feedback"></div>
+    </div></div></div></form>

@@ -15,3 +15,9 @@ pub trait IconRegistryInterface: Send + Sync {
     /// what reading the icon throws.
     fn get(&self, name: &str) -> Result<Icon, Error>;
 }
+
+impl<T: IconRegistryInterface + ?Sized> IconRegistryInterface for &T {
+    fn get(&self, name: &str) -> Result<Icon, Error> {
+        (**self).get(name)
+    }
+}

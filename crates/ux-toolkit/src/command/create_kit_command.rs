@@ -23,6 +23,7 @@ use symfony_filesystem::Filesystem;
 
 use crate::assert::Assert;
 use crate::command::{console_error, text};
+use crate::installer::InstallationDirectories;
 use crate::php::filter_validate_url;
 
 /// `CreateKitCommand::class`.
@@ -224,7 +225,13 @@ impl CommandHandler for CreateKitCommand {
                 ("name", Value::from("Button")),
                 (
                     "copy-files",
-                    Value::Array(object(vec![("templates/", Value::from("templates/"))])),
+                    Value::Array(object(vec![(
+                        "templates/components/",
+                        Value::from(format!(
+                            "{}/",
+                            InstallationDirectories::COMPONENTS_DIR_PLACEHOLDER
+                        )),
+                    )])),
                 ),
                 (
                     "dependencies",

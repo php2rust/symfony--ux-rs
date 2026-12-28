@@ -1,6 +1,7 @@
 //! Port of `Symfony\UX\Toolkit\UXToolkitBundle`.
 //!
-//! The bundle's configuration (`ux_toolkit.preview`), its services
+//! The bundle's configuration (`ux_toolkit.components`, `.controllers` and
+//! `.preview`), its services
 //! (`config/services.php`, and `config/preview.php` when the preview is
 //! enabled), the `AssetMapper` paths of the previewed kits and
 //! `PreviewPass`.
@@ -20,6 +21,7 @@ use std::sync::Arc;
 use php_value::path::basename;
 use php_value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
+use symfony_config::definition::exception::Class;
 use symfony_config::definition::{
     ConfigurableInterface, Configuration, DefinitionConfigurator, Processor,
 };
@@ -40,6 +42,9 @@ use symfony_http_kernel::bundle::AbstractBundle;
 
 use crate::config;
 use crate::dependency_injection::preview_pass::PreviewPass;
+use crate::dependency_injection::service_objects::import_map_aliases;
+use crate::installer::InstallationDirectories;
+use crate::preview::ImportMapAliases;
 use crate::registry::LocalRegistry;
 
 /// `UXToolkitBundle::class`.
@@ -82,6 +87,25 @@ fn invalid_argument(message: String) -> DiError {
     )
 }
 
+/// A `InstallationDirectories::normalize...(...)` closure of the
+/// configuration.
+fn normalized(
+    normalize: fn(&str) -> crate::Result<String>,
+) -> impl Fn(Value) -> Result<Value, ConfigError> {
+    move |value| {
+        normalize(&string_of(&value))
+            .map(Value::from)
+            .map_err(|e| ConfigError::new(Class::InvalidArgument, e.message()))
+    }
+}
+
+/// What `getPreviewConfig()` gives.
+struct PreviewConfig {
+    enabled: bool,
+    kits: Vec<String>,
+    importmap_aliases: ImportMapAliases,
+}
+
 /// `class UXToolkitBundle extends AbstractBundle`.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct UxToolkitBundle;
@@ -110,6 +134,56 @@ impl ConfigurableInterface for UxToolkitBundle {
         definition
             .root_node()
             .children()
+            .array_node("components", None)?
+            .info("Where \"ux:install\" installs the Twig components of recipes.")
+            .add_defaults_if_not_set()
+            .children()
+            .scalar_node("dir")?
+            .info("The directory TwigComponent loads anonymous components from, relative to the project directory. It must match your configuration: the Twig \"default_path\" followed by the TwigComponent \"anonymous_template_directory\".")
+            .default_value(Value::from(InstallationDirectories::DEFAULT_COMPONENTS_DIR))?
+            .example("templates/ui")?
+            .cannot_be_empty()?
+            .validate()
+            .always()
+            .then(normalized(InstallationDirectories::normalize_directory))
+            .end()?
+            .end()
+            .scalar_node("subdirectory")?
+            .info("A subdirectory of \"dir\" to install the components in. Their names get it as a prefix, which the installer adds to the copied files, e.g. \"<twig:ui:Button>\" for \"ui\".")
+            .default_null()?
+            .example("ui")?
+            .validate()
+            .if_string()
+            .then(normalized(InstallationDirectories::normalize_subdirectory))
+            .end()?
+            .end()
+            .end()
+            .end()
+            .array_node("controllers", None)?
+            .info("Where \"ux:install\" installs the Stimulus controllers of recipes.")
+            .add_defaults_if_not_set()
+            .children()
+            .scalar_node("dir")?
+            .info("The directory your Stimulus setup loads controllers from, relative to the project directory. It must match your configuration: an entry of \"stimulus.controller_paths\" with AssetMapper, the \"controllersDir\" option with Reprise, or the directory passed to \"require.context()\" with Webpack Encore.")
+            .default_value(Value::from(InstallationDirectories::DEFAULT_CONTROLLERS_DIR))?
+            .example("assets/js/controllers")?
+            .cannot_be_empty()?
+            .validate()
+            .always()
+            .then(normalized(InstallationDirectories::normalize_directory))
+            .end()?
+            .end()
+            .scalar_node("subdirectory")?
+            .info("A subdirectory of \"dir\" to install the controllers in. Their identifiers get it as a prefix, which the installer adds to the copied files, e.g. \"ui--dialog\" for \"ui\".")
+            .default_null()?
+            .example("ui")?
+            .validate()
+            .if_string()
+            .then(normalized(InstallationDirectories::normalize_subdirectory))
+            .end()?
+            .end()
+            .end()
+            .end()
             .array_node("preview", None)?
             .info("Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.")
             .can_be_enabled(None)?
@@ -118,6 +192,22 @@ impl ConfigurableInterface for UxToolkitBundle {
             .info("The kits to preview: names of kits shipped with the Toolkit, or directories of external kits, absolute or relative to the project directory. Defaults to every kit shipped with the Toolkit.")
             .perform_no_deep_merging()
             .scalar_prototype()?
+            .end()
+            .end()
+            .array_node("importmap_aliases", None)?
+            .info("Per previewed kit, the importmap entries to use in place of the importmap packages it declares, to preview it with another version of a package than the application requires. The scripts of the kit import the entry instead of the package, and its Tailwind entry reads the files of the entry.")
+            .example(php_array!["flowbite-4" => php_array![
+                "flowbite" => "flowbite-4",
+                "flowbite/dist/flowbite.min.css" => "flowbite-4/dist/flowbite.css",
+            ]])?
+            .normalize_keys(false)
+            .use_attribute_as_key("kit", true)
+            .array_prototype()?
+            .normalize_keys(false)
+            .use_attribute_as_key("package", true)
+            .scalar_prototype()?
+            .cannot_be_empty()?
+            .end()
             .end()
             .end()
             .end()
@@ -132,8 +222,8 @@ impl ConfigurableInterface for UxToolkitBundle {
 }
 
 impl UxToolkitBundle {
-    /// `getPreviewConfig($builder)`: `(enabled, kits)`.
-    fn get_preview_config(self, builder: &mut ContainerBuilder) -> DiResult<(bool, Vec<String>)> {
+    /// `getPreviewConfig($builder)`.
+    fn get_preview_config(self, builder: &mut ContainerBuilder) -> DiResult<PreviewConfig> {
         let configuration = Configuration::new(Arc::new(self), None, EXTENSION_ALIAS);
 
         let configs = Value::Array(PhpArray::list(
@@ -160,7 +250,11 @@ impl UxToolkitBundle {
             .map_or_else(Vec::new, |kits| {
                 kits.iter().map(|(_, kit)| string_of(kit)).collect()
             });
-        Ok((enabled, kits))
+        Ok(PreviewConfig {
+            enabled,
+            kits,
+            importmap_aliases: import_map_aliases(preview.get(&Key::from("importmap_aliases"))),
+        })
     }
 
     /// `getNonScriptFilePatterns($kitDir)`: previews only need the
@@ -248,13 +342,20 @@ impl ConfigurableExtensionInterface for UxToolkitBundle {
         container: &SharedContainer,
     ) -> DiResult<()> {
         let mut builder = lock(container);
-        let (enabled, kits) = self.get_preview_config(&mut builder)?;
-        if !enabled {
+        let config = self.get_preview_config(&mut builder)?;
+        if !config.enabled {
             return Ok(());
         }
 
         let project_dir = string_of(&builder.get_parameter("kernel.project_dir")?);
-        let kit_dirs = Self::resolve_preview_kit_dirs(&kits, &project_dir)?;
+        let kit_dirs = Self::resolve_preview_kit_dirs(&config.kits, &project_dir)?;
+        for kit_name in config.importmap_aliases.keys() {
+            if !kit_dirs.iter().any(|(name, _)| name == kit_name) {
+                return Err(invalid_argument(format!(
+                    "Cannot alias the importmap packages of the kit \"{kit_name}\": it is not previewed."
+                )));
+            }
+        }
         let mut kit_dirs_parameter = PhpArray::new();
         for (kit_name, kit_dir) in &kit_dirs {
             kit_dirs_parameter.insert(Key::from(kit_name.as_str()), Value::from(kit_dir.as_str()));
@@ -262,6 +363,18 @@ impl ConfigurableExtensionInterface for UxToolkitBundle {
         builder.set_parameter(
             ".ux_toolkit.preview.kit_dirs",
             Value::Array(kit_dirs_parameter),
+        )?;
+        let mut importmap_aliases = PhpArray::new();
+        for (kit_name, aliases) in &config.importmap_aliases {
+            let mut packages = PhpArray::new();
+            for (package, alias) in aliases {
+                packages.insert(Key::from(package.as_str()), Value::from(alias.as_str()));
+            }
+            importmap_aliases.insert(Key::from(kit_name.as_str()), Value::Array(packages));
+        }
+        builder.set_parameter(
+            ".ux_toolkit.preview.importmap_aliases",
+            Value::Array(importmap_aliases),
         )?;
         builder.set_parameter(
             ".ux_toolkit.preview.output_dir",
@@ -297,10 +410,28 @@ impl ConfigurableExtensionInterface for UxToolkitBundle {
     /// `loadExtension($config, $container, $builder)`.
     fn load_extension(
         &self,
-        _config: &PhpArray,
+        config: &PhpArray,
         configurator: &ContainerConfigurator,
         container: &SharedContainer,
     ) -> DiResult<()> {
+        let setting = |section: &str, name: &str| {
+            config
+                .get(&Key::from(section))
+                .and_then(Value::as_array)
+                .and_then(|section| section.get(&Key::from(name)))
+                .cloned()
+                .unwrap_or_default()
+        };
+        let mut parameters = configurator.parameters();
+        for section in ["components", "controllers"] {
+            for name in ["dir", "subdirectory"] {
+                parameters = parameters.set(
+                    &format!(".ux_toolkit.{section}.{name}"),
+                    setting(section, name),
+                )?;
+            }
+        }
+
         configurator.import(
             "../config/services.php",
             None,

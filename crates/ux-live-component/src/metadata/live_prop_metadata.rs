@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/ux-live-component src/Metadata/LivePropMetadata.php
 
+use php_value::deep_clone::{DeepCloner, NotInstantiable};
 use php_value::value::{debug_class_name, new_object};
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::Type;
@@ -18,6 +19,22 @@ pub struct LivePropMetadata {
     name: String,
     live_prop: LiveProp,
     ty: Option<Type>,
+}
+
+/// `LivePropMetadata` as the PHP object that a cache pool keeps.
+impl PhpObject for LivePropMetadata {
+    fn class(&self) -> &'static str {
+        "Symfony\\UX\\LiveComponent\\Metadata\\LivePropMetadata"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    /// The metadata does not change: a cache pool in memory keeps a copy.
+    fn deep_clone(&self, _cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(self.clone()))
+    }
 }
 
 impl LivePropMetadata {

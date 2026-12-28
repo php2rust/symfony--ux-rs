@@ -43,6 +43,16 @@ pub const CLASS: &str = "Symfony\\UX\\Autocomplete\\AutocompleteResultsExecutor"
 pub const ACCESS_DENIED_EXCEPTION: &str =
     "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException";
 
+/// `Symfony\Component\HttpKernel\Exception\BadRequestHttpException`, which
+/// the controller throws for an exception of this class.
+pub const BAD_REQUEST_HTTP_EXCEPTION: &str =
+    "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException";
+
+/// `new BadRequestHttpException('The page is out of range.')`.
+pub(crate) fn page_out_of_range() -> Thrown {
+    Thrown::new(BAD_REQUEST_HTTP_EXCEPTION, "The page is out of range.", 0)
+}
+
 /// A `group_by` as a function of the entity.
 type GroupByFn<'a> = Box<dyn Fn(&[Value]) -> Result<Value, Thrown> + 'a>;
 
@@ -87,7 +97,8 @@ impl AutocompleteResultsExecutor {
     ///
     /// An `AccessDeniedException` when the autocompleter denies access, a
     /// `LogicException` for an entity autocompleter without Doctrine, an
-    /// `InvalidArgumentException` for a `group_by` that is not callable,
+    /// `InvalidArgumentException` for a `group_by` that is not callable, a
+    /// `BadRequestHttpException` for a page that is out of range,
     /// and what the autocompleter or the ORM throws.
     pub fn fetch_results(
         &self,
@@ -150,7 +161,10 @@ impl AutocompleteResultsExecutor {
 
         let page = page.max(1);
 
-        query_builder.set_first_result(Some((page - 1) * max_results));
+        let first_result = (page - 1)
+            .checked_mul(max_results)
+            .ok_or_else(page_out_of_range)?;
+        query_builder.set_first_result(Some(first_result));
 
         let paginator = Paginator::from_query_builder(&query_builder, true)?;
 

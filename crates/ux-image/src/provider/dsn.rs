@@ -15,6 +15,7 @@ use crate::exception::Error;
 pub struct Dsn {
     scheme: String,
     host: Option<String>,
+    port: Option<i64>,
     path: Option<String>,
     options: PhpArray,
     original: String,
@@ -50,6 +51,7 @@ impl Dsn {
         Ok(Self {
             scheme: String::from_utf8_lossy(&scheme).into_owned(),
             host: text(params.host),
+            port: params.port,
             path: text(params.path),
             options: parse_str(params.query.as_deref().unwrap_or_default()),
             original: dsn.to_owned(),
@@ -64,6 +66,11 @@ impl Dsn {
     /// `getHost()`.
     pub fn host(&self) -> Option<&str> {
         self.host.as_deref()
+    }
+
+    /// `getPort()`.
+    pub const fn port(&self) -> Option<i64> {
+        self.port
     }
 
     /// `getPath()`.

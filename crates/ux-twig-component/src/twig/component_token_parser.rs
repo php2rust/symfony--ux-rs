@@ -13,7 +13,7 @@ use twig::node::Node;
 use twig::parser::{EndTest, Parser};
 use twig::token::{Token, TokenType};
 use twig::token_parser::{TokenParser, line_of};
-use twig::{Error, NodeClass};
+use twig::{Attr, Error, NodeClass};
 
 use crate::twig::component_node;
 
@@ -84,6 +84,7 @@ impl TokenParser for ComponentTokenParser {
             props_expression,
             only,
             line_of(token),
+            reads_outer_blocks(&module),
         ))
     }
 
@@ -139,6 +140,35 @@ fn parse_arguments(parser: &mut Parser<'_>) -> Result<(Option<Node>, bool), Erro
     parser.stream_mut().expect(TokenType::BlockEnd)?;
 
     Ok((variables, only))
+}
+
+/// `readsOuterBlocks($node)`: whether the content may read `outerBlocks`.
+///
+/// Reading `_context`, a `block()` name only known at runtime (an alias
+/// may hold `outerBlocks`), or calling a function, a filter or a test that
+/// receives the context, counts too.
+fn reads_outer_blocks(node: &Node) -> bool {
+    if (node.is(NodeClass::NameExpression) || node.is(NodeClass::ContextVariable))
+        && node
+            .attr_bytes("name")
+            .is_some_and(|name| name == b"outerBlocks" || name == b"_context")
+    {
+        return true;
+    }
+    if node.is(NodeClass::BlockReferenceExpression)
+        && node
+            .node("name")
+            .is_some_and(|name| !name.is(NodeClass::ConstantExpression))
+    {
+        return true;
+    }
+    if node.is(NodeClass::CallExpression)
+        && let Some(Attr::Callable(callable)) = node.attr("twig_callable")
+        && callable.get_needs_context()
+    {
+        return true;
+    }
+    node.child_nodes().iter().any(reads_outer_blocks)
 }
 
 impl ComponentTokenParser {

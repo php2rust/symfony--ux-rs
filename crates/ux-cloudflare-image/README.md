@@ -1,6 +1,6 @@
 # Symfony UX Cloudflare Image
 
-Private workspace crate: a port of `symfony/ux-cloudflare-image` v3.6.0 (`9e6b6ee3`).
+Private workspace crate: a port of `symfony/ux-cloudflare-image` v3.9.0 (`381188ab`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

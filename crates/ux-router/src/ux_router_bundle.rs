@@ -197,6 +197,11 @@ impl ConfigurableExtensionInterface for UxRouterBundle {
             .arg(3, get(config, "dump_typescript"))?
             .arg(4, get(config, "routes"))?;
 
+        configurator
+            .services()?
+            .get("ux.router.cache_warmer.dump_directory_cache_warmer")?
+            .arg(1, get(config, "dump_directory"))?;
+
         let debug = lock(container).get_parameter("kernel.debug")?;
         if debug.is_truthy() {
             configurator

@@ -12,10 +12,13 @@ use std::collections::HashSet;
 
 use php_value::datetime::{DateTime, DateTimeImmutable, TimeZone};
 use php_value::ops::spaceship;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::php::json_encode;
 use crate::{Error, Result};
+
+/// `AbstractUid::class`.
+const ABSTRACT_UID: &str = "Symfony\\Component\\Uid\\AbstractUid";
 
 /// `extractCursorValues($item, $fields)`.
 ///
@@ -26,7 +29,7 @@ use crate::{Error, Result};
 pub fn extract_cursor_values<S: AsRef<str>>(item: &Value, fields: &[S]) -> Result<Vec<Value>> {
     fields
         .iter()
-        .map(|field| extract_single_cursor_value(item, field.as_ref()))
+        .map(|field| extract_single_cursor_value(item, field.as_ref(), false))
         .collect()
 }
 
@@ -40,8 +43,12 @@ fn ucfirst(field: &str) -> String {
     })
 }
 
-/// `extractSingleCursorValue($item, $field)`.
-fn extract_single_cursor_value(item: &Value, field: &str) -> Result<Value> {
+/// `extractSingleCursorValue($item, $field, $nullable)`.
+///
+/// # Errors
+///
+/// As [`extract_cursor_values`]; a null value is allowed when `nullable`.
+pub fn extract_single_cursor_value(item: &Value, field: &str, nullable: bool) -> Result<Value> {
     if let Value::Object(object) = item {
         let methods = object.methods();
         for prefix in ["get", "is"] {
@@ -51,24 +58,24 @@ fn extract_single_cursor_value(item: &Value, field: &str) -> Result<Value> {
                     Some(result) => result?,
                     None => Value::Null,
                 };
-                return normalize_cursor_value(&value);
+                return normalize_cursor_value(&value, nullable);
             }
         }
         if let Some(value) = object.properties().get(&Key::from(field)) {
-            return normalize_cursor_value(value);
+            return normalize_cursor_value(value, nullable);
         }
     }
     if let Value::Array(array) = item
         && let Some(value) = array.get(&Key::from(field))
     {
-        return normalize_cursor_value(value);
+        return normalize_cursor_value(value, nullable);
     }
     if matches!(
         item,
         Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
     ) && field == "id"
     {
-        return normalize_cursor_value(item);
+        return normalize_cursor_value(item, nullable);
     }
     Err(Error::runtime(format!(
         "Cannot extract cursor field \"{field}\" from item of type \"{}\".",
@@ -76,10 +83,16 @@ fn extract_single_cursor_value(item: &Value, field: &str) -> Result<Value> {
     )))
 }
 
-/// `normalizeCursorValue($value)`: booleans become 0 or 1, dates their
-/// UTC time with microseconds.
-fn normalize_cursor_value(value: &Value) -> Result<Value> {
+/// `normalizeCursorValue($value, $nullable)`: booleans become 0 or 1,
+/// dates their UTC time with microseconds, Symfony UIDs their string.
+///
+/// # Errors
+///
+/// `RuntimeException` for null (unless `nullable`) and for a value that is
+/// not a scalar, a date or a UID.
+pub fn normalize_cursor_value(value: &Value, nullable: bool) -> Result<Value> {
     match value {
+        Value::Null if nullable => Ok(Value::Null),
         Value::Null => Err(Error::runtime("Cursor values must be non-null.")),
         Value::Bool(b) => Ok(Value::Int(i64::from(*b))),
         Value::Int(_) | Value::String(_) | Value::Float(_) => Ok(value.clone()),
@@ -88,25 +101,33 @@ fn normalize_cursor_value(value: &Value) -> Result<Value> {
                 .downcast_ref::<DateTimeImmutable>()
                 .cloned()
                 .or_else(|| object.downcast_ref::<DateTime>().map(DateTime::get));
-            date.map_or_else(
-                || Err(unsupported(value)),
-                |date| {
-                    Ok(Value::from(
-                        date.set_timezone(TimeZone::Utc)
-                            .format("Y-m-d\\TH:i:s.u\\Z")
-                            .as_str(),
-                    ))
-                },
-            )
+            if let Some(date) = date {
+                return Ok(Value::from(
+                    date.set_timezone(TimeZone::Utc)
+                        .format("Y-m-d\\TH:i:s.u\\Z")
+                        .as_str(),
+                ));
+            }
+            uid_string(object)
+                .map(Value::String)
+                .ok_or_else(|| unsupported(value))
         }
         _ => Err(unsupported(value)),
     }
 }
 
-/// The error for a value that is neither a scalar nor a date.
+/// `(string) $object` of an `AbstractUid`, or `None` for another object.
+pub fn uid_string(object: &Object) -> Option<PhpString> {
+    object
+        .instance_of(ABSTRACT_UID)
+        .then(|| object.to_php_string())
+        .flatten()
+}
+
+/// The error for a value that is not a scalar, a date or a UID.
 fn unsupported(value: &Value) -> Error {
     Error::runtime(format!(
-        "Cursor values must be scalar or \\DateTimeInterface, got \"{}\".",
+        "Cursor values must be scalar, \\DateTimeInterface or a Symfony UID, got \"{}\".",
         value.debug_type()
     ))
 }

@@ -5,6 +5,12 @@
 
 use symfony_console::formatter::output_formatter::OutputFormatter;
 
+use crate::assert::show_control_characters;
+
+/// `CONTROL_CHARACTERS`: a tabulation and the carriage return of a line
+/// end stay as they are.
+const CONTROL_CHARACTERS: &str = "/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]|\\r(?!$)|\\xC2[\\x80-\\x9F]|\\xD8\\x9C|\\xE2\\x80[\\x8E\\x8F\\xAA-\\xAE]|\\xE2\\x81[\\xA6-\\xA9]/";
+
 /// `final class DiffHighlighter`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DiffHighlighter;
@@ -14,27 +20,32 @@ impl DiffHighlighter {
     #[expect(clippy::unused_self, reason = "an instance method upstream")]
     pub fn highlight(self, diff: &str) -> Vec<String> {
         let mut lines = Vec::new();
-        let mut removed_lines: Vec<&str> = Vec::new();
-        let mut added_lines: Vec<&str> = Vec::new();
+        let mut removed_lines: Vec<String> = Vec::new();
+        let mut added_lines: Vec<String> = Vec::new();
         let mut in_hunks = false;
 
         for line in diff.trim_end_matches('\n').split('\n') {
             in_hunks = in_hunks || line.starts_with("@@ ");
             if !in_hunks {
+                if line.starts_with("Binary files ") {
+                    lines.push("<fg=yellow>Binary files differ</>".to_owned());
+                }
                 continue;
             }
+
+            let line = show_control_characters(CONTROL_CHARACTERS, line);
             if let Some(removed) = line.strip_prefix('-') {
-                removed_lines.push(removed);
+                removed_lines.push(removed.to_owned());
                 continue;
             }
             if let Some(added) = line.strip_prefix('+') {
-                added_lines.push(added);
+                added_lines.push(added.to_owned());
                 continue;
             }
             lines.extend(highlight_block(&removed_lines, &added_lines));
             removed_lines.clear();
             added_lines.clear();
-            let escaped_line = OutputFormatter::escape(line);
+            let escaped_line = OutputFormatter::escape(&line);
             lines.push(if line.starts_with("@@ ") {
                 format!("<fg=cyan>{escaped_line}</>")
             } else {
@@ -47,15 +58,15 @@ impl DiffHighlighter {
     }
 }
 
-fn highlight_block(removed_lines: &[&str], added_lines: &[&str]) -> Vec<String> {
+fn highlight_block(removed_lines: &[String], added_lines: &[String]) -> Vec<String> {
     let comparable = removed_lines.len() == added_lines.len();
     let mut lines = Vec::new();
     for (i, removed_line) in removed_lines.iter().enumerate() {
-        let other = comparable.then(|| added_lines[i]);
+        let other = comparable.then(|| added_lines[i].as_str());
         lines.push(highlight_line('-', "red", removed_line, other));
     }
     for (i, added_line) in added_lines.iter().enumerate() {
-        let other = comparable.then(|| removed_lines[i]);
+        let other = comparable.then(|| removed_lines[i].as_str());
         lines.push(highlight_line('+', "green", added_line, other));
     }
     lines

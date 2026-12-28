@@ -1419,6 +1419,160 @@
                     ]
                 },
                 {
+                    "name": "reviewCount",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": [
+                        "int",
+                        true
+                    ],
+                    "default": [
+                        "null"
+                    ],
+                    "attributes": [
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Column",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "aW50ZWdlcg=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bGVuZ3Ro"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cHJlY2lzaW9u"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NhbGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dW5pcXVl"
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bnVsbGFibGU="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5zZXJ0YWJsZQ=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dXBkYXRhYmxl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW51bVR5cGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29sdW1uRGVmaW5pdGlvbg=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z2VuZXJhdGVk"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5kZXg="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
                     "name": "publishedAt",
                     "visibility": "private",
                     "static": false,
@@ -1602,6 +1756,310 @@
                                     [
                                         "string",
                                         "ZGF0ZXRpbWV0eg=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bGVuZ3Ro"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cHJlY2lzaW9u"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NhbGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dW5pcXVl"
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bnVsbGFibGU="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5zZXJ0YWJsZQ=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dXBkYXRhYmxl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW51bVR5cGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29sdW1uRGVmaW5pdGlvbg=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z2VuZXJhdGVk"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5kZXg="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "releasedOn",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": [
+                        "DateTimeImmutable",
+                        false
+                    ],
+                    "default": null,
+                    "attributes": [
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Column",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGF0ZV9pbW11dGFibGU="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bGVuZ3Ro"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cHJlY2lzaW9u"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NhbGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dW5pcXVl"
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bnVsbGFibGU="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5zZXJ0YWJsZQ=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dXBkYXRhYmxl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW51bVR5cGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29sdW1uRGVmaW5pdGlvbg=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z2VuZXJhdGVk"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5kZXg="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "printedOn",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": [
+                        "DateTime",
+                        false
+                    ],
+                    "default": null,
+                    "attributes": [
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Column",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "ZGF0ZQ=="
                                     ]
                                 ],
                                 [
@@ -2248,6 +2706,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "setRating",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 1,
+                    "attributes": []
+                },
+                {
+                    "name": "getReviewCount",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 0,
+                    "attributes": []
+                },
+                {
+                    "name": "setReviewCount",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 1,
+                    "attributes": []
+                },
+                {
                     "name": "getPublishedAt",
                     "visibility": "public",
                     "static": false,
@@ -2270,6 +2749,34 @@
                 },
                 {
                     "name": "setUpdatedAt",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 1,
+                    "attributes": []
+                },
+                {
+                    "name": "getReleasedOn",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 0,
+                    "attributes": []
+                },
+                {
+                    "name": "setReleasedOn",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 1,
+                    "attributes": []
+                },
+                {
+                    "name": "getPrintedOn",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 0,
+                    "attributes": []
+                },
+                {
+                    "name": "setPrintedOn",
                     "visibility": "public",
                     "static": false,
                     "required": 1,
@@ -2954,6 +3461,441 @@
                 ]
             ],
             "file": "tests/Fixtures/Entity/Category.php"
+        },
+        {
+            "name": "Symfony\\UX\\Pagination\\Tests\\Fixtures\\Entity\\Ticket",
+            "kind": "class",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "properties": [
+                {
+                    "name": "id",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": [
+                        "Symfony\\Component\\Uid\\Uuid",
+                        false
+                    ],
+                    "default": null,
+                    "attributes": [
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Id",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "cG9zaXRpb24="
+                                    ],
+                                    [
+                                        "int",
+                                        0
+                                    ]
+                                ]
+                            ]
+                        ],
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Column",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dXVpZA=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bGVuZ3Ro"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cHJlY2lzaW9u"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NhbGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dW5pcXVl"
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bnVsbGFibGU="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5zZXJ0YWJsZQ=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dXBkYXRhYmxl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW51bVR5cGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29sdW1uRGVmaW5pdGlvbg=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z2VuZXJhdGVk"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5kZXg="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "reference",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": [
+                        "Symfony\\Component\\Uid\\Ulid",
+                        false
+                    ],
+                    "default": null,
+                    "attributes": [
+                        [
+                            "object",
+                            "Doctrine\\ORM\\Mapping\\Column",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHlwZQ=="
+                                    ],
+                                    [
+                                        "string",
+                                        "dWxpZA=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bGVuZ3Ro"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "cHJlY2lzaW9u"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "c2NhbGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dW5pcXVl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "bnVsbGFibGU="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5zZXJ0YWJsZQ=="
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dXBkYXRhYmxl"
+                                    ],
+                                    [
+                                        "bool",
+                                        true
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "ZW51bVR5cGU="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Y29sdW1uRGVmaW5pdGlvbg=="
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "Z2VuZXJhdGVk"
+                                    ],
+                                    [
+                                        "null"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "aW5kZXg="
+                                    ],
+                                    [
+                                        "bool",
+                                        false
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 2,
+                    "attributes": []
+                },
+                {
+                    "name": "getId",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 0,
+                    "attributes": []
+                },
+                {
+                    "name": "getReference",
+                    "visibility": "public",
+                    "static": false,
+                    "required": 0,
+                    "attributes": []
+                }
+            ],
+            "cases": [],
+            "attributes": [
+                [
+                    "object",
+                    "Doctrine\\ORM\\Mapping\\Entity",
+                    [
+                        [
+                            [
+                                "string",
+                                "cmVwb3NpdG9yeUNsYXNz"
+                            ],
+                            [
+                                "null"
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "cmVhZE9ubHk="
+                            ],
+                            [
+                                "bool",
+                                false
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "object",
+                    "Doctrine\\ORM\\Mapping\\Table",
+                    [
+                        [
+                            [
+                                "string",
+                                "bmFtZQ=="
+                            ],
+                            [
+                                "string",
+                                "dGlja2V0cw=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "c2NoZW1h"
+                            ],
+                            [
+                                "null"
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "aW5kZXhlcw=="
+                            ],
+                            [
+                                "null"
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "dW5pcXVlQ29uc3RyYWludHM="
+                            ],
+                            [
+                                "null"
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "b3B0aW9ucw=="
+                            ],
+                            [
+                                "array",
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "file": "tests/Fixtures/Entity/Ticket.php"
         }
     ]
 }

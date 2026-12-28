@@ -3,10 +3,12 @@
 //! Upstream: none
 
 mod debug;
+mod routes;
 mod services;
 
 use symfony_dependency_injection::loader::{ConfigCallable, PhpFile};
 use symfony_finder::embedded;
+use symfony_routing::loader::php_file_loader::PhpFile as RoutesFile;
 
 /// Where the files are, under `vendor://`.
 pub const CONFIG_DIR: &str = "symfony/ux-native/config";
@@ -38,4 +40,20 @@ pub fn php_files_in(services: &str, debug: &str) -> Vec<(String, PhpFile)> {
             })),
         ),
     ]
+}
+
+/// The route file, embedded, with its Rust port, for the routing
+/// `PhpFileLoader::register()`.
+#[must_use]
+pub fn routing_php_files() -> Vec<(String, RoutesFile)> {
+    vec![(
+        embedded::embed(&format!("{CONFIG_DIR}/routes.php"), b""),
+        routes_php(),
+    )]
+}
+
+/// The port of `config/routes.php`.
+#[must_use]
+pub fn routes_php() -> RoutesFile {
+    RoutesFile::callable(routes::configure)
 }

@@ -16,14 +16,16 @@ use std::rc::Rc;
 use std::sync::MutexGuard;
 
 use php_value::json::{decode_assoc, encode};
-use php_value::{Key, Object, PhpArray, Value};
+use php_value::{Key, Object, PhpArray, Value, php_array};
 use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_browser_kit::cookie_jar::CookieJar;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dom_crawler::Crawler;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::WebTestCase;
 use symfony_framework_bundle::test::web_test_case::SharedClient;
 use symfony_security_core::authentication::token::storage::token_storage::token_storage_of;
+use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::UserRef;
 use symfony_ux_live_component::dependency_injection::service_objects::{
     hydrator_of, metadata_factory_of,
@@ -104,13 +106,22 @@ impl Browser {
         Self::create(class, true)
     }
 
+    /// `createClient(['environment' => $environment])`.
+    pub fn with_environment(class: &'static str, environment: &str) -> Self {
+        Self::start(class, false, &php_array! { "environment" => environment })
+    }
+
     fn create(class: &'static str, foundry: bool) -> Self {
+        Self::start(class, foundry, &PhpArray::new())
+    }
+
+    fn start(class: &'static str, foundry: bool, options: &PhpArray) -> Self {
         let one = one_at_a_time();
         kernel_controllers::declare();
         let case = Rc::new(WebTestCase::new(kernel_test_case(class)));
         let foundry = foundry.then(|| FoundryTest::new(class, &case));
         let client = case
-            .create_client(&PhpArray::new(), &PhpArray::new())
+            .create_client(options, &PhpArray::new())
             .expect("client");
         Self {
             foundry,
@@ -477,6 +488,12 @@ impl Browser {
         self
     }
 
+    /// `$client->getCookieJar()`.
+    pub fn with_cookie_jar(&self, f: impl FnOnce(&mut CookieJar)) -> &Self {
+        self.client.with_mut(|browser| f(browser.get_cookie_jar()));
+        self
+    }
+
     /// `->throwExceptions()`.
     pub fn throw_exceptions(&self) -> &Self {
         self.client
@@ -611,6 +628,18 @@ fn see(content: &str, text: &str) -> bool {
             .to_lowercase()
     };
     normalize(content).contains(&normalize(text))
+}
+
+/// `new InMemoryUser('kevin', 'pass', ['ROLE_USER'])`.
+pub fn kevin() -> UserRef {
+    InMemoryUser::new(
+        Some("kevin"),
+        Some("pass"),
+        vec!["ROLE_USER".to_owned()],
+        true,
+    )
+    .expect("user")
+    .into_ref()
 }
 
 impl Drop for Browser {

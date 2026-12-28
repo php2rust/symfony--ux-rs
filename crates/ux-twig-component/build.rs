@@ -45,6 +45,8 @@ mod component_node;
 mod component_token_parser;
 #[path = "tests/mergeable_extension.rs"]
 mod mergeable_extension;
+#[path = "tests/outer_block_name_extension.rs"]
+mod outer_block_name_extension;
 #[path = "src/twig/props_node.rs"]
 #[expect(dead_code, reason = "the build script only compiles templates")]
 mod props_node;
@@ -98,6 +100,7 @@ fn environment() -> Environment {
         Rc::new(twig::component_extension::ComponentExtension::default()),
         Rc::new(HtmlExtension::default()),
         Rc::new(mergeable_extension::MergeableExtension),
+        Rc::new(outer_block_name_extension::OuterBlockNameExtension),
     ];
     let options = EnvironmentOptions {
         debug: true,

@@ -64,6 +64,7 @@ $providers = [
     [MercureStreamSourceRendererTest::class, 'provideTestCases'],
     [MercureStreamSourceRendererTest::class, 'provideProtocolV1TestCases'],
     [TurboStreamListenRendererTest::class, 'provideTestCases'],
+    [MercureStreamSourceRendererTest::class, 'provideSubscribeTestCases'],
 ];
 foreach ($providers as [$class, $method]) {
     $key = substr($class, strrpos($class, '\\') + 1).'::'.$method;
@@ -72,9 +73,18 @@ foreach ($providers as [$class, $method]) {
         $cases[$key][] = [(string) $name, $source, $context($vars), $expected, $render($source, $vars)];
     }
 }
+// The providers without a context: [template, expected].
+foreach (['provideInvalidAttributes', 'provideSubscribeWithProtocolV1TestCases'] as $method) {
+    foreach (MercureStreamSourceRendererTest::$method() as $name => [$source, $expected]) {
+        $templates[$source] = [null, $source];
+        $cases['MercureStreamSourceRendererTest::'.$method][] = [(string) $name, $source, [], $expected, $render($source, [])];
+    }
+}
 // The templates of the methods without a provider.
 $others = [
     'MercureStreamSourceRendererTest::testRenderTurboStreamFromFollowsTheHubProtocol' => "{{ turbo_stream_from('Symfony\\\\UX\\\\Turbo\\\\Tests\\\\Fixtures\\\\Book') }}",
+    'MercureStreamSourceRendererTest::testRenderTurboStreamFromRejectsSubscribeWithoutPrivate' => "{{ turbo_stream_from('chat', transport='legacy', subscribe=['chat', 'news']) }}",
+    'MercureStreamSourceRendererTest::testRenderTurboStreamFromMergesTheGrantsOfSeveralPrivateStreamSources' => "{{ turbo_stream_from('chat', private=true, transport='legacy') }}{{ turbo_stream_from('news', private=true, transport='legacy') }}",
     'TurboStreamListenRendererTest::testRenderTurboStreamListenDoesNotSupportProtocolV1' => "{{ turbo_stream_listen('a_topic', 'v1') }}",
 ];
 foreach ($others as $key => $source) {

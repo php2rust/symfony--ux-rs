@@ -11,17 +11,21 @@
         }
     },
     "request_default_action": {
-        "attributes": {
-            "_controller": "app.live_one::__invoke",
-            "_component_name": "live_one",
-            "_component_default_action": true
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "Component \"live_one\" is only served by route \"ux_live_component\".",
+            "status": 404,
+            "headers": [],
+            "previous": null
         }
     },
     "request_custom_default_action": {
-        "attributes": {
-            "_controller": "app.live_two::render",
-            "_component_name": "live_two",
-            "_component_default_action": true
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "Component \"live_two\" is only served by route \"ux_live_component\".",
+            "status": 404,
+            "headers": [],
+            "previous": null
         }
     },
     "request_unknown_component": {
@@ -44,19 +48,20 @@
     },
     "request_action_get": {
         "exception": {
-            "class": "Symfony\\Component\\HttpKernel\\Exception\\MethodNotAllowedHttpException",
-            "message": "",
-            "status": 405,
-            "headers": {
-                "Allow": "POST"
-            },
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "Component \"live_one\" is only served by route \"ux_live_component\".",
+            "status": 404,
+            "headers": [],
             "previous": null
         }
     },
     "request_action_post": {
-        "attributes": {
-            "_controller": "app.live_one::save",
-            "_component_name": "live_one"
+        "exception": {
+            "class": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "message": "Component \"live_one\" is only served by route \"ux_live_component\".",
+            "status": 404,
+            "headers": [],
+            "previous": null
         }
     },
     "response_redirect": {

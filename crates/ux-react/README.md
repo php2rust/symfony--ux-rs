@@ -1,6 +1,6 @@
 # Symfony UX React
 
-Private workspace crate: a port of `symfony/ux-react` v3.6.0 (`474e0335`).
+Private workspace crate: a port of `symfony/ux-react` v3.9.0 (`ee3c3dd6`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

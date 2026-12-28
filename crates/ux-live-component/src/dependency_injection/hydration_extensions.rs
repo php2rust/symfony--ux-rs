@@ -166,6 +166,13 @@ impl HydrationExtensionInterface for LazyHydrationExtensions {
         self.supporting(object.class())?
             .map_or(Ok(Value::Null), |extension| extension.dehydrate(object))
     }
+
+    fn dehydrate_for_fingerprint(&self, object: &Object) -> Result<Option<Value>, Thrown> {
+        self.supporting(object.class())?
+            .map_or(Ok(None), |extension| {
+                extension.dehydrate_for_fingerprint(object)
+            })
+    }
 }
 
 /// Declares to `registry` the constructors of the extension services.

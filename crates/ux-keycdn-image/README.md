@@ -1,6 +1,6 @@
 # Symfony UX KeyCDN Image
 
-Private workspace crate: a port of `symfony/ux-keycdn-image` v3.6.0 (`21d1b1ff`).
+Private workspace crate: a port of `symfony/ux-keycdn-image` v3.9.0 (`c30bfc0f`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

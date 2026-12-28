@@ -1,4 +1,4 @@
-# symfony/stimulus-bundle at 3a042de9aff0ce706990c8cccd70661222c06e9e: upstream file	classes	code lines	status	rust files
+# symfony/stimulus-bundle at dde5cb42fedf8e0496ef7e29c73dc831f50b651e: upstream file	classes	code lines	status	rust files
 config/services.php	-	48	ported	crates/stimulus-bundle/src/config/services.rs
 src/AssetMapper/AutoImportLocator.php	AutoImportLocator	45	ported	crates/stimulus-bundle/src/asset_mapper/auto_import_locator.rs
 src/AssetMapper/ControllersMapGenerator.php	ControllersMapGenerator	116	ported	crates/stimulus-bundle/src/asset_mapper/controllers_map_generator.rs

@@ -246,6 +246,11 @@ impl RecipeDocRenderer {
 
         let mut files = Vec::new();
         for (recipe_absolute_path, recipe_files) in pool.get_files() {
+            // The kit-global files (e.g. fonts) would otherwise be listed on every recipe page
+            if *recipe_absolute_path == kit.absolute_path {
+                continue;
+            }
+
             for (_, file) in recipe_files {
                 let source = join(&[recipe_absolute_path, &file.source_relative_path_name])?;
                 let content = if is_file(&source) {

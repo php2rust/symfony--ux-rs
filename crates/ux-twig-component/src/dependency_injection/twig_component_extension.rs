@@ -52,6 +52,9 @@ const AS_TWIG_COMPONENT: &str = "Symfony\\UX\\TwigComponent\\Attribute\\AsTwigCo
 const ADDED_IN_PASS: &str =
     "Added in Symfony\\UX\\TwigComponent\\DependencyInjection\\Compiler\\TwigComponentPass.";
 
+/// `\sprintf('Added in %s.', ComponentListenerScopesPass::class)`.
+const ADDED_IN_SCOPES_PASS: &str = "Added in Symfony\\UX\\TwigComponent\\DependencyInjection\\Compiler\\ComponentListenerScopesPass.";
+
 /// `final class TwigComponentExtension extends Extension implements
 /// ConfigurationInterface`.
 #[derive(Debug)]
@@ -131,10 +134,21 @@ impl TwigComponentExtension {
                 AbstractArgument::new(ADDED_IN_PASS),
                 AbstractArgument::new(ADDED_IN_PASS),
                 Reference::new("twig"),
+                AbstractArgument::new(ADDED_IN_SCOPES_PASS),
             ])
             .add_tag("kernel.reset", php_array!["method" => "reset"]);
 
         container.register("ux.twig_component.component_stack", Some(COMPONENT_STACK))?;
+
+        // Editing a private property does not rebuild the container, so cached metadata would go stale in debug mode
+        let component_properties_cache = if container.get_parameter("kernel.debug")?.is_truthy() {
+            Value::Null
+        } else {
+            Value::from(Reference::with_behavior(
+                "cache.ux.twig_component",
+                InvalidBehavior::Ignore,
+            ))
+        };
 
         container
             .register(
@@ -144,7 +158,7 @@ impl TwigComponentExtension {
             .set_arguments(php_array![
                 Reference::new("property_accessor"),
                 AbstractArgument::new(ADDED_IN_PASS),
-                Reference::with_behavior("cache.ux.twig_component", InvalidBehavior::Ignore),
+                component_properties_cache,
             ]);
 
         container

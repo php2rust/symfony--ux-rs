@@ -1,4 +1,4 @@
-# symfony/stimulus-bundle at 3a042de9aff0ce706990c8cccd70661222c06e9e: upstream test	method	status	rust test
+# symfony/stimulus-bundle at dde5cb42fedf8e0496ef7e29c73dc831f50b651e: upstream test	method	status	rust test
 tests/AssetMapper/AutoImportLocatorTest.php	AutoImportLocatorTest::testLocateAutoImportCanHandleAssetMapperPath	ported	crates/stimulus-bundle/tests/auto_import_locator_test.rs::testLocateAutoImportCanHandleAssetMapperPath
 tests/AssetMapper/AutoImportLocatorTest.php	AutoImportLocatorTest::testLocateAutoImportFromImportMap	ported	crates/stimulus-bundle/tests/auto_import_locator_test.rs::testLocateAutoImportFromImportMap
 tests/AssetMapper/AutoImportLocatorTest.php	AutoImportLocatorTest::testLocateAutoImportHandlesFileInPackage	ported	crates/stimulus-bundle/tests/auto_import_locator_test.rs::testLocateAutoImportHandlesFileInPackage

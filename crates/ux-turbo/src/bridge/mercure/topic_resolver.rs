@@ -13,9 +13,8 @@ use mercure::hub_interface::SharedHub;
 use php_value::url::rawurlencode;
 use php_value::{PhpArray, Value};
 
-use super::broadcaster::TOPIC_PATTERN;
+use super::broadcaster::{TOPIC_PATTERN, get_entity_topic};
 use crate::broadcaster::id_accessor::IdAccessor;
-use crate::broadcaster::twig_broadcaster::implode;
 pub use crate::classes::TOPIC_RESOLVER as CLASS;
 use crate::error::{Error, Result};
 use crate::php::class_exists;
@@ -101,10 +100,14 @@ impl TopicResolver {
     /// `\LogicException` for an entity without an identifier, and the
     /// identifier accessor's errors.
     pub fn resolve_for_protocol_v0(&self, topics: &[Value]) -> Result<Vec<String>> {
-        topics
-            .iter()
-            .map(|topic| Ok(self.resolve(topic, false)?.1))
-            .collect()
+        let mut resolved: Vec<String> = Vec::new();
+        for topic in topics {
+            let (_, topic) = self.resolve(topic, false)?;
+            if !resolved.contains(&topic) {
+                resolved.push(topic);
+            }
+        }
+        Ok(resolved)
     }
 
     /// `resolveForProtocolV1($topics)`: topics as `mercure()` and `Grant`
@@ -118,7 +121,11 @@ impl TopicResolver {
         for topic in topics {
             let (kind, pattern) = self.resolve(topic, true)?;
             match matchers.iter_mut().find(|(k, _)| *k == kind) {
-                Some((_, patterns)) => patterns.push(pattern),
+                Some((_, patterns)) => {
+                    if !patterns.contains(&pattern) {
+                        patterns.push(pattern);
+                    }
+                }
                 None => matchers.push((kind.to_owned(), vec![pattern])),
             }
         }
@@ -142,7 +149,7 @@ impl TopicResolver {
                 )));
             };
             let id: Vec<Value> = id.values().cloned().collect();
-            return Ok(("exact", topic_of(&class, &implode(&id))));
+            return Ok(("exact", get_entity_topic(&class, &id)));
         }
 
         let topic = topic
@@ -161,10 +168,4 @@ impl TopicResolver {
 
         Ok(("exact", topic))
     }
-}
-
-/// The topic of an entity: `sprintf(TOPIC_PATTERN, rawurlencode($class),
-/// rawurlencode($id))`.
-pub(crate) fn topic_of(class: &str, id: &str) -> String {
-    topic(&raw_url_encode(class), &raw_url_encode(id))
 }

@@ -1,7 +1,7 @@
 {
-    "description": "The Composer install of the ux-notify kernel recorder (scripts/record.sh notify-kernel installs it in upstream/notify-kernel-vendor): what symfony/ux-notify's tests/Kernel/TwigAppKernel.php runs on, as `composer install` in symfony/ux-notify v3.6.0 gives it: its require (with symfony/mercure and lcobucci/jwt at the versions ux-turbo's kernel resolves) and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.30.0) without requiring it. The recorder loads symfony/ux-notify from upstream/.",
+    "description": "The Composer install of the ux-notify kernel recorder (scripts/record.sh notify-kernel installs it in upstream/notify-kernel-vendor): what symfony/ux-notify's tests/Kernel/TwigAppKernel.php runs on, as `composer install` in symfony/ux-notify v3.9.0 gives it: its require (with symfony/mercure and lcobucci/jwt at the versions ux-turbo's kernel resolves) and require-dev (without phpunit/phpunit), so that Composer\\InstalledVersions tells dev-only packages apart as it does there. `conflict` holds every other package at the version the Rust ports pin (symfony/* as symfony--symfony-rs parity/packages.tsv, twig/twig v3.32.1) without requiring it. The recorder loads symfony/ux-notify from upstream/.",
     "require": {
-        "symfony/stimulus-bundle": "3.6.0",
+        "symfony/stimulus-bundle": "3.9.0",
         "symfony/twig-bundle": "8.2.1",
         "symfony/mercure-bundle": "0.7.0",
         "symfony/mercure": "0.10.0",

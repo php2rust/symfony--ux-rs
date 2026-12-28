@@ -122,6 +122,10 @@ namespace {
         }
     };
     $load($container->getDefinitions());
+    // The CSRF services of the environments of LiveRequestCsrfTest.
+    foreach (['stateful_csrf', 'stateless_csrf'] as $environment) {
+        $load($compile(new Kernel($environment, true))->getDefinitions());
+    }
 
     // The fixture entities, DTOs and factories, which Doctrine's mapping
     // drivers and Foundry load when a test uses them.

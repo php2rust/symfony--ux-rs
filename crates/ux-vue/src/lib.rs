@@ -1,4 +1,4 @@
-//! Port of symfony/ux-vue v3.6.0: the `vue_component()` Twig
+//! Port of symfony/ux-vue v3.9.0: the `vue_component()` Twig
 //! function, the `AssetMapper` compiler of the package's JavaScript, the
 //! bundle and its extension. See README.md for the contract.
 //!

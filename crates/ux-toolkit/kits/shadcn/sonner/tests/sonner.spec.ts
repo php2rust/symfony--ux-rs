@@ -1,4 +1,4 @@
-import { describeRecipe, expect, test, testState } from '../../../../assets/test/browser/fixtures';
+import { describeRecipe, expect, isUnderPointer, test, testState } from '../../../../assets/test/browser/fixtures';
 
 describeRecipe('shadcn/sonner', () => {
     testState('shows a toast on click', {
@@ -85,6 +85,25 @@ describeRecipe('shadcn/sonner', () => {
             );
         },
     });
+
+    for (const type of ['success', 'error', 'warning', 'info']) {
+        test(`paints a rich ${type} toast with an opaque background in dark mode`, async ({ page, gotoExample }) => {
+            await gotoExample('shadcn/sonner/rich-colors', { theme: 'dark', timers: 'fake' });
+            const toast = page.locator(`[data-slot="toast"][data-type="${type}"]`);
+
+            await page.getByRole('button', { name: type }).click();
+            await expect(toast).toBeVisible();
+
+            const alpha = await toast.evaluate((element) => {
+                const context = document.createElement('canvas').getContext('2d')!;
+                context.fillStyle = getComputedStyle(element).backgroundColor;
+                context.fillRect(0, 0, 1, 1);
+
+                return context.getImageData(0, 0, 1, 1).data[3];
+            });
+            expect(alpha).toBe(255);
+        });
+    }
 
     test('announces an error as an alert and other types as a status', async ({ page, gotoExample }) => {
         await gotoExample('shadcn/sonner/types', { timers: 'fake' });
@@ -205,6 +224,19 @@ describeRecipe('shadcn/sonner', () => {
         await page.getByRole('status').getByRole('link', { name: 'Undo' }).click();
 
         await expect(page).toHaveURL(/#$/);
+    });
+
+    test('lets clicks through its empty list under a CSP blocking inline styles', async ({ page, gotoExample }) => {
+        await page.route('**/shadcn/sonner/default*', async (route) => {
+            const response = await route.fetch();
+            await route.fulfill({
+                response,
+                headers: { ...response.headers(), 'content-security-policy': "style-src-attr 'none'" },
+            });
+        });
+        await gotoExample('shadcn/sonner/default');
+
+        await expect.poll(() => isUnderPointer(page.locator('[data-sonner-target="list"]'))).toBe(false);
     });
 
     test('hydrates server-rendered toasts', async ({ page, gotoExample }) => {

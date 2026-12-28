@@ -138,7 +138,7 @@ impl CommandHandler for ImportIconCommand {
         let mut result = SUCCESS;
         let mut imported_icons = 0;
 
-        let pattern = Pcre::new(b"#^([\\w-]+):([\\w-]+)$#")
+        let pattern = Pcre::new(b"#^([\\w-]+):([\\w-]+)$#D")
             .map_err(|e| ConsoleError::Runtime(e.to_string()))?;
         // prefix => icon names (as keys: each once, in their order)
         let mut prefix_icons: Vec<(String, Vec<String>)> = Vec::new();

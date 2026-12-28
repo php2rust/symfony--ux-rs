@@ -619,6 +619,17 @@ fn testAllowsSpecialSyntaxAttributeNames(#[case] name: &str) {
 #[case::scripts("><script>", "&gt;&lt;script&gt;")]
 #[case::single_quote("'", "&#x27;")]
 #[case::unicode("data-🚀", "data-&#x1F680;")]
+#[case::space("foo bar", "foo&#x20;bar")]
+#[case::equals_sign("foo=bar", "foo&#x3D;bar")]
+#[case::slash("foo/bar", "foo&#x2F;bar")]
+#[case::unsafe_character_after_safe_ones(
+    "data-foo_bar.baz:qux@[0]\"",
+    "data-foo_bar.baz:qux@[0]&quot;"
+)]
+#[case::tab("foo\tbar", "foo&#x09;bar")]
+#[case::null_byte("\0", "&#xFFFD;")]
+#[case::delete("\x7F", "&#xFFFD;")]
+#[case::only_safe_characters("a,b.c-d_e@f[g]", "a,b.c-d_e@f[g]")]
 fn testEscapeName(#[case] input: &str, #[case] expected: &str) {
     let attributes = attributes(vec![(input, s("foo"))]);
 
@@ -649,4 +660,120 @@ fn testEscapeValue(#[case] input: &str, #[case] expected: &str) {
     let attributes = attributes(vec![("foo", s(input))]);
 
     assert_eq!(string(&attributes), format!(r#" foo="{expected}""#));
+}
+
+/// `new ComponentAttributes(['class' => $class], $escaper)`, rendered.
+fn render_class(class: &str, escaper: EscaperRuntime) -> String {
+    ComponentAttributes::new(array(vec![("class", s(class))]), escaper)
+        .to_html()
+        .map(|html| html.to_string_lossy().into_owned())
+        .unwrap()
+}
+
+#[rstest]
+// Should not escape
+#[case::plain_text("Hello", "Hello")]
+#[case::numeric_value("42", "42")]
+#[case::js_url("javascript:alert(1)", "javascript:alert(1)")]
+// Should escape
+#[case::ampersand("Hello & Welcome", "Hello &amp; Welcome")]
+#[case::single_quote("O'Reilly", "O&#039;Reilly")]
+#[case::double_quotes("\"Hello\"", "&quot;Hello&quot;")]
+#[case::less_than("<", "&lt;")]
+#[case::greater_than(">", "&gt;")]
+#[case::script("<script>alert(1)</script>", "&lt;script&gt;alert(1)&lt;/script&gt;")]
+#[case::inline_xss("<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert(1)&gt;")]
+#[case::malicious_attr("foo=\"bar\"", "foo=&quot;bar&quot;")]
+#[case::sql_injection("' OR 1=1 --", "&#039; OR 1=1 --")]
+#[case::url_encoded_xss(
+    "%3Cscript%3Ealert(1)%3C/script%3E",
+    "%3Cscript%3Ealert(1)%3C/script%3E"
+)]
+fn testEscapeClasses(#[case] input: &str, #[case] expected: &str) {
+    assert_eq!(
+        format!(" class=\"{expected}\""),
+        render_class(input, escaper())
+    );
+}
+
+#[rstest]
+fn testEscapeTheSameClassesTwice() {
+    for _ in 0..2 {
+        assert_eq!(
+            " class=\"[&amp;&gt;svg]:size-4\"",
+            render_class("[&>svg]:size-4", escaper())
+        );
+    }
+}
+
+#[rstest]
+#[case::utf8("UTF-8", b" class=\"caf\xEF\xBF\xBD\"")]
+#[case::latin1("ISO-8859-1", b" class=\"caf\xE9\"")]
+fn testEscapeClassesWithTheCharsetOfTheirEscaper(#[case] charset: &str, #[case] expected: &[u8]) {
+    let mut attributes = PhpArray::new();
+    attributes.insert("class", Value::String(PhpString::from(b"caf\xE9".to_vec())));
+
+    let rendered = ComponentAttributes::new(attributes, EscaperRuntime::new(charset.as_bytes()))
+        .to_html()
+        .unwrap();
+
+    assert_eq!(expected, rendered.as_bytes());
+}
+
+#[rstest]
+fn testRendersIntegerName() {
+    let mut attributes = PhpArray::new();
+    attributes.insert(Key::Int(0), s("foo"));
+
+    let rendered = ComponentAttributes::new(attributes, escaper())
+        .to_html()
+        .unwrap();
+
+    assert_eq!(b" 0=\"foo\"", rendered.as_bytes());
+}
+
+#[rstest]
+fn testThrowsOnInvalidUtf8Name() {
+    let mut attributes = PhpArray::new();
+    attributes.insert(Key::from_bytes(b"\xC3"), s("foo"));
+
+    let e = ComponentAttributes::new(attributes, escaper())
+        .to_html()
+        .unwrap_err();
+
+    assert_eq!("Twig\\Error\\RuntimeError", e.class());
+    assert!(
+        String::from_utf8_lossy(e.message())
+            .contains("The string to escape is not a valid UTF-8 string.")
+    );
+}
+
+#[rstest]
+fn testEscapeNameWithAnotherCharset() {
+    let mut attributes = PhpArray::new();
+    attributes.insert(Key::from_bytes(b"data-\xE9"), s("foo"));
+
+    let rendered = ComponentAttributes::new(attributes, EscaperRuntime::new(b"ISO-8859-1"))
+        .to_html()
+        .unwrap();
+
+    assert_eq!(b" data-&#x00E9;=\"foo\"", rendered.as_bytes());
+}
+
+#[rstest]
+fn testRendersStringValuesAsIs() {
+    let attributes = array(vec![
+        ("aria-hidden", s("true")),
+        ("data-config", s("{\"a\":1}")),
+        ("style", s("color:red")),
+    ]);
+
+    let rendered = ComponentAttributes::new(attributes, escaper())
+        .to_html()
+        .unwrap();
+
+    assert_eq!(
+        " aria-hidden=\"true\" data-config=\"{&quot;a&quot;:1}\" style=\"color:red\"",
+        rendered.to_string_lossy()
+    );
 }

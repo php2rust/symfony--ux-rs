@@ -1,4 +1,4 @@
-# symfony/ux-inspector at 50b3f3d337ef338bec012d68a1bca98f9703ee73: upstream test	method	status	rust test
+# symfony/ux-inspector at d7ef57f037eef2815f52da25dd419c19d65a320d: upstream test	method	status	rust test
 tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testCustomEnabledValue	ported	crates/ux-inspector/tests/configuration_test.rs::testRegistersListener
 tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testCustomExcludePathsValues	ported	crates/ux-inspector/tests/configuration_test.rs::testRegistersListener
 tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testCustomIgnoreSelectorsValues	ported	crates/ux-inspector/tests/configuration_test.rs::testRegistersListener

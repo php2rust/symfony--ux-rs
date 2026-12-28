@@ -1,6 +1,6 @@
 # Symfony UX Router
 
-Private workspace crate: a port of `symfony/ux-router` v3.6.0 (`99df8988`).
+Private workspace crate: a port of `symfony/ux-router` v3.9.1 (`9171b9d4`).
 MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
@@ -27,7 +27,7 @@ assert_eq!(Some(b"\\d+".to_vec()), convert(b"\\d+", false));
 | `RouteNormalizer::normalize()`: tokens, the defaults the generator uses, host tokens, schemes | `src/RouteNormalizer.php` | RouteNormalizerTest (7); UrlGeneratorParityTest: the routes of `parity.json` (the fixture of the JavaScript generator's tests) |
 | `TypeScriptRoutePrinter::print()` | `src/TypeScriptRoutePrinter.php` | TypeScriptRoutePrinterTest (13 cases) |
 | `RoutesDumper::dump()`: `index.js` and `index.d.ts`, and its errors | `src/RoutesDumper.php` | RoutesDumperTest (8), on upstream's committed fixtures |
-| `RoutesCacheWarmer`, `WarmCacheCommand`, `RefreshRoutesListener` | `src/CacheWarmer`, `src/Command`, `src/EventListener` | RoutesCacheWarmerTest, WarmCacheCommandTest, RefreshRoutesListenerTest (9) |
+| `RoutesCacheWarmer`, `WarmCacheCommand`, `RefreshRoutesListener` | `src/CacheWarmer`, `src/Command`, `src/EventListener` | RoutesCacheWarmerTest, WarmCacheCommandTest, CacheWarmupCommandTest, RefreshRoutesListenerTest (9) |
 | `UXRouterBundle` (`configure()`, `prependExtension()`: the `@symfony/ux-router` asset path and the dump directory, `loadExtension()`), the services (`config/services.php`); the run-time services of a booted container (`dependency_injection::service_objects`) | `src/UXRouterBundle.php`, `config/services.php` | UXRouterBundleTest (8), UXRouterBundleAssetMapperTest (6); functional WarmupTest (the cache warm-up of tests/bootstrap.php) and DumpOnContainerBuildTest; `kernel_recorded` (the compiled containers of upstream's `EmptyAppKernel` and `FrameworkAppKernel` equal PHP's) |
 | `UrlGenerator` parity | `tests/UrlGeneratorParityTest.php` | `parity.json` equals what this port and symfony-routing's `UrlGenerator` give for upstream's 61 cases (recorded again with symfony/routing 8.1.15, which refuses `.` and `..` segments) |
 

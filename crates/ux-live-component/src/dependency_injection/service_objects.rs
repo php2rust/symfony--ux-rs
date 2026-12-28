@@ -40,6 +40,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_cache::dependency_injection::pool_of;
 use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::Result as DiResult;
@@ -61,6 +62,9 @@ use symfony_property_info::extractor::ReflectionExtractor;
 use symfony_property_info::{
     Context, PropertyAccessExtractor, PropertyDescriptionExtractor, PropertyInfoExtractor,
     PropertyInitializableExtractor, PropertyListExtractor, PropertyTypeExtractor,
+};
+use symfony_security_csrf::values::{
+    CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of, token_manager_value,
 };
 use symfony_stimulus_bundle::dependency_injection::service_objects::stimulus_helper_of;
 use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
@@ -95,11 +99,12 @@ use crate::event_listener::live_component_subscriber::{
 };
 use crate::event_listener::live_url_subscriber::{self, LiveUrlSubscriber};
 use crate::event_listener::request_initialize_subscriber::RequestInitializeSubscriber;
-use crate::event_listener::reset_deterministic_id_subscriber::ResetDeterministicIdSubscriber;
+use crate::form::live_request_csrf_token_manager::{self, LiveRequestCsrfTokenManager};
 use crate::form::types::{LiveCollectionType, live_collection_type};
 use crate::hydration::HydrationExtensionInterface;
 use crate::live_component_hydrator::{LiveComponentHydrator, LiveSerializer};
 use crate::live_responder::LiveResponder;
+use crate::metadata::live_component_metadata_cache_warmer::LiveComponentMetadataCacheWarmer;
 use crate::metadata::live_component_metadata_factory::{
     Error as MetadataError, LiveComponentMetadataFactory,
 };
@@ -147,14 +152,14 @@ const COMPONENT_FACTORY: &str = "Symfony\\UX\\TwigComponent\\ComponentFactory";
 const ROUTER_INTERFACE: &str = "Symfony\\Component\\Routing\\RouterInterface";
 /// `ComponentRenderer::class`.
 const COMPONENT_RENDERER: &str = "Symfony\\UX\\TwigComponent\\ComponentRenderer";
+/// `Twig\Environment`, a key of the locators.
+const TWIG_ENVIRONMENT: &str = "Twig\\Environment";
 
 /// The event subscribers of the bundle.
 const DATA_MODEL_PROPS_SUBSCRIBER: &str =
     "Symfony\\UX\\LiveComponent\\EventListener\\DataModelPropsSubscriber";
 const INTERCEPT_CHILD_SUBSCRIBER: &str =
     "Symfony\\UX\\LiveComponent\\EventListener\\InterceptChildComponentRenderSubscriber";
-const RESET_DETERMINISTIC_ID_SUBSCRIBER: &str =
-    "Symfony\\UX\\LiveComponent\\EventListener\\ResetDeterministicIdSubscriber";
 const ADD_LIVE_ATTRIBUTES_SUBSCRIBER: &str =
     "Symfony\\UX\\LiveComponent\\EventListener\\AddLiveAttributesSubscriber";
 const REQUEST_INITIALIZE_SUBSCRIBER: &str =
@@ -351,7 +356,37 @@ pub fn metadata_factory_of(value: &Value) -> Result<Rc<LiveComponentMetadataFact
 ///
 /// When `value` is not that service.
 pub fn live_responder_of(value: &Value) -> Result<Handle<LiveResponder>, Error> {
-    Shared::of(value, LIVE_RESPONDER)
+    value
+        .as_object()
+        .and_then(|object| object.downcast_ref::<LiveResponderObject>())
+        .map(|responder| responder.0.clone())
+        .ok_or_else(|| type_error(LIVE_RESPONDER, value))
+}
+
+/// The `ux.live_component.live_responder` service.
+#[derive(Debug)]
+struct LiveResponderObject(Handle<LiveResponder>);
+
+impl PhpObject for LiveResponderObject {
+    fn class(&self) -> &str {
+        LIVE_RESPONDER
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["reset".to_owned()]
+    }
+
+    /// `reset()` (`kernel.reset`).
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("reset").then(|| {
+            self.0.with_mut(LiveResponder::reset);
+            Ok(Value::Null)
+        })
+    }
 }
 
 /// The `ux.live_component.component_hydrator` service of the calling
@@ -479,10 +514,21 @@ impl<T: Send + Sync + 'static> PhpObject for Shared<T> {
 }
 
 /// The `FingerprintCalculator` of a `ux.live_component.fingerprint_calculator`
-/// service value (the secret: each user makes its calculator).
+/// service value (the secret and the hydration extensions: each user makes
+/// its calculator).
 fn fingerprint_calculator(value: &Value) -> Result<FingerprintCalculator, Error> {
-    let secret: Vec<u8> = Shared::of(value, FINGERPRINT_CALCULATOR)?;
-    FingerprintCalculator::new(&secret).map_err(Error::from)
+    let (secret, extensions): (Vec<u8>, Value) = Shared::of(value, FINGERPRINT_CALCULATOR)?;
+    FingerprintCalculator::new(&secret, hydration_extensions(extensions)).map_err(Error::from)
+}
+
+/// The extensions of a tagged iterator argument: their services are made
+/// when they are first needed.
+fn hydration_extensions(extensions: Value) -> Vec<Box<dyn HydrationExtensionInterface>> {
+    if extensions.is_null() {
+        Vec::new()
+    } else {
+        vec![Box::new(LazyHydrationExtensions::new(extensions))]
+    }
 }
 
 /// The `LiveComponentStack` of a `ux.twig_component.live_component_stack`
@@ -648,7 +694,7 @@ fn property_info_extractor(arguments: &PhpArray) -> DiResult<PropertyInfoExtract
 }
 
 /// `new LiveComponentMetadataFactory($componentFactory,
-/// $propertyTypeExtractor, $typeResolver)`: the type resolver is
+/// $propertyTypeExtractor, $typeResolver, $cache, $hookMethods)`: the type resolver is
 /// `TypeResolver::create()`, as the container's resolvers are
 /// type-info's own.
 fn metadata_factory(arguments: &PhpArray) -> Result<LiveComponentMetadataFactory, Error> {
@@ -671,20 +717,18 @@ fn metadata_factory(arguments: &PhpArray) -> Result<LiveComponentMetadataFactory
         Box::new(component_factory(&argument(arguments, 0))?),
         extractor,
         TypeResolver::create(None),
+        pool_of(&argument(arguments, 3)),
+        match argument(arguments, 4) {
+            Value::Array(hook_methods) => hook_methods,
+            _ => PhpArray::new(),
+        },
     ))
 }
 
 /// `new LiveComponentHydrator($hydrationExtensions, $propertyAccessor,
 /// $liveComponentMetadataFactory, $serializer, $secret, $twig)`.
 fn hydrator(arguments: &PhpArray) -> Result<LiveComponentHydrator, Error> {
-    // The extensions' services are made when the hydrator first needs
-    // them.
-    let extensions = argument(arguments, 0);
-    let extensions: Vec<Box<dyn HydrationExtensionInterface>> = if extensions.is_null() {
-        Vec::new()
-    } else {
-        vec![Box::new(LazyHydrationExtensions::new(extensions))]
-    };
+    let extensions = hydration_extensions(argument(arguments, 0));
     let serializer = argument(arguments, 3);
     let serializer: Option<Box<dyn LiveSerializer>> = match serializer {
         Value::Null => None,
@@ -713,7 +757,7 @@ fn hydrator(arguments: &PhpArray) -> Result<LiveComponentHydrator, Error> {
 /// $urlGenerator, $liveResponder, $templateMap,
 /// $defaultFetchCredentials)`.
 fn attributes_creator(arguments: &PhpArray) -> Result<LiveControllerAttributesCreator, Error> {
-    let responder: Handle<LiveResponder> = Shared::of(&argument(arguments, 6), LIVE_RESPONDER)?;
+    let responder = live_responder_of(&argument(arguments, 6))?;
     Ok(LiveControllerAttributesCreator::new(
         metadata_factory_of(&argument(arguments, 0))?,
         hydrator_of(&argument(arguments, 1))?,
@@ -758,6 +802,10 @@ fn request_props_extractor(arguments: &PhpArray) -> Result<RequestPropsExtractor
 struct Locator(Value);
 
 impl LiveServiceLocator for Locator {
+    fn component_factory(&self) -> Result<ComponentFactory, Error> {
+        component_factory(&locator_get(&self.0, COMPONENT_FACTORY)?)
+    }
+
     fn metadata_factory(&self) -> Result<Rc<LiveComponentMetadataFactory>, Error> {
         metadata_factory_of(&locator_get(&self.0, METADATA_FACTORY)?)
     }
@@ -840,6 +888,43 @@ impl LiveComponentContainer for Locator {
         let hydrator = LiveServiceLocator::hydrator(self).map_err(|e| twig_thrown(&e))?;
         hydrator.hydrate(component, props, updated, &metadata, props_from_parent)
     }
+
+    fn is_action_allowed(
+        &self,
+        component: &php_value::Object,
+        action: &str,
+    ) -> Result<bool, Thrown> {
+        LiveServiceLocator::metadata_factory(self)
+            .map(|factory| factory.is_action_allowed(component, action))
+            .map_err(|e| twig_thrown(&e))
+    }
+
+    fn pre_re_render_methods(&self, component: &php_value::Object) -> Result<Vec<String>, Thrown> {
+        LiveServiceLocator::metadata_factory(self)
+            .map(|factory| factory.pre_re_render_methods(component))
+            .map_err(|e| twig_thrown(&e))
+    }
+
+    fn render_root_element(&self, mounted: &MountedComponentHandle) -> Result<Vec<u8>, Thrown> {
+        let render = || -> Result<Vec<u8>, Error> {
+            let metadata =
+                LiveServiceLocator::component_factory(self)?.metadata_for(mounted.name())?;
+            let attributes_collection = self
+                .attributes_creator()?
+                .attributes_for_rendering(mounted, &metadata, false, None)?;
+            let attributes = ComponentAttributes::new(
+                attributes_collection.to_array()?,
+                escaper(&locator_get(&self.0, TWIG_ENVIRONMENT)?)?,
+            );
+            Ok([
+                b"<div".as_slice(),
+                attributes.to_html()?.as_bytes(),
+                b"></div>",
+            ]
+            .concat())
+        };
+        render().map_err(|e| twig_thrown(&e))
+    }
 }
 
 /// The services `RequestInitializeSubscriber`'s constructor takes.
@@ -892,6 +977,36 @@ impl PhpObject for TemplateCacheWarmerObject {
                 .warm_up(&String::from_utf8_lossy(&cache_dir), build_dir.as_deref())
                 .map(|preload| Value::Array(PhpArray::list(preload.into_iter().map(Value::from)))),
         )
+    }
+}
+
+/// The `LiveComponentMetadataCacheWarmer` service (`isOptional()`,
+/// `warmUp()`).
+#[derive(Debug)]
+struct MetadataCacheWarmerObject(LiveComponentMetadataCacheWarmer);
+
+impl PhpObject for MetadataCacheWarmerObject {
+    fn class(&self) -> &str {
+        LiveComponentMetadataCacheWarmer::CLASS
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["isOptional".to_owned(), "warmUp".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("isOptional") {
+            return Some(Ok(Value::Bool(self.0.is_optional())));
+        }
+        name.eq_ignore_ascii_case("warmUp").then(|| {
+            self.0
+                .warm_up()
+                .map(|preload| Value::Array(PhpArray::list(preload.into_iter().map(Value::from))))
+        })
     }
 }
 
@@ -970,6 +1085,7 @@ fn add(
 
 /// Declares to `registry` the constructors of the bundle's run-time
 /// services.
+#[expect(clippy::too_many_lines, reason = "one constructor per service")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     super::hydration_extensions::register_classes(registry);
     for class in [
@@ -992,15 +1108,19 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             ComponentValidator::new(argument(arguments, 0)),
         )))))
     });
-    add(registry, ID_CALCULATOR, |_| {
+    add(registry, ID_CALCULATOR, |arguments| {
+        let stack = built(component_stack(&argument(arguments, 0)))?;
         Ok(Value::Object(Arc::new(IdCalculatorObject(Arc::new(
-            DeterministicTwigIdCalculator::new(),
+            DeterministicTwigIdCalculator::new(stack),
         )))))
     });
     add(registry, FINGERPRINT_CALCULATOR, |arguments| {
         let secret = text(&argument(arguments, 0));
         // upstream's constructor checks nothing; the first use does
-        Ok(Shared::value(FINGERPRINT_CALCULATOR, secret))
+        Ok(Shared::value(
+            FINGERPRINT_CALCULATOR,
+            (secret, argument(arguments, 1)),
+        ))
     });
     add(registry, ATTRIBUTE_HELPER_FACTORY, |_| {
         Ok(Shared::value(
@@ -1009,11 +1129,44 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
     add(registry, LIVE_RESPONDER, |_| {
-        Ok(Shared::value(
-            LIVE_RESPONDER,
-            Handle::new(LiveResponder::new()),
-        ))
+        Ok(Value::Object(Arc::new(LiveResponderObject(Handle::new(
+            LiveResponder::new(),
+        )))))
     });
+    add(
+        registry,
+        LiveComponentMetadataCacheWarmer::CLASS,
+        |arguments| {
+            let classes = match argument(arguments, 1) {
+                Value::Array(classes) => classes
+                    .values()
+                    .map(|class| String::from_utf8_lossy(&text(class)).into_owned())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            Ok(Value::Object(Arc::new(MetadataCacheWarmerObject(
+                LiveComponentMetadataCacheWarmer::new(
+                    Arc::new(Locator(argument(arguments, 0))),
+                    classes,
+                ),
+            ))))
+        },
+    );
+    add(
+        registry,
+        live_request_csrf_token_manager::CLASS,
+        |arguments| {
+            let decorated = argument(arguments, 0);
+            let decorated = token_manager_of(&decorated)
+                .ok_or_else(|| di_error(&type_error(CSRF_TOKEN_MANAGER_INTERFACE, &decorated)))?;
+            let request_stack = argument(arguments, 1);
+            let request_stack = RequestStackObject::stack(&request_stack)
+                .ok_or_else(|| di_error(&type_error("RequestStack", &request_stack)))?;
+            Ok(token_manager_value(Arc::new(
+                LiveRequestCsrfTokenManager::new(decorated, request_stack),
+            )))
+        },
+    );
     add(registry, TemplateMap::CLASS, |arguments| {
         let file = String::from_utf8_lossy(&text(&argument(arguments, 0))).into_owned();
         let map = TemplateMap::new(&file).map_err(|e| di_error(&Error::from(e)))?;
@@ -1088,13 +1241,6 @@ fn register_subscribers(registry: &mut ClassRegistry) {
                 Arc::new(Locator(argument(arguments, 1))),
             ),
         )))
-    });
-    add(registry, RESET_DETERMINISTIC_ID_SUBSCRIBER, |arguments| {
-        let calculator = built(id_calculator_of(&argument(arguments, 0)))?;
-        let stack = built(component_stack(&argument(arguments, 1)))?;
-        Ok(subscriber(Arc::new(ResetDeterministicIdSubscriber::new(
-            calculator, stack,
-        ))))
     });
     add(registry, ADD_LIVE_ATTRIBUTES_SUBSCRIBER, |arguments| {
         let stack = built(component_stack(&argument(arguments, 0)))?;

@@ -7,10 +7,10 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use symfony_filesystem::path::Path;
-use symfony_finder::Finder;
 use symfony_string::AbstractString;
 use symfony_string::slugger::{AsciiSlugger, SluggerInterface};
 
+use crate::assert::Assert;
 use crate::component::component_doc_scanner::php_trim;
 use crate::exception::{Error, Result};
 use crate::file::File;
@@ -65,13 +65,17 @@ impl Recipe {
     ///
     /// # Errors
     ///
-    /// An `\InvalidArgumentException` when the path is not absolute.
+    /// An `\InvalidArgumentException` when the name has a control character
+    /// or the path is not absolute.
     pub fn new(
         name: impl Into<String>,
         absolute_path: impl Into<String>,
         manifest: RecipeManifest,
         doc: Option<String>,
     ) -> Result<Self> {
+        let name = name.into();
+        Assert::recipe_name(&name)?;
+
         let absolute_path = absolute_path.into();
         if !Path::is_absolute(absolute_path.as_bytes()) {
             return Err(Error::invalid_argument(format!(
@@ -79,7 +83,7 @@ impl Recipe {
             )));
         }
         Ok(Self {
-            name: name.into(),
+            name,
             absolute_path,
             manifest,
             doc,
@@ -158,24 +162,7 @@ impl Recipe {
         if let Some(files) = self.files.get() {
             return Ok(files);
         }
-        let mut files = Vec::new();
-        for (source, destination) in &self.manifest.copy_files {
-            let directory = join(&[&self.absolute_path, source])?;
-            let mut finder = Finder::new();
-            finder
-                .r#in(directory.as_str())
-                .map_err(|e| Error::finder(&e))?
-                .sort_by_name(false)
-                .files();
-            for file in finder.get_iterator().map_err(|e| Error::finder(&e))? {
-                let file = file.map_err(|e| Error::finder(&e))?;
-                let relative = String::from_utf8_lossy(file.get_relative_pathname()).into_owned();
-                files.push(File::new(
-                    join(&[source, &relative])?,
-                    join(&[destination, &relative])?,
-                )?);
-            }
-        }
+        let files = File::collect(&self.absolute_path, &self.manifest.copy_files)?;
         Ok(self.files.get_or_init(|| files))
     }
 

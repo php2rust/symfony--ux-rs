@@ -71,6 +71,14 @@ impl AutocompleteFormTypePass {
             }
             let alias = Self::resolve_alias(&service_id, &service_definition, &tags, tag, kind)?;
 
+            let mut autocompleter_tag_attributes = php_array!["alias" => alias.as_str()];
+            if let Some(attribute) = service_definition
+                .class()
+                .and_then(|class| AsAutocompleteField::get_instance(kind, &class))
+            {
+                autocompleter_tag_attributes.insert("route", Value::from(attribute.get_route()));
+            }
+
             let wrapped_definition = Definition::child(abstract_service_id);
             // the "formType" string
             wrapped_definition.replace_argument(
@@ -80,7 +88,7 @@ impl AutocompleteFormTypePass {
                     .map_or(Value::Null, |class| Value::from(class.as_str())),
             )?;
             wrapped_definition
-                .add_tag(autocompleter_tag, php_array!["alias" => alias.as_str()])
+                .add_tag(autocompleter_tag, autocompleter_tag_attributes)
                 .add_tag("kernel.reset", php_array!["method" => "reset"]);
             container.set_definition(
                 &format!("{abstract_service_id}.{alias}"),
@@ -125,6 +133,7 @@ impl AutocompleteFormTypePass {
     /// `processAutocompleterTags($container)`.
     fn process_autocompleter_tags(container: &mut ContainerBuilder) -> Result<()> {
         let mut services_map = PhpArray::new();
+        let mut routes = PhpArray::new();
         for tag_name in [ENTITY_AUTOCOMPLETER_TAG, AUTOCOMPLETER_TAG] {
             let tagged: Vec<(String, PhpArray)> = container
                 .find_tagged_service_ids(tag_name, true)?
@@ -139,13 +148,26 @@ impl AutocompleteFormTypePass {
                     )));
                 };
                 let key = Key::from_bytes(alias.to_php_string().unwrap_or_default().as_bytes());
-                services_map.insert(key, Value::from(Reference::new(service_id)));
+                services_map.insert(key.clone(), Value::from(Reference::new(service_id)));
+
+                if let Some(route) = first_tag_attribute(&tags, "route").filter(|r| !r.is_null()) {
+                    // requests are matched with the name of the route, not
+                    // with the name of its deprecated alias
+                    let route = match &route {
+                        Value::String(name) if name.as_bytes() == b"ux_entity_autocomplete" => {
+                            Value::from("ux_autocomplete")
+                        }
+                        _ => route,
+                    };
+                    routes.insert(key, route);
+                }
             }
         }
 
         let definition = container.find_definition("ux.autocomplete.autocompleter_registry")?;
         let locator = ServiceLocatorTagPass::register(container, &services_map, None)?;
         definition.set_argument(0, locator);
+        definition.set_argument(1, Value::Array(routes));
         Ok(())
     }
 }

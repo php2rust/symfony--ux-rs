@@ -81,8 +81,8 @@ impl CursorCodec {
         Ok(Self { secret })
     }
 
-    /// `validateValues()`: the values as a list, each an int, a string or
-    /// a finite float.
+    /// `validateValues()`: the values as a list, each an int, a string, a
+    /// finite float or null.
     fn validate_values(values: &[&Value]) -> Result<Vec<Value>> {
         if values.len() > MAX_VALUES {
             return Err(Error::invalid_argument(format!(
@@ -95,7 +95,9 @@ impl CursorCodec {
                 Value::Float(f) if !f.is_finite() => Err(Error::invalid_argument(
                     "Cursor float values must be finite.",
                 )),
-                Value::Int(_) | Value::String(_) | Value::Float(_) => Ok(value.clone()),
+                Value::Null | Value::Int(_) | Value::String(_) | Value::Float(_) => {
+                    Ok(value.clone())
+                }
                 _ => Err(Error::invalid_argument("Invalid cursor value.")),
             })
             .collect()
@@ -210,7 +212,7 @@ impl CursorCodecInterface for CursorCodec {
                 ));
             }
         };
-        let json = json_encode(&Value::Array(payload.clone()))?;
+        let json = json_encode(&Value::Array(payload.clone())).map_err(|_| invalid_value())?;
         let signed = string_at(&data, "signature").is_some_and(|signature| {
             hash_equals(
                 &hmac_sha256(json.as_bytes(), self.secret.as_bytes()),

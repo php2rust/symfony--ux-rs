@@ -10,7 +10,6 @@
 )]
 
 use std::fmt;
-use std::path::Path;
 use std::sync::Arc;
 
 use symfony_routing::route_collection::RouteCollection;
@@ -113,13 +112,15 @@ impl RoutesCacheWarmer {
         }
     }
 
-    /// `isOptional()`: optional once the routes are dumped.
-    ///
-    /// The dump directory is an `AssetMapper` path, which must exist as
-    /// soon as the container is built.
+    /// `isOptional()`: loading the routes can need services that are not
+    /// ready when the container is built, such as a database.
     #[must_use]
-    pub fn is_optional(&self) -> bool {
-        Path::new(&self.options.dump_dir).is_dir()
+    #[expect(
+        clippy::unused_self,
+        reason = "the method of a PHP object, called on it"
+    )]
+    pub const fn is_optional(&self) -> bool {
+        true
     }
 }
 

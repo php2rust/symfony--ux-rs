@@ -59,6 +59,9 @@ symfony-twig-bridge = { workspace = true }
 twig = { workspace = true }
 
 [dev-dependencies]
+# The placeholders and the validity of the translation files.
+php-dom = { workspace = true }
+php-pcre = { workspace = true }
 rstest = { workspace = true }
 serde_json = { workspace = true }
 symfony-filesystem = { workspace = true }
