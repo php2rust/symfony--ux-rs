@@ -33,3 +33,4 @@ symfony/ux-turbo	v3.9.1	56c01d9a854dfbb039f73f8f78e5757eae2ae586	https://github.
 symfony/ux-notify	v3.9.0	4d947dd10e2a8375563508debb7663349f227e10	https://github.com/symfony/ux-notify.git
 symfony/ux-autocomplete	v3.9.1	2b73e2a8fcfbd28e3d92a0cae473c3c51ef35d08	https://github.com/symfony/ux-autocomplete.git
 symfony/ux-native	v3.9.0	3642b8938db3b54eb684a2b40fb75a23a203ecf0	https://github.com/symfony/ux-native.git
+symfony/ux-css	v3.9.1	84da7ed705d49a3e326507e9a76d3ca021c25eae	https://github.com/symfony/ux-css.git

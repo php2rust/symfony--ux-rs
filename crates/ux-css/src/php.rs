@@ -7,6 +7,7 @@ use std::cmp::Ordering;
 use php_value::json::{JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, decode_assoc, encode};
 use php_value::numeric::float_to_string;
 use php_value::{Key, PhpArray, Value};
+use twox_hash::XxHash3_128;
 
 use crate::engine::js_value;
 use crate::exception::Error;
@@ -124,4 +125,9 @@ pub fn json_encode_unescaped(value: &Value) -> String {
         .ok()
         .and_then(|encoded| encoded.json)
         .unwrap_or_default()
+}
+
+/// `hash('xxh128', $data)`.
+pub fn xxh128(data: &[u8]) -> String {
+    format!("{:032x}", XxHash3_128::oneshot(data))
 }

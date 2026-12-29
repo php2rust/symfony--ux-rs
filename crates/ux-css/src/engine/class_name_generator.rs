@@ -13,6 +13,9 @@ use crate::engine::{js_value, property_name, style_encoder};
 use crate::exception::Error;
 use crate::php;
 
+/// The classes of a style hash, each mapped to its merge key.
+pub type Classes = IndexMap<String, String>;
+
 /// The tables of a [`ClassNameGenerator`]: what its constructor takes, and
 /// `toArray()` gives.
 #[derive(Debug, Clone, PartialEq, Eq)]

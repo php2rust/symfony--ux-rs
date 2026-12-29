@@ -186,32 +186,40 @@ fn testCompoundMatchesAreInTheKey() {
     );
 }
 
-#[rstest]
-#[case::testCombinationsCoverEveryValueInCanonicalOrder(
-    BUTTON,
-    r#"[
+#[track_caller]
+fn assert_combinations(config: &str, expected: &str) {
+    let combinations = recipe(config).combinations(256).unwrap().unwrap();
+    assert_same_list(combinations, expected);
+}
+
+#[test]
+fn testCombinationsCoverEveryValueInCanonicalOrder() {
+    assert_combinations(
+        BUTTON,
+        r#"[
         {"size": "sm"}, {"size": "sm", "tone": "a"}, {"size": "sm", "tone": "b"},
         {"size": "lg"}, {"size": "lg", "tone": "a"}, {"size": "lg", "tone": "b"}
-    ]"#
-)]
-#[case::testCombinationsTypeValuesNaturally(
-    r#"{
+    ]"#,
+    );
+}
+
+#[test]
+fn testCombinationsTypeValuesNaturally() {
+    assert_combinations(
+        r#"{
         "variants": {
             "disabled": {"true": [], "false": []},
             "level": {"1": [], "1.5": [], "01": [], "": []}
         },
         "defaultVariants": {"disabled": false, "level": 1}
     }"#,
-    r#"[
+        r#"[
         {"disabled": true, "level": 1}, {"disabled": true, "level": 1.5},
         {"disabled": true, "level": "01"}, {"disabled": true, "level": ""},
         {"disabled": false, "level": 1}, {"disabled": false, "level": 1.5},
         {"disabled": false, "level": "01"}, {"disabled": false, "level": ""}
-    ]"#
-)]
-fn combinations(#[case] config: &str, #[case] expected: &str) {
-    let combinations = recipe(config).combinations(256).unwrap().unwrap();
-    assert_same_list(combinations, expected);
+    ]"#,
+    );
 }
 
 #[test]

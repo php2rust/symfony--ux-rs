@@ -87,6 +87,7 @@ fn testCompactOutput() {
 }
 
 #[test]
+#[expect(clippy::literal_string_with_formatting_args, reason = "a CSS rule")]
 fn testCompactOutputKeepsImportantAndSelectorLists() {
     let css = generate(
         &generator(&PhpArray::new()),

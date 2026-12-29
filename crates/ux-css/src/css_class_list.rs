@@ -4,16 +4,14 @@
 
 use std::collections::HashSet;
 
-use indexmap::IndexMap;
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::Error;
 use twig_html_extra::html_attr::{ATTRIBUTE_VALUE_INTERFACE, MERGEABLE_INTERFACE, to_thrown};
 
+pub use crate::engine::class_name_generator::Classes;
+
 /// The PHP class.
 pub const CLASS: &str = "Symfony\\UX\\Css\\CssClassList";
-
-/// The classes of a style hash, each mapped to its merge key.
-pub type Classes = IndexMap<String, String>;
 
 /// A class with its merge key, or a raw string.
 #[derive(Debug, Clone, PartialEq, Eq)]

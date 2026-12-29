@@ -10,6 +10,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 use std::{fmt, fs};
@@ -17,15 +18,17 @@ use std::{fmt, fs};
 use php_value::json::decode_assoc;
 use php_value::serialize::try_serialize;
 use php_value::value::new_object;
-use php_value::{Object, PhpArray, PhpString, Value};
+use php_value::{Key, Object, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
+use twig::runtime::Call;
 
 use crate::css_class_list::{Classes, CssClassList};
 use crate::cva::Cva;
 use crate::engine::class_name_generator::ClassNameGenerator;
 use crate::engine::cva_recipe::CvaRecipe;
-use crate::exception::Error;
+use crate::exception::{Error, to_twig};
 use crate::php;
+pub use crate::twig::css_node_visitor::ServiceClosure;
 use crate::validation::StyleValidator;
 
 /// The PHP class.
@@ -34,9 +37,6 @@ pub const CLASS: &str = "Symfony\\UX\\Css\\Twig\\CssRuntime";
 /// `CACHED_HASHES`: how many style hashes keep their classes in memory
 /// before the cache starts over.
 const CACHED_HASHES: usize = 1000;
-
-/// A `\Closure(): T` that gives a shared service.
-pub type ServiceClosure<T> = Box<dyn Fn() -> Result<Arc<T>, Error> + Send + Sync>;
 
 /// The classes that `classes.json` lists.
 #[derive(Default)]
@@ -238,4 +238,144 @@ impl CssRuntime {
         drop(known);
         Ok(())
     }
+}
+
+/// The runtime of the environment.
+fn runtime(call: &Call<'_>) -> Result<Rc<CssRuntime>, twig::Error> {
+    call.env.runtime_of::<CssRuntime>(CLASS)
+}
+
+/// PHP's `\TypeError` for an argument of a method of the runtime.
+fn type_error(
+    method: &str,
+    position: usize,
+    name: &str,
+    type_: &str,
+    given: &Value,
+) -> twig::Error {
+    twig::Error::exception(
+        "TypeError",
+        format!(
+            "{CLASS}::{method}(): Argument #{position} (${name}) must be of type {type_}, {} given",
+            given.debug_type()
+        ),
+    )
+}
+
+/// The classes that a compiled template holds, each mapped to its merge key.
+fn classes_of(parts: &Value) -> Classes {
+    let mut classes = Classes::new();
+    for part in parts.as_array().into_iter().flat_map(PhpArray::values) {
+        for (class, key) in part.as_array().into_iter().flatten() {
+            classes.insert(key_text(class), text_of(key));
+        }
+    }
+    classes
+}
+
+fn key_text(key: &Key) -> String {
+    match key {
+        Key::Int(key) => key.to_string(),
+        Key::Str(key) => key.to_string_lossy().into_owned(),
+    }
+}
+
+fn text_of(value: &Value) -> String {
+    let text = value.to_php_string().unwrap_or_default();
+    text.to_string_lossy().into_owned()
+}
+
+/// `css($styles)` in a template.
+pub fn css_function(call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let styles = arguments.into_iter().next().unwrap_or_default();
+    let styles = match &styles {
+        Value::Null => None,
+        Value::Array(styles) => Some(styles),
+        other => return Err(type_error("css", 1, "styles", "?array", other)),
+    };
+    let list = runtime(call)?.css(styles).map_err(|e| to_twig(&e))?;
+    Ok(Value::new_object(list))
+}
+
+/// `cva($base, $variants, $compoundVariants, $defaultVariants)` in a
+/// template.
+pub fn cva_function(call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let names = ["base", "variants", "compoundVariants", "defaultVariants"];
+    let mut config = PhpArray::new();
+    for (position, (name, argument)) in names.into_iter().zip(arguments).enumerate() {
+        if !matches!(argument, Value::Array(_)) {
+            return Err(type_error("cva", position + 1, name, "array", &argument));
+        }
+        config.insert(name, argument);
+    }
+    let cva = runtime(call)?.cva(&config).map_err(|e| to_twig(&e))?;
+    Ok(Value::new_object(cva))
+}
+
+/// A `css()` call that the template knows all the classes of.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
+    reason = "the signature that compiled templates call"
+)]
+pub fn class_list_function(_call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let classes = arguments.first().map_or_default(classes_of);
+    Ok(Value::new_object(CssClassList::new(classes)))
+}
+
+/// A `css()` call that the template knows some of the classes of.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature that compiled templates call"
+)]
+pub fn append_function(call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let classes = arguments.first().map_or_default(classes_of);
+    let empty = PhpArray::new();
+    let styles = arguments.get(1).and_then(Value::as_array);
+    let list = runtime(call)?
+        .append(classes, styles.unwrap_or(&empty))
+        .map_err(|e| to_twig(&e))?;
+    Ok(Value::new_object(list))
+}
+
+/// A `css()` call that a template prints: its classes as strings.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
+    reason = "the signature that compiled templates call"
+)]
+pub fn printed_function(_call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let parts = arguments.first().and_then(Value::as_array);
+    let parts: Vec<String> = parts
+        .into_iter()
+        .flat_map(PhpArray::values)
+        .map(text_of)
+        .collect();
+    Ok(Value::from(parts.join(" ")))
+}
+
+/// A `cva()` call: `compiledCva($config, $id, $classes)`.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature that compiled templates call"
+)]
+pub fn compiled_cva_function(call: &Call<'_>, arguments: Vec<Value>) -> Result<Value, twig::Error> {
+    let [Value::Array(config), id, Value::String(classes)] = arguments.as_slice() else {
+        return Err(twig::Error::logic("A compiled cva() has its config."));
+    };
+    let table = || {
+        let table = decode_assoc(classes.as_bytes(), 512, false).unwrap_or_default();
+        let table = table.as_array().into_iter().flatten();
+        table
+            .map(|(key, classes)| {
+                let classes = classes.as_array().into_iter().flatten();
+                let classes = classes.map(|(class, key)| (key_text(class), text_of(key)));
+                (key_text(key), classes.collect())
+            })
+            .collect()
+    };
+    let cva = runtime(call)?
+        .compiled_cva(config, &text_of(id), table)
+        .map_err(|e| to_twig(&e))?;
+    Ok(Value::Object(cva))
 }

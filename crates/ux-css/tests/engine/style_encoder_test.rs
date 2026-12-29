@@ -10,11 +10,17 @@ use symfony_ux_css::engine::style_encoder::StyleEncoder;
 use symfony_ux_css::engine::style_entry::StyleEntry;
 use symfony_ux_css::engine::tokens::Tokens;
 use symfony_ux_css::engine::utilities::{Transforms, Utilities};
+use symfony_ux_css::exception::Error;
 
-use crate::{assert_same, json};
+use crate::{StdClass, assert_same, json};
 
 /// `self::encoder()->encode($styles)`.
 fn encode(styles: &str) -> Vec<StyleEntry> {
+    try_encode(&json(styles)).unwrap()
+}
+
+/// `self::encoder()->encode($styles)`, which can throw.
+fn try_encode(styles: &PhpArray) -> Result<Vec<StyleEntry>, Error> {
     let utilities = Utilities::new(
         &json(
             r#"{
@@ -41,9 +47,7 @@ fn encode(styles: &str) -> Vec<StyleEntry> {
         &ConditionSources::default(),
     )
     .unwrap();
-    StyleEncoder::new(&utilities, &conditions)
-        .encode(&json(styles))
-        .unwrap()
+    StyleEncoder::new(&utilities, &conditions).encode(styles)
 }
 
 #[rstest]
@@ -102,4 +106,14 @@ fn testIdenticalEntriesAreKeptOnce() {
     let entries =
         encode(r#"{"color": {"base": "red", "_hover": "blue"}, "_hover": {"color": "blue"}}"#);
     assert_eq!(entries.len(), 2);
+}
+
+#[test]
+fn testObjectsAreRejected() {
+    let mut styles = PhpArray::new();
+    styles.insert("display", Value::new_object(StdClass));
+    assert!(matches!(
+        try_encode(&styles),
+        Err(Error::UnsupportedStyle(_))
+    ));
 }

@@ -7,7 +7,7 @@ use rstest::rstest;
 use symfony_ux_css::engine::class_name_generator::{ClassNameGenerator, ClassNameTables};
 use symfony_ux_css::exception::Error;
 
-use crate::{assert_same, json};
+use crate::{StdClass, assert_same, json};
 
 const CONFIG: &str = r#"{
     "utilities": {
@@ -95,11 +95,10 @@ fn testValuesAreWrittenLikePandaRuntime(#[case] styles: &str, #[case] expected: 
     assert_eq!(generator().generate(&json(styles)).unwrap(), expected);
 }
 
-/// The case `object` is not here: a value of a style is no object in Rust
-/// templates that pass scalars and arrays; `object()` has it.
 #[rstest]
 #[case::exponent("opacity", 1e21, true)]
 #[case::infinity("opacity", f64::INFINITY, true)]
+#[case::object("display", Value::new_object(StdClass), true)]
 #[case::invalid_utf_8_with_whitespace("color", PhpString::from(&b"a \xFF b"[..]), false)]
 #[case::invalid_utf_8_with_a_bang("color", PhpString::from(&b"a\xFF!"[..]), false)]
 fn testInvalidValuesAreRejectedWithAnException(
@@ -188,45 +187,71 @@ fn testHashedClassNamesAreNotSupported() {
 
 /// Merges the hashes of a JSON list with the generator of
 /// `mergeGenerator()`.
-#[rstest]
-#[case::testMergeKeepsASingleHashAsIs(r#"[{"px": "3"}, []]"#, r#"{"px": "3"}"#)]
-#[case::testMergeNormalizesShorthandsBeforeMerging(
-    r#"[{"px": "3", "fontWeight": "bold"}, {"paddingInline": "5"}]"#,
-    r#"{"paddingInline": "5", "fontWeight": "bold"}"#
-)]
-#[case::testMergeReplacesANestedHashWithAScalar(
-    r#"[{"color": {"base": "a", "_hover": "b"}}, {"color": "c"}]"#,
-    r#"{"color": "c"}"#
-)]
-#[case::testMergeMergesNestedHashes(
-    r#"[{"_hover": {"color": "a"}}, {"_hover": {"bg": "b"}}]"#,
-    r#"{"_hover": {"color": "a", "background": "b"}}"#
-)]
-#[case::testMergeTurnsResponsiveListsIntoBreakpoints(
-    r#"[{"p": ["1", "2"]}, {"p": {"base": "3"}}]"#,
-    r#"{"padding": {"base": "3", "sm": "2"}}"#
-)]
-#[case::testMergeKeepsTheFirstPositionOfAReplacedKey(
-    r#"[{"px": "1", "py": "2"}, {"px": "3"}]"#,
-    r#"{"paddingInline": "3", "paddingBlock": "2"}"#
-)]
-#[case::testMergeDropsNullsAndEmptyHashes(
-    r#"[{"color": "a"}, {"color": null}]"#,
-    r#"{"color": "a"}"#
-)]
-#[case::testMergeDropsNullsAndEmptyHashes_empty_first(
-    r#"[[], {"color": "a"}]"#,
-    r#"{"color": "a"}"#
-)]
-#[case::testMergeDropsNullsAndEmptyHashes_nothing("[]", "[]")]
-#[case::testMergeSkipsPrototypeKeys(
-    r#"[{"color": "a"}, {"__proto__": "x", "bg": "b"}]"#,
-    r#"{"color": "a", "background": "b"}"#
-)]
-fn merge(#[case] styles: &str, #[case] expected: &str) {
+#[track_caller]
+fn assert_merge(styles: &str, expected: &str) {
     let styles = json(styles);
     let styles: Vec<&PhpArray> = styles.values().filter_map(Value::as_array).collect();
     assert_same(&merge_generator().merge(&styles).unwrap(), expected);
+}
+
+#[test]
+fn testMergeKeepsASingleHashAsIs() {
+    assert_merge(r#"[{"px": "3"}, []]"#, r#"{"px": "3"}"#);
+}
+
+#[test]
+fn testMergeNormalizesShorthandsBeforeMerging() {
+    assert_merge(
+        r#"[{"px": "3", "fontWeight": "bold"}, {"paddingInline": "5"}]"#,
+        r#"{"paddingInline": "5", "fontWeight": "bold"}"#,
+    );
+}
+
+#[test]
+fn testMergeReplacesANestedHashWithAScalar() {
+    assert_merge(
+        r#"[{"color": {"base": "a", "_hover": "b"}}, {"color": "c"}]"#,
+        r#"{"color": "c"}"#,
+    );
+}
+
+#[test]
+fn testMergeMergesNestedHashes() {
+    assert_merge(
+        r#"[{"_hover": {"color": "a"}}, {"_hover": {"bg": "b"}}]"#,
+        r#"{"_hover": {"color": "a", "background": "b"}}"#,
+    );
+}
+
+#[test]
+fn testMergeTurnsResponsiveListsIntoBreakpoints() {
+    assert_merge(
+        r#"[{"p": ["1", "2"]}, {"p": {"base": "3"}}]"#,
+        r#"{"padding": {"base": "3", "sm": "2"}}"#,
+    );
+}
+
+#[test]
+fn testMergeKeepsTheFirstPositionOfAReplacedKey() {
+    assert_merge(
+        r#"[{"px": "1", "py": "2"}, {"px": "3"}]"#,
+        r#"{"paddingInline": "3", "paddingBlock": "2"}"#,
+    );
+}
+
+#[test]
+fn testMergeDropsNullsAndEmptyHashes() {
+    assert_merge(r#"[{"color": "a"}, {"color": null}]"#, r#"{"color": "a"}"#);
+    assert_merge(r#"[[], {"color": "a"}]"#, r#"{"color": "a"}"#);
+    assert_merge("[]", "[]");
+}
+
+#[test]
+fn testMergeSkipsPrototypeKeys() {
+    assert_merge(
+        r#"[{"color": "a"}, {"__proto__": "x", "bg": "b"}]"#,
+        r#"{"color": "a", "background": "b"}"#,
+    );
 }
 
 /// `mergeGenerator()`, also of `CvaRecipeTest`.

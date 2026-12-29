@@ -1,0 +1,159 @@
+{
+    "css": {
+        "config": {
+            "tokens": {
+                "colors": {
+                    "red": "#f00",
+                    "blue": "#00f"
+                },
+                "spacing": {
+                    "md": "1rem",
+                    "lg": "2rem"
+                }
+            },
+            "semantic_tokens": {
+                "colors": {
+                    "primary": "{colors.red}",
+                    "fg": "{colors.blue}"
+                }
+            }
+        },
+        "strings": [
+            "<div class=\"{{ css({ p: 'md', color: 'primary', _hover: { color: 'fg' } }) }}\"></div>",
+            "{{ html_attr({ class: css({ p: 'md', color: 'primary' }) }|html_attr_merge({ class: css({ padding: 'lg' }) })) }}",
+            "{{ html_attr({ class: css({ p: 'md', color: 'primary' }) }|html_attr_merge({ class: css({ _hover: { p: 'lg' } }) })) }}",
+            "{{ css({ p: 'md', color: active ? 'primary' : 'fg' }) }}",
+            "{{ css(active ? { color: 'primary' } : { p: 'lg' }) }}",
+            "{{ css({ p: 'md', _hover: active ? { color: 'primary' } : { color: 'fg' } }) }}",
+            "{{ css({ p: 'md', _hover: hoverStyles, md: wide }) }}",
+            "{{ css({ ...base, p: 'md' }) }}",
+            "{% set color = 'primary' %}\n{{ css({ color }) }}|{{ css({ color: color }) }}|{% if active %}{{ css({ color: color, p: 'md' }) }}{% endif %}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{{ css(styles) }}",
+            "{% set color = 'primary' %}{{ css({ color }) }}",
+            "{{ css({ color: color }) }}",
+            "{{ css({ p: 'md', _hover: { color: color } }) }}",
+            "{{ css(styles) }}",
+            "<div class=\"{{ css(styles) }}\"></div>",
+            "<div class=\"{{ css({ _before: { content: '\"\"' } }) }}\"></div>",
+            "<div class=\"{{ css({ _after: { content: \"'”'\" } }) }}\"></div>",
+            "<div class=\"{{ css({ w: '[a&b>c]' }) }}\"></div>",
+            "{{ css({ p: 'md', color: active ? 'primary' : 'fg', _hover: { color: active ? 'fg' : 'primary' } }) }}",
+            "<div class=\"{{ css({ p: 'md', w: active ? '[a&b]' : '[10px]' }) }}\"></div>",
+            "{{ css({ p: 'md', color: active ? 'primary' : 'fg', _hover: { color: color } }) }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css({ p: 'md', color: 'primary' }) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css({ p: 'md', color: active ? 'primary' : 'fg' }) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css(active ? { color: 'primary' } : { p: 'lg' }) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css(styles) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css(dynamic) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css({ ...dynamic, color: 'primary' }) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css(null) %}{{ list.value ?? 'EMPTY' }}",
+            "{% set styles = { color: 'primary', p: 'md' } %}{% set list = css({}) %}{{ list.value ?? 'EMPTY' }}",
+            "{{ css({ p: 'md', padding: active ? 'md' : 'lg' }) }}",
+            "{{ css({ p: 'md', color: active ? null : 'primary' }) }}",
+            "{{ css({ display: 'flex', alignItems: 'center', gap: 'md', p: 'lg', color: 'primary' }) }}",
+            "{{ css({ color: 'fg', _hover: { color: 'primary', bg: 'fg' }, _dark: { _focus: { color: 'primary' } } }) }}",
+            "{{ css({ p: { base: 'md', md: 'lg' }, lg: { display: 'grid' } }) }}",
+            "{{ css({ p: 'md!', _hover: { padding: 'lg' } }) }}",
+            "{{ css({ '&:hover': { color: 'fg' } }) }}",
+            "{{ css({ '@media (min-width: 1px)': { p: 'md' } }) }}",
+            "{{ css({ _hover: { md: { p: 'lg' } } }) }}",
+            "{{ css({ zIndex: 10, opacity: 0.5, flexGrow: 1 }) }}"
+        ]
+    },
+    "cva": {
+        "config": {
+            "tokens": {
+                "colors": {
+                    "red": "#f00",
+                    "blue": "#00f"
+                },
+                "radii": {
+                    "md": "0.375rem"
+                },
+                "spacing": {
+                    "1": "0.25rem",
+                    "3": "0.75rem",
+                    "5": "1.25rem"
+                }
+            },
+            "semantic_tokens": {
+                "colors": {
+                    "primary": "{colors.red}",
+                    "fg": "{colors.blue}"
+                }
+            }
+        },
+        "strings": [
+            "{% set button = cva(base: { rounded: 'md', px: '3' }, variants: { size: { sm: { py: '1' }, lg: { px: '5' } } }, defaultVariants: { size: 'sm' }) %}{{ button.apply({ size: 'lg' }) }}",
+            "{% set button = cva(base: { rounded: 'md', px: '3' }, variants: { size: { sm: { py: '1' }, lg: { px: '5' } } }, defaultVariants: { size: 'sm' }) %}{{ button.apply({ size: 'xl' }) }}",
+            "{% set base = { rounded: 'md' } %}\n{% set large = 'lg' %}\n{% set padding = '5' %}\n{% set button = cva(base: base, variants: { size: { sm: { py: '1' }, lg: { px: padding } } }, defaultVariants: { size: large }) %}\n{{- button.apply() -}}",
+            "{{ cva({ rounded: 'md' }, { size: { sm: { py: '1' }, lg: { px: '5' } } }, [{ size: 'lg', css: { color: 'red' } }], { size: 'lg' }).apply() }}",
+            "{% set recipe = cva(variants: { one: { a: { color: 'red' }, b: { color: 'blue' }, c: { color: 'primary' }, d: { color: 'fg' }, e: { px: '1' }, f: { px: '3' }, g: { px: '5' } }, two: { a: { color: 'red' }, b: { color: 'blue' }, c: { color: 'primary' }, d: { color: 'fg' }, e: { px: '1' }, f: { px: '3' }, g: { px: '5' } }, three: { a: { color: 'red' }, b: { color: 'blue' }, c: { color: 'primary' }, d: { color: 'fg' }, e: { px: '1' }, f: { px: '3' }, g: { px: '5' } } }) %}{{ recipe.apply({ one: 'a', two: 'f', three: 'b' }) }}"
+        ]
+    },
+    "component": {
+        "config": {
+            "tokens": {
+                "colors": {
+                    "red": "#f00",
+                    "blue": "#00f"
+                },
+                "spacing": {
+                    "md": "1rem",
+                    "lg": "2rem"
+                }
+            },
+            "semantic_tokens": {
+                "colors": {
+                    "primary": "{colors.red}",
+                    "fg": "{colors.blue}"
+                }
+            }
+        },
+        "files": {
+            "components/Button.html.twig": "<button {{ attributes.defaults({ class: css({ p: 'md', color: 'primary' }) }) }}></button>",
+            "components/Badge.html.twig": "{% props size = 'sm' %}\n{% set badge = cva(\n    base: { color: 'primary' },\n    variants: { size: { sm: { px: 'md' }, lg: { px: 'lg' } } },\n    defaultVariants: { size: 'sm' },\n) %}\n<span {{ attributes.defaults({ class: badge.apply({ size: size }) }) }}></span>"
+        },
+        "strings": [
+            "<twig:Button class=\"{{ css({ p: 'lg' }) }}\" />",
+            "<twig:Button :class=\"css({ p: 'lg' })\" />",
+            "<twig:Button class=\"{{ css({ p: size }) }}\" />",
+            "<twig:Button class=\"card\" />",
+            "<twig:Button />",
+            "<twig:Badge size=\"lg\" />",
+            "<twig:Badge />",
+            "<twig:Badge size=\"lg\" class=\"{{ css({ px: 'md' }) }}\" />"
+        ]
+    },
+    "sandbox": {
+        "sandbox": true,
+        "config": {
+            "tokens": {
+                "colors": {
+                    "red": "#f00",
+                    "blue": "#00f"
+                },
+                "radii": {
+                    "md": "0.375rem"
+                },
+                "spacing": {
+                    "1": "0.25rem",
+                    "3": "0.75rem",
+                    "5": "1.25rem",
+                    "md": "1rem"
+                }
+            },
+            "semantic_tokens": {
+                "colors": {
+                    "primary": "{colors.red}",
+                    "fg": "{colors.blue}"
+                }
+            }
+        },
+        "files": {
+            "static.html.twig": "{{ css({ p: 'md' }) }}",
+            "dynamic.html.twig": "{{ css({ p: 'md', color: color }) }}",
+            "cva.html.twig": "{{ cva(base: { rounded: 'md', px: '3' }, variants: { size: { sm: { py: '1' }, lg: { px: '5' } } }, defaultVariants: { size: 'sm' }).apply() }}"
+        }
+    }
+}

@@ -219,7 +219,7 @@ fn testTheTokensOfTheNewCategoriesAreAcceptedAsWellAsRawValuesBetweenBrackets() 
                 "borders": {"subtle": {"value": "1px solid #ccc"}}
             }
         }
-    }"##;
+    }"#;
     let styles = r#"{
         "letterSpacing": "tight",
         "backdropBlur": "md",

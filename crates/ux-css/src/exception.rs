@@ -8,6 +8,9 @@ use std::{error, fmt};
 const INVALID_CONFIGURATION: &str =
     "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException";
 
+/// symfony/filesystem's `IOException`.
+pub(crate) const IO_EXCEPTION: &str = "Symfony\\Component\\Filesystem\\Exception\\IOException";
+
 /// What the package throws: a class that implements `ExceptionInterface`,
 /// or a PHP error.
 #[derive(Debug, Clone, PartialEq, Eq)]

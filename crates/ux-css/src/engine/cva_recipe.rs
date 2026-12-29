@@ -7,7 +7,6 @@ use indexmap::IndexMap;
 use php_value::numeric::var_export_float;
 use php_value::serialize::serialize;
 use php_value::{PhpArray, Value};
-use twox_hash::XxHash3_128;
 
 use crate::engine::class_name_generator::ClassNameGenerator;
 use crate::engine::js_value;
@@ -93,10 +92,7 @@ impl CvaRecipe {
         }
 
         Ok(Self {
-            id: format!(
-                "{:032x}",
-                XxHash3_128::oneshot(serialize(&Value::Array(config.clone())).as_bytes())
-            ),
+            id: php::xxh128(serialize(&Value::Array(config.clone())).as_bytes()),
             base,
             compound_variants: read_compound_variants(config, &variants)?,
             variants,

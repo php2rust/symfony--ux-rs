@@ -8,6 +8,7 @@
 )]
 
 use std::collections::HashMap;
+use std::iter;
 use std::sync::Arc;
 
 use indexmap::IndexMap;
@@ -52,7 +53,7 @@ fn generator() -> Arc<ClassNameGenerator> {
             ("p", "padding"),
             ("bg", "background"),
         ]),
-        condition_names: ["_hover".to_owned()].into_iter().collect(),
+        condition_names: iter::once("_hover".to_owned()).collect(),
         breakpoint_keys: ["base", "sm", "md"].map(str::to_owned).to_vec(),
         class_names: IndexMap::new(),
         separator: "_".to_owned(),

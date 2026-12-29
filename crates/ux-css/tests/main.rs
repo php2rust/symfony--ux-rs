@@ -15,6 +15,7 @@ mod css_generator_test;
 mod cva_test;
 mod engine;
 mod golden;
+mod integration;
 mod reference;
 mod validation;
 
@@ -22,7 +23,21 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use php_value::json::decode_assoc;
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpObject, Value};
+
+/// `\stdClass`.
+#[derive(Debug)]
+struct StdClass;
+
+impl PhpObject for StdClass {
+    fn class(&self) -> &'static str {
+        "stdClass"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
 
 /// `tests/fixtures`.
 fn fixtures() -> PathBuf {
