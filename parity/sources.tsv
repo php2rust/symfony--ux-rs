@@ -234,9 +234,6 @@ crates/ux-css/src/exception.rs	symfony/ux-css	src/Exception/InvalidArgumentExcep
 crates/ux-css/src/exception.rs	symfony/ux-css	src/Exception/InvalidStyleException.php	84da7ed705d49a3e326507e9a76d3ca021c25eae
 crates/ux-css/src/exception.rs	symfony/ux-css	src/Exception/UnsupportedStyleException.php	84da7ed705d49a3e326507e9a76d3ca021c25eae
 crates/ux-css/src/reference/reference_dumper.rs	symfony/ux-css	src/Reference/ReferenceDumper.php	84da7ed705d49a3e326507e9a76d3ca021c25eae
-crates/ux-css/src/resources.rs	symfony/ux-css	resources/css-types.json	84da7ed705d49a3e326507e9a76d3ca021c25eae
-crates/ux-css/src/resources.rs	symfony/ux-css	resources/panda-preset.json	84da7ed705d49a3e326507e9a76d3ca021c25eae
-crates/ux-css/src/resources.rs	symfony/ux-css	resources/panda-tokens.json	84da7ed705d49a3e326507e9a76d3ca021c25eae
 crates/ux-css/src/twig/css_callables.rs	symfony/ux-css	src/Twig/CssExtension.php	84da7ed705d49a3e326507e9a76d3ca021c25eae
 crates/ux-css/src/twig/css_expression.rs	symfony/ux-css	src/Twig/CssExpression.php	84da7ed705d49a3e326507e9a76d3ca021c25eae
 crates/ux-css/src/twig/css_extension.rs	symfony/ux-css	src/Twig/CssExtension.php	84da7ed705d49a3e326507e9a76d3ca021c25eae

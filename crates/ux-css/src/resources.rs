@@ -1,6 +1,7 @@
-//! The JSON files of the package's `resources/` folder.
+//! The JSON files of the package's `resources/` folder: `css-types.json`,
+//! `panda-preset.json` and `panda-tokens.json`.
 //!
-//! Upstream: symfony/ux-css resources/css-types.json resources/panda-preset.json resources/panda-tokens.json
+//! Upstream: none
 
 use std::sync::LazyLock;
 
