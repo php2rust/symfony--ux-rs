@@ -1,0 +1,45 @@
+[package]
+name = "symfony-ux-upload"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-upload"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[dependencies]
+# The compressed chunks.
+flate2 = { workspace = true }
+indexmap = { workspace = true }
+php-hash = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-config = { workspace = true }
+symfony-console = { workspace = true }
+symfony-console-dependency-injection = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-event-dispatcher-contracts = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-form = { workspace = true, features = ["dependency-injection"] }
+symfony-http-foundation = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-lock = { workspace = true, features = ["dependency-injection"] }
+symfony-mime = { workspace = true, features = ["dependency-injection"] }
+symfony-options-resolver = { workspace = true }
+symfony-rate-limiter = { workspace = true }
+symfony-routing = { workspace = true, features = ["config"] }
+symfony-security-bundle = { workspace = true }
+symfony-security-core = { workspace = true }
+symfony-security-csrf = { workspace = true }
+symfony-translation-contracts = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
