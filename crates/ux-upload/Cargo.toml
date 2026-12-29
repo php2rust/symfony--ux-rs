@@ -17,7 +17,6 @@ php-value = { workspace = true }
 psr-log = { workspace = true }
 symfony-config = { workspace = true }
 symfony-console = { workspace = true }
-symfony-console-dependency-injection = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-event-dispatcher = { workspace = true }
 symfony-event-dispatcher-contracts = { workspace = true }
@@ -35,6 +34,13 @@ symfony-security-bundle = { workspace = true }
 symfony-security-core = { workspace = true }
 symfony-security-csrf = { workspace = true }
 symfony-translation-contracts = { workspace = true }
+# ComponentWithUploadTrait (upstream: symfony/ux-live-component, a dev
+# dependency there).
+symfony-ux-live-component = { path = "../ux-live-component", optional = true }
+
+[features]
+# ComponentWithUploadTrait (`Symfony\UX\LiveComponent` installed).
+live-component = ["dep:symfony-ux-live-component"]
 
 [dev-dependencies]
 rstest = { workspace = true }

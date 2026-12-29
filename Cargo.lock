@@ -7359,7 +7359,6 @@ dependencies = [
  "rstest",
  "serde_json",
  "symfony-config",
- "symfony-console-dependency-injection",
  "symfony-dependency-injection",
  "symfony-event-dispatcher",
  "symfony-event-dispatcher-contracts",
@@ -7377,6 +7376,7 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-translation-contracts",
+ "symfony-ux-live-component",
  "tempfile",
 ]
 

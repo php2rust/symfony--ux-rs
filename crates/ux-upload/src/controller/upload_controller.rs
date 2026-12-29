@@ -10,9 +10,10 @@ use std::sync::Arc;
 use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
 use php_value::numeric::is_numeric;
 use php_value::ops::to_int;
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php_value::{Handle, PhpArray, PhpString, Value, php_array};
 use psr_log::{Context, ContextValue, LoggerInterface};
 use symfony_http_foundation::file_bag::uploaded_file;
+use symfony_http_foundation::input_bag::InputBag;
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::response::Response;
@@ -119,8 +120,11 @@ struct InvalidPolicy;
     reason = "the endpoints answer the errors; only the work before and after the upload can fail"
 )]
 impl UploadController {
+    // The request is locked only while a value is read from it: the
+    // services can read the current request too.
+
     /// `init($request)`: starts a session.
-    pub fn init(&self, request: &mut Request) -> Result<Response> {
+    pub fn init(&self, request: &Handle<Request>) -> Result<Response> {
         // Before the body is read, so that a flood of requests costs little.
         if self.is_initialization_rate_limited(request)? {
             return error("Too many requests", 429);
@@ -129,8 +133,8 @@ impl UploadController {
         self.answer(&INIT, result, Vec::new)
     }
 
-    fn try_init(&self, request: &mut Request) -> Result<Response> {
-        let payload = request.to_array()?;
+    fn try_init(&self, request: &Handle<Request>) -> Result<Response> {
+        let payload = request.with_mut(Request::to_array)?;
         if !self.is_csrf_valid(request)? {
             return invalid_csrf_token();
         }
@@ -197,7 +201,7 @@ impl UploadController {
     }
 
     /// `direct($request)`: a session with one chunk, in one request.
-    pub fn direct(&self, request: &mut Request) -> Result<Response> {
+    pub fn direct(&self, request: &Handle<Request>) -> Result<Response> {
         if self.is_initialization_rate_limited(request)? {
             return error("Too many requests", 429);
         }
@@ -205,20 +209,22 @@ impl UploadController {
         self.answer(&DIRECT, result, Vec::new)
     }
 
-    fn try_direct(&self, request: &Request) -> Result<Response> {
+    fn try_direct(&self, request: &Handle<Request>) -> Result<Response> {
         if !self.is_csrf_valid(request)? {
             return invalid_csrf_token();
         }
         if let Some(denied) = self.deny_anonymous_upload()? {
             return Ok(denied);
         }
-        let file = request.files().get("file", Value::Null);
+        let (file, fields) = request.with(|request| {
+            let file = request.files().get("file", Value::Null);
+            (file, request.request().clone())
+        });
         let file = uploaded_file(&file)
             .filter(|file| file.is_valid())
             .ok_or_else(|| {
                 Error::InvalidArgument("Missing or invalid \"file\" upload.".to_owned())
             })?;
-        let fields = request.request();
         let filename = fields.get_string("filename", file.get_client_original_name().clone())?;
         let file_size = filter_var(
             &fields.get("fileSize", Value::Null)?,
@@ -231,14 +237,14 @@ impl UploadController {
             ));
         };
         let mime_type = fields.get_string("mimeType", "application/octet-stream")?;
-        let hash = nullable_request_string(request, "hash")?;
-        let hash_algorithm = nullable_request_string(request, "hashAlgorithm")?;
-        let digest = nullable_request_string(request, "digest")?;
-        let policy_token = nullable_request_string(request, "policyToken")?;
+        let hash = nullable_string(&fields, "hash")?;
+        let hash_algorithm = nullable_string(&fields, "hashAlgorithm")?;
+        let digest = nullable_string(&fields, "digest")?;
+        let policy_token = nullable_string(&fields, "policyToken")?;
         let Ok(policy) = self.policy(policy_token.as_deref())? else {
             return invalid_policy();
         };
-        let requested = nullable_request_string(request, "uploader")?;
+        let requested = nullable_string(&fields, "uploader")?;
         let uploader = self.requested_uploader(policy.as_ref(), requested.as_deref())?;
         if let Some(policy) = &policy {
             policy.check(file_size, &mime_type)?;
@@ -248,7 +254,7 @@ impl UploadController {
             return error(&message, 413);
         }
         let context = self.get_upload_context(policy.as_ref())?;
-        let content_encoding = nullable_request_string(request, "contentEncoding")?;
+        let content_encoding = nullable_string(&fields, "contentEncoding")?;
         let result = uploader.upload_direct(
             NewUpload {
                 filename: filename.as_bytes(),
@@ -269,19 +275,19 @@ impl UploadController {
     }
 
     /// `resume($request)`: a new signed URL for a session.
-    pub fn resume(&self, request: &mut Request) -> Result<Response> {
+    pub fn resume(&self, request: &Handle<Request>) -> Result<Response> {
         let result = self.try_resume(request);
         self.answer(&RESUME, result, Vec::new)
     }
 
-    fn try_resume(&self, request: &mut Request) -> Result<Response> {
+    fn try_resume(&self, request: &Handle<Request>) -> Result<Response> {
         if !self.is_csrf_valid(request)? {
             return invalid_csrf_token();
         }
         if let Some(denied) = self.deny_anonymous_upload()? {
             return Ok(denied);
         }
-        let payload = request.to_array()?;
+        let payload = request.with_mut(Request::to_array)?;
         let (Some(token), Some(handler)) = (
             get_string(&payload, "resumeToken"),
             &self.resume_token_handler,
@@ -326,11 +332,11 @@ impl UploadController {
 
     /// `handle($request, $uploadId)`: the signed URL of a session: its
     /// status, a chunk, its completion and its end.
-    pub fn handle(&self, request: &mut Request, upload_id: &str) -> Result<Response> {
-        if !self.url_generator.verify_request(request)? {
+    pub fn handle(&self, request: &Handle<Request>, upload_id: &str) -> Result<Response> {
+        if !request.with_mut(|request| self.url_generator.verify_request(request))? {
             return error("Invalid or expired signature", 403);
         }
-        let method = request.get_method()?;
+        let method = request.with_mut(Request::get_method)?;
         if method.as_bytes() != b"GET" && !self.is_csrf_valid(request)? {
             return invalid_csrf_token();
         }
@@ -348,7 +354,7 @@ impl UploadController {
 
     fn try_handle(
         &self,
-        request: &mut Request,
+        request: &Handle<Request>,
         method: &PhpString,
         upload_id: &str,
     ) -> Result<Response> {
@@ -380,19 +386,19 @@ impl UploadController {
     }
 
     /// `remove($request)`: deletes a completed upload that no form used.
-    pub fn remove(&self, request: &mut Request) -> Result<Response> {
+    pub fn remove(&self, request: &Handle<Request>) -> Result<Response> {
         let result = self.try_remove(request);
         self.answer(&REMOVE, result, Vec::new)
     }
 
-    fn try_remove(&self, request: &mut Request) -> Result<Response> {
+    fn try_remove(&self, request: &Handle<Request>) -> Result<Response> {
         if !self.is_csrf_valid(request)? {
             return invalid_csrf_token();
         }
         if let Some(denied) = self.deny_anonymous_upload()? {
             return Ok(denied);
         }
-        let payload = request.to_array()?;
+        let payload = request.with_mut(Request::to_array)?;
         let Ok(policy) = self.payload_policy(&payload)? else {
             return invalid_policy();
         };
@@ -469,11 +475,11 @@ impl UploadController {
         })
     }
 
-    fn is_initialization_rate_limited(&self, request: &mut Request) -> Result<bool> {
+    fn is_initialization_rate_limited(&self, request: &Handle<Request>) -> Result<bool> {
         let Some(factory) = &self.init_rate_limiter else {
             return Ok(false);
         };
-        let client = request.get_client_ip()?;
+        let client = request.with_mut(Request::get_client_ip)?;
         let client = client.map_or_else(
             || "anonymous".to_owned(),
             |ip| ip.to_string_lossy().into_owned(),
@@ -500,11 +506,11 @@ impl UploadController {
         error("Anonymous uploads are disabled", 403).map(Some)
     }
 
-    fn is_csrf_valid(&self, request: &Request) -> Result<bool> {
+    fn is_csrf_valid(&self, request: &Handle<Request>) -> Result<bool> {
         let Some(manager) = &self.csrf_token_manager else {
             return Ok(true);
         };
-        let token = request.headers().get("X-CSRF-Token", None);
+        let token = header(request, "X-CSRF-Token");
         let token = token.map(|token| token.to_string_lossy().into_owned());
         Ok(manager.is_token_valid(&CsrfToken::new("ux_upload", token.as_deref()))?)
     }
@@ -655,11 +661,15 @@ const fn with_tolerance(chunk_size: i64) -> i64 {
     chunk_size + chunk_size.saturating_add(9) / 10
 }
 
-fn nullable_request_string(request: &Request, key: &str) -> Result<Option<String>> {
-    Ok(match request.request().get(key, Value::Null)? {
+fn nullable_string(fields: &InputBag, key: &str) -> Result<Option<String>> {
+    Ok(match fields.get(key, Value::Null)? {
         Value::String(string) if !string.is_empty() => Some(string.to_string_lossy().into_owned()),
         _ => None,
     })
+}
+
+fn header(request: &Handle<Request>, name: &str) -> Option<PhpString> {
+    request.with(|request| request.headers().get(name, None))
 }
 
 fn status(uploader: &dyn UploaderInterface, upload_id: &str) -> Result<Response> {
@@ -675,11 +685,11 @@ fn status(uploader: &dyn UploaderInterface, upload_id: &str) -> Result<Response>
 }
 
 fn chunk(
-    request: &mut Request,
+    request: &Handle<Request>,
     uploader: &dyn UploaderInterface,
     upload_id: &str,
 ) -> Result<Response> {
-    let header = |name: &str| request.headers().get(name, None);
+    let header = |name| header(request, name);
     let chunk_index = header("X-Chunk-Index")
         .filter(|index| is_numeric(index.as_bytes()))
         .ok_or_else(|| Error::InvalidArgument("Missing X-Chunk-Index header.".to_owned()))?;
@@ -696,7 +706,7 @@ fn chunk(
         .map(|digest| digest.to_string_lossy().into_owned());
     let compressed = header("Content-Encoding")
         .is_some_and(|encoding| encoding.as_bytes().eq_ignore_ascii_case(b"gzip"));
-    let content = match request.get_content(false)? {
+    let content = match request.with_mut(|request| request.get_content(false))? {
         ContentValue::String(content) => content,
         ContentValue::Resource(_) => PhpString::default(),
     };
