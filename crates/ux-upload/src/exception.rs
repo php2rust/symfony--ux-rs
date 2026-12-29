@@ -44,7 +44,12 @@ pub enum Error {
     UploadSessionNotFound(String),
     /// `ValidationException`: a limit or an integrity check refused the
     /// upload.
-    Validation(String),
+    Validation {
+        /// The message.
+        message: String,
+        /// `getPrevious()`.
+        previous: Option<Throwable>,
+    },
     /// An exception of symfony/http-foundation.
     HttpFoundation(Box<HttpError>),
     /// An exception of PHP or of another package.
@@ -69,6 +74,15 @@ impl Error {
         Self::Storage {
             message: message.into(),
             previous: Some(previous),
+        }
+    }
+
+    /// `new ValidationException($message)`.
+    #[must_use]
+    pub fn validation(message: impl Into<String>) -> Self {
+        Self::Validation {
+            message: message.into(),
+            previous: None,
         }
     }
 
@@ -132,7 +146,7 @@ impl Error {
             Self::UploadSessionNotFound(_) => {
                 Some("Symfony\\UX\\Upload\\Exception\\UploadSessionNotFoundException")
             }
-            Self::Validation(_) => Some("Symfony\\UX\\Upload\\Exception\\ValidationException"),
+            Self::Validation { .. } => Some("Symfony\\UX\\Upload\\Exception\\ValidationException"),
             Self::HttpFoundation(error) => Some(error.class().name()),
             Self::Thrown(thrown) => Some(&thrown.class),
             Self::Other(_) => None,
@@ -145,11 +159,11 @@ impl Error {
         self.to_string()
     }
 
-    /// `getPrevious()` of a [`Self::Storage`] error.
+    /// `getPrevious()` of a [`Self::Storage`] or [`Self::Validation`] error.
     #[must_use]
     pub const fn previous(&self) -> Option<&Throwable> {
         match self {
-            Self::Storage { previous, .. } => previous.as_ref(),
+            Self::Storage { previous, .. } | Self::Validation { previous, .. } => previous.as_ref(),
             _ => None,
         }
     }
@@ -183,7 +197,7 @@ impl fmt::Display for Error {
             Self::InvalidArgument(message)
             | Self::Storage { message, .. }
             | Self::Upload(message)
-            | Self::Validation(message) => f.write_str(message),
+            | Self::Validation { message, .. } => f.write_str(message),
             Self::UploadSessionNotFound(upload_id) => {
                 write!(f, "Upload session \"{upload_id}\" not found or expired.")
             }
@@ -198,6 +212,10 @@ impl StdError for Error {
     fn source(&self) -> Option<&(dyn StdError + 'static)> {
         match self {
             Self::Storage {
+                previous: Some(previous),
+                ..
+            }
+            | Self::Validation {
                 previous: Some(previous),
                 ..
             } => Some(&**previous),

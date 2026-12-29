@@ -26,12 +26,13 @@ use symfony_security_csrf::values::token_manager_of;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 
 use super::{
-    ANONYMOUS_UPLOAD_CONTEXT_RESOLVER, ContainerUploaders, FLYSYSTEM_STORAGE, IN_MEMORY_STORAGE,
-    LOCAL_STORAGE, PRUNABLE_STORAGE_INTERFACE, RESUME_TOKEN_HANDLER, STORAGE_INTERFACE,
+    ANONYMOUS_UPLOAD_CONTEXT_RESOLVER, FLYSYSTEM_STORAGE, IN_MEMORY_STORAGE, LOCAL_STORAGE,
+    PRUNABLE_STORAGE_INTERFACE, RESUME_TOKEN_HANDLER, STORAGE_INTERFACE,
     SYMFONY_SECURITY_UPLOAD_CONTEXT_RESOLVER, SYMFONY_UPLOAD_URL_GENERATOR,
     UPLOAD_CONTEXT_RESOLVER_INTERFACE, UPLOAD_POLICY_SIGNER, UPLOAD_TOKEN_HANDLER,
     UPLOAD_URL_GENERATOR_INTERFACE, UPLOADED_FILE_ACCESS, UploadRouteLoaderObject,
     context_resolver_value, prunable_storage_of, prunable_storage_value, service_of, storage_of,
+    uploader_locator_of, uploader_value,
 };
 use crate::command::CleanupCommand;
 use crate::command::cleanup_command::CLASS as CLEANUP_COMMAND;
@@ -189,9 +190,7 @@ impl Arguments<'_> {
             uploaders
                 .as_object()
                 .filter(|object| object.downcast_ref::<ServiceLocator>().is_some())?;
-            let uploaders: Arc<dyn UploaderLocator> =
-                Arc::new(ContainerUploaders(uploaders.clone()));
-            Some(uploaders)
+            Some(uploader_locator_of(uploaders))
         })
     }
 
@@ -470,11 +469,7 @@ fn uploader() -> Service {
                 arguments.required("dispatcher", dispatcher_of)?,
                 options,
             ))?);
-            Ok(ServiceObject::value(
-                UPLOADER,
-                &[UPLOADER_INTERFACE],
-                uploader,
-            ))
+            Ok(uploader_value(UPLOADER, uploader))
         },
         parameters: vec![
             required("storage", STORAGE_INTERFACE),

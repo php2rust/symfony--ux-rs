@@ -159,7 +159,7 @@ impl Uploader {
         if self.storage.is_distributed()
             && self.options.distributed_lock != DistributedLock::Guaranteed
         {
-            return Err(Error::Validation(
+            return Err(Error::validation(
                 "This distributed upload storage requires a configured shared lock.".to_owned(),
             ));
         }
@@ -197,7 +197,7 @@ impl Uploader {
         } = upload;
         let options = &self.options;
         if self.storage.count_pending_by_context(context)? >= options.max_pending_per_owner {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "Maximum number of {} pending uploads reached for this upload context.",
                 options.max_pending_per_owner
             )));
@@ -213,14 +213,14 @@ impl Uploader {
             ));
         }
         if options.max_size > 0 && file_size > options.max_size {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "File size {file_size} bytes exceeds maximum allowed size of {} bytes.",
                 options.max_size
             )));
         }
         let hash_algorithm = hash_algorithm.unwrap_or("sha256");
         if hash.is_some() && hash_algorithm != options.integrity_algorithm {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "Hash algorithm \"{hash_algorithm}\" does not match configured integrity algorithm \"{}\".",
                 options.integrity_algorithm
             )));
@@ -287,7 +287,7 @@ impl Uploader {
         let decompressed;
         let data = if chunk.compressed {
             if !self.options.compression_enabled {
-                return Err(Error::Validation(format!(
+                return Err(Error::validation(format!(
                     "Chunk {chunk_index} is declared gzip-compressed but compression is not enabled for this uploader."
                 )));
             }
@@ -303,7 +303,7 @@ impl Uploader {
         let file_size = get_int(&metadata, "fileSize").unwrap_or_default();
         let remaining = file_size - chunk_index * chunk_size;
         if length > remaining {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "Chunk {chunk_index} size of {length} bytes exceeds the expected size of {remaining} bytes."
             )));
         }
@@ -314,7 +314,7 @@ impl Uploader {
                 actual_digest.as_bytes(),
             )
         }) {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "Integrity check failed for chunk {chunk_index}."
             )));
         }
@@ -352,7 +352,7 @@ impl Uploader {
                 None => Some("sha256".to_owned()),
                 Some(Value::String(algorithm)) => Some(algorithm.to_string_lossy().into_owned()),
                 Some(_) => {
-                    return Err(Error::Validation(
+                    return Err(Error::validation(
                         "Invalid file hash algorithm metadata.".to_owned(),
                     ));
                 }
@@ -420,7 +420,7 @@ impl Uploader {
             // The failure of the completion is the one to report.
             drop(self.storage.delete(path));
         }
-        if matches!(error, Error::Validation(_)) {
+        if matches!(error, Error::Validation { .. }) {
             // A refusal is final. After another failure, of the storage or
             // of a listener, the session stays, so that the client can
             // complete again without a new transfer.
@@ -442,13 +442,13 @@ impl Uploader {
             "expiresAt",
         ] {
             if get(metadata, key).is_none() {
-                return Err(Error::Validation(format!(
+                return Err(Error::validation(format!(
                     "Completed upload metadata \"{key}\" is missing."
                 )));
             }
         }
         let invalid =
-            |what: &str| Error::Validation(format!("Invalid completed upload {what} metadata."));
+            |what: &str| Error::validation(format!("Invalid completed upload {what} metadata."));
         let int = |key: &str, what: &str| get_int(metadata, key).ok_or_else(|| invalid(what));
         let context = UploadContext::from_metadata(metadata);
         UploadedFile::new(UploadedFileArguments {
@@ -514,7 +514,7 @@ fn assert_assembly_integrity(
     expected_hash: Option<&str>,
 ) -> Result<()> {
     if assembled.size != expected_size {
-        return Err(Error::Validation(format!(
+        return Err(Error::validation(format!(
             "Assembled file size {} bytes does not match declared file size of {expected_size} bytes.",
             assembled.size
         )));
@@ -527,7 +527,7 @@ fn assert_assembly_integrity(
     if actual.is_some_and(|actual| hash_equals(lower.as_bytes(), actual.as_bytes())) {
         return Ok(());
     }
-    Err(Error::Validation(format!(
+    Err(Error::validation(format!(
         "File integrity check failed: expected hash \"{expected}\", got \"{}\".",
         actual.unwrap_or("none")
     )))
@@ -571,7 +571,7 @@ impl UploaderInterface for Uploader {
 
     fn upload_direct(&self, upload: NewUpload<'_>, data: ChunkData<'_>) -> Result<UploadedFile> {
         if upload.file_size > self.options.chunk_size {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "Direct upload size {} bytes exceeds the single-request limit of {} bytes.",
                 upload.file_size, self.options.chunk_size
             )));

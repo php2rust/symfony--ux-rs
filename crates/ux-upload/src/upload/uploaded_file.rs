@@ -9,6 +9,7 @@
 //!
 //! Upstream: symfony/ux-upload src/Upload/UploadedFile.php
 
+use std::cmp::Ordering;
 use std::fmt;
 use std::path::MAIN_SEPARATOR_STR;
 use std::result::Result as StdResult;
@@ -542,6 +543,33 @@ const METHODS: &[&str] = &[
     "move",
 ];
 
+impl UploadedFile {
+    /// `$this == $other`: the values of all properties. Two storages are
+    /// equal when they are one object.
+    fn has_equal_properties(&self, other: &Self) -> bool {
+        let (a, b) = (&self.0.arguments, &other.0.arguments);
+        a.id == b.id
+            && a.uploader == b.uploader
+            && a.path == b.path
+            && a.original_name == b.original_name
+            && a.mime_type == b.mime_type
+            && a.size == b.size
+            && a.created_at.compare_to(&b.created_at) == Some(Ordering::Equal)
+            && a.expires_at.compare_to(&b.expires_at) == Some(Ordering::Equal)
+            && a.checksum == b.checksum
+            && a.checksum_algorithm == b.checksum_algorithm
+            && a.owner_id == b.owner_id
+            && a.tenant_id == b.tenant_id
+            && a.field_name == b.field_name
+            && match (&a.access, &b.access) {
+                (Some(a), Some(b)) => a.has_same_storage(b),
+                (None, None) => true,
+                _ => false,
+            }
+            && *self.0.local.is_loaded() == *other.0.local.is_loaded()
+    }
+}
+
 impl PhpObject for UploadedFile {
     fn class(&self) -> &str {
         CLASS
@@ -565,6 +593,16 @@ impl PhpObject for UploadedFile {
         let mut methods = self.0.local.file.methods();
         methods.extend(METHODS.iter().map(|&method| method.to_owned()));
         methods
+    }
+
+    /// `==`: PHP compares the properties, the private ones too.
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
+        let other = other.downcast_ref::<Self>()?;
+        Some(if self.has_equal_properties(other) {
+            Ordering::Equal
+        } else {
+            Ordering::Greater
+        })
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<StdResult<Value, Thrown>> {

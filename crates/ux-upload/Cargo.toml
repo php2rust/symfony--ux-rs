@@ -8,6 +8,10 @@ description = "Port of symfony/ux-upload"
 # The tests build as one binary (tests/main.rs) instead of one per file.
 autotests = false
 
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
 [dependencies]
 # The compressed chunks.
 flate2 = { workspace = true }

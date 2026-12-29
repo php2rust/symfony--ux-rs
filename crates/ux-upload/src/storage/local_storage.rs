@@ -8,7 +8,7 @@ use php_value::path::{basename, dirname};
 use php_value::stream::{fclose, fwrite, stream_get_contents};
 use symfony_filesystem::php::{file_get_contents, tempnam};
 use symfony_filesystem::{Filesystem, Path};
-use symfony_finder::fs::{file_exists, glob, glob_dirs, is_file};
+use symfony_finder::fs::{self, file_exists, glob_dirs, is_file};
 use symfony_lock::lock_factory::LockFactory;
 
 use super::abstract_storage::{
@@ -114,7 +114,7 @@ impl LocalStorage {
         if !file_exists(&directory) {
             return Ok(());
         }
-        for path in glob(&join(&directory, "/*"), false) {
+        for path in glob(join(&directory, "/*")) {
             let name = String::from_utf8_lossy(basename(&path)).into_owned();
             if is_file(&path) && is_expired_completed_file(&name) {
                 self.filesystem.remove(&[&path])?;
@@ -138,7 +138,7 @@ impl LocalStorage {
     /// Removes the markers of the sessions that are gone. A crash between
     /// the two writes would count in the quota of a context for ever.
     fn prune_pending_markers(&self) -> Result<()> {
-        for marker in glob(&self.pending("*/*"), false) {
+        for marker in glob(self.pending("*/*")) {
             let session = [self.temp_dir.as_bytes(), b"/", basename(&marker)].concat();
             if !file_exists(&session) {
                 self.filesystem.remove(&[&marker])?;
@@ -150,6 +150,21 @@ impl LocalStorage {
 
 fn join(directory: &[u8], name: &str) -> Vec<u8> {
     [directory, name.as_bytes()].concat()
+}
+
+/// `glob($pattern)`.
+fn glob(pattern: Vec<u8>) -> Vec<Vec<u8>> {
+    fs::glob(&separators(pattern), false)
+}
+
+/// The separators of a `glob()` pattern. PHP's `glob()` takes `\` as a separator on Windows,
+/// and the port of it as an escape on every system.
+fn separators(pattern: Vec<u8>) -> Vec<u8> {
+    if cfg!(windows) {
+        String::from_utf8_lossy(&pattern).replace('\\', "/").into()
+    } else {
+        pattern
+    }
 }
 
 fn chunk_path(upload_dir: &[u8], index: i64) -> Vec<u8> {
@@ -229,7 +244,7 @@ impl StorageInterface for LocalStorage {
         if !file_exists(&upload_dir) {
             return Ok(Vec::new());
         }
-        let mut indices: Vec<i64> = glob(&join(&upload_dir, "/chunk_*"), false)
+        let mut indices: Vec<i64> = glob(join(&upload_dir, "/chunk_*"))
             .iter()
             .map(|path| intval(&basename(path)[b"chunk_".len()..]))
             .collect();
@@ -311,7 +326,7 @@ impl StorageInterface for LocalStorage {
     fn complete_session(&self, upload_id: &str, metadata: &PhpArray) -> Result<()> {
         let upload_dir = self.upload_dir(upload_id)?;
         self.filesystem.mkdir(&upload_dir, DIRECTORY_MODE)?;
-        self.remove_all(&glob(&join(&upload_dir, "/chunk_*"), false))?;
+        self.remove_all(&glob(join(&upload_dir, "/chunk_*")))?;
         self.filesystem.dump_file(
             &join(&upload_dir, "/metadata.json"),
             &json_encode(metadata)?,
@@ -324,14 +339,11 @@ impl StorageInterface for LocalStorage {
     fn abort(&self, upload_id: &str) -> Result<()> {
         self.filesystem.remove(&[&self.upload_dir(upload_id)?])?;
         // The context is not known here, so the marker must be found.
-        self.remove_all(&glob(&self.pending(&format!("*/{upload_id}")), false))
+        self.remove_all(&glob(self.pending(&format!("*/{upload_id}"))))
     }
 
     fn count_pending_by_context(&self, context: &UploadContext) -> Result<i64> {
-        let markers = glob(
-            &self.pending(&format!("{}/*", context.fingerprint())),
-            false,
-        );
+        let markers = glob(self.pending(&format!("{}/*", context.fingerprint())));
         Ok(i64::try_from(markers.len()).unwrap_or(i64::MAX))
     }
 }
@@ -349,7 +361,7 @@ impl PrunableStorageInterface for LocalStorage {
             Path::canonicalize(&self.full_path(self.completed_prefix.trimmed())?)?,
             Path::canonicalize(format!("{}/.pending", self.temp_dir).as_bytes())?,
         ];
-        for upload_dir in glob_dirs(format!("{}/*", self.temp_dir).as_bytes()) {
+        for upload_dir in glob_dirs(&separators(format!("{}/*", self.temp_dir).into_bytes())) {
             if kept.contains(&Path::canonicalize(&upload_dir)?) {
                 continue;
             }

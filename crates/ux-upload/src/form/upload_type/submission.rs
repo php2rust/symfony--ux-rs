@@ -344,7 +344,7 @@ impl Inner {
             .map_err(|error| {
                 let reason = error.message();
                 match error {
-                    Error::Validation(_) => refusal(&reason, &reason, Some(&error)),
+                    Error::Validation { .. } => refusal(&reason, &reason, Some(&error)),
                     _ if error.is_package_exception() => {
                         refusal(&reason, NOT_UPLOADED, Some(&error))
                     }

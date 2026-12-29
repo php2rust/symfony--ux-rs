@@ -35,13 +35,13 @@ impl UploadPolicy {
     /// upload.
     pub(crate) fn check(&self, file_size: i64, mime_type: &PhpString) -> Result<()> {
         if self.max_size > 0 && file_size > self.max_size {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "File size exceeds form policy limit of {} bytes.",
                 self.max_size
             )));
         }
         if !self.allows(mime_type.as_bytes()) {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "MIME type \"{}\" is not allowed by the form policy.",
                 mime_type.to_string_lossy()
             )));

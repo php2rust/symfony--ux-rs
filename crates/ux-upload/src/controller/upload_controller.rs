@@ -430,7 +430,7 @@ impl UploadController {
         };
         let kind = match &failure {
             Error::UploadSessionNotFound(_) => Some(Expected::MissingSession),
-            Error::InvalidArgument(_) | Error::Validation(_) => Some(Expected::InvalidUpload),
+            Error::InvalidArgument(_) | Error::Validation { .. } => Some(Expected::InvalidUpload),
             Error::HttpFoundation(error) if error.is_a(REQUEST_EXCEPTION) => {
                 Some(Expected::MalformedRequest)
             }

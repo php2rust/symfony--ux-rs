@@ -16,7 +16,7 @@ use psr_log::{ContextValue, LoggerInterface};
 use symfony_mime::mime_types::MimeTypes;
 
 use crate::event::UploadAssembledEvent;
-use crate::exception::{Error, Result};
+use crate::exception::{Error, Result, Throwable};
 use crate::php::{detect_mime_type, get, get_int, get_text};
 use crate::policy::upload_policy::matches_type;
 use crate::upload::UploadedFile;
@@ -77,7 +77,7 @@ impl FileValidationListener {
         let constraints = self.resolve_constraints(event.get_metadata())?;
         let upload = event.get_upload();
         if constraints.max_size > 0 && upload.get_size() > constraints.max_size {
-            return Err(Error::Validation(format!(
+            return Err(Error::validation(format!(
                 "File size {} bytes exceeds maximum allowed size of {} bytes.",
                 upload.get_size(),
                 constraints.max_size
@@ -98,7 +98,7 @@ impl FileValidationListener {
                 .iter()
                 .find(|candidate| matches_type(&constraints.allowed_types, candidate.as_bytes()));
             if allowed.is_none() {
-                return Err(Error::Validation(format!(
+                return Err(Error::validation(format!(
                     "MIME type \"{}\" is not allowed. Allowed types: \"{}\".",
                     candidates[0],
                     constraints.allowed_types.join(", ")
@@ -122,25 +122,27 @@ impl FileValidationListener {
         });
         match detected {
             Ok(Some(mime_type)) => Ok(mime_type),
-            Ok(None) => Err(Error::Validation(
+            Ok(None) => Err(Error::validation(
                 "Unable to determine the assembled file MIME type.".to_owned(),
             )),
             Err(error) => {
+                let error: Throwable = Arc::new(error);
                 if let Some(logger) = &self.logger {
                     logger.error(
                         "Unable to inspect the assembled upload MIME type.",
                         vec![
                             (
                                 "exception".to_owned(),
-                                ContextValue::Exception(Arc::new(error)),
+                                ContextValue::Exception(Arc::clone(&error)),
                             ),
                             ("uploadId".to_owned(), upload.get_id().into()),
                         ],
                     );
                 }
-                Err(Error::Validation(
-                    "Unable to inspect the assembled file content.".to_owned(),
-                ))
+                Err(Error::Validation {
+                    message: "Unable to inspect the assembled file content.".to_owned(),
+                    previous: Some(error),
+                })
             }
         }
     }

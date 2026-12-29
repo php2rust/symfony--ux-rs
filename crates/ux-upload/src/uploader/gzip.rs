@@ -18,7 +18,7 @@ const WINDOW_BITS: u8 = 15;
 
 /// The error for a chunk with more bytes than `chunk_size`.
 pub(super) fn too_large(chunk_index: i64, length: i64, chunk_size: i64) -> Error {
-    Error::Validation(format!(
+    Error::validation(format!(
         "Decompressed chunk {chunk_index} size of {length} bytes exceeds maximum allowed chunk size of {chunk_size} bytes."
     ))
 }
@@ -36,7 +36,7 @@ pub(super) fn decompress(compressed: &[u8], chunk_index: i64, chunk_size: i64) -
             decoder = Decompress::new_gzip(WINDOW_BITS);
         }
         has_ended = inflate(&mut decoder, block, &mut output).map_err(|_| {
-            Error::Validation(format!(
+            Error::validation(format!(
                 "Failed to decompress gzip chunk {chunk_index}. The data appears to be corrupted."
             ))
         })?;

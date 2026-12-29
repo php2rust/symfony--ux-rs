@@ -17,6 +17,11 @@ pub struct UploadedFileAccess {
 }
 
 impl UploadedFileAccess {
+    /// Whether both read one storage object.
+    pub(crate) fn has_same_storage(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.storage, &other.storage)
+    }
+
     /// `new UploadedFileAccess($storage)`.
     #[must_use]
     pub fn new(storage: Arc<dyn StorageInterface>) -> Self {

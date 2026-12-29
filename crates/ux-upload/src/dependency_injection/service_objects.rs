@@ -31,7 +31,7 @@ use crate::routing::upload_route_loader::CLASS as UPLOAD_ROUTE_LOADER;
 use crate::security::UploadContextResolverInterface;
 use crate::storage::flysystem::{FILESYSTEM_OPERATOR, FilesystemOperator};
 use crate::storage::{PrunableStorageInterface, StorageInterface};
-use crate::uploader_interface::UploaderInterface;
+use crate::uploader_interface::{CLASS as UPLOADER_INTERFACE, UploaderInterface};
 use crate::uploader_locator::{UploaderLocator, not_an_uploader};
 
 /// `UploadedFileAccess::class`.
@@ -135,6 +135,18 @@ pub fn filesystem_value(class: &str, filesystem: Arc<dyn FilesystemOperator>) ->
 #[must_use]
 pub fn service_of<T: ?Sized + Send + Sync + 'static>(value: &Value) -> Option<Arc<T>> {
     ServiceObject::<T>::of(value)
+}
+
+/// An uploader as a service of the class `class`.
+#[must_use]
+pub fn uploader_value(class: &str, uploader: Arc<dyn UploaderInterface>) -> Value {
+    ServiceObject::value(class, &[UPLOADER_INTERFACE], uploader)
+}
+
+/// The service locator `ux_upload.uploaders` as the uploaders in it.
+#[must_use]
+pub fn uploader_locator_of(service: &Value) -> Arc<dyn UploaderLocator> {
+    Arc::new(ContainerUploaders(service.clone()))
 }
 
 /// The service locator `ux_upload.uploaders`.
