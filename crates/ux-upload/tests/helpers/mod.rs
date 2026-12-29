@@ -9,13 +9,14 @@ use std::sync::{Arc, Mutex};
 use std::{mem, ptr};
 
 use php_hash::Output;
-use php_value::json::decode_assoc;
+use php_value::json::{decode_assoc, encode};
 use php_value::random::random_bytes;
 use php_value::stream::{Resource, stream_get_contents};
 use php_value::url::{bin2hex, http_build_query};
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_http_foundation::request::Request;
+use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
+use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
 use symfony_routing::url_generator::ReferenceType;
 use symfony_ux_upload::exception::{Error, Result};
@@ -112,9 +113,9 @@ pub struct StubStorage {
     /// `method('read')`; without it, a test must not read.
     pub read: Stub<Content>,
     /// `method('getMetadata')`.
-    pub metadata: Option<PhpArray>,
-    /// `method('abort')->willThrowException(…)`: the message.
-    pub abort_failure: Option<&'static str>,
+    pub metadata: Stub<Option<PhpArray>>,
+    /// `method($name)->willThrowException(new \RuntimeException($message))`.
+    pub failures: Vec<(&'static str, &'static str)>,
     pub log: Mutex<Vec<String>>,
 }
 
@@ -137,38 +138,45 @@ impl StubStorage {
         self.log.lock().unwrap().clone()
     }
 
-    fn call(&self, method: &str, argument: &str) {
-        self.log
-            .lock()
-            .unwrap()
-            .push(format!("{method}({argument})"));
+    /// A stub of which one method throws a `\RuntimeException`.
+    pub fn failing(method: &'static str, message: &'static str) -> Arc<Self> {
+        Arc::new(Self {
+            failures: vec![(method, message)],
+            ..Self::default()
+        })
+    }
+
+    fn call(&self, method: &str, argument: &str) -> Result<()> {
+        let call = format!("{method}({argument})");
+        self.log.lock().unwrap().push(call);
+        match self.failures.iter().find(|(name, _)| *name == method) {
+            Some((_, message)) => Err(Error::thrown("RuntimeException", *message)),
+            None => Ok(()),
+        }
     }
 }
 
 impl StorageInterface for StubStorage {
     fn write(&self, path: &str, _content: Content) -> Result<()> {
-        self.call("write", path);
-        Ok(())
+        self.call("write", path)
     }
 
     fn read(&self, path: &str) -> Result<Content> {
-        self.call("read", path);
+        self.call("read", path)?;
         self.read.as_ref().expect("read() is not configured")(path)
     }
 
     fn delete(&self, path: &str) -> Result<()> {
-        self.call("delete", path);
-        Ok(())
+        self.call("delete", path)
     }
 
     fn exists(&self, path: &str) -> Result<bool> {
-        self.call("exists", path);
+        self.call("exists", path)?;
         Ok(false)
     }
 
     fn initiate(&self, upload_id: &str, _metadata: &PhpArray) -> Result<()> {
-        self.call("initiate", upload_id);
-        Ok(())
+        self.call("initiate", upload_id)
     }
 
     fn store_chunk(
@@ -178,18 +186,20 @@ impl StorageInterface for StubStorage {
         _data: &[u8],
         _digest: &str,
     ) -> Result<ChunkWriteResult> {
-        self.call("storeChunk", upload_id);
+        self.call("storeChunk", upload_id)?;
         Ok(ChunkWriteResult::Stored)
     }
 
     fn list_chunks(&self, upload_id: &str) -> Result<Vec<i64>> {
-        self.call("listChunks", upload_id);
+        self.call("listChunks", upload_id)?;
         Ok(Vec::new())
     }
 
     fn get_metadata(&self, upload_id: &str) -> Result<Option<PhpArray>> {
-        self.call("getMetadata", upload_id);
-        Ok(self.metadata.clone())
+        self.call("getMetadata", upload_id)?;
+        self.metadata
+            .as_ref()
+            .map_or(Ok(None), |get| get(upload_id))
     }
 
     fn assemble(
@@ -198,7 +208,7 @@ impl StorageInterface for StubStorage {
         _hash_algorithm: Option<&str>,
         _expires_at: Option<i64>,
     ) -> Result<AssembledUpload> {
-        self.call("assemble", upload_id);
+        self.call("assemble", upload_id)?;
         Ok(AssembledUpload {
             path: String::new(),
             size: 0,
@@ -207,19 +217,15 @@ impl StorageInterface for StubStorage {
     }
 
     fn complete_session(&self, upload_id: &str, _metadata: &PhpArray) -> Result<()> {
-        self.call("completeSession", upload_id);
-        Ok(())
+        self.call("completeSession", upload_id)
     }
 
     fn abort(&self, upload_id: &str) -> Result<()> {
-        self.call("abort", upload_id);
-        self.abort_failure.map_or(Ok(()), |message| {
-            Err(Error::thrown("RuntimeException", message))
-        })
+        self.call("abort", upload_id)
     }
 
     fn count_pending_by_context(&self, _context: &UploadContext) -> Result<i64> {
-        self.call("countPendingByContext", "");
+        self.call("countPendingByContext", "")?;
         Ok(0)
     }
 }
@@ -253,12 +259,18 @@ impl UploadUrlGeneratorInterface for StubUploadUrlGenerator {
 
 /// `createStub(UploaderInterface::class)`: only the configuration.
 pub struct StubUploader {
-    config: UploaderConfig,
+    pub config: UploaderConfig,
+    /// `method('uploadDirect')->willThrowException(new
+    /// \RuntimeException($message))`.
+    pub direct_failure: Option<&'static str>,
 }
 
 impl StubUploader {
     pub const fn new(config: UploaderConfig) -> Self {
-        Self { config }
+        Self {
+            config,
+            direct_failure: None,
+        }
     }
 }
 
@@ -276,7 +288,8 @@ impl UploaderInterface for StubUploader {
     }
 
     fn upload_direct(&self, _upload: NewUpload<'_>, _data: ChunkData<'_>) -> Result<UploadedFile> {
-        panic!("no call is expected")
+        let message = self.direct_failure.expect("no call is expected");
+        Err(Error::thrown("RuntimeException", message))
     }
 
     fn store_chunk(&self, _upload_id: &str, _index: i64, _chunk: ChunkData<'_>) -> Result<()> {
@@ -334,6 +347,30 @@ pub fn assert_exception<T>(result: Result<T>, class: &str, message: &str) {
     let class = format!("Symfony\\UX\\Upload\\Exception\\{class}");
     assert_eq!(error.class(), Some(&*class), "{error}");
     assert!(error.message().contains(message), "{error}");
+}
+
+/// `new ServiceLocator($services)`.
+pub fn locator(services: impl IntoIterator<Item = (&'static str, Value)>) -> Value {
+    let entries = services.into_iter().map(|(name, service)| {
+        let entry = LocatorEntry::new(move |_| Ok(service.clone()));
+        (name.to_owned(), entry)
+    });
+    ServiceLocator::new(entries.collect()).into_value()
+}
+
+/// `Request::create($url, $method)`.
+pub fn request(url: &str, method: &str) -> Handle<Request> {
+    let create = Create {
+        method: Some(method.into()),
+        ..Create::default()
+    };
+    Handle::new(Request::create_with(url, create).unwrap())
+}
+
+/// `json_encode($data, \JSON_THROW_ON_ERROR)`.
+pub fn json_encode(data: impl Into<Value>) -> String {
+    let encoded = encode(&data.into(), 0, 512).unwrap();
+    encoded.json.expect("the data has a JSON form")
 }
 
 /// `(string) $value`.

@@ -11,7 +11,6 @@ use php_value::path::pathinfo_extension;
 use php_value::{PhpArray, Value, php_array};
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_mime::mime_types::MimeTypes;
 use symfony_ux_upload::dependency_injection::service_objects::{
     uploader_locator_of, uploader_value,
@@ -25,7 +24,7 @@ use symfony_ux_upload::upload::{UploadedFile, UploadedFileAccess, UploadedFileAr
 use symfony_ux_upload::uploader_interface::UploaderConfig;
 
 use crate::helpers::{
-    NO_CALLS, StubStorage, StubUploader, TestLogger, VALID_IMAGE, assert_exception,
+    NO_CALLS, StubStorage, StubUploader, TestLogger, VALID_IMAGE, assert_exception, locator,
 };
 
 /// The arguments of `event()` with a default value.
@@ -87,15 +86,6 @@ impl Event<'_> {
         });
         UploadAssembledEvent::new(upload.unwrap(), self.metadata)
     }
-}
-
-/// `new ServiceLocator($services)`.
-fn locator(services: impl IntoIterator<Item = (&'static str, Value)>) -> Value {
-    let entries = services.into_iter().map(|(name, service)| {
-        let entry = LocatorEntry::new(move |_| Ok(service.clone()));
-        (name.to_owned(), entry)
-    });
-    ServiceLocator::new(entries.collect()).into_value()
 }
 
 fn listener(

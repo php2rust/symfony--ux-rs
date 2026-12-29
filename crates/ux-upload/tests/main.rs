@@ -17,6 +17,9 @@ mod command {
     mod cleanup_command_test;
 }
 mod concurrent_chunk_write_test;
+mod controller {
+    mod upload_controller_test;
+}
 mod event {
     mod upload_events_test;
 }

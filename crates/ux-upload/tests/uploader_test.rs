@@ -274,13 +274,15 @@ fn testDirectUploadCleansNonResumableSessionAfterFailure() {
 #[rstest]
 fn testDirectUploadPreservesOriginalFailureWhenCleanupAlsoFails() {
     let storage = StubStorage {
-        metadata: Some(php_array! {
-            "filename" => "failed.txt",
-            "fileSize" => 4,
-            "mimeType" => "text/plain",
-            "totalChunks" => 1,
-        }),
-        abort_failure: Some("cleanup failed"),
+        metadata: Some(Box::new(|_| {
+            Ok(Some(php_array! {
+                "filename" => "failed.txt",
+                "fileSize" => 4,
+                "mimeType" => "text/plain",
+                "totalChunks" => 1,
+            }))
+        })),
+        failures: vec![("abort", "cleanup failed")],
         ..StubStorage::default()
     };
     let dispatcher = Arc::new(EventDispatcher::new());
