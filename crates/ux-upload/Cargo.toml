@@ -1,0 +1,76 @@
+[package]
+name = "symfony-ux-upload"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/ux-upload"
+# The tests build as one binary (tests/main.rs) instead of one per file.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The compressed chunks.
+flate2 = { workspace = true }
+indexmap = { workspace = true }
+php-hash = { workspace = true }
+php-value = { workspace = true }
+psr-log = { workspace = true }
+symfony-config = { workspace = true }
+symfony-console = { workspace = true }
+symfony-dependency-injection = { workspace = true }
+symfony-event-dispatcher = { workspace = true }
+symfony-event-dispatcher-contracts = { workspace = true }
+symfony-filesystem = { workspace = true }
+symfony-finder = { workspace = true }
+symfony-form = { workspace = true, features = ["dependency-injection"] }
+symfony-http-foundation = { workspace = true }
+symfony-http-kernel = { workspace = true }
+symfony-lock = { workspace = true, features = ["dependency-injection"] }
+symfony-mime = { workspace = true, features = ["dependency-injection"] }
+symfony-options-resolver = { workspace = true }
+symfony-rate-limiter = { workspace = true }
+symfony-routing = { workspace = true, features = ["config"] }
+symfony-security-bundle = { workspace = true }
+symfony-security-csrf = { workspace = true }
+symfony-translation-contracts = { workspace = true }
+# ComponentWithUploadTrait (upstream: symfony/ux-live-component, a dev
+# dependency there).
+symfony-type-info = { workspace = true }
+symfony-ux-live-component = { path = "../ux-live-component", optional = true }
+
+[features]
+# ComponentWithUploadTrait (`Symfony\UX\LiveComponent` installed).
+live-component = ["dep:symfony-ux-live-component"]
+
+[build-dependencies]
+# build.rs compiles the templates of the package and of the test kernels.
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+# The test kernels (tests/test_kernel.rs).
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-browser-kit = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dom-crawler = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-security-core = { workspace = true }
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+symfony-translation = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-validator = { workspace = true, features = ["dependency-injection"] }
+twig = { workspace = true }
+
+[lints]
+workspace = true

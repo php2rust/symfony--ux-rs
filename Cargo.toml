@@ -9,6 +9,7 @@ members = [
     "crates/ux-imagor-image",
     "crates/ux-chartjs",
     "crates/ux-cropperjs",
+    "crates/ux-css",
     "crates/ux-dropzone",
     "crates/ux-google-map",
     "crates/ux-icons",
@@ -27,6 +28,7 @@ members = [
     "crates/ux-notify",
     "crates/ux-native",
     "crates/ux-turbo",
+    "crates/ux-upload",
     "crates/ux-twig-component",
     "crates/ux-vue",
 ]
@@ -38,11 +40,16 @@ resolver = "3"
 # `php_value::` in code. To work on both repositories, override the git
 # source with a local path in an uncommitted .cargo/config.toml.
 [workspace.dependencies]
+indexmap = "2"
 php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 php-pcre = { package = "php2rust-regex", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 # The grapheme clusters of an ICU message (`grapheme_str_split()`).
 unicode-segmentation = "1"
 php-intl = { package = "php2rust-intl", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
+# hash_init(), hash_update() and hash_equals() in ux-upload.
+php-hash = { package = "php2rust-hash", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
+# inflate_init() of the compressed chunks in ux-upload.
+flate2 = "1.1.11"
 php-date = { package = "php2rust-date", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 # php2rust-dom's `Dom\XMLDocument` subset (IconFactory).
 php-dom = { package = "php2rust-dom", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
@@ -78,6 +85,9 @@ symfony-cache-contracts = { git = "https://github.com/php2rust/symfony--symfony-
 symfony-filesystem = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-deprecation-contracts = { package = "php2rust-symfony-deprecation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-property-access = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+# symfony/lock and symfony/rate-limiter, for ux-upload.
+symfony-lock = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-rate-limiter = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-event-dispatcher-contracts = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-web-link = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }

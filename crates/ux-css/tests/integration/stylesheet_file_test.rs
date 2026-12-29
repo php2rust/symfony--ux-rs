@@ -1,0 +1,372 @@
+//! Port of `Symfony\UX\Css\Tests\Integration\StylesheetFileTest`.
+//!
+//! The compiled templates are a part of the program here, so
+//! `testAConfigChangeCompilesTheTemplatesAgain` and
+//! `testAConfigChangeAfterATemplateWasDeletedCompilesTheOthersAgain` have
+//! no counterpart: the build script compiles the templates again.
+//!
+//! Upstream: symfony/ux-css tests/Integration/StylesheetFileTest.php
+
+use std::fs;
+
+use php_value::{PhpArray, Value, php_array};
+use rstest::rstest;
+use symfony_dependency_injection::exception::Result;
+use symfony_http_foundation::response::Response;
+use symfony_ux_css::dumper::stylesheet_dumper::StylesheetDumper;
+
+use super::asset_mapper_services::asset_mapper;
+use super::test_kernel::{App, Options, Project};
+use super::{assert_contains, assert_not_contains, boot_error, hash};
+use crate::json;
+
+/// `self::CONFIG`.
+const CONFIG: &str = r##"{
+    "tokens": {"colors": {"red": "#f00"}, "spacing": {"md": "1rem"}},
+    "semantic_tokens": {"colors": {"primary": "{colors.red}", "fg": "{colors.red}"}}
+}"##;
+
+/// `setUp()`.
+fn project() -> Project {
+    let project = Project::new(&["templates"]);
+    for (name, code) in [
+        (
+            "home.html.twig",
+            "<p class=\"{{ css({ p: 'md', color: 'primary' }) }}\"></p>",
+        ),
+        (
+            "card.html.twig",
+            "<div class=\"{{ css({ _hover: { bg: 'fg' } }) }}\"></div>",
+        ),
+        ("plain.html.twig", "<p>No styles here</p>"),
+    ] {
+        project.write_template(name, code, false);
+    }
+    project
+}
+
+/// `$this->bootKernel($debug, self::CONFIG + $config)`.
+fn try_boot(project: &Project, debug: bool, more: &PhpArray) -> Result<App> {
+    let mut config = json(CONFIG);
+    for (key, value) in more {
+        config.insert(key.clone(), value.clone());
+    }
+    App::boot(Options {
+        config,
+        debug,
+        project_dir: Some(project.dir.clone()),
+        ..Options::default()
+    })
+}
+
+fn boot(project: &Project, debug: bool) -> App {
+    try_boot(project, debug, &PhpArray::new()).unwrap()
+}
+
+/// `$dumper->update()`.
+fn update(app: &App) -> Vec<String> {
+    app.service::<StylesheetDumper>("ux_css.stylesheet_dumper")
+        .update()
+        .unwrap()
+}
+
+#[test]
+fn testCacheWarmupWritesTheStylesOfEveryTemplateInCompactForm() {
+    let project = project();
+    let _app = boot(&project, false);
+    let css = project.read_stylesheet();
+    assert_contains("@layer tokens,utilities;", &css);
+    assert_contains(".p_md{padding:var(--spacing-md)}", &css);
+    assert_contains(
+        ".hover\\:bg_fg:is(:hover, [data-hover]){background:var(--colors-fg)}",
+        &css,
+    );
+}
+
+#[test]
+fn testCacheWarmupWritesTheStylesOfAUtilityAndAConditionOfTheProject() {
+    let project = project();
+    project.write_template(
+        "toc.html.twig",
+        "<nav class=\"{{ css({ scrollTargetGroup: 'auto' }) }}\">\n    <a href=\"#intro\" class=\"{{ css({ _targetCurrent: { fontWeight: 'bold' } }) }}\">Introduction</a>\n</nav>",
+        false,
+    );
+    let _app = try_boot(
+        &project,
+        false,
+        &json(
+            r#"{
+                "conditions": {"targetCurrent": "&:target-current"},
+                "utilities": {"scrollTargetGroup": {"values": ["none", "auto"]}}
+            }"#,
+        ),
+    )
+    .unwrap();
+    let css = project.read_stylesheet();
+    assert_contains(".scroll-target-group_auto{scroll-target-group:auto}", &css);
+    assert_contains(
+        ".targetCurrent\\:fw_bold:target-current{font-weight:bold}",
+        &css,
+    );
+}
+
+#[test]
+fn testCacheWarmupWritesThePreflightFirstWhenItIsEnabled() {
+    let project = project();
+    let _app = try_boot(&project, false, &hash("preflight", true)).unwrap();
+    let css = project.read_stylesheet();
+    assert_contains(
+        "@layer reset,tokens,utilities;@layer reset{html,:host{",
+        &css,
+    );
+    assert_contains("@layer tokens{", &css);
+    assert_contains(".p_md{padding:var(--spacing-md)}", &css);
+}
+
+#[test]
+fn testThePreflightIsNotWrittenByDefault() {
+    let project = project();
+    let _app = boot(&project, false);
+    assert_not_contains("reset", &project.read_stylesheet());
+}
+
+#[test]
+fn testAPreflightChangeRewritesTheStylesheet() {
+    let project = project();
+    let app = boot(&project, true);
+    update(&app);
+    assert_not_contains("@layer reset", &project.read_stylesheet());
+
+    let changed = try_boot(
+        &project,
+        true,
+        &hash("preflight", php_array!["scope" => ".reset"]),
+    )
+    .unwrap();
+    update(&changed);
+    assert_contains(
+        "@layer reset, tokens, utilities;\n\n@layer reset {\n  .reset {\n",
+        &project.read_stylesheet(),
+    );
+}
+
+#[rstest]
+#[case::readable_in_debug(true)]
+#[case::compact(false)]
+fn testTheFileStartsWithALinkToTheDocumentation(#[case] debug: bool) {
+    let project = project();
+    let _app = boot(&project, debug);
+    let header = "/*\n * This file is auto-generated by symfony/ux-css. Do not edit.\n * Documentation: https://symfony.com/bundles/ux-css/current/index.html\n */\n@layer tokens";
+    let css = project.read_stylesheet();
+    assert!(css.starts_with(header), "{css}");
+}
+
+/// The kernel does not boot: a template has an invalid call.
+#[track_caller]
+fn assert_warmup_fails(template: &str, message: &str) {
+    let project = project();
+    project.write_template("broken.html.twig", template, false);
+    let error = boot_error(try_boot(&project, false, &PhpArray::new()));
+    assert_eq!("Symfony\\UX\\Css\\Twig\\CssSyntaxError", error.class());
+    assert_contains(message, &error.message());
+}
+
+#[test]
+fn testCacheWarmupFailsOnAnInvalidCssCall() {
+    assert_warmup_fails(
+        "{{ css({ colr: 'primary' }) }}",
+        "Unknown property \"colr\". Did you mean \"color\"",
+    );
+}
+
+#[test]
+fn testCacheWarmupFailsOnEveryCssError() {
+    assert_warmup_fails(
+        "{{ css({ p: 'md' }, { color: 'fg' }) }}",
+        "css() takes a single hash of styles",
+    );
+}
+
+#[test]
+fn testADebugKernelBootsWhenATemplateHasAValueTheEngineRefuses() {
+    let project = project();
+    project.write_template("broken.html.twig", "{{ css({ zIndex: 1e999 }) }}", false);
+    let _app = boot(&project, true);
+    assert_contains(".p_md {", &project.read_stylesheet());
+}
+
+#[test]
+fn testTheDevListenerWritesTheFileBeforeTheResponse() {
+    let project = project();
+    let app = boot(&project, true);
+    fs::remove_file(project.stylesheet_path()).unwrap();
+    app.handle("/");
+    assert_contains(
+        ".p_md {\n    padding: var(--spacing-md);\n}",
+        &project.read_stylesheet(),
+    );
+}
+
+#[test]
+fn testOnlyChangedTemplatesAreReadAgain() {
+    let project = project();
+    let app = boot(&project, true);
+    update(&app);
+    project.write_template(
+        "card.html.twig",
+        "<div class=\"{{ css({ _hover: { bg: 'primary' } }) }}\"></div>",
+        true,
+    );
+    assert_eq!(["card.html.twig"], *update(&app));
+    assert_contains("hover\\:bg_primary", &project.read_stylesheet());
+    assert_not_contains("hover\\:bg_fg", &project.read_stylesheet());
+}
+
+#[test]
+fn testALongRunningProcessSeesDeletedAndNewTemplates() {
+    let project = project();
+    let app = boot(&project, true);
+    update(&app);
+    fs::remove_file(format!("{}/templates/card.html.twig", project.dir)).unwrap();
+    project.write_template(
+        "new.html.twig",
+        "<p class=\"{{ css({ color: 'red' }) }}\"></p>",
+        false,
+    );
+    update(&app);
+    update(&app);
+    assert_not_contains("hover\\:bg_fg", &project.read_stylesheet());
+    assert_contains(".c_red {", &project.read_stylesheet());
+}
+
+#[test]
+fn testTheFileIsNotRewrittenWhenNothingChanged() {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    fs::write(project.stylesheet_path(), "untouched").unwrap();
+    app.handle("/");
+    assert_eq!("untouched", project.read_stylesheet());
+}
+
+#[test]
+fn testProfilerRequestsAreIgnored() {
+    let project = project();
+    let app = boot(&project, true);
+    fs::remove_file(project.stylesheet_path()).unwrap();
+    app.handle("/_wdt/abcdef");
+    app.handle("/_profiler/abcdef");
+    assert!(!fs::exists(project.stylesheet_path()).unwrap());
+}
+
+#[test]
+fn testTheAssetMapperDevServerAnswersTheStylesheetWithoutReadingTheTemplatesAgain() {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    let before = project.read_stylesheet();
+    let asset = asset_mapper(&app.get("asset_mapper"))
+        .get_asset(b"ux_css/styles.css")
+        .unwrap()
+        .unwrap();
+    let public_path = String::from_utf8_lossy(asset.public_path().unwrap()).into_owned();
+    project.write_template(
+        "card.html.twig",
+        "<div class=\"{{ css({ color: 'fg' }) }}\"></div>",
+        true,
+    );
+    let response = app.handle(&public_path);
+    assert_eq!(200, response.with(Response::get_status_code));
+    assert_eq!(before, project.read_stylesheet());
+}
+
+#[test]
+fn testADeletedTemplateLosesItsRules() {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    fs::remove_file(format!("{}/templates/card.html.twig", project.dir)).unwrap();
+    app.handle("/");
+    assert_not_contains("hover\\:bg_fg", &project.read_stylesheet());
+    assert_contains(".p_md {", &project.read_stylesheet());
+}
+
+#[test]
+fn testABrokenTemplateKeepsItsRulesAndTheOthers() {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    project.write_template("home.html.twig", "<p class=\"{{ css({ p: ", true);
+    let response = app.handle("/");
+    assert_eq!(404, response.with(Response::get_status_code));
+    assert_contains(".p_md {", &project.read_stylesheet());
+    assert_contains("hover\\:bg_fg", &project.read_stylesheet());
+}
+
+/// `$assetMapper->getAsset('ux_css/styles.css')?->digest`.
+fn digest(app: &App) -> Option<Vec<u8>> {
+    asset_mapper(&app.get("asset_mapper"))
+        .get_asset(b"ux_css/styles.css")
+        .unwrap()
+        .map(|asset| asset.digest().unwrap().to_vec())
+}
+
+#[test]
+fn testAssetMapperServesTheFileWithADigestThatFollowsItsContent() {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    let before = digest(&app);
+    project.write_template(
+        "card.html.twig",
+        "<div class=\"{{ css({ color: 'fg' }) }}\"></div>",
+        true,
+    );
+    app.handle("/");
+    let fresh = boot(&project, true);
+    let after = digest(&fresh);
+    assert!(before.is_some());
+    assert_ne!(before, after);
+}
+
+#[test]
+fn testStaticCssRulesAreWrittenToo() {
+    let project = project();
+    let static_css = json(
+        r#"{"static_css": {"css": [{"properties": {"color": ["*"]}, "conditions": ["hover"]}]}}"#,
+    );
+    let _app = try_boot(&project, true, &static_css).unwrap();
+    let css = project.read_stylesheet();
+    assert_contains(".hover\\:c_red:is(:hover, [data-hover]) {", &css);
+    assert_contains(".c_primary {", &css);
+}
+
+/// The messages logged when `{{ css({ color: color }) }}` renders with each
+/// of `colors`.
+fn logged(colors: &[&str]) -> Vec<String> {
+    let project = project();
+    let app = boot(&project, true);
+    app.handle("/");
+    app.logger.clean_logs();
+    for color in colors {
+        app.render(
+            "{{ css({ color: color }) }}",
+            hash("color", Value::from(*color)),
+        )
+        .unwrap();
+    }
+    app.logger.clean_logs()
+}
+
+const NOT_GENERATED: &str =
+    "No CSS was generated for \"c_fg\"; use it in a template or cover it with ux_css.static_css.";
+
+#[test]
+fn testDynamicClassesWithoutCssAreLoggedInDebug() {
+    assert_eq!([NOT_GENERATED], *logged(&["fg", "primary"]));
+}
+
+#[test]
+fn testADynamicClassWithoutCssIsLoggedAtEachRender() {
+    assert_eq!([NOT_GENERATED, NOT_GENERATED], *logged(&["fg", "fg"]));
+}
