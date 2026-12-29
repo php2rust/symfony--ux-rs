@@ -133,11 +133,8 @@ impl ConfigurableExtensionInterface for UxInspectorBundle {
     ) -> DiResult<()> {
         let (debug, class_exists) = {
             let builder = lock(container);
-            let debug = if builder.has_parameter("kernel.debug") {
-                builder.get_parameter("kernel.debug")?.is_truthy()
-            } else {
-                false
-            };
+            let debug = builder.has_parameter("kernel.debug")
+                && builder.get_parameter("kernel.debug")?.is_truthy();
             let registry = builder.class_registry();
             drop(builder);
             let class_exists = |class: &str| registry.class(class).is_some();
