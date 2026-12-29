@@ -11,6 +11,8 @@
     reason = "test code; a panic is a test failure, services are shared (Arc), and test names are PHPUnit's"
 )]
 
+mod bundle;
+mod documentation;
 mod functional;
 mod helpers;
 mod kernel_controller;

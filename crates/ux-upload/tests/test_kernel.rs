@@ -19,6 +19,7 @@ use std::result::Result as StdResult;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+pub use classes::FILESYSTEM;
 pub use files::{DATA, ROOT};
 use php_value::{PhpArray, Value, php_array};
 use serde_json::Value as Json;
@@ -76,6 +77,11 @@ pub enum TestKernel {
     Extension(ExtensionOptions),
     /// Without the classes of the given namespaces.
     Isolated(&'static [&'static str]),
+}
+
+/// The classes of the recorded application.
+pub fn recorded_classes() -> Arc<ClassRegistry> {
+    Arc::new(classes::classes(&[]))
 }
 
 struct AppKernel {
@@ -290,7 +296,7 @@ impl MicroKernelSubclass for AppKernel {
         match self.which {
             TestKernel::Functional => KERNEL_CLASS,
             TestKernel::Rendering => "Symfony\\UX\\Upload\\Tests\\Rendering\\RenderingKernel",
-            _ => "Symfony\\Component\\HttpKernel\\Kernel@anonymous",
+            _ => classes::ANONYMOUS_KERNEL,
         }
     }
 

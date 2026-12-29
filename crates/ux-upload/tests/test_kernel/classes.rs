@@ -33,8 +33,15 @@ use symfony_validator::dependency_injection::register_classes as validator_class
 
 use super::files::{DATA, ROOT};
 use crate::fixtures::request_header_upload_context_resolver;
+use crate::helpers::filesystem::LocalFilesystem;
+use crate::helpers::text;
 
 const ROUTING_PHP_FILE_LOADER: &str = "Symfony\\Component\\Routing\\Loader\\PhpFileLoader";
+/// The anonymous kernel classes of the bundle tests.
+pub const ANONYMOUS_KERNEL: &str =
+    "Symfony\\Component\\HttpKernel\\Kernel@anonymous\0/tests/kernel.php:1$0";
+/// A filesystem service on a local directory.
+pub const FILESYSTEM: &str = "App\\LocalFilesystem";
 const ASSET_MAPPER_COMPILER: &str = "Symfony\\Component\\AssetMapper\\AssetMapperCompiler";
 const FORM_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\FormExtension";
 
@@ -82,6 +89,7 @@ pub fn classes(hidden: &[&str]) -> ClassRegistry {
         UploadValidatorExtension::CLASS,
         upload_validator_extension,
     );
+    with_constructor(registry, FILESYSTEM, filesystem);
     form_without_translator(registry);
     asset_mapper_without_compilers(registry);
 
@@ -95,6 +103,13 @@ pub fn classes(hidden: &[&str]) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&classes, &ROOT);
     registry.adopt_implementations(&implementations);
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
+    let mut kernel = ClassMetadata::class(ANONYMOUS_KERNEL);
+    kernel.parent = Some("Symfony\\Component\\HttpKernel\\Kernel".to_owned());
+    registry.add_class(kernel);
+    // league/flysystem was not there for the recording.
+    for name in [service_objects::FLYSYSTEM_STORAGE, FILESYSTEM] {
+        registry.add_class((*implementations.class(name).expect("a class")).clone());
+    }
     // twig-bridge embeds the form themes, which are next to this class.
     if let Some(class) = registry.class(FORM_EXTENSION) {
         let class = ClassMetadata::clone(&class)
@@ -113,6 +128,12 @@ fn with_constructor(
         .class(name)
         .map_or_else(|| ClassMetadata::class(name), |class| (*class).clone());
     registry.add_class(class.with_constructor(move |arguments| Ok(constructor(arguments))));
+}
+
+/// `new Filesystem(new LocalFilesystemAdapter($directory))`.
+fn filesystem(arguments: &PhpArray) -> Value {
+    let filesystem = LocalFilesystem(text(arguments.get(&Key::Int(0))).into());
+    service_objects::filesystem_value(FILESYSTEM, Arc::new(filesystem))
 }
 
 /// `new PhpFileLoader($locator, $env)` of the router, which knows the port
