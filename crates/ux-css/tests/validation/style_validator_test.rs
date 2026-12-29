@@ -126,7 +126,7 @@ fn testInvalidStylesAreRejected(#[case] styles: &str, #[case] message: &str) {
 
 /// The case `object` of `provideInvalidStyles()`.
 #[test]
-fn testInvalidStylesAreRejectedObject() {
+fn a_style_that_is_an_object_is_rejected() {
     assert_rejected(
         &php_array! { "color" => StdClass::object(PhpArray::new()) },
         r#"The value of "color" must be a string, a number or a boolean, "stdClass" given."#,
