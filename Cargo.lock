@@ -7376,7 +7376,9 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-translation-contracts",
+ "symfony-type-info",
  "symfony-ux-live-component",
+ "symfony-validator",
  "tempfile",
 ]
 

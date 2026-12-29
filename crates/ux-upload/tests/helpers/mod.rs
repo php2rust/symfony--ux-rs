@@ -5,6 +5,7 @@
 
 pub mod filesystem;
 
+use std::result::Result as StdResult;
 use std::sync::{Arc, Mutex};
 use std::{mem, ptr};
 
@@ -13,12 +14,15 @@ use php_value::json::{decode_assoc, encode};
 use php_value::random::random_bytes;
 use php_value::stream::{Resource, stream_get_contents};
 use php_value::url::{bin2hex, http_build_query};
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php_value::{Handle, Key, PhpArray, PhpString, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
 use symfony_routing::url_generator::ReferenceType;
+use symfony_security_csrf::csrf_token::CsrfToken;
+use symfony_security_csrf::csrf_token_manager_interface::CsrfTokenManagerInterface;
+use symfony_security_csrf::exception::Error as CsrfError;
 use symfony_ux_upload::exception::{Error, Result};
 use symfony_ux_upload::security::UploadContext;
 use symfony_ux_upload::storage::{AssembledUpload, ChunkWriteResult, Content, StorageInterface};
@@ -26,6 +30,7 @@ use symfony_ux_upload::upload::{PendingUpload, UploadProgress, UploadedFile};
 use symfony_ux_upload::uploader_interface::{
     ChunkData, NewUpload, UploaderConfig, UploaderInterface,
 };
+use symfony_ux_upload::uploader_locator::UploaderLocator;
 use symfony_ux_upload::url::{UploadUrlGeneratorInterface, UrlGenerator};
 
 /// `new UriSigner($secret)`.
@@ -257,6 +262,41 @@ impl UploadUrlGeneratorInterface for StubUploadUrlGenerator {
     }
 }
 
+/// `createStub(CsrfTokenManagerInterface::class)`: it gives one token, and
+/// only that one is valid. By default no token is valid.
+#[derive(Debug, Default)]
+pub struct StubCsrfTokenManager {
+    id: &'static str,
+    value: Option<&'static str>,
+}
+
+impl StubCsrfTokenManager {
+    pub const fn new(id: &'static str, value: &'static str) -> Self {
+        Self {
+            id,
+            value: Some(value),
+        }
+    }
+}
+
+impl CsrfTokenManagerInterface for StubCsrfTokenManager {
+    fn get_token(&self, _token_id: &str) -> StdResult<CsrfToken, CsrfError> {
+        Ok(CsrfToken::new(self.id, self.value))
+    }
+
+    fn refresh_token(&self, _token_id: &str) -> StdResult<CsrfToken, CsrfError> {
+        panic!("no call is expected")
+    }
+
+    fn remove_token(&self, _token_id: &str) -> StdResult<Option<String>, CsrfError> {
+        panic!("no call is expected")
+    }
+
+    fn is_token_valid(&self, token: &CsrfToken) -> StdResult<bool, CsrfError> {
+        Ok(token.get_id() == self.id && Some(token.get_value()) == self.value)
+    }
+}
+
 /// `createStub(UploaderInterface::class)`: only the configuration.
 pub struct StubUploader {
     pub config: UploaderConfig,
@@ -315,6 +355,19 @@ pub const VALID_IMAGE: &[u8] = b"\x89PNG\r\n\x1a\n\
 \0\0\0\x0dIDATx\xdacd\xf8\xcfP\x0f\0\x03\x86\x01\x80Z4}k\
 \0\0\0\0IEND\xaeB`\x82";
 
+/// A PNG image of one pixel, which the form tests submit.
+pub const PIXEL: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0\x1f\x15\
+\xc4\x89\0\0\0\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\0\x05\0\x01\xff\x89\x99=\x1d\0\0\0\0IEND\xaeB`\x82";
+
+/// A container that has the uploader under each name.
+pub struct AnyName(pub Arc<dyn UploaderInterface>);
+
+impl UploaderLocator for AnyName {
+    fn find(&self, _name: &str) -> Result<Option<Arc<dyn UploaderInterface>>> {
+        Ok(Some(Arc::clone(&self.0)))
+    }
+}
+
 /// A logger that keeps the records: the level, the message and the context.
 #[derive(Default)]
 pub struct TestLogger(Mutex<Vec<(LogLevel, String, Context)>>);
@@ -371,6 +424,11 @@ pub fn request(url: &str, method: &str) -> Handle<Request> {
 pub fn json_encode(data: impl Into<Value>) -> String {
     let encoded = encode(&data.into(), 0, 512).unwrap();
     encoded.json.expect("the data has a JSON form")
+}
+
+/// `$array[$key] ?? null`.
+pub fn field(array: &PhpArray, key: &str) -> Value {
+    array.get(&Key::from(key)).cloned().unwrap_or(Value::Null)
 }
 
 /// `(string) $value`.

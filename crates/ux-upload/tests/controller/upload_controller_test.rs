@@ -20,9 +20,6 @@ use symfony_http_foundation::response::Response;
 use symfony_http_foundation::uploaded_file::UploadedFile as HttpUploadedFile;
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage as RateLimiterStorage;
-use symfony_security_csrf::csrf_token::CsrfToken;
-use symfony_security_csrf::csrf_token_manager_interface::CsrfTokenManagerInterface;
-use symfony_security_csrf::exception::Error as CsrfError;
 use symfony_ux_upload::controller::UploadController;
 use symfony_ux_upload::dependency_injection::service_objects::uploader_locator_of;
 use symfony_ux_upload::exception::Error;
@@ -44,32 +41,9 @@ use symfony_ux_upload::url::{SymfonyUploadUrlGenerator, UploadUrlGeneratorInterf
 use tempfile::TempPath;
 
 use crate::helpers::{
-    StubStorage, StubUploader, StubUrlGenerator, TestLogger, contents, hash, json, json_encode,
-    locator, request, text, uri_signer,
+    StubCsrfTokenManager, StubStorage, StubUploader, StubUrlGenerator, TestLogger, contents, field,
+    hash, json, json_encode, locator, request, text, uri_signer,
 };
-
-/// `createStub(CsrfTokenManagerInterface::class)`: the value of the only
-/// valid token for uploads.
-#[derive(Debug)]
-struct StubCsrfTokenManager(Option<&'static str>);
-
-impl CsrfTokenManagerInterface for StubCsrfTokenManager {
-    fn get_token(&self, _token_id: &str) -> Result<CsrfToken, CsrfError> {
-        panic!("no call is expected")
-    }
-
-    fn refresh_token(&self, _token_id: &str) -> Result<CsrfToken, CsrfError> {
-        panic!("no call is expected")
-    }
-
-    fn remove_token(&self, _token_id: &str) -> Result<Option<String>, CsrfError> {
-        panic!("no call is expected")
-    }
-
-    fn is_token_valid(&self, token: &CsrfToken) -> Result<bool, CsrfError> {
-        Ok(token.get_id() == "ux_upload" && Some(token.get_value()) == self.0)
-    }
-}
 
 /// What `setUp()` makes.
 struct Fixture {
@@ -210,11 +184,6 @@ impl Fixture {
         self.uploader.store_chunk(&upload_id, 0, data).unwrap();
         self.uploader.complete_upload(&upload_id).unwrap()
     }
-}
-
-/// `$array[$key] ?? null`.
-fn field(array: &PhpArray, key: &str) -> Value {
-    array.get(&Key::from(key)).cloned().unwrap_or(Value::Null)
 }
 
 /// The `filename`, `fileSize` and `mimeType` of a text file.
@@ -402,7 +371,10 @@ fn testDirectUploadEnforcesCsrfPolicyNamedUploaderAndContext(fixture: Fixture) {
     let context = UploadContext::new(Some("owner-1"), Some("tenant-1"), None);
     let controller = UploadController {
         uploaders: Some(uploaders_of("avatar", named_uploader)),
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(Some("valid-token")))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::new(
+            "ux_upload",
+            "valid-token",
+        ))),
         policy_signer: Some(policy_signer),
         ..fixture.controller_for(context)
     };
@@ -613,7 +585,10 @@ fn testDirectUploadTokensSubmitTogetherIntoAMultipleField(fixture: Fixture) {
 #[rstest]
 fn testInitActionWithValidCsrfToken(fixture: Fixture) {
     let controller = UploadController {
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(Some("valid-token")))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::new(
+            "ux_upload",
+            "valid-token",
+        ))),
         ..fixture.controller()
     };
     let request = json_request(text_file("test.txt", 1000));
@@ -625,7 +600,7 @@ fn testInitActionWithValidCsrfToken(fixture: Fixture) {
 #[rstest]
 fn testInitActionWithInvalidCsrfToken(fixture: Fixture) {
     let controller = UploadController {
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(None))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::default())),
         ..fixture.controller()
     };
     let request = json_request(text_file("test.txt", 1000));
@@ -639,7 +614,7 @@ fn testInitActionWithInvalidCsrfToken(fixture: Fixture) {
 fn testMutationWithoutCsrfTokenIsRejectedWhenCsrfIsAvailable(fixture: Fixture) {
     let upload_id = fixture.initialize(None).upload_id;
     let controller = UploadController {
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(None))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::default())),
         ..fixture.controller()
     };
     let request = chunk_request(&fixture.url(&upload_id), 0, "data");
@@ -1088,7 +1063,7 @@ fn testInitRateLimitRejectsWhenExceeded(fixture: Fixture) {
 #[rstest]
 fn testResumeRejectsMissingCsrfHandlerAndInvalidPolicy(fixture: Fixture) {
     let with_csrf = UploadController {
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(None))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::default())),
         resume_token_handler: Some(resume_token_handler()),
         ..fixture.controller()
     };
@@ -1167,7 +1142,7 @@ fn testResumeMapsDomainAndUnexpectedFailures(fixture: Fixture) {
 #[rstest]
 fn testRemoveRejectsCsrfPolicyAndTokenFailures(fixture: Fixture) {
     let with_csrf = UploadController {
-        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager(None))),
+        csrf_token_manager: Some(Arc::new(StubCsrfTokenManager::default())),
         ..fixture.controller()
     };
     assert_status(403, &with_csrf.remove(&content_request("{}")).unwrap());

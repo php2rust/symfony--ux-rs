@@ -26,6 +26,10 @@ mod event {
 mod event_listener {
     mod file_validation_listener_test;
 }
+mod form {
+    mod file_type_replacement_test;
+    mod upload_type_test;
+}
 mod exception {
     mod upload_session_not_found_exception_test;
 }

@@ -49,6 +49,8 @@ live-component = ["dep:symfony-ux-live-component"]
 [dev-dependencies]
 rstest = { workspace = true }
 serde_json = { workspace = true }
+symfony-type-info = { workspace = true }
+symfony-validator = { workspace = true }
 tempfile = { workspace = true }
 
 [lints]
