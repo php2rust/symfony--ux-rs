@@ -2,14 +2,16 @@
 //!
 //! `form.cropper` (the [`CropperType`] form type), `cropper.image_manager`
 //! (`ImageManager::usingDriver()`, a static factory) and `cropper` (the
-//! [`Cropper`] factory, `CropperInterface`). The GD driver class can be
-//! a service too (`cropperjs.driver_service`).
+//! [`Cropper`] factory, `CropperInterface`). The service of
+//! `cropperjs.driver_service` is a [`DriverObject`]: the GD driver class, or
+//! a class of the program, whose constructor gives [`DriverObject::value()`]
+//! of its driver.
 //!
 //! Upstream: none
 
 #![expect(
     clippy::disallowed_types,
-    reason = "symfony-form shares its form types (Arc)"
+    reason = "symfony-form shares its form types, and image managers their driver (Arc)"
 )]
 
 use std::sync::Arc;
@@ -26,21 +28,28 @@ use symfony_form::dependency_injection::services::form_type_value;
 use crate::factory::cropper::{self, Cropper};
 use crate::factory::cropper_interface;
 use crate::form::cropper_type::{self, CropperType};
+use crate::intervention::gd::Gd;
 use crate::intervention::image_manager::{
-    DRIVER_INTERFACE, Driver, GD_DRIVER, IMAGE_MANAGER, INVALID_ARGUMENT_EXCEPTION, ImageManager,
+    DRIVER_INTERFACE, DriverInterface, GD_DRIVER, IMAGE_MANAGER, INVALID_ARGUMENT_EXCEPTION,
+    ImageManager,
 };
 use crate::model::crop;
 
-/// An image driver service: `new Driver()` of intervention/image's GD
-/// driver.
-#[derive(Debug, Clone, Copy)]
-pub struct DriverObject(pub Driver);
+/// An image driver service.
+#[derive(Debug, Clone)]
+pub struct DriverObject(pub Arc<dyn DriverInterface>);
+
+impl DriverObject {
+    /// The PHP value of `driver`.
+    #[must_use]
+    pub fn value(driver: impl DriverInterface + 'static) -> Value {
+        Value::Object(new_object(Self(Arc::new(driver))))
+    }
+}
 
 impl PhpObject for DriverObject {
     fn class(&self) -> &str {
-        match self.0 {
-            Driver::Gd => GD_DRIVER,
-        }
+        self.0.class()
     }
 
     fn properties(&self) -> PhpArray {
@@ -54,7 +63,7 @@ impl PhpObject for DriverObject {
 }
 
 /// The `cropper.image_manager` service.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct ImageManagerObject(pub ImageManager);
 
 impl ImageManagerObject {
@@ -64,7 +73,7 @@ impl ImageManagerObject {
         value
             .as_object()
             .and_then(|object| object.downcast_ref::<Self>())
-            .map(|object| object.0)
+            .map(|object| object.0.clone())
     }
 }
 
@@ -85,7 +94,7 @@ impl PhpObject for ImageManagerObject {
 }
 
 /// The `cropper` service.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct CropperObject(pub Cropper);
 
 impl CropperObject {
@@ -95,7 +104,7 @@ impl CropperObject {
         value
             .as_object()
             .and_then(|object| object.downcast_ref::<Self>())
-            .map(|object| object.0)
+            .map(|object| object.0.clone())
     }
 }
 
@@ -139,7 +148,7 @@ fn new_cropper_type(_arguments: &PhpArray) -> DiResult<Value> {
     reason = "a class constructor of the container, which can fail"
 )]
 fn new_gd_driver(_arguments: &PhpArray) -> DiResult<Value> {
-    Ok(Value::Object(new_object(DriverObject(Driver::Gd))))
+    Ok(DriverObject::value(Gd))
 }
 
 /// `ImageManager::usingDriver($driver)`: a driver class name or a
@@ -150,9 +159,9 @@ fn using_driver(arguments: &PhpArray) -> DiResult<Value> {
         .or_else(|| arguments.get(&Key::from("driver")))
         .cloned()
         .unwrap_or_default();
-    let driver = match &driver {
+    let image_manager = match &driver {
         Value::Object(object) => match object.downcast_ref::<DriverObject>() {
-            Some(driver) => driver.0,
+            Some(driver) => ImageManager::using_driver(Arc::clone(&driver.0)),
             None => {
                 return Err(php_error(
                     INVALID_ARGUMENT_EXCEPTION,
@@ -164,13 +173,11 @@ fn using_driver(arguments: &PhpArray) -> DiResult<Value> {
             let class = other
                 .to_php_string()
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
-            Driver::from_class(&class)
+            ImageManager::using_driver_class(&class)
                 .map_err(|e| php_error(&e.class, e.message.to_string_lossy()))?
         }
     };
-    Ok(Value::Object(new_object(ImageManagerObject(
-        ImageManager::using_driver(driver),
-    ))))
+    Ok(Value::Object(new_object(ImageManagerObject(image_manager))))
 }
 
 /// `new Cropper($imageManager)`.

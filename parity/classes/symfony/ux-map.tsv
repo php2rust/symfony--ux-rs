@@ -30,7 +30,7 @@ src/Icon/UrlIcon.php	UrlIcon	26	ported	crates/ux-map/src/icon/icon.rs
 src/Icon/UxIcon.php	UxIcon	26	ported	crates/ux-map/src/icon/icon.rs
 src/Icon/UxIconRenderer.php	UxIconRenderer	20	ported	crates/ux-map/src/icon/ux_icon_renderer.rs
 src/InfoWindow.php	InfoWindow	31	ported	crates/ux-map/src/info_window.rs
-src/Live/ComponentWithMapTrait.php	ComponentWithMapTrait	33	pending	
+src/Live/ComponentWithMapTrait.php	ComponentWithMapTrait	33	ported	crates/ux-map/src/live/component_with_map_trait.rs
 src/Map.php	Map	239	ported	crates/ux-map/src/map.rs
 src/MapOptionsInterface.php	MapOptionsInterface	6	ported	crates/ux-map/src/map_options_interface.rs
 src/MapOptionsNormalizer.php	MapOptionsNormalizer	33	ported	crates/ux-map/src/map_options_normalizer.rs

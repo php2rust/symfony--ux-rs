@@ -12,7 +12,16 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+default = ["webp-lossy"]
+# AVIF images of the GD driver, with the encoder rav1e.
+avif = ["image/avif"]
+# WebP images with a quality below 100, with libwebp (C code). Without it
+# all WebP images are without loss.
+webp-lossy = ["dep:webp"]
+
 [dependencies]
+gif = { workspace = true }
 image = { workspace = true }
 php-value = { workspace = true }
 symfony-config = { workspace = true }
@@ -21,6 +30,8 @@ symfony-finder = { workspace = true }
 symfony-form = { workspace = true, features = ["dependency-injection"] }
 symfony-http-kernel = { workspace = true }
 symfony-options-resolver = { workspace = true }
+# libwebp, which PHP's GD uses.
+webp = { workspace = true, optional = true }
 # The validator reads the metadata of a crop: its class must exist.
 symfony-type-info = { workspace = true }
 
@@ -31,6 +42,7 @@ symfony-twig-bridge = { workspace = true }
 twig = { workspace = true }
 
 [dev-dependencies]
+flate2 = { workspace = true }
 image = { workspace = true }
 rstest = { workspace = true }
 serde_json = { workspace = true }

@@ -7,3 +7,7 @@
 # (php2rust/twigphp--Twig-rs) ports that release.
 twig/twig	https://github.com/twigphp/Twig.git	8c737079b726af72ff8ef3c595be9f6a810ea1ef
 symfony/deprecation-contracts	https://github.com/symfony/deprecation-contracts.git	f3202fa1b5097b0af062dc978b32ecf63404e31d
+# intervention/image 4.4.3 and intervention/gif 5.0.5, which Composer installs
+# for symfony/ux-cropperjs: oracle/recorders/cropperjs_images.php.
+intervention/image	https://github.com/Intervention/image.git	659a5cd661cc323467b141178940b6714ab80629
+intervention/gif	https://github.com/Intervention/gif.git	4272dd31ce84d6f31c31ff6c7e6b63092fe84336

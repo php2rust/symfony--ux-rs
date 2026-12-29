@@ -13,6 +13,7 @@
 mod circle_test;
 mod cluster_test;
 mod clustering_performance_test;
+mod component_with_map_recorded;
 mod coordinate_utils_test;
 mod distance_calculator_test;
 mod distance_unit_test;

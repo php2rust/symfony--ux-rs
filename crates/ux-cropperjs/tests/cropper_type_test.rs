@@ -14,7 +14,7 @@ use symfony_form::form_view::view_object;
 use symfony_framework_bundle::test::TestContainer;
 use symfony_twig_bridge::service::EnvironmentObject;
 use symfony_ux_cropperjs::form::cropper_type;
-use symfony_ux_cropperjs::intervention::image_manager::{Driver, GD_DRIVER, ImageManager};
+use symfony_ux_cropperjs::intervention::image_manager::{GD_DRIVER, ImageManager};
 use symfony_ux_cropperjs::model::crop::{Crop, CropObject};
 
 use crate::test_kernel::{Use, Which, kernel};
@@ -132,7 +132,7 @@ fn testRenderNoOptions() {
 
 /// The form of a crop of `/path/to/image.jpg`, submitted with `options`.
 fn submit(options: &str) -> (Value, FormRef) {
-    let manager = ImageManager::using_driver(Driver::from_class(GD_DRIVER).unwrap());
+    let manager = ImageManager::using_driver_class(GD_DRIVER).unwrap();
     let crop = CropObject::value(Crop::new(manager, "/path/to/image.jpg"));
     let (_, form) = build_form(
         "photo",

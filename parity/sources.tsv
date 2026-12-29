@@ -634,6 +634,7 @@ crates/ux-map/src/icon/icon.rs	symfony/ux-map	src/Icon/SvgIcon.php	79ddbf1148c3d
 crates/ux-map/src/icon/icon.rs	symfony/ux-map	src/Icon/UxIcon.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
 crates/ux-map/src/icon/ux_icon_renderer.rs	symfony/ux-map	src/Icon/UxIconRenderer.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
 crates/ux-map/src/info_window.rs	symfony/ux-map	src/InfoWindow.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
+crates/ux-map/src/live/component_with_map_trait.rs	symfony/ux-map	src/Live/ComponentWithMapTrait.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
 crates/ux-map/src/map.rs	symfony/ux-map	src/Map.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
 crates/ux-map/src/map_options_interface.rs	symfony/ux-map	src/MapOptionsInterface.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e
 crates/ux-map/src/map_options_normalizer.rs	symfony/ux-map	src/MapOptionsNormalizer.php	79ddbf1148c3d86e8a9ec7ad8f603c89ef76647e

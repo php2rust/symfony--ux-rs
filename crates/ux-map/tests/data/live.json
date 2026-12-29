@@ -1,0 +1,377 @@
+{
+    "without_map": {
+        "map": {
+            "center": {
+                "lat": 48.8566,
+                "lng": 2.3522
+            },
+            "zoom": 6.5,
+            "fitBoundsToMarkers": false,
+            "options": [],
+            "markers": [
+                {
+                    "position": {
+                        "lat": 45.75,
+                        "lng": 4.85
+                    },
+                    "title": "Lyon",
+                    "infoWindow": {
+                        "headerContent": null,
+                        "content": "<p>é</p>",
+                        "position": null,
+                        "opened": false,
+                        "autoClose": true,
+                        "extra": []
+                    },
+                    "icon": null,
+                    "extra": [],
+                    "id": "lyon"
+                }
+            ],
+            "polygons": [
+                {
+                    "points": [
+                        {
+                            "lat": 48.8566,
+                            "lng": 2.3522
+                        },
+                        {
+                            "lat": 45.75,
+                            "lng": 4.85
+                        },
+                        {
+                            "lat": 43.2965,
+                            "lng": 5.3698
+                        }
+                    ],
+                    "infoWindow": null,
+                    "extra": [],
+                    "id": "area"
+                }
+            ],
+            "polylines": [],
+            "circles": [],
+            "rectangles": [],
+            "extra": {
+                "foo": "bar"
+            },
+            "minZoom": null,
+            "maxZoom": null
+        },
+        "@checksum": "FkoQjrKbN0WP6+LgaKo3RHUohHv5MjM6EskIvJCy3oI="
+    },
+    "same_object": true,
+    "instantiated": {
+        "map": {
+            "center": {
+                "lat": 48.8566,
+                "lng": 2.3522
+            },
+            "zoom": 6.5,
+            "fitBoundsToMarkers": false,
+            "options": [],
+            "markers": [
+                {
+                    "position": {
+                        "lat": 45.75,
+                        "lng": 4.85
+                    },
+                    "title": "Lyon",
+                    "infoWindow": {
+                        "headerContent": null,
+                        "content": "<p>é</p>",
+                        "position": null,
+                        "opened": false,
+                        "autoClose": true,
+                        "extra": []
+                    },
+                    "icon": null,
+                    "extra": [],
+                    "id": "lyon"
+                }
+            ],
+            "polygons": [
+                {
+                    "points": [
+                        {
+                            "lat": 48.8566,
+                            "lng": 2.3522
+                        },
+                        {
+                            "lat": 45.75,
+                            "lng": 4.85
+                        },
+                        {
+                            "lat": 43.2965,
+                            "lng": 5.3698
+                        }
+                    ],
+                    "infoWindow": null,
+                    "extra": [],
+                    "id": "area"
+                }
+            ],
+            "polylines": [],
+            "circles": [],
+            "rectangles": [],
+            "extra": {
+                "foo": "bar"
+            },
+            "minZoom": null,
+            "maxZoom": null
+        },
+        "@checksum": "FkoQjrKbN0WP6+LgaKo3RHUohHv5MjM6EskIvJCy3oI="
+    },
+    "changed": {
+        "map": {
+            "center": {
+                "lat": 48.8566,
+                "lng": 2.3522
+            },
+            "zoom": 3.0,
+            "fitBoundsToMarkers": false,
+            "options": [],
+            "markers": [
+                {
+                    "position": {
+                        "lat": 45.75,
+                        "lng": 4.85
+                    },
+                    "title": "Lyon",
+                    "infoWindow": {
+                        "headerContent": null,
+                        "content": "<p>é</p>",
+                        "position": null,
+                        "opened": false,
+                        "autoClose": true,
+                        "extra": []
+                    },
+                    "icon": null,
+                    "extra": [],
+                    "id": "lyon"
+                },
+                {
+                    "position": {
+                        "lat": 1.0,
+                        "lng": 2.0
+                    },
+                    "title": null,
+                    "infoWindow": null,
+                    "icon": null,
+                    "extra": [],
+                    "id": null
+                }
+            ],
+            "polygons": [
+                {
+                    "points": [
+                        {
+                            "lat": 48.8566,
+                            "lng": 2.3522
+                        },
+                        {
+                            "lat": 45.75,
+                            "lng": 4.85
+                        },
+                        {
+                            "lat": 43.2965,
+                            "lng": 5.3698
+                        }
+                    ],
+                    "infoWindow": null,
+                    "extra": [],
+                    "id": "area"
+                }
+            ],
+            "polylines": [],
+            "circles": [],
+            "rectangles": [],
+            "extra": {
+                "foo": "bar"
+            },
+            "minZoom": null,
+            "maxZoom": null
+        },
+        "@checksum": "hDsK0GyHkO2UzhdUM8PBAZZVggIw+iK4O45vwmrgNYE="
+    },
+    "hydrated": {
+        "center": {
+            "lat": 48.8566,
+            "lng": 2.3522
+        },
+        "zoom": 3.0,
+        "fitBoundsToMarkers": false,
+        "options": [],
+        "markers": [
+            {
+                "position": {
+                    "lat": 45.75,
+                    "lng": 4.85
+                },
+                "title": "Lyon",
+                "infoWindow": {
+                    "headerContent": null,
+                    "content": "<p>é</p>",
+                    "position": null,
+                    "opened": false,
+                    "autoClose": true,
+                    "extra": []
+                },
+                "icon": null,
+                "extra": [],
+                "id": "lyon"
+            },
+            {
+                "position": {
+                    "lat": 1.0,
+                    "lng": 2.0
+                },
+                "title": null,
+                "infoWindow": null,
+                "icon": null,
+                "extra": [],
+                "id": null
+            }
+        ],
+        "polygons": [
+            {
+                "points": [
+                    {
+                        "lat": 48.8566,
+                        "lng": 2.3522
+                    },
+                    {
+                        "lat": 45.75,
+                        "lng": 4.85
+                    },
+                    {
+                        "lat": 43.2965,
+                        "lng": 5.3698
+                    }
+                ],
+                "infoWindow": null,
+                "extra": [],
+                "id": "area"
+            }
+        ],
+        "polylines": [],
+        "circles": [],
+        "rectangles": [],
+        "extra": {
+            "foo": "bar"
+        },
+        "minZoom": null,
+        "maxZoom": null
+    },
+    "hydrated_again": {
+        "map": {
+            "center": {
+                "lat": 48.8566,
+                "lng": 2.3522
+            },
+            "zoom": 3.0,
+            "fitBoundsToMarkers": false,
+            "options": [],
+            "markers": [
+                {
+                    "position": {
+                        "lat": 45.75,
+                        "lng": 4.85
+                    },
+                    "title": "Lyon",
+                    "infoWindow": {
+                        "headerContent": null,
+                        "content": "<p>é</p>",
+                        "position": null,
+                        "opened": false,
+                        "autoClose": true,
+                        "extra": []
+                    },
+                    "icon": null,
+                    "extra": [],
+                    "id": "lyon"
+                },
+                {
+                    "position": {
+                        "lat": 1.0,
+                        "lng": 2.0
+                    },
+                    "title": null,
+                    "infoWindow": null,
+                    "icon": null,
+                    "extra": [],
+                    "id": null
+                }
+            ],
+            "polygons": [
+                {
+                    "points": [
+                        {
+                            "lat": 48.8566,
+                            "lng": 2.3522
+                        },
+                        {
+                            "lat": 45.75,
+                            "lng": 4.85
+                        },
+                        {
+                            "lat": 43.2965,
+                            "lng": 5.3698
+                        }
+                    ],
+                    "infoWindow": null,
+                    "extra": [],
+                    "id": "area"
+                }
+            ],
+            "polylines": [],
+            "circles": [],
+            "rectangles": [],
+            "extra": {
+                "foo": "bar"
+            },
+            "minZoom": null,
+            "maxZoom": null
+        },
+        "@checksum": "hDsK0GyHkO2UzhdUM8PBAZZVggIw+iK4O45vwmrgNYE="
+    },
+    "mount_rest": {
+        "other": 1
+    },
+    "mount_same_object": true,
+    "mount_null_rest": [],
+    "mount_null": true,
+    "mount_without": {
+        "other": 1
+    },
+    "errors": {
+        "mount_string": [
+            "TypeError",
+            "Cannot assign string to property MapComponent::$map of type ?Symfony\\UX\\Map\\Map"
+        ],
+        "mount_object": [
+            "TypeError",
+            "Cannot assign MapComponent to property MapComponent::$map of type ?Symfony\\UX\\Map\\Map"
+        ],
+        "initialize_type": [
+            "TypeError",
+            "MapComponent::initializeMap(): Argument #1 ($data) must be of type array, string given"
+        ],
+        "initialize_count": [
+            "ArgumentCountError",
+            "Too few arguments to function MapComponent::initializeMap(), 0 passed and exactly 1 expected"
+        ],
+        "hydrate_type": [
+            "TypeError",
+            "MapComponent::hydrateMap(): Argument #1 ($data) must be of type array, int given"
+        ],
+        "dehydrate_type": [
+            "TypeError",
+            "MapComponent::dehydrateMap(): Argument #1 ($map) must be of type Symfony\\UX\\Map\\Map, null given"
+        ],
+        "dehydrate_empty": [
+            "Symfony\\UX\\Map\\Exception\\InvalidArgumentException",
+            "The map \"center\" must be explicitly set when not enabling \"fitBoundsToMarkers\" feature."
+        ]
+    }
+}

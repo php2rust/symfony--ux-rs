@@ -13,7 +13,7 @@ use crate::model::crop::Crop;
 pub const CLASS: &str = "Symfony\\UX\\Cropperjs\\Factory\\Cropper";
 
 /// `class Cropper implements CropperInterface`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Cropper {
     image_manager: ImageManager,
 }
@@ -29,6 +29,6 @@ impl Cropper {
 impl CropperInterface for Cropper {
     /// `createCrop($filename)`.
     fn create_crop(&self, filename: &str) -> Crop {
-        Crop::new(self.image_manager, filename)
+        Crop::new(self.image_manager.clone(), filename)
     }
 }
