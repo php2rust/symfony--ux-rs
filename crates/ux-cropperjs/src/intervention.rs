@@ -4,5 +4,6 @@
 //!
 //! Upstream: none
 
+pub mod gd;
 pub mod image_manager;
 pub mod intervention_image;

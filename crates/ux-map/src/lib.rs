@@ -17,6 +17,7 @@ pub mod error;
 pub mod exception;
 pub mod icon;
 pub mod info_window;
+pub mod live;
 pub mod map;
 pub mod map_options_interface;
 pub mod map_options_normalizer;

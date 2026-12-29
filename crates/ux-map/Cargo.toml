@@ -53,6 +53,8 @@ symfony-http-client = { workspace = true, features = ["dependency-injection"] }
 symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 symfony-property-info = { workspace = true, features = ["dependency-injection"] }
 symfony-twig-bundle = { workspace = true }
+symfony-type-info = { workspace = true }
+symfony-ux-live-component = { path = "../ux-live-component" }
 symfony-ux-twig-component = { path = "../ux-twig-component" }
 
 [lints]

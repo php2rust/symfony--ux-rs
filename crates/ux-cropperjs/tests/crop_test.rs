@@ -17,7 +17,7 @@ use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
 use php_value::json::encode;
 use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
-use symfony_ux_cropperjs::intervention::image_manager::{Driver, GD_DRIVER, ImageManager};
+use symfony_ux_cropperjs::intervention::image_manager::{GD_DRIVER, ImageManager};
 use symfony_ux_cropperjs::intervention::intervention_image::InterventionImage;
 use symfony_ux_cropperjs::model::crop::Crop;
 
@@ -73,7 +73,7 @@ fn create_two_color_image() -> TempFile {
 /// `createImageManager($driver)`: `ImageManager::usingDriver($driver)`.
 fn create_image_manager(driver: &str) -> ImageManager {
     assert_eq!(InterventionImage::V4, InterventionImage::major());
-    ImageManager::using_driver(Driver::from_class(driver).unwrap())
+    ImageManager::using_driver_class(driver).unwrap()
 }
 
 /// `createCrop($driver, $options, $imagePath)`.

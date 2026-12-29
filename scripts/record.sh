@@ -23,6 +23,8 @@
 #   scripts/record.sh calendar-link-kernel  crates/ux-calendar-link/tests/data/kernel.json
 #   scripts/record.sh inspector-kernel      crates/ux-inspector/tests/data/kernel.json
 #   scripts/record.sh stimulus-kernel       crates/stimulus-bundle/tests/data/kernel.json
+#   scripts/record.sh map-live              crates/ux-map/tests/data/live.json
+#   scripts/record.sh cropperjs-images      crates/ux-cropperjs/tests/data/images.json
 #   scripts/record.sh cropperjs-kernel      crates/ux-cropperjs/tests/data/kernel.json
 #   scripts/record.sh turbo-kernel          crates/ux-turbo/tests/data/kernel.json
 #   scripts/record.sh notify-kernel         crates/ux-notify/tests/data/kernel.json
@@ -52,7 +54,7 @@ if [[ "${ORACLE:-docker}" == local ]]; then
 else
     # The build log does not go into a recorder's JSON output.
     docker compose -f oracle/compose.yaml build php >&2
-    oracle() { docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
+    oracle() { docker compose -f oracle/compose.yaml run --rm -T "${ORACLE_SERVICE:-php}" "$@"; }
 fi
 
 # record OUT RECORDER: run RECORDER, check that it wrote JSON, move it to OUT.
@@ -98,6 +100,9 @@ vue_kernel() { twig_app_kernel vue; }
 dropzone_kernel() { twig_app_kernel dropzone; }
 cropperjs_kernel() { twig_app_kernel cropperjs; }
 map_kernel() { twig_app_kernel map; }
+map_live() { kernel_install; record crates/ux-map/tests/data/live.json map_live.php; }
+# PHP with GD (the service "gd").
+cropperjs_images() { ORACLE_SERVICE=gd record crates/ux-cropperjs/tests/data/images.json cropperjs_images.php; }
 translator_kernel() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/kernel.json translator_kernel.php; }
 translator_intl() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/intl_message_parser.json translator_intl.php; }
 translator_message_parameters() { kernel_install upstream/translator-kernel-vendor translator-kernel; record crates/ux-translator/tests/data/message_parameters.json translator_message_parameters.php; }
@@ -150,6 +155,8 @@ case "${1:-}" in
     pagination-kernel) pagination_kernel ;;
     pagination-orm-classes) pagination_orm_classes ;;
     cropperjs-kernel) cropperjs_kernel ;;
+    cropperjs-images) cropperjs_images ;;
+    map-live) map_live ;;
     image-kernel) image_kernel ;;
     toolkit-kernel) toolkit_kernel ;;
     toolkit-examples) toolkit_examples ;;
@@ -162,6 +169,6 @@ case "${1:-}" in
     autocomplete-kernel) autocomplete_kernel ;;
     css-kernel) css_kernel ;;
     upload-kernel) upload_kernel ;;
-    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; ux_icons_warm_listener; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; stimulus_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel; css_kernel; upload_kernel ;;
-    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|stimulus-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|image-kernel|toolkit-kernel|toolkit-examples|toolkit-preview-kernel|turbo-kernel|turbo-templates|turbo-orm-classes|notify-kernel|autocomplete-kernel|native-kernel|css-kernel|upload-kernel|all" >&2; exit 2 ;;
+    all) stimulus_bundle; twig_component_lexer; ux_icons_kernel; template_icon_finder; ux_icons_commands; ux_icons_warm_listener; live_component_hydrator; live_component_subscriber; live_component_kernel; chartjs_kernel; react_kernel; vue_kernel; dropzone_kernel; dropzone_form; translator_kernel; translator_intl; translator_message_parameters; router_kernel; calendar_link_kernel; inspector_kernel; stimulus_kernel; map_kernel; pagination_kernel; pagination_orm_classes; cropperjs_kernel; cropperjs_images; map_live; image_kernel; toolkit_kernel; toolkit_examples; toolkit_preview_kernel; turbo_kernel; turbo_templates; turbo_orm_classes; notify_kernel; autocomplete_kernel; native_kernel; css_kernel; upload_kernel ;;
+    *) echo "usage: scripts/record.sh stimulus-bundle|twig-component-lexer|ux-icons-kernel|template-icon-finder|ux-icons-commands|live-component-hydrator|live-component-subscriber|live-component-kernel|chartjs-kernel|react-kernel|vue-kernel|dropzone-kernel|dropzone-form|translator-kernel|translator-intl|translator-message-parameters|translator-dumper|router-kernel|calendar-link-kernel|inspector-kernel|stimulus-kernel|map-kernel|pagination-kernel|pagination-orm-classes|cropperjs-kernel|cropperjs-images|map-live|image-kernel|toolkit-kernel|toolkit-examples|toolkit-preview-kernel|turbo-kernel|turbo-templates|turbo-orm-classes|notify-kernel|autocomplete-kernel|native-kernel|css-kernel|upload-kernel|all" >&2; exit 2 ;;
 esac

@@ -15,6 +15,8 @@ mod cropper_type_test;
 mod cropperjs_bundle_test;
 mod cropperjs_extension_asset_mapper_test;
 mod cropperjs_extension_test;
+mod custom_driver_test;
+mod images_recorded;
 mod kernel_recorded;
 mod test_kernel;
 

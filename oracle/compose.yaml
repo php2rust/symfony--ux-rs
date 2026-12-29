@@ -8,3 +8,9 @@ services:
     image: php2rust-symfony-ux-oracle:8.4.27
     volumes:
       - ..:/work:ro
+  # PHP with GD: docker compose -f oracle/compose.yaml run --rm gd FILE
+  gd:
+    build: gd
+    image: php2rust-symfony-ux-oracle-gd:8.4.27
+    volumes:
+      - ..:/work:ro

@@ -18,9 +18,9 @@ a bridge, the renderer base that turns a map into the controller's
 | `Dsn`, `NullRenderer`, `NullRendererFactory`, `Renderer`, `Renderers`, `UnsupportedSchemeException`, `AbstractRendererFactory`, `AbstractRenderer` (Stimulus attributes, `@id` = `hash('xxh3', json_encode(...))`, `_generated_html` of UX icons), `RendererTestCase` and `RendererFactoryTestCase` for the bridges | `src/Renderer/*`, `src/Exception/UnsupportedSchemeException.php`, `src/Test/*` | DsnTest (2), NullRendererFactoryTest (3), NullRendererTest (1), RendererTest (2), RenderersTest (4) |
 | `ux_map()` (`MapExtension`, `MapRuntime::renderMap()`: argument checks, `htmlAttrValue()` of the attributes, the map from its parts), the `UX:Map` component (`MapRuntime::render()` as its renderer), `UXMapBundle` (configuration, service files, NullRenderer default, `prependExtension()` asset path), with three recorded test kernels | `src/Twig/*`, `src/UXMapBundle.php`, `config/*`, `tests/Kernel/*` | TwigTest (1), MapExtensionTest (4), MapComponentTest (2), UXMapBundleTest (2 x 2 kernels), UXMapBundleAssetMapperTest (3); `kernel_recorded.rs`: the compiled containers of the 3 kernels equal PHP's (`scripts/record.sh map-kernel`) |
 | Distance calculators and units, `Cluster`, grid and Morton clustering, `CoordinateUtils` (PHP's `round()`) | `src/Distance/*`, `src/Cluster/*`, `src/Utils/CoordinateUtils.php` | DistanceCalculatorTest (2), DistanceUnitTest (3), ClusterTest (5), GridClusteringAlgorithmTest (8), MortonClusteringAlgorithmTest (7), ClusteringPerformanceTest (3), CoordinateUtilsTest (5) |
+| `ComponentWithMapTrait`: a map as a live prop (`getMap()`, `initializeMap()`, `hydrateMap()`, `dehydrateMap()`) | `src/Live/ComponentWithMapTrait.php` | `component_with_map_recorded.rs`: the props, checksums and errors equal those of PHP with the Live Component hydrator (`scripts/record.sh map-live`) |
 
-Nothing outside this table is claimed. Not ported: `ComponentWithMapTrait`
-(a live component trait, which no upstream test uses); the run-time
+Nothing outside this table is claimed. Not ported: the run-time
 constructors of the bridges' renderer factories in a kernel (the
 `google://` and `leaflet://` DSNs; the bridges' own tests make their
 factories directly).
@@ -30,6 +30,7 @@ factories directly).
 | Area | PHP | This port | Why |
 |---|---|---|---|
 | `AbstractRenderer` subclasses | a bridge renderer extends the class | a bridge renderer implements `MapRenderer` and holds an `AbstractRenderer` | Rust has no class inheritance |
+| `ComponentWithMapTrait` | a PHP trait with a property and attributes | a Rust trait: the component holds the property, and its class metadata declares the attributes | Rust traits have no fields and no attributes at run time |
 | `class_exists()` of a bridge's renderer factory (`UnsupportedSchemeException`) | the autoloader | `bridges::install_bridge()` called by the bridge crate | no autoloader |
 | `MapOptionsNormalizer::$providers` and the option classes | a static array and `class_exists()` | `set_provider()`, `unset_provider()`, `register_class()` | no autoloader; a bridge registers its options class |
 | Mock objects in RendererTest and RenderersTest | PHPUnit mocks | small recording test doubles | no mocking library is needed for these checks |

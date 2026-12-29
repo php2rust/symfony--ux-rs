@@ -19,14 +19,14 @@ use php_value::numeric::{Number, numeric_value};
 use php_value::value::new_object;
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value, php_array};
 
-use crate::intervention::image_manager::{Image, ImageManager};
+use crate::intervention::image_manager::{ImageInterface, ImageManager};
 use crate::intervention::intervention_image::InterventionImage;
 
 /// `Crop::class`.
 pub const CLASS: &str = "Symfony\\UX\\Cropperjs\\Model\\Crop";
 
 /// `class Crop`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct Crop {
     image_manager: ImageManager,
     filename: String,
@@ -130,10 +130,10 @@ impl Crop {
     ) -> Result<Vec<u8>, Thrown> {
         let mut image = self.create_cropped_image()?;
 
-        Self::scale_down(&mut image, max_width, max_height)?;
-        self.rotate(&mut image)?;
+        Self::scale_down(&mut *image, max_width, max_height)?;
+        self.rotate(&mut *image)?;
 
-        Self::encode(&image, format, quality)
+        Self::encode(&*image, format, quality)
     }
 
     /// `getCroppedImage($format, $quality)`.
@@ -150,16 +150,16 @@ impl Crop {
             && max_width != 0
             && max_height != 0
         {
-            Self::scale_down(&mut image, max_width, max_height)?;
+            Self::scale_down(&mut *image, max_width, max_height)?;
         }
 
-        self.rotate(&mut image)?;
+        self.rotate(&mut *image)?;
 
-        Self::encode(&image, format, quality)
+        Self::encode(&*image, format, quality)
     }
 
     /// `createCroppedImage()`.
-    fn create_cropped_image(&self) -> Result<Image, Thrown> {
+    fn create_cropped_image(&self) -> Result<Box<dyn ImageInterface>, Thrown> {
         // file_get_contents() returns false on failure, which the
         // coercive `string` parameter makes ''.
         let binary = fs::read(&self.filename).unwrap_or_default();
@@ -207,24 +207,27 @@ impl Crop {
     }
 
     /// `scaleDown($image, $maxWidth, $maxHeight)`.
-    fn scale_down(image: &mut Image, max_width: i64, max_height: i64) -> Result<(), Thrown> {
+    fn scale_down(
+        image: &mut dyn ImageInterface,
+        max_width: i64,
+        max_height: i64,
+    ) -> Result<(), Thrown> {
         image.scale_down(max_width, max_height)
     }
 
     /// `rotate($image)`: v4 already turns clockwise, like cropper.js.
-    fn rotate(&self, image: &mut Image) -> Result<(), Thrown> {
+    fn rotate(&self, image: &mut dyn ImageInterface) -> Result<(), Thrown> {
         let rotate = self.option("rotate");
         if !rotate.is_truthy() {
             return Ok(());
         }
 
         debug_assert_eq!(InterventionImage::V4, InterventionImage::major());
-        image.rotate(number("rotate", &rotate)?);
-        Ok(())
+        image.rotate(number("rotate", &rotate)?)
     }
 
     /// `encode($image, $format, $quality)`.
-    fn encode(image: &Image, format: &str, quality: i64) -> Result<Vec<u8>, Thrown> {
+    fn encode(image: &dyn ImageInterface, format: &str, quality: i64) -> Result<Vec<u8>, Thrown> {
         image.encode_using_file_extension(format, quality)
     }
 
