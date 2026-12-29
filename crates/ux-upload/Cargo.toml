@@ -35,7 +35,6 @@ symfony-options-resolver = { workspace = true }
 symfony-rate-limiter = { workspace = true }
 symfony-routing = { workspace = true, features = ["config"] }
 symfony-security-bundle = { workspace = true }
-symfony-security-core = { workspace = true }
 symfony-security-csrf = { workspace = true }
 symfony-translation-contracts = { workspace = true }
 # ComponentWithUploadTrait (upstream: symfony/ux-live-component, a dev
@@ -53,7 +52,6 @@ symfony-twig-bridge = { workspace = true }
 twig = { workspace = true }
 
 [dev-dependencies]
-php-dom = { workspace = true }
 rstest = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
@@ -66,6 +64,7 @@ symfony-dotenv = { workspace = true }
 symfony-framework-bundle = { workspace = true }
 symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-security-core = { workspace = true }
 symfony-stimulus-bundle = { path = "../stimulus-bundle" }
 symfony-translation = { workspace = true, features = ["dependency-injection"] }
 symfony-twig-bridge = { workspace = true }

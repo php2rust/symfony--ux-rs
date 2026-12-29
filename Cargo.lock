@@ -7352,7 +7352,6 @@ version = "0.1.0"
 dependencies = [
  "flate2",
  "indexmap",
- "php2rust-dom",
  "php2rust-hash",
  "php2rust-symfony-console",
  "php2rust-twig",
