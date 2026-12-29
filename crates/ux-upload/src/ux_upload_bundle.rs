@@ -49,6 +49,7 @@ pub const TRANSLATIONS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/translation
 const EXTENSION_ALIAS: &str = "ux_upload";
 const SECURITY: &str = "Symfony\\Bundle\\SecurityBundle\\Security";
 const ASSET_MAPPER_INTERFACE: &str = "Symfony\\Component\\AssetMapper\\AssetMapperInterface";
+const CONSOLE_COMMAND: &str = "Symfony\\Component\\Console\\Command\\Command";
 const TRANSLATOR: &str = "Symfony\\Component\\Translation\\Translator";
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
 
@@ -169,10 +170,12 @@ fn load_services(config: Config<'_>, builder: &mut ContainerBuilder) -> DiResult
     route_loader.add_tag("routing.route_loader", PhpArray::new());
     builder.set_definition(UPLOAD_ROUTE_LOADER, route_loader)?;
 
-    let cleanup = Definition::with_class(CLEANUP_COMMAND);
-    cleanup.set_argument("$storage", Reference::new(PRUNABLE_STORAGE_INTERFACE));
-    cleanup.add_tag("console.command", PhpArray::new());
-    builder.set_definition("ux_upload.command.cleanup", cleanup)?;
+    if builder.class_registry().class(CONSOLE_COMMAND).is_some() {
+        let cleanup = Definition::with_class(CLEANUP_COMMAND);
+        cleanup.set_argument("$storage", Reference::new(PRUNABLE_STORAGE_INTERFACE));
+        cleanup.add_tag("console.command", PhpArray::new());
+        builder.set_definition("ux_upload.command.cleanup", cleanup)?;
+    }
     Ok(())
 }
 

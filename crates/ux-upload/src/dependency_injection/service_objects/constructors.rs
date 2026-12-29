@@ -13,6 +13,7 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
 use symfony_form::dependency_injection::services::{ServiceObject, form_type_value};
 use symfony_http_foundation::uri_signer::UriSigner;
@@ -140,8 +141,11 @@ impl Arguments<'_> {
         )
     }
 
+    /// The argument as a `T`; a lazy service, such as `uri_signer`, is
+    /// initialized.
     fn required<T>(&self, name: &str, of: impl FnOnce(&Value) -> Option<T>) -> DiResult<T> {
-        of(&self.get(name)).ok_or_else(|| self.type_error(name))
+        let value = initialize_lazy_object(&self.get(name))?;
+        of(&value).ok_or_else(|| self.type_error(name))
     }
 
     fn nullable<T>(&self, name: &str, of: impl FnOnce(&Value) -> Option<T>) -> DiResult<Option<T>> {
@@ -179,9 +183,10 @@ impl Arguments<'_> {
 
     /// The `router` service.
     fn url_generator(&self) -> DiResult<Arc<dyn UrlGenerator>> {
-        let router = self.required("urlGenerator", |router| {
-            router.as_object().map(|_| router.clone())
-        })?;
+        let router = self.get("urlGenerator");
+        if router.as_object().is_none() {
+            return Err(self.type_error("urlGenerator"));
+        }
         Ok(Arc::new(RouterUrlGenerator::new(router)))
     }
 
@@ -195,7 +200,8 @@ impl Arguments<'_> {
     }
 
     fn context_resolver(&self) -> DiResult<Arc<dyn UploadContextResolverInterface>> {
-        let resolver = self.nullable("contextResolver", service_of)?;
+        let resolver: Option<Arc<dyn UploadContextResolverInterface>> =
+            self.nullable("contextResolver", service_of)?;
         Ok(resolver.unwrap_or_else(|| Arc::new(AnonymousUploadContextResolver)))
     }
 

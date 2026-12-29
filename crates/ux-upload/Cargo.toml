@@ -40,18 +40,38 @@ symfony-security-csrf = { workspace = true }
 symfony-translation-contracts = { workspace = true }
 # ComponentWithUploadTrait (upstream: symfony/ux-live-component, a dev
 # dependency there).
+symfony-type-info = { workspace = true }
 symfony-ux-live-component = { path = "../ux-live-component", optional = true }
 
 [features]
 # ComponentWithUploadTrait (`Symfony\UX\LiveComponent` installed).
 live-component = ["dep:symfony-ux-live-component"]
 
+[build-dependencies]
+# build.rs compiles the templates of the package and of the test kernels.
+symfony-twig-bridge = { workspace = true }
+twig = { workspace = true }
+
 [dev-dependencies]
+php-dom = { workspace = true }
 rstest = { workspace = true }
 serde_json = { workspace = true }
-symfony-type-info = { workspace = true }
-symfony-validator = { workspace = true }
 tempfile = { workspace = true }
+# The test kernels (tests/test_kernel.rs).
+symfony-asset-mapper = { workspace = true, features = ["http-kernel"] }
+symfony-browser-kit = { workspace = true }
+symfony-dependency-injection = { workspace = true, features = ["vectors"] }
+symfony-dom-crawler = { workspace = true }
+symfony-dotenv = { workspace = true }
+symfony-framework-bundle = { workspace = true }
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
+symfony-property-info = { workspace = true, features = ["dependency-injection"] }
+symfony-stimulus-bundle = { path = "../stimulus-bundle" }
+symfony-translation = { workspace = true, features = ["dependency-injection"] }
+symfony-twig-bridge = { workspace = true }
+symfony-twig-bundle = { workspace = true }
+symfony-validator = { workspace = true, features = ["dependency-injection"] }
+twig = { workspace = true }
 
 [lints]
 workspace = true

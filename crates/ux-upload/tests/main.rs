@@ -11,7 +11,23 @@
     reason = "test code; a panic is a test failure, services are shared (Arc), and test names are PHPUnit's"
 )]
 
+mod functional;
 mod helpers;
+mod kernel_controller;
+mod test_kernel;
+
+mod fixtures {
+    pub mod profile_type;
+    pub mod request_header_upload_context_resolver;
+}
+
+mod generated {
+    include!(concat!(env!("OUT_DIR"), "/templates.rs"));
+}
+
+mod rendering {
+    mod form_theme_rendering_test;
+}
 
 mod command {
     mod cleanup_command_test;

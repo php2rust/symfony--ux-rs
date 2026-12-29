@@ -13,16 +13,18 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::path::MAIN_SEPARATOR_STR;
 use std::result::Result as StdResult;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php_value::reflection::ClassInfo;
 use php_value::stream::{Resource, fclose, stream_copy_to_stream};
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_filesystem::php as fs;
 use symfony_finder::fs::{is_dir, is_file};
 use symfony_http_foundation::exception::{Class, Error as HttpError};
-use symfony_http_foundation::file::{File, get_name};
+use symfony_http_foundation::file::{self, File, get_name};
 use symfony_http_foundation::uploaded_file::{self, UploadedFile as HttpUploadedFile};
+use symfony_type_info::class_table;
 
 use super::UploadedFileAccess;
 use crate::exception::{Error, Result};
@@ -179,6 +181,8 @@ impl UploadedFile {
     /// The upload as a PHP value.
     #[must_use]
     pub fn value(self) -> Value {
+        static DECLARED: LazyLock<()> = LazyLock::new(declare_class);
+        LazyLock::force(&DECLARED);
         Value::new_object(self)
     }
 
@@ -567,6 +571,21 @@ impl UploadedFile {
                 _ => false,
             }
             && *self.0.local.is_loaded() == *other.0.local.is_loaded()
+    }
+}
+
+/// Declares the class and its parents, as PHP's autoloader does: the
+/// validator reads their metadata when a form holds an upload.
+fn declare_class() {
+    let classes = [CLASS, uploaded_file::CLASS, file::CLASS, "SplFileInfo"];
+    for (position, name) in classes.iter().enumerate() {
+        if !class_table::class_exists(name) {
+            let mut class = ClassInfo::new(name);
+            let parents = &classes[position + 1..];
+            class.parents = parents.iter().map(|&name| name.to_owned()).collect();
+            class.interfaces = vec!["Stringable".to_owned()];
+            class_table::declare_class(class);
+        }
     }
 }
 
