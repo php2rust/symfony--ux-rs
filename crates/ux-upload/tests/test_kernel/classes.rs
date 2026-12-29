@@ -42,7 +42,6 @@ pub const ANONYMOUS_KERNEL: &str =
     "Symfony\\Component\\HttpKernel\\Kernel@anonymous\0/tests/kernel.php:1$0";
 /// A filesystem service on a local directory.
 pub const FILESYSTEM: &str = "App\\LocalFilesystem";
-const ASSET_MAPPER_COMPILER: &str = "Symfony\\Component\\AssetMapper\\AssetMapperCompiler";
 const FORM_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\FormExtension";
 
 /// The form classes that take a translator, and the position of that
@@ -91,7 +90,6 @@ pub fn classes(hidden: &[&str]) -> ClassRegistry {
     );
     with_constructor(registry, FILESYSTEM, filesystem);
     form_without_translator(registry);
-    asset_mapper_without_compilers(registry);
 
     let mut classes = DATA["classes"].clone();
     if !hidden.is_empty() {
@@ -175,13 +173,6 @@ fn form_without_translator(registry: &mut ClassRegistry) {
         let name = format!("Symfony\\Component\\Form\\{name}");
         replace_argument(registry, &name, position, Value::Null);
     }
-}
-
-/// An asset mapper that compiles no asset: symfony-rs creates the compilers
-/// with the asset mapper, and the one of `StimulusBundle` needs the asset
-/// mapper (issue 872 of symfony-rs).
-fn asset_mapper_without_compilers(registry: &mut ClassRegistry) {
-    replace_argument(registry, ASSET_MAPPER_COMPILER, 0, PhpArray::new().into());
 }
 
 /// Gives the constructor of `name` another value for the argument at
