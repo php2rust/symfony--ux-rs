@@ -44,7 +44,7 @@ fn testReadThrowsWhenFileCannotBeOpened(temp_dir: TempDir) {
         return;
     }
 
-    let error = storage.read("unreadable.txt").err().expect("an exception");
+    let error = storage.read("unreadable.txt").expect_err("an exception");
     assert!(error.message().contains("Cannot open file for reading"));
 }
 
