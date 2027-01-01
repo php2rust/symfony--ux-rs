@@ -176,6 +176,10 @@ fn main() {
         compiler::compile_set_with(&environment(), &event_sources, &event_strings, true)
             .unwrap_or_else(|e| panic!("{e}"));
 
+    // The functions that templates call when `TWIG_ENGINE=interpreter`
+    // reads them at run time (`tests/kernel.rs`).
+    let functions = compiler::compile_functions(&environment());
+
     let code = format!(
         "#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
 pub mod fixtures {{
@@ -184,6 +188,10 @@ pub mod fixtures {{
 #[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
 pub mod component_event {{
 {event_module}
+}}
+#[allow(warnings, clippy::all, clippy::pedantic, clippy::nursery, clippy::restriction)]
+pub mod functions {{
+{functions}
 }}
 "
     );

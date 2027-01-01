@@ -8,6 +8,7 @@
 //! Upstream: symfony/ux-twig-component tests/Fixtures/Kernel.php
 
 use std::collections::HashMap;
+use std::env;
 #[expect(
     clippy::disallowed_types,
     reason = "twig's Environment takes its extensions, loader and runtimes as Rc, as PHP shares them"
@@ -51,8 +52,10 @@ use symfony_ux_twig_component::event::pre_mount_event::PreMountEvent;
 use symfony_ux_twig_component::event::pre_render_event::PreRenderEvent;
 use symfony_ux_twig_component::test::interacts_with_twig_components::InteractsWithTwigComponents;
 use symfony_ux_twig_component::twig::component_extension::ComponentExtension;
+use symfony_ux_twig_component::twig::component_lexer::ComponentLexer;
 use symfony_ux_twig_component::twig::component_runtime::{self, ComponentRuntime};
 use symfony_ux_twig_component::twig::twig_environment_configurator;
+use twig::interpreter::functions;
 use twig::loader::{CompiledArrayLoader, FilesystemLoader, Loader, TemplateLoader};
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
@@ -544,7 +547,7 @@ pub fn twig_with(
     };
     // TwigExtraBundle's HtmlExtension and the autoconfigured fixture
     // MergeableExtension (build.rs compiles with them too)
-    let env = Environment::with_options(
+    let mut env = Environment::with_options(
         vec![
             Rc::new(ComponentExtension::default()),
             Rc::new(HtmlExtension::default()),
@@ -558,6 +561,11 @@ pub fn twig_with(
     env.add_global("app", Value::Object(new_object(AppVariable)))
         .unwrap();
     env.set_loader(Rc::new(loader()));
+    functions::add(generated::functions::FUNCTIONS);
+    // Both engines must give the same: `scripts/interpreter_check.py`.
+    env.interpret_templates(env::var_os("TWIG_ENGINE").is_some_and(|name| name == "interpreter"));
+    let lexer = ComponentLexer::lexer(&env);
+    env.set_lexer(lexer);
     twig_environment_configurator::configure(&env);
     let dispatcher = Arc::clone(dispatcher);
     let environment = environment.to_owned();

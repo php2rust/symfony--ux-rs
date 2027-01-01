@@ -10,9 +10,13 @@
 use twig::Environment;
 
 use crate::component_attributes;
+use crate::twig::interpreted;
 
 /// `configure($environment)`, after the decorated configurator.
+///
+/// It also lets templates that are read at run time use components.
 pub fn configure(environment: &Environment) {
+    interpreted::register();
     environment
         .escaper_mut()
         .add_safe_class(component_attributes::CLASS, &[b"html"]);

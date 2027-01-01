@@ -67,7 +67,7 @@ pub fn prop_documentation(node: &Node, name: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// The prop names of the node.
-fn names(node: &Node) -> Vec<Vec<u8>> {
+pub fn names(node: &Node) -> Vec<Vec<u8>> {
     let Some(Attr::Array(names)) = node.attr("names") else {
         return Vec::new();
     };
