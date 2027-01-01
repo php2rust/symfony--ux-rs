@@ -194,7 +194,7 @@ impl TwigComponentExtension {
                     Some("key"),
                     true,
                     Vec::new(),
-                    false,
+                    true,
                 )),
                 Reference::new("ux.twig_component.component_stack"),
             ])

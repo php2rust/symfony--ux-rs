@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
+use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag, Reference};
 use symfony_ux_twig_component::dependency_injection::twig_component_extension::TwigComponentExtension;
 use symfony_ux_twig_component::{component_attributes, register_classes};
@@ -186,4 +187,27 @@ fn testComponentPropertiesAreCachedInProduction(mut container: ContainerBuilder)
         Some("cache.ux.twig_component"),
         Reference::from_value(&cache).map(Reference::id)
     );
+}
+
+/// `new ServiceLocatorArgument(new TaggedIteratorArgument(...,
+/// indexAttribute: 'key', needsIndexes: true))`: the other arguments have
+/// the default values of PHP, so `$excludeSelf` is true. Not upstream's.
+#[rstest]
+fn the_locator_of_the_renderers_excludes_its_own_service(mut container: ContainerBuilder) {
+    load(
+        &mut container,
+        php_array!["defaults" => PhpArray::new(), "anonymous_template_directory" => "components/"],
+    );
+    compile_container(&mut container);
+
+    let locator = container
+        .get_definition("ux.twig_component.twig.component_runtime")
+        .unwrap()
+        .argument(1)
+        .unwrap();
+    let renderers = ServiceLocatorArgument::from_value(&locator)
+        .and_then(|locator| locator.tagged_iterator_argument())
+        .unwrap();
+
+    assert!(renderers.exclude_self());
 }
