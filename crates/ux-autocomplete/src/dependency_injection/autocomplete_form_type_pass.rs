@@ -4,13 +4,15 @@
 //!
 //! The `#[AsAutocompleteField]` attributes that PHP reads by reflection
 //! are the ones declared with
-//! [`crate::form::as_autocomplete_field::declare_class_attribute`].
+//! [`crate::form::as_autocomplete_field::declare_class_attribute`], else
+//! those of the class in the container's class registry.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/ux-autocomplete src/DependencyInjection/AutocompleteFormTypePass.php
 
 use php_value::{Key, PhpArray, Value, php_array};
+use symfony_dependency_injection::bundle_support::attribute_argument;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Error;
@@ -46,6 +48,30 @@ fn first_tag_attribute(tags: &PhpArray, key: &str) -> Option<Value> {
         .cloned()
 }
 
+/// `$attributeClass::getInstance($class)`.
+fn field_attribute(
+    container: &ContainerBuilder,
+    kind: Kind,
+    class: &str,
+) -> Option<AsAutocompleteField> {
+    AsAutocompleteField::get_instance(kind, class).or_else(|| {
+        let class = container.class_registry().class(class)?;
+        let attribute = class
+            .attributes
+            .iter()
+            .find(|attribute| attribute.class == kind.class())?;
+        let argument = |position, name| {
+            attribute_argument(&attribute.arguments, position, name)
+                .and_then(Value::to_php_string)
+                .map(|value| value.to_string_lossy().into_owned())
+        };
+        Some(AsAutocompleteField::new(
+            argument(0, "alias").as_deref(),
+            argument(1, "route").as_deref(),
+        ))
+    })
+}
+
 impl AutocompleteFormTypePass {
     /// `processFieldTag($container, $tag, $abstractServiceId,
     /// $autocompleterTag, $attributeClass)`.
@@ -69,12 +95,19 @@ impl AutocompleteFormTypePass {
                     kind.class()
                 )));
             }
-            let alias = Self::resolve_alias(&service_id, &service_definition, &tags, tag, kind)?;
+            let alias = Self::resolve_alias(
+                container,
+                &service_id,
+                &service_definition,
+                &tags,
+                tag,
+                kind,
+            )?;
 
             let mut autocompleter_tag_attributes = php_array!["alias" => alias.as_str()];
             if let Some(attribute) = service_definition
                 .class()
-                .and_then(|class| AsAutocompleteField::get_instance(kind, &class))
+                .and_then(|class| field_attribute(container, kind, &class))
             {
                 autocompleter_tag_attributes.insert("route", Value::from(attribute.get_route()));
             }
@@ -101,6 +134,7 @@ impl AutocompleteFormTypePass {
     /// `resolveAlias($serviceId, $serviceDefinition, $tag, $tagName,
     /// $attributeClass)`.
     fn resolve_alias(
+        container: &ContainerBuilder,
         service_id: &str,
         service_definition: &Definition,
         tags: &PhpArray,
@@ -116,7 +150,7 @@ impl AutocompleteFormTypePass {
         }
 
         let class = service_definition.class().unwrap_or_default();
-        let Some(attribute) = AsAutocompleteField::get_instance(kind, &class) else {
+        let Some(attribute) = field_attribute(container, kind, &class) else {
             // upstream's message names the tag and the class the other way
             return Err(Error::logic(format!(
                 "The service \"{service_id}\" either needs to have the #[{tag_name}] attribute above its class or its \"{}\" tag needs an \"alias\" key.",
