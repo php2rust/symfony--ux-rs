@@ -6,8 +6,8 @@
 //! `load()`: `loadInternal()` with the processed configuration.
 //!
 //! symfony-rs's config has `ArrayNodeDefinition::stringPrototype()`, so
-//! `aliases` is a string prototype. symfony-rs has asset-mapper, so
-//! `class_exists(PreAssetsCompileEvent::class)` is true.
+//! `aliases` is a string prototype. `class_exists(PreAssetsCompileEvent::class)`
+//! is the feature `asset-mapper`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -86,6 +86,7 @@ fn load_internal(merged_config: &PhpArray, shared: &SharedContainer) -> Result<(
     }
 
     // class_exists(PreAssetsCompileEvent::class)
+    #[cfg(feature = "asset-mapper")]
     load_service_file(shared, "asset_mapper.php")?;
 
     let mut icon_set_aliases = PhpArray::new();
