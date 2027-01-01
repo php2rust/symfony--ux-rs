@@ -5,7 +5,7 @@
 //! the block of the template that wrote the component tag.
 //!
 //! PHP finds the templates on the call stack with `debug_backtrace()`;
-//! twig-rs gives them with `twig::template::backtrace()` ([`backtrace`]).
+//! twig-rs gives them with `twig::template::backtrace()` ([`frames`]).
 //! A template's class in PHP is `__TwigTemplate_<hash>___<index>`, so a
 //! [`TemplateFrame`] is the template name with the embedded template
 //! index (twig's `Template::index()`).
@@ -15,6 +15,11 @@
 use std::collections::hash_map::RandomState;
 use std::collections::{BTreeMap, HashMap};
 use std::hash::{BuildHasher, Hasher};
+#[expect(
+    clippy::disallowed_types,
+    reason = "the call stack of twig-rs shares its templates"
+)]
+use std::rc::Rc;
 use std::sync::Mutex;
 
 use php_value::{PhpArray, PhpObject, Thrown, Value};
@@ -49,15 +54,17 @@ impl<'a> TemplateFrame<'a> {
     }
 }
 
-/// The `Template` objects of `debug_backtrace()`, innermost first.
+/// The frames of the `Template` objects of `debug_backtrace()`
+/// ([`twig::template::backtrace`]), innermost first.
 #[must_use]
-pub fn backtrace() -> Vec<TemplateFrame<'static>> {
-    template::backtrace()
+#[expect(
+    clippy::disallowed_types,
+    reason = "the call stack of twig-rs shares its templates"
+)]
+pub fn frames(templates: &[Rc<Template>]) -> Vec<TemplateFrame<'_>> {
+    templates
         .iter()
-        .map(|template| TemplateFrame {
-            name: template.name(),
-            index: template.index().unwrap_or(0),
-        })
+        .map(|template| TemplateFrame::of(template))
         .collect()
 }
 
@@ -115,7 +122,7 @@ impl BlockStack {
             blocks,
             target_embedded_template_index,
             caller,
-            &backtrace(),
+            &frames(&template::backtrace()),
             mt_rand,
         )
     }
@@ -192,7 +199,7 @@ impl BlockStack {
     ///
     /// None in PHP; a poisoned lock.
     pub fn call(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
-        self.call_with(name, &backtrace())
+        self.call_with(name, &frames(&template::backtrace()))
     }
 
     /// [`Self::call`] with this call stack.

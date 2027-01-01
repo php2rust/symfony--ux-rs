@@ -48,7 +48,6 @@ Nothing outside this table is claimed.
 | The bundle's path | `dirname(__DIR__)` of the installed package | `vendor://symfony/ux-calendar-link` | the port has no package directory on disk |
 | Named arguments (`new CalendarEvent(title: ..., allDay: true)`, `CalendarReminder::before(hours: 2)`, `CalendarRecurrence::weekly(count: 10)`) | named arguments | the structs `EventOptions`, `Before` and `Repeat`, with `Default` | Rust has no named arguments |
 | `isRegionZone()` | `'UTC' !== $tz->getName() && false !== $tz->getLocation()` | `timezone_type() == 3` and a name other than `UTC` | PHP's `getLocation()` is `false` exactly for zones that are not identifiers; the port has no location data |
-| The VTIMEZONE of a zone with a negative DST save (Morocco, Ireland, Namibia) | its rules | no rule | php2rust-date refuses `getTransitions()` there (its database gives the DST flags the other way round) |
 | `IcsBuilder`'s `?UuidFactory $uuidFactory` | a `UuidFactory` or a subclass | `AnyUuidFactory`: a `UuidFactory` or a `MockUuidFactory` | symfony-uid ports the two classes as two types |
 | `CalendarEvent` as a PHP value (for templates) | every public property | all but `recurrence`, `reminders` and `uid` | templates of the tests read none; their objects are no PHP values here |
 | The test kernel's cache and log directories | `sys_get_temp_dir().'/ux-calendar-link/'.spl_object_hash($this)` | `ROOT/cache` and `ROOT/log`, one kernel at a time | the recording writes them as `ROOT/cache` and `ROOT/log` |

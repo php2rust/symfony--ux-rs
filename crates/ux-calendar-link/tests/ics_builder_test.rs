@@ -505,3 +505,38 @@ fn testUntilOfTimedEventIsUtc(builder: IcsBuilder) {
 
     assert!(ics.contains("RRULE:FREQ=DAILY;UNTIL=20260520T160000Z\r\n"));
 }
+
+/// In these zones the winter time is the daylight saving time, or was. The
+/// lines are those of PHP.
+///
+/// Upstream: none
+#[rstest]
+#[case::ireland("Europe/Dublin", &[
+    "BEGIN:DAYLIGHT", "DTSTART:20251026T020000", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0000",
+    "TZNAME:GMT", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "DTSTART:20260329T010000", "TZOFFSETFROM:+0000", "TZOFFSETTO:+0100",
+    "TZNAME:IST", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:STANDARD",
+])]
+#[case::morocco("Africa/Casablanca", &[
+    "BEGIN:DAYLIGHT", "DTSTART:20260215T030000", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0000",
+    "TZNAME:+00", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "DTSTART:20260322T020000", "TZOFFSETFROM:+0000", "TZOFFSETTO:+0100",
+    "TZNAME:+01", "END:STANDARD",
+])]
+#[case::namibia("Africa/Windhoek", &[
+    "BEGIN:STANDARD", "DTSTART:20240701T090000", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0200",
+    "TZNAME:CAT", "END:STANDARD",
+])]
+fn a_zone_with_a_negative_dst_save_has_its_rules(
+    builder: IcsBuilder,
+    #[case] zone: &str,
+    #[case] rules: &[&str],
+) {
+    let event = standup("2026-07-01 09:00", zone, EventOptions::default());
+
+    let ics = builder.build(&event).unwrap();
+
+    let rules = rules.join("\r\n");
+    let expected = format!("BEGIN:VTIMEZONE\r\nTZID:{zone}\r\n{rules}\r\nEND:VTIMEZONE\r\n");
+    assert!(ics.contains(&expected), "{ics}");
+}

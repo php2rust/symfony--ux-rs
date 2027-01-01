@@ -249,14 +249,13 @@ fn format_vtimezone(tz: &DateTimeZone, reference: &DateTimeImmutable) -> Vec<Str
 /// The STANDARD and DAYLIGHT rules in effect at `reference`. They start before it, as a rule doesn't apply to
 /// the dates before its onset, and are repeated every year so the VTIMEZONE stays valid for open-ended recurrences.
 ///
-/// A zone whose transitions php2rust-date refuses (a negative DST save)
-/// gets no rule.
+/// A zone without transitions (an offset) gets no rule.
 fn timezone_rules(tz: &DateTimeZone, reference: &DateTimeImmutable) -> Vec<Vec<String>> {
     // getTransitions() computes every year between the end of the time zone database and the requested range
     let ref_ts = reference
         .get_timestamp()
         .clamp(MIN_REFERENCE, MAX_REFERENCE);
-    let Ok(Some(transitions)) = tz.get_transitions(ref_ts - TWO_YEARS, ref_ts + TWO_YEARS) else {
+    let Some(transitions) = tz.get_transitions(ref_ts - TWO_YEARS, ref_ts + TWO_YEARS) else {
         return Vec::new();
     };
     let Some(first) = transitions.first() else {
