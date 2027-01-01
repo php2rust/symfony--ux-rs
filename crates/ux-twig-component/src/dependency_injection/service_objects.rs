@@ -62,6 +62,7 @@ use crate::event_listener::twig_component_logger_listener::{
 use crate::twig::component_extension::ComponentExtension;
 use crate::twig::component_lexer::ComponentLexer;
 use crate::twig::component_runtime::{self, ComponentNameRenderer, ComponentRuntime};
+use crate::twig::interpreted;
 
 /// `Symfony\UX\TwigComponent\ComponentTemplateFinder`.
 pub const COMPONENT_TEMPLATE_FINDER: &str = "Symfony\\UX\\TwigComponent\\ComponentTemplateFinder";
@@ -605,6 +606,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Ok(runtime)
         }))
     });
+    interpreted::register();
     add(registry, COMPONENT_EXTENSION, |_| {
         Ok(ExtensionObject::value(COMPONENT_EXTENSION, || {
             let extension: Rc<dyn Extension> = Rc::new(ComponentExtension::default());
