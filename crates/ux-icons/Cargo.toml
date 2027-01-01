@@ -31,7 +31,8 @@ symfony-console = { workspace = true }
 symfony-dependency-injection = { workspace = true }
 symfony-filesystem = { workspace = true }
 symfony-finder = { workspace = true }
-symfony-http-client = { workspace = true, features = ["dependency-injection"] }
+# The service objects (`HttpClientObject`, `SharedClient`) are in the feature `data-collector`.
+symfony-http-client = { workspace = true, features = ["data-collector", "dependency-injection"] }
 symfony-http-kernel = { workspace = true }
 symfony-var-exporter = { workspace = true }
 twig = { workspace = true }
