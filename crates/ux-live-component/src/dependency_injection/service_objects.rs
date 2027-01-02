@@ -86,6 +86,7 @@ use twig::runtime_loader::Runtime;
 use twig::{Error, named_functions};
 
 use super::hydration_extensions::LazyHydrationExtensions;
+use super::live_responder_object::{live_responder_value, responder_of};
 use crate::command::live_component_debug_command::{
     self, LiveComponentDebugCommand, MetadataFactoryClosure,
 };
@@ -144,7 +145,7 @@ pub const FINGERPRINT_CALCULATOR: &str = "Symfony\\UX\\LiveComponent\\Util\\Fing
 pub const ATTRIBUTE_HELPER_FACTORY: &str =
     "Symfony\\UX\\LiveComponent\\Util\\TwigAttributeHelperFactory";
 /// `Symfony\UX\LiveComponent\LiveResponder`.
-pub const LIVE_RESPONDER: &str = "Symfony\\UX\\LiveComponent\\LiveResponder";
+pub const LIVE_RESPONDER: &str = super::live_responder_object::LIVE_RESPONDER;
 /// `Symfony\UX\LiveComponent\Util\LiveComponentStack`.
 pub const LIVE_COMPONENT_STACK: &str = "Symfony\\UX\\LiveComponent\\Util\\LiveComponentStack";
 /// `Symfony\UX\TwigComponent\ComponentFactory`, a key of the locators.
@@ -357,37 +358,7 @@ pub fn metadata_factory_of(value: &Value) -> Result<Rc<LiveComponentMetadataFact
 ///
 /// When `value` is not that service.
 pub fn live_responder_of(value: &Value) -> Result<Handle<LiveResponder>, Error> {
-    value
-        .as_object()
-        .and_then(|object| object.downcast_ref::<LiveResponderObject>())
-        .map(|responder| responder.0.clone())
-        .ok_or_else(|| type_error(LIVE_RESPONDER, value))
-}
-
-/// The `ux.live_component.live_responder` service.
-#[derive(Debug)]
-struct LiveResponderObject(Handle<LiveResponder>);
-
-impl PhpObject for LiveResponderObject {
-    fn class(&self) -> &str {
-        LIVE_RESPONDER
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        vec!["reset".to_owned()]
-    }
-
-    /// `reset()` (`kernel.reset`).
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        name.eq_ignore_ascii_case("reset").then(|| {
-            self.0.with_mut(LiveResponder::reset);
-            Ok(Value::Null)
-        })
-    }
+    responder_of(value).ok_or_else(|| type_error(LIVE_RESPONDER, value))
 }
 
 /// The `ux.live_component.component_hydrator` service of the calling
@@ -1137,9 +1108,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
     add(registry, LIVE_RESPONDER, |_| {
-        Ok(Value::Object(Arc::new(LiveResponderObject(Handle::new(
-            LiveResponder::new(),
-        )))))
+        Ok(live_responder_value(Handle::new(LiveResponder::new())))
     });
     add(
         registry,
