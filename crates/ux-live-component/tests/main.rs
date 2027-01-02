@@ -71,6 +71,7 @@ mod live_response_test;
 mod live_url_subscriber_test;
 mod many_fields_form;
 mod model_binding_parser_test;
+mod named_functions_test;
 mod request_initializer_subscriber_test;
 mod request_props_extractor_test;
 mod template_cache_warmer_test;

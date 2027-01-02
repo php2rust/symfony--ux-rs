@@ -11,6 +11,7 @@
 
 mod dependency_injection;
 mod kernel_recorded;
+mod named_functions_test;
 mod notify_bundle_test;
 mod test_kernel;
 mod twig;

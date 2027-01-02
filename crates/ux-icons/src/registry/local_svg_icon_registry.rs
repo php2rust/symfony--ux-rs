@@ -2,11 +2,14 @@
 //! icons read from SVG files under a directory, or under the directory of
 //! an icon set's prefix.
 //!
+//! The files of a bundle inside the program (`vendor://`, [`symfony_finder::embedded`]) count too.
+//!
 //! Upstream: symfony/ux-icons src/Registry/LocalSvgIconRegistry.php
 
 use std::path::Path;
 
 use symfony_filesystem::{Error as FilesystemError, Filesystem};
+use symfony_finder::fs;
 
 use crate::exception::{Error, IconNotFoundException};
 use crate::icon::Icon;
@@ -86,7 +89,7 @@ impl IconRegistryInterface for LocalSvgIconRegistry {
             }
             if let Some(prefix_path) = self.icon_set_path(prefix) {
                 let filename = format!("{prefix_path}/{}.svg", icon.replace(':', "/"));
-                if !Path::new(&filename).exists() {
+                if !fs::file_exists(filename.as_bytes()) {
                     return Err(IconNotFoundException::new(format!(
                         "The icon \"{name}\" ({filename}) does not exist."
                     ))
@@ -97,7 +100,7 @@ impl IconRegistryInterface for LocalSvgIconRegistry {
         }
         let filepath = format!("{}.svg", name.replace(':', "/"));
         let filename = format!("{}/{filepath}", self.dir);
-        if Path::new(&filename).exists() {
+        if fs::file_exists(filename.as_bytes()) {
             return self.factory.from_file(Path::new(&filename));
         }
         Err(

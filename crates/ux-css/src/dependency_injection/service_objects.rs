@@ -26,6 +26,8 @@ use symfony_dependency_injection::logger_object::logger_of;
 use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, RuntimeObject};
 use twig::extension::Extension;
+use twig::interpreter::functions;
+use twig::named_functions;
 use twig::runtime_loader::Runtime;
 
 use crate::cache_warmer::stylesheet_cache_warmer::{
@@ -361,6 +363,20 @@ const CONSTRUCTORS: [(&str, Constructor); 11] = [
 /// Gives the classes of the package their Rust constructors, and `Engine`
 /// its factory `fromProjectConfig()`.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    // The build script includes the file of the extension without the
+    // runtime, so the extension cannot give this list itself.
+    functions::add(named_functions!(
+        "::symfony_ux_css::twig::css_runtime",
+        crate::twig::css_runtime,
+        [
+            css_function,
+            cva_function,
+            class_list_function,
+            append_function,
+            printed_function,
+            compiled_cva_function,
+        ]
+    ));
     let metadata = |registry: &ClassRegistry, class: &str| {
         registry
             .class(class)

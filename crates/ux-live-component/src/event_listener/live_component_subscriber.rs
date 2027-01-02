@@ -835,7 +835,7 @@ impl LiveComponentSubscriber {
             };
             live_request_data.insert(
                 "responseProps",
-                Value::Array(mounted.component().properties()),
+                Value::Array(mounted.component().public_properties()),
             );
             set_attribute(
                 &request,

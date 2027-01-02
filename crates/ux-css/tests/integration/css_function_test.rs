@@ -23,6 +23,7 @@ use symfony_ux_css::twig::{css_runtime, css_syntax_error};
 use twig::Environment;
 use twig::extension::Extension;
 use twig::extension::sandbox::SandboxExtension;
+use twig::interpreter::functions::missing;
 use twig::loader::CompiledArrayLoader;
 use twig::runtime_loader::FactoryRuntimeLoader;
 use twig::sandbox::SecurityPolicy;
@@ -688,4 +689,16 @@ fn testTheVisitorCollectsBothBranchesOfATernaryOfHashes() {
         collect("{{ css(active ? { color: 'primary' } : { p: 'lg' }) }}"),
         r#"[{"color": "primary"}, {"p": "lg"}]"#,
     );
+}
+
+/// A template that is read at run time can use each function.
+#[test]
+fn each_callable_has_a_named_function() {
+    let app = boot(true);
+    let extension =
+        ExtensionObject::of(&initialize_lazy_object(&app.get("ux_css.twig.extension")).unwrap())
+            .unwrap()
+            .extension()
+            .unwrap();
+    assert_eq!(missing(&*extension), Vec::<String>::new());
 }

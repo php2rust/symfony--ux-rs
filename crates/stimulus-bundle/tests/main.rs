@@ -14,6 +14,7 @@ mod asset_mapper_doubles;
 mod asset_mapper_services;
 mod auto_import_locator_test;
 mod controllers_map_generator_test;
+mod named_functions_test;
 mod recorded_test;
 mod stimulus_attributes_test;
 mod stimulus_controller_loader_functional_test;

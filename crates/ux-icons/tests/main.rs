@@ -29,6 +29,7 @@ mod integration_warm_cache_command_test;
 mod kernel_recorded;
 mod local_svg_icon_registry_test;
 mod lock_icons_command_test;
+mod named_functions_test;
 mod render_icons_in_twig_test;
 mod search_icon_command_test;
 mod template_icon_finder_test;

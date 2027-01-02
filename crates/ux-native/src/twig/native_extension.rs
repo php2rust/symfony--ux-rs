@@ -12,9 +12,10 @@ use std::any::Any;
 
 use php_value::Value;
 use symfony_http_foundation::request_stack::RequestStack;
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use crate::event_listener::native_listener::NATIVE_ATTRIBUTE;
 
@@ -53,6 +54,14 @@ impl NativeExtension {
 impl Extension for NativeExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_native::twig::native_extension",
+            crate::twig::native_extension,
+            [ux_is_native_function]
+        )
     }
 
     /// `getFunctions()`.

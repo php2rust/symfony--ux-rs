@@ -18,6 +18,7 @@ mod google_calendar_link_provider_test;
 mod ics_builder_test;
 mod ics_calendar_link_provider_test;
 mod kernel_recorded;
+mod named_functions_test;
 mod office365_calendar_link_provider_test;
 mod outlook_calendar_link_provider_test;
 mod test_kernel;

@@ -13,4 +13,5 @@ mod chart_extension_test;
 mod chartjs_bundle_test;
 mod chartjs_extension_asset_mapper_test;
 mod kernel_recorded;
+mod named_functions_test;
 mod test_kernel;

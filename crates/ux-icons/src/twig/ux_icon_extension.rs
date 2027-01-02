@@ -5,8 +5,9 @@
 
 use std::any::Any;
 
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
+use twig::{TwigCallable, named_functions};
 
 use crate::twig::callables;
 
@@ -21,6 +22,14 @@ pub struct UXIconExtension;
 impl Extension for UXIconExtension {
     fn name(&self) -> &'static str {
         EXTENSION
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_icons::twig::ux_icon_runtime",
+            crate::twig::ux_icon_runtime,
+            [ux_icon_function]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

@@ -18,6 +18,7 @@ mod dependency_injection;
 mod doctrine;
 mod helper;
 mod kernel_templates;
+mod named_functions_test;
 mod request;
 mod test_kernel;
 mod turbo_frame_request_test;

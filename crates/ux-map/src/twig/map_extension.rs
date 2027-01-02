@@ -7,8 +7,9 @@
 
 use std::any::Any;
 
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
+use twig::{TwigCallable, named_functions};
 
 use super::callables;
 
@@ -22,6 +23,14 @@ pub struct MapExtension;
 impl Extension for MapExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_map::twig::map_runtime",
+            crate::twig::map_runtime,
+            [ux_map_function]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

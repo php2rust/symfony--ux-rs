@@ -3,13 +3,13 @@
 //!
 //! Upstream: symfony/ux-icons src/IconFactory.php
 
-use std::fs;
 use std::path::Path;
 
 use php_dom::NodeType;
 use php_dom::modern::{XmlDocument, XmlOptions};
 use php_pcre::Pcre;
 use php_value::{PhpArray, Value};
+use symfony_finder::fs;
 
 use crate::exception::Error;
 use crate::icon::Icon;
@@ -117,7 +117,7 @@ impl IconFactory {
     )]
     pub fn from_file(&self, filename: &Path) -> Result<Icon, Error> {
         let shown = filename.display();
-        let svg = fs::read(filename)
+        let svg = fs::read(filename.as_os_str().as_encoded_bytes())
             .ok()
             .filter(|bytes| !bytes.is_empty())
             .ok_or_else(|| {

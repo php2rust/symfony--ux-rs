@@ -161,14 +161,9 @@ impl ComponentProperties {
     ) -> Result<PhpArray, Error> {
         let metadata = self.class_metadata_for(component.class())?;
 
-        // get_object_vars($component) from outside the class: the names of the other properties are mangled
+        // get_object_vars($component) from outside the class
         let mut properties: PhpArray = if public_props {
-            component
-                .properties()
-                .iter()
-                .filter(|(name, _)| !name.bytes().starts_with(b"\0"))
-                .map(|(name, value)| (name.clone(), value.clone()))
-                .collect()
+            component.public_properties()
         } else {
             PhpArray::new()
         };

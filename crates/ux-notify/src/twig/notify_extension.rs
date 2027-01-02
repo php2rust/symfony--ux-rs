@@ -16,10 +16,11 @@ use std::rc::Rc;
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_stimulus_bundle::dto::stimulus_attributes::{array_argument, type_error};
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::notify_runtime::{CLASS as RUNTIME, NotifyRuntime};
 
@@ -55,6 +56,14 @@ pub fn functions() -> Vec<TwigCallable> {
 impl Extension for NotifyExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_notify::twig::notify_extension",
+            crate::twig::notify_extension,
+            [stream_notifications_function]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
