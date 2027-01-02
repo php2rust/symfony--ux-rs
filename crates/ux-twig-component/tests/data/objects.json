@@ -1,0 +1,30 @@
+{
+    "finder_interface": {
+        "gives": true
+    },
+    "renderer_interface": {
+        "gives": true
+    },
+    "found": {
+        "gives": "components/CommaProps.html.twig"
+    },
+    "not_found": {
+        "gives": null
+    },
+    "rendered": {
+        "gives": "\n<p>Hello foo, &lt;b&gt;, and foobar</p>\n"
+    },
+    "no_props": {
+        "gives": "<div>\n    </div>\n"
+    },
+    "unknown": {
+        "class": "InvalidArgumentException",
+        "message": "Unknown component \"shop:Missing\". And no matching anonymous component template was found.",
+        "code": 0
+    },
+    "closed": {
+        "class": "DomainException",
+        "message": "The shop is closed.",
+        "code": 7
+    }
+}
