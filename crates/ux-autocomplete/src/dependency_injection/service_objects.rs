@@ -28,7 +28,8 @@ use symfony_dependency_injection::exception::{Error as DiError, ErrorKind, Resul
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_doctrine_bridge::manager_registry_object::ManagerRegistryObject;
 use symfony_form::dependency_injection::services::{
-    ServiceObject, extended_types, form_factory_of, form_type_extension_value, form_type_value,
+    Method as ServiceMethod, ServiceObject, extended_types, form_factory_of,
+    form_type_extension_value, form_type_value,
 };
 use symfony_form::form_type_extension_interface::FormTypeExtensionInterface as _;
 use symfony_http_kernel::controller::{
@@ -454,11 +455,28 @@ fn new_checksum_calculator(arguments: &PhpArray) -> DiResult<Value> {
     let secret = secret
         .to_php_string()
         .ok_or_else(|| type_error(CHECKSUM_CALCULATOR, 0, "secret", "string", &secret))?;
-    Ok(service(
+    Ok(ServiceObject::with_methods(
         CHECKSUM_CALCULATOR,
-        ChecksumCalculator::new(secret.as_bytes().to_vec()),
+        &[],
+        Arc::new(ChecksumCalculator::new(secret.as_bytes().to_vec())),
+        CHECKSUM_CALCULATOR_METHODS,
     ))
 }
+
+/// The methods of the calculator that an application calls by name.
+const CHECKSUM_CALCULATOR_METHODS: &[ServiceMethod<ChecksumCalculator>] =
+    &[("calculateForArray", |calculator, arguments| {
+        let [Value::Array(data), path, ..] = arguments else {
+            return Err(Thrown::new(
+                "TypeError",
+                format!("{CHECKSUM_CALCULATOR}::calculateForArray() needs an array and a path"),
+                0,
+            ));
+        };
+        let path = path.to_php_string().unwrap_or_default();
+        let checksum = calculator.calculate_for_array(data, path.as_bytes())?;
+        Ok(checksum.into())
+    })];
 
 /// The `ChecksumCalculator` argument at `position`.
 fn checksum_calculator(
