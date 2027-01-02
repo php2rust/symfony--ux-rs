@@ -31,6 +31,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
+use php_value::object::is_instance;
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_cache::CacheItemPoolInterface;
 use psr_container::{ContainerInterface, Throwable};
@@ -42,7 +43,9 @@ use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, full_dispatcher_of};
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
-use symfony_twig_bridge::service::{ExtensionObject, LexerObject, RuntimeObject};
+use symfony_twig_bridge::service::{
+    EnvironmentObject, ExtensionObject, LexerObject, RuntimeObject,
+};
 use twig::Source;
 use twig::error::Error;
 use twig::extension::Extension;
@@ -51,11 +54,15 @@ use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
 use crate::attribute::ComponentClass;
-use crate::component_factory::{ComponentFactory, ComponentFactorySettings};
+use crate::component_factory::{
+    ComponentFactory, ComponentFactorySettings, SharedComponentTemplateFinder,
+};
 use crate::component_properties::ComponentProperties;
 use crate::component_renderer::ComponentRenderer;
+use crate::component_renderer_interface::ComponentRendererInterface;
 use crate::component_stack::ComponentStack;
 use crate::component_template_finder::ComponentTemplateFinder;
+use crate::component_template_finder_interface::ComponentTemplateFinderInterface;
 use crate::event_listener::twig_component_logger_listener::{
     self as logger_listener, TwigComponentLoggerListener,
 };
@@ -66,6 +73,9 @@ use crate::twig::interpreted;
 
 /// `Symfony\UX\TwigComponent\ComponentTemplateFinder`.
 pub const COMPONENT_TEMPLATE_FINDER: &str = "Symfony\\UX\\TwigComponent\\ComponentTemplateFinder";
+/// `Symfony\UX\TwigComponent\ComponentTemplateFinderInterface`.
+pub const COMPONENT_TEMPLATE_FINDER_INTERFACE: &str =
+    "Symfony\\UX\\TwigComponent\\ComponentTemplateFinderInterface";
 /// `Symfony\UX\TwigComponent\ComponentFactory`.
 pub const COMPONENT_FACTORY: &str = "Symfony\\UX\\TwigComponent\\ComponentFactory";
 /// `Symfony\UX\TwigComponent\ComponentProperties`.
@@ -74,6 +84,11 @@ pub const COMPONENT_PROPERTIES: &str = "Symfony\\UX\\TwigComponent\\ComponentPro
 pub const COMPONENT_STACK: &str = "Symfony\\UX\\TwigComponent\\ComponentStack";
 /// `Symfony\UX\TwigComponent\ComponentRenderer`.
 pub const COMPONENT_RENDERER: &str = "Symfony\\UX\\TwigComponent\\ComponentRenderer";
+/// `Symfony\UX\TwigComponent\ComponentRendererInterface`.
+pub const COMPONENT_RENDERER_INTERFACE: &str =
+    "Symfony\\UX\\TwigComponent\\ComponentRendererInterface";
+/// `Symfony\Contracts\Service\ResetInterface`.
+const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 /// `Symfony\UX\TwigComponent\Twig\ComponentExtension`.
 pub const COMPONENT_EXTENSION: &str = "Symfony\\UX\\TwigComponent\\Twig\\ComponentExtension";
 /// `Symfony\UX\TwigComponent\Twig\ComponentLexer`.
@@ -149,17 +164,42 @@ impl PhpObject for DeferredService {
         PhpArray::new()
     }
 
-    fn methods(&self) -> Vec<String> {
-        match self.class {
-            COMPONENT_PROPERTIES => vec!["warmup".to_owned()],
-            // the services resetter calls them (kernel.reset)
-            COMPONENT_FACTORY | COMPONENT_RENDERER => vec!["reset".to_owned()],
-            _ => Vec::new(),
-        }
+    fn instance_of(&self, class: &str) -> bool {
+        let class = class.trim_start_matches('\\');
+        let interfaces: &[&str] = match self.class {
+            COMPONENT_TEMPLATE_FINDER => &[COMPONENT_TEMPLATE_FINDER_INTERFACE],
+            COMPONENT_FACTORY => &[RESET_INTERFACE],
+            COMPONENT_RENDERER => &[COMPONENT_RENDERER_INTERFACE, RESET_INTERFACE],
+            _ => &[],
+        };
+        interfaces.iter().any(|i| i.eq_ignore_ascii_case(class))
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn methods(&self) -> Vec<String> {
+        let methods: &[&str] = match self.class {
+            COMPONENT_TEMPLATE_FINDER => &["findAnonymousComponentTemplate"],
+            COMPONENT_PROPERTIES => &["warmup"],
+            // the services resetter calls reset() (kernel.reset)
+            COMPONENT_FACTORY => &["reset"],
+            COMPONENT_RENDERER => &["createAndRender", "reset"],
+            _ => &[],
+        };
+        methods.iter().map(|&method| method.to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let result = match self.class {
+            COMPONENT_TEMPLATE_FINDER
+                if name.eq_ignore_ascii_case("findAnonymousComponentTemplate") =>
+            {
+                let template = component_template_finder(&self.arguments)
+                    .find_anonymous_component_template(&bytes(arguments.first()));
+                return Some(template.map(optional_string).map_err(|e| e.to_thrown()));
+            }
+            COMPONENT_RENDERER if name.eq_ignore_ascii_case("createAndRender") => {
+                let output = create_and_render(&self.arguments, arguments);
+                return Some(output.map_err(|e| e.to_thrown()));
+            }
             COMPONENT_PROPERTIES if name.eq_ignore_ascii_case("warmup") => {
                 component_properties(&self.arguments).and_then(|properties| properties.warmup())
             }
@@ -171,7 +211,7 @@ impl PhpObject for DeferredService {
             }
             _ => return None,
         };
-        Some(result.map(|()| Value::Null).map_err(|e| thrown(&e)))
+        Some(result.map(|()| Value::Null).map_err(|e| e.to_thrown()))
     }
 }
 
@@ -236,9 +276,40 @@ pub fn component_renderer_twig_of(value: &Value) -> Result<Value, Error> {
     ))
 }
 
-/// A Twig error as a PHP exception.
-fn thrown(error: &Error) -> Thrown {
-    Thrown::new(error.class(), PhpString::from(error.message()), 0)
+/// The text of an argument.
+fn bytes(value: Option<&Value>) -> Vec<u8> {
+    value
+        .and_then(Value::to_php_string)
+        .unwrap_or_default()
+        .as_bytes()
+        .to_vec()
+}
+
+/// A `?string`.
+fn optional_string(text: Option<Vec<u8>>) -> Value {
+    text.map_or(Value::Null, |text| Value::String(PhpString::from(text)))
+}
+
+/// `createAndRender($name, $props)` of the renderer made with `service`,
+/// in the environment that it got.
+fn create_and_render(service: &PhpArray, arguments: &[Value]) -> Result<Value, Error> {
+    let twig = argument(service, 0);
+    let environment = EnvironmentObject::of(&twig).ok_or_else(|| {
+        Error::exception(
+            "TypeError",
+            format!(
+                "A Twig\\Environment service was expected, {} given.",
+                twig.debug_type()
+            ),
+        )
+    })?;
+    let props = arguments.get(1).and_then(Value::as_array).cloned();
+    let output = component_renderer(service)?.create_and_render(
+        &*environment.environment()?,
+        &bytes(arguments.first()),
+        props.unwrap_or_default(),
+    )?;
+    Ok(Value::String(PhpString::from(output)))
 }
 
 /// A constructor argument, by position.
@@ -279,7 +350,7 @@ fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Erro
                 0,
             ))
         })
-        .map_err(|thrown| Error::exception(thrown.class.clone(), thrown.message.as_bytes()))
+        .map_err(Error::from)
 }
 
 /// The container's Twig loader service (`twig.loader.native_filesystem`)
@@ -408,6 +479,44 @@ fn component_template_finder(arguments: &PhpArray) -> ComponentTemplateFinder<Se
     ComponentTemplateFinder::new(ServiceLoader(argument(arguments, 0)), directory)
 }
 
+/// A template finder of an application's own class, such as one that
+/// decorates the finder of this package.
+struct OwnTemplateFinder(Value);
+
+impl ComponentTemplateFinderInterface for OwnTemplateFinder {
+    fn find_anonymous_component_template(&self, name: &[u8]) -> Result<Option<Vec<u8>>, Error> {
+        let name = Value::String(PhpString::from(name));
+        let template = call(&self.0, "findAnonymousComponentTemplate", &[name])?;
+        Ok((!template.is_null()).then(|| bytes(Some(&template))))
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0
+            .as_object()
+            .is_some_and(|object| is_instance(&**object, class))
+    }
+}
+
+/// The `ComponentTemplateFinderInterface` service of an argument.
+fn template_finder(value: &Value) -> Result<SharedComponentTemplateFinder, Error> {
+    if let Ok(arguments) = DeferredService::arguments(value, COMPONENT_TEMPLATE_FINDER) {
+        return Ok(Arc::new(component_template_finder(&arguments)));
+    }
+    let is_finder = value
+        .as_object()
+        .is_some_and(|object| object.instance_of(COMPONENT_TEMPLATE_FINDER_INTERFACE));
+    if !is_finder {
+        return Err(Error::exception(
+            "TypeError",
+            format!(
+                "A {COMPONENT_TEMPLATE_FINDER_INTERFACE} service was expected, {} given.",
+                value.debug_type()
+            ),
+        ));
+    }
+    Ok(Arc::new(OwnTemplateFinder(value.clone())))
+}
+
 /// The `PropertyAccessor` service of an argument.
 fn property_accessor(
     value: &Value,
@@ -467,10 +576,8 @@ fn component_factory(service: &DeferredService) -> Result<ComponentFactory, Erro
     let settings = if let Some(settings) = service.factory_settings.get() {
         settings.clone()
     } else {
-        let finder =
-            DeferredService::arguments(&argument(arguments, 0), COMPONENT_TEMPLATE_FINDER)?;
         let settings = ComponentFactorySettings::new(
-            Arc::new(component_template_finder(&finder)),
+            template_finder(&argument(arguments, 0))?,
             array_argument(arguments, 4),
         );
         service.factory_settings.get_or_init(|| settings).clone()

@@ -34,6 +34,7 @@ mod mergeable_extension;
 mod mergeable_tokens;
 mod outer_block_name;
 mod outer_block_name_extension;
+mod objects_by_name;
 mod provide_inject_test;
 mod render_variables_test;
 mod twig_component_data_collector_test;
