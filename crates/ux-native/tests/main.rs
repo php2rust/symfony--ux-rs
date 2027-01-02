@@ -17,6 +17,7 @@ mod event_listener;
 mod fixtures;
 mod functional;
 mod kernel_recorded;
+mod named_functions_test;
 mod navigation;
 mod navigation_kernel;
 mod support;

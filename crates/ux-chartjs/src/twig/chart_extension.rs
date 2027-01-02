@@ -24,9 +24,10 @@ use symfony_stimulus_bundle::dto::stimulus_attributes::{
 };
 use symfony_stimulus_bundle::helper::stimulus_helper::StimulusHelper;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
-use twig::{Error, TwigCallable};
+use twig::{Error, TwigCallable, named_functions};
 
 use crate::model::chart::{self, Chart};
 
@@ -164,6 +165,14 @@ fn key_bytes(key: &Key) -> Vec<u8> {
 impl Extension for ChartExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_chartjs::twig::chart_extension",
+            crate::twig::chart_extension,
+            [render_chart_function]
+        )
     }
 
     /// `getFunctions()`.

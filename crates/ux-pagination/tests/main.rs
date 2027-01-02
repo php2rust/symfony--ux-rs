@@ -13,6 +13,7 @@ mod cursor_codec_test;
 mod cursor_pagination_builder_test;
 mod cursor_pagination_test;
 mod cursor_value_object_test;
+mod named_functions_test;
 mod navigation_test;
 mod page_link_test;
 mod pagination_builder_test;

@@ -13,6 +13,7 @@ mod image_presets_test;
 mod image_transformation_test;
 mod image_url_generator_test;
 mod kernel_case;
+mod named_functions_test;
 mod support;
 mod test_kernel;
 mod ux_image_bundle_test;

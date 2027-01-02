@@ -18,9 +18,10 @@ use symfony_stimulus_bundle::dependency_injection::service_objects::stimulus_hel
 use symfony_stimulus_bundle::dto::stimulus_attributes::{array_argument, string_argument};
 use symfony_stimulus_bundle::helper::stimulus_helper::StimulusHelper;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
-use twig::{Error, TwigCallable};
+use twig::{Error, TwigCallable, named_functions};
 
 /// `ReactComponentExtension::class`.
 pub const CLASS: &str = "Symfony\\UX\\React\\Twig\\ReactComponentExtension";
@@ -106,6 +107,14 @@ impl ReactComponentExtension {
 impl Extension for ReactComponentExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_react::twig::react_component_extension",
+            crate::twig::react_component_extension,
+            [render_react_component_function]
+        )
     }
 
     /// `getFunctions()`.

@@ -6,7 +6,7 @@
 use std::sync::LazyLock;
 
 use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
-use php_value::{Key, PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, PhpObject, Value, php_array};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use rstest::{fixture, rstest};
 use symfony_cache::ArrayAdapter;
@@ -206,5 +206,36 @@ fn testUninitializedPublicExposedPropertyIsReportedByTheAccessor() {
     assert_eq!(
         "The property \"ComponentWithUninitializedExposedProperty::$uninitialized\" is not readable because it is typed \"string\". You should initialize it or declare a default value instead.",
         String::from_utf8_lossy(e.message())
+    );
+}
+
+/// A component whose `properties()` gives its private properties by their
+/// plain names, as Doctrine's objects do.
+#[derive(Debug)]
+struct PlainNames;
+
+impl PhpObject for PlainNames {
+    fn class(&self) -> &str {
+        COMPONENT_WITH_EXPOSED_PROPERTY
+    }
+
+    fn properties(&self) -> PhpArray {
+        php_array!["value" => "foo", "repository" => "private"]
+    }
+
+    fn public_properties(&self) -> PhpArray {
+        php_array!["value" => "foo"]
+    }
+}
+
+#[rstest]
+fn testPrivatePropertiesAreNotGivenToTheTemplate() {
+    let properties = component_properties(None);
+
+    assert_eq!(
+        php_array!["value" => "foo", "exposed" => "foo"],
+        properties
+            .get_properties(Value::new_object(PlainNames).as_object().unwrap(), true)
+            .unwrap()
     );
 }

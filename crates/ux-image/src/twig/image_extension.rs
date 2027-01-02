@@ -8,8 +8,9 @@
 
 use std::any::Any;
 
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
+use twig::{TwigCallable, named_functions};
 
 use super::callables;
 
@@ -25,6 +26,18 @@ impl ImageExtension {
 impl Extension for ImageExtension {
     fn name(&self) -> &'static str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_image::twig::image_runtime",
+            crate::twig::image_runtime,
+            [
+                ux_image_function,
+                ux_image_url_function,
+                ux_picture_function
+            ]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

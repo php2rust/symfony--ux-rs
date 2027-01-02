@@ -12,8 +12,9 @@ use std::any::Any;
 
 use php_value::{PhpArray, Value};
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
-use twig::{Error, TwigCallable};
+use twig::{Error, TwigCallable, named_functions};
 
 use crate::dto::stimulus_attributes::{
     self, StimulusAttributes, array_argument, nullable_string_argument, string_argument, type_error,
@@ -203,6 +204,21 @@ impl StimulusTwigExtension {
 impl Extension for StimulusTwigExtension {
     fn name(&self) -> &'static str {
         EXTENSION
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_stimulus_bundle::twig::stimulus_twig_extension",
+            crate::twig::stimulus_twig_extension,
+            [
+                render_stimulus_controller_function,
+                render_stimulus_action_function,
+                render_stimulus_target_function,
+                append_stimulus_controller_filter,
+                append_stimulus_action_filter,
+                append_stimulus_target_filter
+            ]
+        )
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

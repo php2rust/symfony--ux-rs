@@ -79,10 +79,11 @@ use symfony_ux_twig_component::dependency_injection::service_objects::{
     component_factory_of, component_renderer_of, component_renderer_twig_of, component_stack_of,
 };
 use symfony_ux_twig_component::mounted_component::MountedComponentHandle;
-use twig::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
+use twig::{Error, named_functions};
 
 use super::hydration_extensions::LazyHydrationExtensions;
 use crate::command::live_component_debug_command::{
@@ -1087,6 +1088,13 @@ fn add(
 /// services.
 #[expect(clippy::too_many_lines, reason = "one constructor per service")]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    // The build script includes the file of the extension without the
+    // runtime, so the extension cannot give this list itself.
+    functions::add(named_functions!(
+        "::symfony_ux_live_component::twig::live_component_runtime",
+        crate::twig::live_component_runtime,
+        [component_url_function, live_action_function]
+    ));
     super::hydration_extensions::register_classes(registry);
     for class in [
         METADATA_FACTORY,

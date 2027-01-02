@@ -10,6 +10,7 @@
 )]
 
 mod kernel_recorded;
+mod named_functions_test;
 mod test_kernel;
 mod vue_bundle_test;
 mod vue_component_extension_test;

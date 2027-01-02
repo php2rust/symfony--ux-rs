@@ -29,6 +29,7 @@ mod map_options_normalizer_test;
 mod map_test;
 mod marker_test;
 mod morton_clustering_algorithm_test;
+mod named_functions_test;
 mod null_renderer_factory_test;
 mod null_renderer_test;
 mod point_test;

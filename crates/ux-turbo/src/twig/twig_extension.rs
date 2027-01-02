@@ -17,9 +17,10 @@ use php_value::{PhpString, Value};
 use symfony_stimulus_bundle::dto::stimulus_attributes::{
     array_argument, nullable_string_argument, string_argument, type_error,
 };
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use super::callables;
 use super::turbo_runtime::{CLASS as RUNTIME, TurboRuntime};
@@ -44,6 +45,25 @@ pub struct TwigExtension;
 impl Extension for TwigExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_turbo::twig::twig_extension",
+            crate::twig::twig_extension,
+            [
+                turbo_is_frame_request_function,
+                turbo_frame_request_id_function,
+                turbo_stream_from_function,
+                turbo_stream_listen_function,
+                turbo_exempts_page_from_cache_function,
+                turbo_exempts_page_from_preview_function,
+                turbo_page_requires_reload_function,
+                turbo_refreshes_with_function,
+                turbo_refresh_method_function,
+                turbo_refresh_scroll_function
+            ]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

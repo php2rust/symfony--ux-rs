@@ -10,6 +10,7 @@
 )]
 
 mod kernel_recorded;
+mod named_functions_test;
 mod react_bundle_test;
 mod react_component_extension_test;
 mod react_controller_loader_asset_compiler_test;

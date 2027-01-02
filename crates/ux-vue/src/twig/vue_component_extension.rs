@@ -18,9 +18,10 @@ use symfony_stimulus_bundle::dependency_injection::service_objects::stimulus_hel
 use symfony_stimulus_bundle::dto::stimulus_attributes::{array_argument, string_argument};
 use symfony_stimulus_bundle::helper::stimulus_helper::StimulusHelper;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
-use twig::{Error, TwigCallable};
+use twig::{Error, TwigCallable, named_functions};
 
 /// `VueComponentExtension::class`.
 pub const CLASS: &str = "Symfony\\UX\\Vue\\Twig\\VueComponentExtension";
@@ -101,6 +102,14 @@ impl VueComponentExtension {
 impl Extension for VueComponentExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_vue::twig::vue_component_extension",
+            crate::twig::vue_component_extension,
+            [render_vue_component_function]
+        )
     }
 
     /// `getFunctions()`.

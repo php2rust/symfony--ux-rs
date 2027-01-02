@@ -6,8 +6,9 @@
 
 use std::any::Any;
 
-use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
+use twig::{TwigCallable, named_functions};
 
 use crate::twig::callables;
 
@@ -21,6 +22,14 @@ pub struct UxCalendarLinkExtension;
 impl Extension for UxCalendarLinkExtension {
     fn name(&self) -> &'static str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_calendar_link::twig::ux_calendar_link_runtime",
+            crate::twig::ux_calendar_link_runtime,
+            [link_function, links_function]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

@@ -4,6 +4,7 @@
 //! Upstream: symfony/ux-icons tests/Unit/Registry/LocalSvgIconRegistryTest.php
 
 use rstest::{fixture, rstest};
+use symfony_finder::embedded;
 use symfony_ux_icons::icon_factory::IconFactory;
 use symfony_ux_icons::icon_registry_interface::IconRegistryInterface;
 use symfony_ux_icons::registry::local_svg_icon_registry::LocalSvgIconRegistry;
@@ -115,4 +116,19 @@ fn testIconSetPaths(
             assert_eq!(expected, registry.get(name).unwrap().inner_svg());
         }
     }
+}
+
+/// The icon set of a bundle whose files are inside the program.
+#[test]
+fn testIconSetInsideTheProgram() {
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg"><g></g></svg>"#;
+    embedded::embed("acme/icons/Resources/set/home.svg", svg);
+    let directory = "vendor://acme/icons/DependencyInjection/../Resources/set";
+    let registry = LocalSvgIconRegistry::new(
+        IconFactory::new(),
+        "/no/icons",
+        vec![("acme".to_owned(), directory.to_owned())],
+    );
+
+    assert_eq!("<g></g>", registry.get("acme:home").unwrap().inner_svg());
 }

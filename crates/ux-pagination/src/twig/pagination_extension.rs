@@ -9,8 +9,9 @@ use std::any::Any;
 
 use php_value::{Key, PhpArray, Value};
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
-use twig::{Error as TwigError, TwigCallable};
+use twig::{Error as TwigError, TwigCallable, named_functions};
 
 use crate::php_object::pagination_of;
 use crate::twig::callables;
@@ -137,6 +138,14 @@ pub struct PaginationTwigExtension;
 impl Extension for PaginationTwigExtension {
     fn name(&self) -> &'static str {
         PaginationExtension::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_ux_pagination::twig::pagination_extension",
+            crate::twig::pagination_extension,
+            [ux_pagination_function]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
