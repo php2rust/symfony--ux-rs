@@ -1,0 +1,351 @@
+{
+    "emit": {
+        "method": "emit",
+        "arguments": [
+            "saved",
+            {
+                "id": 7
+            },
+            "cart"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": {
+                    "id": 7
+                },
+                "target": null,
+                "componentName": "cart"
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_defaults": {
+        "method": "emit",
+        "arguments": [
+            "saved"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": null,
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_null_component": {
+        "method": "emit",
+        "arguments": [
+            "saved",
+            [],
+            null
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": null,
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_scalar_name": {
+        "method": "emit",
+        "arguments": [
+            12,
+            [],
+            3.5
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "12",
+                "data": [],
+                "target": null,
+                "componentName": "3.5"
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_case": {
+        "method": "EMIT",
+        "arguments": [
+            "saved"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": null,
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_nothing": {
+        "method": "emit",
+        "arguments": [],
+        "error": [
+            "ArgumentCountError",
+            "Too few arguments to function Symfony\\UX\\LiveComponent\\LiveResponder::emit(), 0 passed and at least 1 expected"
+        ]
+    },
+    "emit_null_name": {
+        "method": "emit",
+        "arguments": [
+            null
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::emit(): Argument #1 ($eventName) must be of type string, null given"
+        ]
+    },
+    "emit_array_name": {
+        "method": "emit",
+        "arguments": [
+            [
+                "saved"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::emit(): Argument #1 ($eventName) must be of type string, array given"
+        ]
+    },
+    "emit_text_data": {
+        "method": "emit",
+        "arguments": [
+            "saved",
+            "id"
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::emit(): Argument #2 ($data) must be of type array, string given"
+        ]
+    },
+    "emit_array_component": {
+        "method": "emit",
+        "arguments": [
+            "saved",
+            [],
+            [
+                "cart"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::emit(): Argument #3 ($componentName) must be of type ?string, array given"
+        ]
+    },
+    "emit_up": {
+        "method": "emitUp",
+        "arguments": [
+            "saved",
+            {
+                "id": 7
+            },
+            "cart"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": {
+                    "id": 7
+                },
+                "target": "up",
+                "componentName": "cart"
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_up_defaults": {
+        "method": "emitUp",
+        "arguments": [
+            "saved"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": "up",
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_self": {
+        "method": "emitSelf",
+        "arguments": [
+            "saved",
+            {
+                "id": 7
+            }
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": {
+                    "id": 7
+                },
+                "target": "self",
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_self_defaults": {
+        "method": "emitSelf",
+        "arguments": [
+            "saved"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": "self",
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_self_extra": {
+        "method": "emitSelf",
+        "arguments": [
+            "saved",
+            [],
+            "cart"
+        ],
+        "returned": null,
+        "events": [
+            {
+                "event": "saved",
+                "data": [],
+                "target": "self",
+                "componentName": null
+            }
+        ],
+        "browser_events": [],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "emit_self_null_data": {
+        "method": "emitSelf",
+        "arguments": [
+            "saved",
+            null
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::emitSelf(): Argument #2 ($data) must be of type array, null given"
+        ]
+    },
+    "browser": {
+        "method": "dispatchBrowserEvent",
+        "arguments": [
+            "modal:close",
+            {
+                "id": 7
+            }
+        ],
+        "returned": null,
+        "events": [],
+        "browser_events": [
+            {
+                "event": "modal:close",
+                "payload": {
+                    "id": 7
+                }
+            }
+        ],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "browser_defaults": {
+        "method": "dispatchBrowserEvent",
+        "arguments": [
+            "modal:close"
+        ],
+        "returned": null,
+        "events": [],
+        "browser_events": [
+            {
+                "event": "modal:close",
+                "payload": []
+            }
+        ],
+        "after_reset": [
+            [],
+            []
+        ]
+    },
+    "browser_nothing": {
+        "method": "dispatchBrowserEvent",
+        "arguments": [],
+        "error": [
+            "ArgumentCountError",
+            "Too few arguments to function Symfony\\UX\\LiveComponent\\LiveResponder::dispatchBrowserEvent(), 0 passed and at least 1 expected"
+        ]
+    },
+    "browser_text_payload": {
+        "method": "dispatchBrowserEvent",
+        "arguments": [
+            "modal:close",
+            "id"
+        ],
+        "error": [
+            "TypeError",
+            "Symfony\\UX\\LiveComponent\\LiveResponder::dispatchBrowserEvent(): Argument #2 ($payload) must be of type array, string given"
+        ]
+    }
+}
